@@ -150,6 +150,19 @@ export const useCourseStore = defineStore('course', {
           '如性法師主講，2020 年 7 月導論與臺灣營隊十講，共 11 講。闡釋諸行無常、有漏皆苦、諸法無我、涅槃寂靜四法印。',
       },
       {
+        id: '20261129-chaosheng-zhengxing',
+        icon: '🛕',
+        accent: 'linear-gradient(160deg, #C08A3E, #7A5320)',
+        title: '20261129-朝聖正行開示',
+        master: '如性法師',
+        path: 'courses/20261129-朝聖正行開示',
+        mediaType: 'audio/mp3',
+        sessionCount: 0,
+        updatedAt: '2026-11-29',
+        description:
+          '如性法師 2026 印度朝聖正行開示：行程中各處開示錄音，逐字稿由本機 Whisper ASR 轉寫，屬待閱校版。',
+      },
+      {
         id: 'chao-sheng-qian-xing-2026',
         icon: '🛕',
         accent: 'linear-gradient(160deg, #C08A3E, #7A5320)',
