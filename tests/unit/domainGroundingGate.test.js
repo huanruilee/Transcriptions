@@ -23,6 +23,7 @@ const SELF_PATH = 'tests/unit/domainGroundingGate.test.js';
 /** 尚未進入校對流程的課程；一旦開始校對必須從此清單移除 */
 const PENDING_WHITELIST = {
   '釋量論第二品': '既有逐字稿已完成；本次未重做流程，Step 0 產物待補。',
+  '20261129-朝聖正行開示': '2026-11-29 新建批次；音檔尚未上傳，Step 0 產物待音檔到位後補。',
 };
 /** 課程目錄名 → reviews/evidence/ 下的目錄名（兩者不一定同名） */
 const EVIDENCE_DIR_ALIAS = {
