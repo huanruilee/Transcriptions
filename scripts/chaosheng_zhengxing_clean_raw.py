@@ -31,6 +31,32 @@ def norm(text: str) -> str:
     return re.sub(r"[，,。、？?！!：:；;「」『』\s]", "", text)
 
 
+def collapse_clause_stutter(text: str, min_len: int = 12) -> tuple[str, list[str]]:
+    """收斂同一 segment 內「連續重複同一段子句」的打結（如連講兩次同一句）。
+
+    只移除連續重複的第二份，保留第一份；被移除的字串會回報供覆核。
+    """
+    import re as _re
+    clauses = [c for c in _re.split(r'(?<=[。，？！])', text) if c]
+    removed = []
+    changed = True
+    while changed:
+        changed = False
+        n = len(clauses)
+        for length in range(1, n // 2 + 1):
+            for a in range(0, n - 2 * length + 1):
+                if clauses[a:a + length] == clauses[a + length:a + 2 * length]:
+                    span = ''.join(clauses[a:a + length])
+                    if len(span) >= min_len:
+                        removed.append(span)
+                        del clauses[a + length:a + 2 * length]
+                        changed = True
+                        break
+            if changed:
+                break
+    return ''.join(clauses), removed
+
+
 def find_repeat_runs(segments: list[dict], min_run: int = 3) -> list[tuple[int, int]]:
     """回傳 [(start_idx, end_idx_exclusive)]：連續同字串的段。"""
     runs = []
@@ -122,6 +148,15 @@ def main() -> int:
             "count": b - a, "text": segments[a]["text"][:40]})
 
     cleaned = [s for idx, s in enumerate(segments) if idx not in drop]
+
+    # D. 段內子句打結（同一 segment 連續重複同一段話）
+    stutters = []
+    for s in cleaned:
+        fixed, removed = collapse_clause_stutter(s["text"])
+        if removed:
+            stutters.append({"start": s["start"], "removed": removed})
+            s["text"] = fixed
+    report["collapsedStutters"] = stutters
     for s in cleaned:
         s.pop("rescued", None)
     # 重新檢查單調性
