@@ -30,8 +30,8 @@ test('discovers every canonical transcript without including derivative artifact
   const targets = discoverTranscriptTargets(repoRoot);
   const relativePaths = targets.map((target) => target.relativePath);
 
-  // 2026-11-28 新增「朝聖前行課程」6 節（5 講＋結行）→ 382 + 6 = 388
-  assert.equal(targets.length, 388);
+  // 2026-11-30 新增「20261129-朝聖正行開示」1 節（ASR 候選稿）→ 388 + 1 = 389
+  assert.equal(targets.length, 389);
   assert.ok(relativePaths.includes('courses/四念住/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/四法印/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/三主要道/sessions/session_01.json'));
@@ -48,10 +48,10 @@ test('selects a deterministic risk-stratified sample across every course', () =>
   const second = selectStratifiedSample(targets, { rate: 0.1, minPerCourse: 3 });
   const courseCounts = Object.groupBy(first, (target) => target.courseId);
 
-  // 2026-11-28 新增「朝聖前行課程」6 節 → 抽樣數 46 + 3 = 49、課程數 8 + 1 = 9
-  assert.equal(first.length, 49);
+  // 2026-11-30 新增「20261129-朝聖正行開示」1 節 → 抽樣數 49 + 1 = 50、課程數 9 + 1 = 10
+  assert.equal(first.length, 50);
   assert.deepEqual(first.map((target) => target.sourceTranscriptId), second.map((target) => target.sourceTranscriptId));
-  assert.equal(Object.keys(courseCounts).length, 9);
+  assert.equal(Object.keys(courseCounts).length, 10);
   // 每個課程至少要抽到 1 份；只有累積達 minPerCourse 的課程才要求抽滿 3 份。
   // 三主要道目前僅第 01 講完成（批次 0 樣板），尚未達 minPerCourse。
   const perCourse = new Map(targets.map((target) => [target.courseId, 0]));

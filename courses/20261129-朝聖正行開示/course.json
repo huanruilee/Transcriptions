@@ -11,7 +11,7 @@
   "pipelineType": "audio/mp3",
   "publicationState": "candidate-review-required",
   "transcriptPublicationState": "candidate-review-required",
-  "totalSessions": 0,
+  "totalSessions": 1,
   "recordingPeriod": "2026-10〜2026-11（印度朝聖正行期間，逐檔日期待確認）",
   "venue": "印度",
   "sourceVerification": "本機 Whisper ASR（large-v3-turbo）轉寫；尚無人工聽核（humanListened 未填）",
@@ -21,6 +21,21 @@
     "readerNotice": "本課程逐字稿由本機 Whisper ASR 轉寫，尚未經人工逐句聽核，屬待閱校版，請以音檔為準。"
   },
   "studyGuides": [],
-  "updatedAt": "2026-11-29 00:00",
-  "sessions": []
+  "updatedAt": "2026-11-30 00:35",
+  "sessions": [
+    {
+      "sessionId": "01",
+      "title": "2026.11.29 印度朝聖法師開示（五比丘迎佛塔）",
+      "date": "2026-11-29",
+      "dateBasis": "音檔檔名日期",
+      "summary": "如性法師印度朝聖現場開示：由佛陀成道後先度五比丘的公案，談說法者與正法作為修行因緣的必要，並反問自身是否真為求法者。（ASR 候選稿，未經人工聽核）",
+      "lastUpdated": "2026-11-30 00:35",
+      "jsonUrl": "courses/20261129-朝聖正行開示/sessions/session_01.json",
+      "mediaType": "audio/mp3",
+      "durationSec": 5742.24,
+      "status": "candidate",
+      "publicationState": "candidate-review-required",
+      "transcriptStatus": "candidate-review-required"
+    }
+  ]
 }

@@ -7,6 +7,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const GROUPS = ['mainPoints', 'discussionTopics', 'referenceViews'];
+
+// 產生器身分必須反映實際使用的模型；OVERVIEW_GENERATED_BY 可覆寫。
+const GENERATOR_ID = process.env.OVERVIEW_GENERATED_BY
+  || (process.env.OVERVIEW_PROVIDER === 'eneural' ? 'eNeural-glm53-flash' : 'MiniMax-M3');
 const GROUP_LIMITS = {
   mainPoints: { min: 2, max: 4 },
   discussionTopics: { min: 1, max: 4 },
@@ -291,6 +295,9 @@ export function validateContentOverview(
   }
   const isMiniMaxGenerated = overview.generatedBy === 'MiniMax-M3';
   const isEneuralGlmGenerated = overview.generatedBy === 'eNeural-glm53-flash';
+  // eNeural 金鑰目前僅開放 DeepSeek-V4.1-Flash-1017；generatedBy 必須反映實際模型，
+  // 不可沿用 glm53-flash 標籤（provenance 不得失真）。
+  const isEneuralDeepseekGenerated = overview.generatedBy === 'eNeural-DeepSeek-V4.1-Flash-1017';
   const isDocumentedManualException = overview.generatedBy === 'Codex-manual-exception'
     && String(overview.generationException || '').startsWith('MiniMax input new_sensitive (1026)');
   const expectedReviewKeys = GROUPS.flatMap(group => (Array.isArray(overview[group]) ? overview[group] : []).map((_,index) => `${group}:${index}`));
@@ -305,7 +312,7 @@ export function validateContentOverview(
     && overview.editorialSourceDigest === transcript._meta.sourceDigest
     && overview.review?.sourceDigest === expectedSourceDigest
     && completeEditorialReview;
-  if (!isMiniMaxGenerated && !isEneuralGlmGenerated && !isDocumentedManualException && !isSourceBoundEditorial) {
+  if (!isMiniMaxGenerated && !isEneuralGlmGenerated && !isEneuralDeepseekGenerated && !isDocumentedManualException && !isSourceBoundEditorial) {
     errors.push(makeError('GENERATOR_MISMATCH', overview.generatedBy));
   }
 
@@ -391,7 +398,7 @@ export function finalizeOverviewReview(candidate, review) {
     && verdicts.size === expected.length;
   finalized.status = allSupported ? 'ai-reviewed' : 'needs-review';
   finalized.review = {
-    reviewedBy: 'MiniMax-M3',
+    reviewedBy: GENERATOR_ID,
     items: Array.isArray(review?.items) ? review.items : [],
   };
   return finalized;
@@ -416,7 +423,7 @@ export function pruneUnsupportedItems(candidate, review) {
 
   return {
     candidate: pruned,
-    review: { reviewedBy: 'MiniMax-M3', items: retainedReviewItems },
+    review: { reviewedBy: GENERATOR_ID, items: retainedReviewItems },
   };
 }
 
@@ -827,7 +834,7 @@ export function generateOverviewCandidate(target, transcript, retryFeedback = nu
     status: 'candidate',
     sourceTranscriptId: target.sourceTranscriptId,
     sourceDigest,
-    generatedBy: process.env.OVERVIEW_PROVIDER === 'eneural' ? 'eNeural-glm53-flash' : 'MiniMax-M3',
+    generatedBy: GENERATOR_ID,
     generatedAt: new Date().toISOString(),
     mainPoints: body.mainPoints,
     discussionTopics: body.discussionTopics,
@@ -880,7 +887,7 @@ export function generateAndReviewTarget(repoRoot, target, {
       });
     }
     return finalizeOverviewReview(candidate, {
-      reviewedBy: process.env.OVERVIEW_PROVIDER === 'eneural' ? 'eNeural-glm53-flash' : 'MiniMax-M3',
+      reviewedBy: GENERATOR_ID,
       items: reviewItems,
     });
   };

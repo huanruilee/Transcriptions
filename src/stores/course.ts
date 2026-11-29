@@ -157,8 +157,8 @@ export const useCourseStore = defineStore('course', {
         master: '如性法師',
         path: 'courses/20261129-朝聖正行開示',
         mediaType: 'audio/mp3',
-        sessionCount: 0,
-        updatedAt: '2026-11-29',
+        sessionCount: 1,
+        updatedAt: '2026-11-30',
         description:
           '如性法師 2026 印度朝聖正行開示：行程中各處開示錄音，逐字稿由本機 Whisper ASR 轉寫，屬待閱校版。',
       },
