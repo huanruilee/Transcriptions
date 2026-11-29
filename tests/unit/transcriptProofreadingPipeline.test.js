@@ -1133,12 +1133,13 @@ test('saved checkpoint batches are revalidated before resume', () => {
 
 test('repository inventory and pilot are deterministic across all courses', () => {
   const inventory = discoverTranscriptSessions(ROOT);
-  // 2026-11-28 新增「朝聖前行課程」6 節（5 講＋結行）→ 383 + 6 = 389
-  assert.equal(inventory.length, 389);
+  // 2026-11-30 新增「20261129-朝聖正行開示」1 節 → 389 + 1 = 390
+  assert.equal(inventory.length, 390);
   assert.deepEqual(
     Object.fromEntries(Object.entries(Object.groupBy(inventory, (item) => item.course)).map(([course, rows]) => [course, rows.length])),
     {
       '2025釋量論第二品大組共學': 50,
+      '20261129-朝聖正行開示': 1,
       '入中論善顯密意疏': 220,
       '三主要道': 24,
       '四念住': 8,
@@ -1151,11 +1152,11 @@ test('repository inventory and pilot are deterministic across all courses', () =
   );
 
   const pilot = selectStratifiedPilot(inventory, 3);
-  // 2026-11-28 新增「朝聖前行課程」→ 9 門課 × 3 = 27
-  assert.equal(pilot.length, 27);
+  // 2026-11-30 新增「20261129-朝聖正行開示」（僅 1 節）→ 9 門課 × 3 + 1 = 28
+  assert.equal(pilot.length, 28);
   assert.deepEqual(
-    Object.values(Object.groupBy(pilot, (item) => item.course)).map((rows) => rows.length),
-    [3, 3, 3, 3, 3, 3, 3, 3, 3],
+    Object.values(Object.groupBy(pilot, (item) => item.course)).map((rows) => rows.length).sort(),
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3],
   );
   assert.deepEqual(selectStratifiedPilot(inventory, 3), pilot, 'pilot selection must be reproducible');
 });

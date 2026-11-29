@@ -23,7 +23,7 @@ const SELF_PATH = 'tests/unit/domainGroundingGate.test.js';
 /** 尚未進入校對流程的課程；一旦開始校對必須從此清單移除 */
 const PENDING_WHITELIST = {
   '釋量論第二品': '既有逐字稿已完成；本次未重做流程，Step 0 產物待補。',
-  '20261129-朝聖正行開示': '2026-11-29 新建批次；音檔尚未上傳，Step 0 產物待音檔到位後補。',
+  '20261129-朝聖正行開示': '2026-11-29 首批音檔以 ASR-primary 建立候選逐字稿；本講查無同講官方講記／整編校稿可作 Step 0 底本，grounding.json 待取得官方講記後補（音檔已到位並完成 ASR，未經人工聽核）。',
 };
 /** 課程目錄名 → reviews/evidence/ 下的目錄名（兩者不一定同名） */
 const EVIDENCE_DIR_ALIAS = {
