@@ -62,6 +62,14 @@ def to_traditional(texts: list[str], opencc_python: str, opencc_ssh: str,
     return json.loads(res.stdout)
 
 
+ASCII_TO_FULLWIDTH = {',': '，', ';': '；', ':': '：', '?': '？', '!': '！'}
+
+
+def to_fullwidth_punct(text: str) -> str:
+    """半形標點轉全形（僅 , ; : ? !），與站上其他課程的排版一致；不動任何字詞。"""
+    return ''.join(ASCII_TO_FULLWIDTH.get(ch, ch) for ch in text)
+
+
 def normalize_sentence_end(text: str) -> str:
     """句末標點規範化：只動標點，不動字。
 
@@ -160,7 +168,7 @@ def main() -> int:
             "id": f"seg-{index:04d}",
             "start": start,
             "end": end,
-            "text": normalize_sentence_end(text),
+            "text": normalize_sentence_end(to_fullwidth_punct(text)),
             "rawText": text,
             "reviewNeeded": False,
             "rawAsrSegmentId": index,
