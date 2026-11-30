@@ -36,6 +36,18 @@
 4. 段落切分粒度依基準而異：以 main 為起點重跑得 115 段／3 學員段；成品採 d126433b 得 121 段／9 學員段
    （句子層、學員句集合、缺口完全一致，見 `checks/from_main_repro.txt`）。
 
+## 上線後補正（PR #547 審查意見）
+
+GitHub Codex review 指出：整份還原 contentOverview 會移除後段主題覆蓋（seg-0306/0308 約 75 分、
+seg-0497/0498 約 93 分），違反流程對「中後段核心主題覆蓋」的要求。已改為：
+
+- contentOverview 以 **main 版**（MiniMax-M3、`sha256:b009e7ae…`）為底，保留 mainPoints／discussionTopics／
+  referenceViews[0] 與後段覆蓋；
+- 只修 `referenceViews[1].text`：「修行遇挫折時應培養耐心、毅力與勇氣，其重要如空正見。」
+  → 「修行遇挫折時應培養勇氣、毅力與決心，其重要幾乎與空正見相同。」（去掉原文沒有的「耐心」，
+  改回 seg-0497／seg-0498 的用語與「幾乎」的程度詞），evidence 不變；
+- `sourceDigest` 因正文移除附註段而重算為 `sha256:54a5baa9…`（`computeSourceDigest` 實算）。
+
 ## 成品內的揭露
 
 - `qualityReview.readerNotice`：讀者頁可見「非主講者發言（推論），未能轉寫」與 11 個時間碼。

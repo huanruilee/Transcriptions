@@ -3,55 +3,55 @@ TAP version 13
     # Subtest: 1. JSON Schema & Data Structure Conformance (All Sessions)
     ok 1 - 1. JSON Schema & Data Structure Conformance (All Sessions)
       ---
-      duration_ms: 489.771667
+      duration_ms: 513.550423
       type: 'test'
       ...
     # Subtest: 2. Acoustic Timestamp Monotonicity & Boundary Alignment (Converted Sessions)
     ok 2 - 2. Acoustic Timestamp Monotonicity & Boundary Alignment (Converted Sessions)
       ---
-      duration_ms: 477.175784
+      duration_ms: 497.69149
       type: 'test'
       ...
     # Subtest: 3. Text Purity: Zero Prompt Leakage & No Corrupt Tokens
     ok 3 - 3. Text Purity: Zero Prompt Leakage & No Corrupt Tokens
       ---
-      duration_ms: 573.695232
+      duration_ms: 608.871356
       type: 'test'
       ...
     # Subtest: 4. Non-Regression Gate: Phonetic Corruption & Garbage Token Blacklist
     ok 4 - 4. Non-Regression Gate: Phonetic Corruption & Garbage Token Blacklist
       ---
-      duration_ms: 597.946179
+      duration_ms: 597.231378
       type: 'test'
       ...
     # Subtest: 5. Status Lock Protection: APPROVED Baseline Text Integrity
     ok 5 - 5. Status Lock Protection: APPROVED Baseline Text Integrity
       ---
-      duration_ms: 551.369941
+      duration_ms: 510.284016
       type: 'test'
       ...
     # Subtest: 6. Session 99B Integrity & Non-Regression Gate (Audio & Transcript Available)
     ok 6 - 6. Session 99B Integrity & Non-Regression Gate (Audio & Transcript Available)
       ---
-      duration_ms: 2.762217
+      duration_ms: 2.634817
       type: 'test'
       ...
     # Subtest: 7. Stage 5 Completed Course Gate: Sentence ID Uniqueness, Zero Punctuation-Only Sentences, Zero Hallucination Loops, and Dharma Terminology Non-Regression
     ok 7 - 7. Stage 5 Completed Course Gate: Sentence ID Uniqueness, Zero Punctuation-Only Sentences, Zero Hallucination Loops, and Dharma Terminology Non-Regression
       ---
-      duration_ms: 81.909815
+      duration_ms: 77.043603
       type: 'test'
       ...
     # Subtest: 8. Proofread Study-Group Pilot (2025釋量論第二品大組共學/session_46.json) Non-Regression Gate
     ok 8 - 8. Proofread Study-Group Pilot (2025釋量論第二品大組共學/session_46.json) Non-Regression Gate
       ---
-      duration_ms: 3.743388
+      duration_ms: 3.289285
       type: 'test'
       ...
     1..8
 ok 1 - 🛡️ ASR-M2: Automated Quality Gate & Contract Validation Test Suite
   ---
-  duration_ms: 2784.064947
+  duration_ms: 2817.104795
   type: 'test'
   ...
 1..1
@@ -62,4 +62,4 @@ ok 1 - 🛡️ ASR-M2: Automated Quality Gate & Contract Validation Test Suite
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2870.794474
+# duration_ms 2883.109225
