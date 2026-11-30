@@ -1,6 +1,6 @@
 # 逐字稿標準流程
 
-版本：1.14。更新：2026-11-27（Asia/Taipei）。適用：所有課程及所有 Agent。
+版本：1.15。更新：2026-12-01（Asia/Taipei）。適用：所有課程及所有 Agent。
 本文件合併至 `main` 後生效；後續一律讀取 [main 最新版](https://github.com/huanruilee/Transcriptions/blob/main/docs/TRANSCRIPTION_WORKFLOW.md)，並與 [逐字稿排版與編輯標準化計劃](EDITORIAL_FORMATTING_PLAN.md) 及 [Agent 交接與全流程執行手冊](AGENT_HANDOFF_PLAYBOOK.md) 保持一致，不要複製一份自行維護。
 
 ## 1. 權威與適用順序
@@ -16,6 +16,8 @@
 ## 2. 先確認本次交付
 
 開工或回報專案現況前，**必須先執行 `git fetch origin` 同步遠端最新 `origin/main` 狀態**（不可僅憑本地舊分支或過時快取做判斷），再記錄 Task ID、講次、工作分支／隔離 checkout、來源 commit、來源檔 digest、允許的模型／provider、預期產物及發布範圍。保留別人的未提交內容。不直接改 main、不自動擴大全庫。
+
+發布任務另須於開工時依 [發布驗收專則](RELEASE_ACCEPTANCE.md) 固定交付契約：實際講次／檔案／原始閱讀 URL、candidate 或 strict 驗收模式、授權引用、預期讀者可見狀態及明確停點。candidate 適用時可引用 §6 常設授權，不必虛構逐次人工回聽核可；strict 的證據要求與 confirmed 的使用者確認不可被 candidate 授權代替。先做早期真瀏覽器／原生下載按鈕探針及獨立 Codex 狀態揭露檢查，及早暴露缺能力／狀態缺口；此為定向檢查，不重複安排整套正式終審。
 
 預設交付是**流暢原意閱讀版（不整篇改寫、必除口語冗詞、必合碎句並依語意補順）**。產物定位如下：
 
@@ -171,6 +173,8 @@ python3 scripts/sync_study_guide_to_session.py SID --overview-file tmp/workflow/
 
 使用者已同意：尚未人工完整校稿的成果可以先上線，之後在閱讀中校正。**人工逐句回聽不是待閱校發布的先決條件。** 發布仍需來源可追溯、自動品質通過、修改可檢查、獨立工程 review 及正常 CI／部署。
 
+本節是符合上述範圍之 **standing authorization（常設 candidate 發布授權）**，任務契約應明列引用本節；不是全庫擴權、strict 證據豁免或「已確認版」核定。確認僅及使用者實際明確確認的範圍，不得把全域／全講所有人工旗標自動設為 true。發布操作與讀者狀態證據依 [發布驗收專則](RELEASE_ACCEPTANCE.md)，原話／實音與 grounding 優先、隱私與 provider 授權不變。
+
 | 顯示狀態 | 可以宣稱 | 所需記錄 |
 | --- | --- | --- |
 | 待閱校版 | 已完成機器處理，尚未人工完整校訂 | 來源版本、生成日期、待核項目與自動驗證 |
@@ -208,6 +212,10 @@ python3 scripts/sync_study_guide_to_session.py SID --overview-file tmp/workflow/
 升級「已確認版」須由使用者明確確認範圍；未解決高風險疑點明列，不能以模型票數或使用者曾開啟頁面自動核定。
 
 ## 8. Stage 7：驗證、自動化品質門檻、提交與部署
+
+本節品質紅線維持不變；發布證據格式、可攜 CLI 與完整完成條件依 [發布驗收專則](RELEASE_ACCEPTANCE.md)。分別維護 **content（原話／底本、實義與疑義）／evidence（來源、digest、實際命令與 review）／reader（線上體驗、狀態及原生匯出）三條獨立驗收線**，各有不同證據；測試綠燈不代替任一線，模型評語也不代替瀏覽器或實際測試。
+
+固定最終版本後，獨立 Codex（`gpt-6.1-sol`，透過 repo 內 portable gate）終審須綁定 exact index／context／test hashes 與 terminal receipt、candidate／strict 模式；完整 diff 256000 bytes／context 64000 bytes 限制不得 waived。來源或修正改變即更新受影響的證據與 review 綁定，不能沿用不相符的 PASS。缺 Codex、瀏覽器或執行能力即 BLOCKED 並留可接續 checkpoint；工具產物／檢查不自動授權、不代做 browser capture、source audit 或測試執行，也不強制全域通知或人工證據。
 
 ### GX10 執行與批次腳本紀律（v1.13 新增）
 - **單一 Agent 串行執行**：GX10 本地 Strata（`qwen`）僅有 2 個執行槽，嚴禁同時併發多個 Agent，避免雲端 fallback 時同時搶佔本地算力。
@@ -262,11 +270,15 @@ gh pr create --base main --head codex/TASK-BRANCH --body-file /tmp/TASK-pr-body.
 gh pr merge PR_NUMBER --merge
 ```
 
-禁止 squash、force-push。合併後核對同一 main SHA 的 CI／Pages 部署與實頁；有問題用新修正／revert PR。不能把 PR CI 綠燈寫成已部署。
+禁止 squash、force-push。完成須有 PR exact-head 必要 CI 成功、處理合理 review findings 後正常 merge，並核對 **同一 main SHA** 的 Completion Acceptance／Pages 成功；再以真瀏覽器驗證 **原始 ORIGINAL URL**、更新日期、公開 JSON、effective annotations、音訊及原生 TXT 下載的全部文字／狀態／gap ranges。逐項證據依發布驗收專則，不以 HTTP 200、開 PR、AGY 接手或啟用 auto-merge 宣稱完成。有問題用新修正／revert PR。
+
+失敗先區分 infrastructure、content 與 monitor；DNS／TLS 故障不是內容失敗或已發布證明。同症狀只允許一次安全重試，仍失敗即保留命令、症狀與 checkpoint，禁止盲目重跑整套 pipeline／review；詳見發布驗收專則。
 
 ## 9. 交接與版本維護
 
 交接最少記錄：Task／講次、分支／commit、來源與成果 digest、已過 gate 及證據路徑、待閱校與待回聽範圍、執行中工作、下一條命令、禁止覆寫檔案與授權界線。不要在交接文件保存 token／憑證。
+
+發布交接與通知另依 [發布驗收專則](RELEASE_ACCEPTANCE.md)：附契約／授權引用、三線證據、mode-bound Codex receipt、exact PR head／main SHA、原始 URL／原生下載與未解缺口。stale／重複 final／progress 通知只作 audit，不重新開工或重送 final；final 後真正新 blocker 才通知。owner 持續推進已授權工作直到新的明確 gate，不因監控訊息、交接或通知腳本取代履責；全域通知去重與人工證據仍須操作者實際核對。
 
 交接另附 reference inventory 路徑、每份資料的使用角色與版本核對狀態、Benchmark 的聽核／資料分組／參考暴露狀態。接手者先核對 digest 與缺口，不重做已通過且來源相符的工作。可直接採用 [參考資料交接範本](REFERENCE_EVIDENCE_PROTOCOL.md#交接範本)。
 
@@ -274,6 +286,7 @@ gh pr merge PR_NUMBER --merge
 
 | 版本 | 日期 | 變更 |
 | --- | --- | --- |
+| 1.15 | 2026-12-01 | 納入六項發布教訓：開工契約與 candidate 常設授權／confirmed 範圍分離、早期瀏覽器與 Codex disclosure 檢查、content／evidence／reader 三線、mode-bound exact-hash Codex 終審、故障分類與一次安全重試、通知／owner 接續紀律；以 RELEASE_ACCEPTANCE 專則統一 exact-head CI、同 SHA Pages 與原始入口／原生 TXT 真驗收，取消 AGY 唯一 gatekeeper 與 HTTP 200 完成捷徑 |
 | 1.13 | 2026-11-26 | 依第 49 講實戰覆盤新增 GX10 單一 Agent 串行紀律、批次腳本 `max_workers <= 2` 與 15～20 句分批規範、進度回報與 `PROGRESS.md` 解耦、強化 `scripts/check_session.mjs`（`qualityFlags` 檢查空段／`id`／`reviewNeeded`／繁簡混用／講者清單），並要求提交前必跑全套 `npm test` 且排除 `correction-dates.html` |
 | 1.12 | 2026-11-25 | 依 PR #498 實戰覆盤補強 §2.1：明訂「先合句與校字，再補標點」（禁止以零改字守衛對碎行硬塞句號）、區分導讀重算與重寫（舊 `mainPoints` 漏段時須重生）、新增批次腳本導向 `auto-fast` 分流原則，並於《2025 釋量論大組共學》`COURSE_GUIDE.md` 頂端補齊快速開工與關聯檔清單 |
 | 1.11 | 2026-11-25 | 新增 §2.1 全倉通用原則與課程體裁分流：強制 `publicationState` 與閱讀品質門檻／歷史舊債分軌管理、確立獨講型與共學問答型雙體裁規範（區分法師／主持人／學員角色輪次與 `teacherSummary` 歸納標準）、禁止固定 7～8 句機械切片與過度碎段、收斂核心討論題並禁止長口語貼成小標，以及打破導讀固定 2 條模板改依全講單元動態覆蓋 |

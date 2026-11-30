@@ -5,7 +5,7 @@
 ## 開工必走順序
 1. **先同步遠端**：詢問專案現況或啟動任何新計畫前，必須先執行 `git fetch origin` 確認 `origin/main` 最新狀態（不可僅憑本地舊分支或過時快取做判斷）。
 2. **兩層指導必讀**：
-   - 全域層：閱讀 [最新版逐字稿流程](docs/TRANSCRIPTION_WORKFLOW.md)（以 GitHub `main` 最新版為準）、[一句話指令執行劇本（`docs/AGENT_COMMANDS.md`）](docs/AGENT_COMMANDS.md) 與 [START_HERE.md](START_HERE.md)。
+   - 全域層：閱讀 [最新版逐字稿流程](docs/TRANSCRIPTION_WORKFLOW.md)（以 GitHub `main` 最新版為準）、[發布驗收專則（`docs/RELEASE_ACCEPTANCE.md`）](docs/RELEASE_ACCEPTANCE.md)、[一句話指令執行劇本（`docs/AGENT_COMMANDS.md`）](docs/AGENT_COMMANDS.md) 與 [START_HERE.md](START_HERE.md)。
    - 課程層：操作任一課程前，必須讀取 `courses/<課程名>/grounding.json`；若該目錄存在 `courses/<課程名>/COURSE_GUIDE.md`，在不牴觸全域紅線前提下優先遵守。
 3. **保護工作區與分支紀律**：保留無關 dirty 檔；不得直接改 `main`；程式行為變更須先有能重現問題的測試；文件修改須檢查規範與連結。
 
@@ -14,3 +14,4 @@
 - **低 Token 漏斗分工**：90% 無爭議句由本地規則定稿，僅抽取 `reviewRequired=true` 爭議小卡送高階模型仲裁（詳見 `docs/AGENT_HANDOFF_PLAYBOOK.md`）。
 - **保真與誠實標記**：100% 保留 `rawText`（不覆寫原始軌）；「待閱校版」不得宣稱已人工確認，但仍須通過 `npm run audit:reading-quality -- courses/<課程名>` 與 `docs/TRANSCRIPTION_WORKFLOW.md` §8 量化門檻，嚴禁以未整編的 Raw ASR 充數。
 - **隱私與授權**：禁止將使用者私密資料、音訊或未公開逐字稿轉交未獲授權的 provider。
+- **發布不是開 PR 即完成**：先綁定實際範圍、candidate／strict 模式與授權引用（適用時引用流程 §6 常設 candidate 授權；不自動核定 confirmed）。依發布驗收專則完成獨立 Codex 終審、exact-head CI、正常 merge、同一 main SHA 驗收／Pages 與原始線上入口／原生下載驗證。缺能力留 checkpoint、回報 BLOCKED，不得降級為 PASS；AGY 並非唯一或必須的 gatekeeper。
