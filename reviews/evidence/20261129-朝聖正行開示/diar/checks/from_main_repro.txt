@@ -1,0 +1,111 @@
+# 從 origin/main（204b059b）重跑到成品的驗證
+
+## 指令
+```sh
+git show origin/main:courses/20261129-朝聖正行開示/sessions/session_01.json > /tmp/main_s01.json
+python3 scripts/chaosheng_mark_untranscribed.py --session /tmp/main_s01.json --segments /home/henry/.gx10/projects/chaosheng-disclosure-2026/diar/session_01.segments.json --apply
+python3 scripts/chaosheng_mark_speakers.py --session /tmp/main_s01.json --segments /home/henry/.gx10/projects/chaosheng-disclosure-2026/diar/session_01.segments.json --apply
+python3 scripts/chaosheng_compare_repro.py /tmp/main_s01.json courses/20261129-朝聖正行開示/sessions/session_01.json
+```
+
+## 實際輸出（完整，未截斷）
+```text
+$ python3 scripts/chaosheng_mark_untranscribed.py --session /tmp/main_s01.json --segments <segments> --apply
+{"gaps": 11, "seconds": 85.1, "listing": "1:59–2:06、3:02–3:14、4:13–4:19、4:32–4:44、16:59–17:04、17:18–17:33、50:30–50:36、52:04–52:11、53:39–53:44、82:08–82:11、82:12–82:19"}
+已寫入 /tmp/main_s01.json
+
+$ python3 scripts/chaosheng_mark_speakers.py --session /tmp/main_s01.json --segments <segments> --apply
+{
+ "paragraphs_before": 115,
+ "paragraphs_after": 115,
+ "split_fragments": 0,
+ "studentParagraphs": 3,
+ "studentSentences": 49,
+ "runs_used": [
+  {
+   "start": 346.5,
+   "end": 491.6,
+   "cluster": "SPEAKER_01"
+  },
+  {
+   "start": 619.2,
+   "end": 621.4,
+   "cluster": "SPEAKER_04"
+  },
+  {
+   "start": 780.5,
+   "end": 785.8,
+   "cluster": "SPEAKER_04"
+  },
+  {
+   "start": 789.8,
+   "end": 803.2,
+   "cluster": "SPEAKER_04"
+  },
+  {
+   "start": 813.2,
+   "end": 817.5,
+   "cluster": "SPEAKER_04"
+  },
+  {
+   "start": 3295.2,
+   "end": 3300.3,
+   "cluster": "SPEAKER_08"
+  },
+  {
+   "start": 3302.5,
+   "end": 3419.9,
+   "cluster": "SPEAKER_08"
+  },
+  {
+   "start": 3474.9,
+   "end": 3485.0,
+   "cluster": "SPEAKER_02"
+  }
+ ]
+}
+  p-005: seg-0011–seg-0041  361–454s  句31
+  p-006: seg-0042–seg-0055  454–491s  句14
+  p-060: seg-0175–seg-0178  3339–3419s  句4
+已寫入 /tmp/main_s01.json
+
+$ python3 scripts/chaosheng_compare_repro.py /tmp/main_s01.json courses/20261129-朝聖正行開示/sessions/session_01.json
+{
+  "ok": false,
+  "checks": {
+    "sentenceSequence": true,
+    "studentSentenceIds": true,
+    "paragraphIds": false,
+    "paragraphStartEnd": false,
+    "sentenceRawAsrSegmentId": true,
+    "speakerMarkingMeta": false,
+    "paragraphSentenceIds": false,
+    "sentenceFields": true,
+    "speakerLabels": false,
+    "gapMeta": true,
+    "gapTotals": true,
+    "readerNotice": true
+  },
+  "repro": {
+    "paragraphs": 115,
+    "sentences": 527,
+    "studentParagraphs": 3,
+    "gapSeconds": 85.1,
+    "gapSecondsRaw": 85.5
+  },
+  "staged": {
+    "paragraphs": 121,
+    "sentences": 527,
+    "studentParagraphs": 9,
+    "gapSeconds": 85.1,
+    "gapSecondsRaw": 85.5
+  }
+}
+```
+
+## 判讀
+- `sentenceSequence`／`studentSentenceIds`／`sentenceFields`／`gapMeta`／`gapTotals`／`readerNotice` 皆 true：
+  兩條路徑得到同一批 527 句、同一組 49 句學員句、同一組缺口與同一段閱讀提示。
+- 差異僅在段落切分（main 起點 115 段／3 個學員段；成品 121 段／9 個學員段）。成品以 d126433b
+  （PR #546 之前的原編號）為基準並在說話者邊界切段；main 的段落是 PR #546 插入附註段時重切的粗段。
+- 嚴格說法：句子層與缺口層完全可重現；段落切分粒度取決於所選基準，本成品採 d126433b。
