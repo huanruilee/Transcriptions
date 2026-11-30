@@ -18,10 +18,11 @@
   "qualityReview": {
     "humanProofread": false,
     "humanListened": null,
-    "readerNotice": "本課程逐字稿由本機 Whisper ASR 轉寫，尚未經人工逐句聽核，屬待閱校版，請以音檔為準。"
+    "readerNotice": "本課程逐字稿由本機 Whisper ASR 轉寫，尚未經人工逐句聽核，屬待閱校版，請以音檔為準。 標【學員】的段落為機器推論，非人工聽核。",
+    "speakerNote": "部分段落標記【學員】為說話者分離（pyannote speaker-diarization）推論結果，非人工聽核；音訊中另有 16 處共 116.3 秒有聲但無文字，待人工聽後補句。"
   },
   "studyGuides": [],
-  "updatedAt": "2026-11-30 00:59",
+  "updatedAt": "2026-11-30 12:20",
   "sessions": [
     {
       "sessionId": "01",
