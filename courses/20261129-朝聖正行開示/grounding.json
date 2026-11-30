@@ -1,0 +1,69 @@
+{
+  "courseId": "20261129-chaosheng-zhengxing",
+  "lecturer": "如性法師",
+  "publicationState": "candidate-review-required",
+  "noBaseText": true,
+  "humanListened": null,
+  "sourceAudio": {
+    "url": "https://huanruilee.github.io/Transcriptions/audio/20261129-chaosheng-zhengxing/session_01.mp3",
+    "sha256": "abe8d2c7f5915008b33d601db96eac1b2242ed58ad2f68930ac1589302add9f0",
+    "use": "same-talk original audio; machine interpretation only"
+  },
+  "referenceInventory": "reviews/evidence/20261129-朝聖正行開示/recheck-20261130/reference_inventory.md",
+  "sameTalkOfficialTranscriptFound": false,
+  "referenceBoundary": "同師其他課程與經論僅作核字／法義旁證，不冒充同場逐字底本；來源分歧見正文、readerNotice與PENDING_REVIEW。",
+  "references": [
+    {
+      "title": "釋量論略解卷四，法尊譯",
+      "url": "https://book.bfnn.org/books2/1845.htm",
+      "use": "偈頌底本核字，非本場實際誦讀證明",
+      "referenceId": "R01",
+      "retrieved_at": "2026-11-30"
+    },
+    {
+      "title": "大智度論卷二",
+      "url": "https://zh.wikisource.org/zh-hant/大智度論/卷002",
+      "use": "阿難未成阿羅漢的限定校注",
+      "referenceId": "R02",
+      "retrieved_at": "2026-11-30"
+    },
+    {
+      "title": "MN26 莊春江譯",
+      "url": "https://suttacentral.net/mn26/zh/zhuang",
+      "use": "五比丘受教與乞食輪替的經文旁證",
+      "referenceId": "R03",
+      "retrieved_at": "2026-11-30"
+    }
+  ],
+  "verified_at": "2026-11-30T20:10:46.315775+08:00",
+  "verification_scope": "來源清單、既有課程實體與引用範圍核對；不是本場錄音人工聽核或已確認定稿。",
+  "entities": {
+    "instructor": {
+      "name": "如性法師",
+      "basis": "既有course.json及Henry此次授權所指講者"
+    }
+  },
+  "step0_entity_grounding": true,
+  "terminology": [
+    {
+      "term": "攝類學",
+      "scope": "seg-0147、seg-0148，不作全庫替換",
+      "basis": "rawText涉淚學／Whisper色類學／native分別補查相鄰兩句，攝類學合計七處"
+    },
+    {
+      "term": "釋量論",
+      "scope": "本講引用經論，非所有涉淚學的通用替換",
+      "basis": "本講與同師釋量論第二品校稿"
+    },
+    {
+      "term": "五比丘",
+      "scope": "初轉法輪敘事",
+      "basis": "課題與MN26"
+    },
+    {
+      "term": "依止",
+      "scope": "seg-0237師長語境，醫生譬喻之醫治保留",
+      "basis": "同音核字及本句前後文"
+    }
+  ]
+}

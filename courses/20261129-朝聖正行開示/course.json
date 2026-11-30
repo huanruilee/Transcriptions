@@ -14,15 +14,15 @@
   "totalSessions": 1,
   "recordingPeriod": "2026-10〜2026-11（印度朝聖正行期間，逐檔日期待確認）",
   "venue": "印度",
-  "sourceVerification": "本機 Whisper ASR（large-v3-turbo）轉寫；尚無人工聽核（humanListened 未填）",
+  "sourceVerification": "本機 Whisper ASR 原始轉寫；本輪追加 native Gemini 音訊模型核字與經論旁證，仍非人工聽核候選稿。",
   "qualityReview": {
     "humanProofread": false,
     "humanListened": null,
-    "readerNotice": "本課程逐字稿由本機 Whisper ASR 轉寫，尚未經人工逐句聽核，屬待閱校版，請以音檔為準。 標【學員】的段落為機器推論，非人工聽核。",
+    "readerNotice": "本課程逐字稿由本機 Whisper ASR 轉寫，尚未經人工逐句聽核，屬待閱校版，請以音檔為準。 標【學員】的段落為機器推論，非人工聽核。 本輪校正版仍有11句明示待核及11段未可靠補文；完整逐項限制見本講閱讀提示與校注，不是已確認定稿。",
     "speakerNote": "部分段落標記【學員】為說話者分離（pyannote speaker-diarization）推論結果，非人工聽核。另有 11 處共約 85 秒的聲音經判定非主講者（同為推論）但 ASR 未輸出文字，內容未轉寫、也未聽核，位置列於逐字稿的閱讀提示。"
   },
   "studyGuides": [],
-  "updatedAt": "2026-11-30 13:40",
+  "updatedAt": "2026-11-30 20:01",
   "sessions": [
     {
       "sessionId": "01",
@@ -30,7 +30,7 @@
       "date": "2026-11-29",
       "dateBasis": "音檔檔名日期",
       "summary": "如性法師印度朝聖現場開示：由佛陀成道後先度五比丘的公案，談說法者與正法作為修行因緣的必要，並反問自身是否真為求法者。（ASR 候選稿，未經人工聽核）",
-      "lastUpdated": "2026-11-30 00:59",
+      "lastUpdated": "2026-11-30 20:29",
       "jsonUrl": "courses/20261129-朝聖正行開示/sessions/session_01.json",
       "mediaType": "audio/mp3",
       "durationSec": 5742.24,
@@ -38,5 +38,6 @@
       "publicationState": "candidate-review-required",
       "transcriptStatus": "candidate-review-required"
     }
-  ]
+  ],
+  "lastCorrectionDate": "2026-11-30 20:29"
 }
