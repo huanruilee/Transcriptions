@@ -1,0 +1,647 @@
+#!/usr/bin/env python3
+"""Local release workflow checks, not cryptographic authorization or browser automation.
+
+No test/review/browser invocation, staging, publication or notification sending. Inputs
+are evidence supplied by the operator, not independently authenticated observations.
+Use a fresh output directory per pack attempt. Capture visible reader/download-button
+behavior in a real browser BEFORE verify-reader; this checks only supplied artifacts.
+Preparation is not formal approval; docs/TRANSCRIPTION_WORKFLOW.md is authoritative.
+Strict preparation does not require global human-listening/proofreading flags:
+user-confirmed reading scope is distinct from full-audio listening. Supply confirmer,
+date, version, confirmed scope and remaining limitations for independent final review.
+"""
+import argparse
+import copy
+from decimal import Decimal
+import importlib.util
+import json
+import math
+import os
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
+import tempfile
+import time
+from urllib.parse import urlsplit
+
+_spec = importlib.util.spec_from_file_location('codex_gate', Path(__file__).with_name('transcription-codex-review.py'))
+assert _spec is not None and _spec.loader is not None
+gate = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(gate)
+REQUIRED = ['reading-quality', 'strict', 'summaries', 'npm-test', 'v2', 'golden', 'build', 'human-review-package']
+VERSION = 1
+
+
+def encoded(obj):
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+
+
+def seal(obj):
+    obj = dict(obj)
+    obj['integrity_sha256'] = gate.digest(encoded(obj))
+    return obj
+
+
+def load(path, sealed=False):
+    def pairs(items):
+        result = {}
+        for k, v in items:
+            if k in result:
+                raise ValueError('duplicate JSON key')
+            result[k] = v
+        return result
+    obj = json.loads(Path(path).read_bytes(), object_pairs_hook=pairs,
+                     parse_constant=lambda _: (_ for _ in ()).throw(ValueError('nonfinite JSON')))
+    if not isinstance(obj, dict):
+        raise ValueError('expected JSON object')
+    if sealed:
+        raw = dict(obj)
+        sha = raw.pop('integrity_sha256', None)
+        if sha != gate.digest(encoded(raw)):
+            raise ValueError('integrity mismatch (workflow checksum, not authentication)')
+    return obj
+
+
+def safe_path(value):
+    if not isinstance(value, str) or not value or '\\' in value or any(ord(c) < 32 for c in value):
+        raise ValueError('invalid relative POSIX path')
+    p = PurePosixPath(value)
+    if p.is_absolute() or p.as_posix() != value or any(x in ('', '.', '..') for x in value.split('/')):
+        raise ValueError('invalid relative POSIX path')
+    for part in p.parts:
+        low = part.lower()
+        if low in ('.git', '.env', 'auth.json', 'credentials.json', 'id_rsa', 'id_ed25519') or low.startswith('.env.') or low.endswith(('.pem', '.key')):
+            raise ValueError('sensitive filename')
+    return p
+
+
+def scope(course, session):
+    c, s = safe_path(course), safe_path(session)
+    if len(c.parts) != 2 or c.parts[0] != 'courses' or len(s.parts) != 2 or s.parts[0] != 'sessions' or s.suffix != '.json':
+        raise ValueError('expected courses/<folder> and sessions/<file>.json')
+    return str(c / s)
+
+
+def outside(path, repo):
+    path = Path(path).resolve()
+    if path.is_relative_to(Path(repo).resolve()):
+        raise ValueError('output must be outside source worktree')
+    return path
+
+
+def atomic_bytes(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix='.release-', dir=path.parent)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, 'wb') as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+def save(path, obj):
+    atomic_bytes(path, encoded(obj) + b'\n')
+
+
+def binding(path):
+    path = Path(path).resolve()
+    safe_path(path.name)
+    raw = path.read_bytes()
+    gate.assert_safe(raw)
+    return {'path': str(path), 'sha256': gate.digest(raw)}
+
+
+def repository(repo):
+    repo = Path(repo).resolve()
+    actual = Path(gate.git(repo, 'rev-parse', '--show-toplevel').decode().strip()).resolve()
+    if actual != repo:
+        raise ValueError('--repo must identify the actual worktree root')
+    return repo
+
+
+def allowed_files(repo, values):
+    """Finite exact indexed file exceptions, under the contract's authorization ref."""
+    if not isinstance(values, list):
+        raise ValueError('allowed_derivatives must be a list')
+    seen = set()
+    for value in values:
+        safe_path(value)
+        if any(c in value for c in '*?[]') or value in seen:
+            raise ValueError('duplicate or wildcard allowed path')
+        seen.add(value)
+        entries = gate.git(repo, 'ls-files', '--stage', '-z', '--', value).decode().split('\0')
+        entries = list(filter(None, entries))
+        if len(entries) != 1:
+            raise ValueError('allowed path must be an exact indexed file')
+        metadata, actual = entries[0].split('\t', 1)
+        mode, _, stage = metadata.split()
+        if actual != value or mode not in ('100644', '100755') or stage != '0':
+            raise ValueError('allowed path must be an ordinary indexed file')
+    return list(values)
+
+
+def plan(repo, course, session, mode, authorization_ref, out, allow_path=None):
+    repo = repository(repo)
+    scope(course, session)
+    if mode not in ('candidate', 'strict') or not isinstance(authorization_ref, str) or not authorization_ref.strip():
+        raise ValueError('explicit mode and supplied authorization reference required')
+    gate.git(repo, 'rev-parse', '--show-toplevel')
+    obj = seal({'version': VERSION, 'type': 'release_contract', 'repo': str(repo),
+                'course': course, 'session': session, 'mode': mode,
+                'allowed_derivatives': allowed_files(repo, [] if allow_path is None else allow_path),
+                'authorization_ref': authorization_ref, 'authorization_verified': False,
+                'created_at': time.time(), 'required_tests': REQUIRED,
+                'reviews': ['content', 'evidence', 'reader'],
+                'reader_acceptance': 'early preview and deployed real browser + visible native download capture; artifact checks only',
+                'strict_policy': 'No unresolved source gaps/pending sentences; never relaxed by candidate authorization'})
+    gate.assert_safe(encoded(obj))
+    save(outside(out, repo), obj)
+    return obj
+
+
+def contract(path, repo):
+    obj = load(path, True)
+    if obj.get('version') != VERSION or obj.get('type') != 'release_contract' or obj.get('repo') != str(repo) or obj.get('required_tests') != REQUIRED or obj.get('mode') not in ('candidate', 'strict') or not obj.get('authorization_ref', '').strip() or obj.get('authorization_verified') is not False:
+        raise ValueError('invalid contract')
+    scope(obj['course'], obj['session'])
+    allowed_files(repo, obj.get('allowed_derivatives', []))
+    return obj
+
+
+def indexed(repo, tree, name):
+    safe_path(name)
+    entry = gate.git(repo, 'ls-tree', '-z', tree, '--', name).decode().rstrip('\0')
+    if not entry:
+        raise ValueError('missing indexed source: ' + name)
+    mode, kind, rest = entry.split(' ', 2)
+    sha, actual = rest.split('\t', 1)
+    # -z prevents Git quotePath escaping of Chinese pathnames.
+    if mode not in ('100644', '100755') or kind != 'blob' or actual != name:
+        raise ValueError('source must be an ordinary index blob')
+    raw = gate.git(repo, 'cat-file', 'blob', sha)
+    gate.assert_safe(raw)
+    return {'path': name, 'git_blob': sha, 'sha256': gate.digest(raw)}, raw
+
+
+def sentences(source):
+    result = list(source.get('sentences', []))
+    for paragraph in source.get('paragraphs', []):
+        result.extend(paragraph.get('sentences', []))
+    if not result or any(not isinstance(s, dict) or not isinstance(s.get('id'), str) or not isinstance(s.get('text'), str) or not s['text'].strip() for s in result):
+        raise ValueError('missing sentence IDs/text')
+    if len({s['id'] for s in result}) != len(result):
+        raise ValueError('duplicate sentence IDs')
+    return result
+
+
+def clock(value):
+    if isinstance(value, bool) or not isinstance(value, (float, int, Decimal)):
+        raise ValueError('invalid gap endpoint')
+    d = Decimal(str(value))
+    if not d.is_finite() or d < 0:
+        raise ValueError('invalid gap endpoint')
+    minutes = int(d // 60)
+    seconds = format(d % 60, 'f')
+    if '.' in seconds:
+        seconds = seconds.rstrip('0').rstrip('.')
+    if d % 60 < 10:
+        seconds = '0' + seconds
+    return f'{minutes}:{seconds}'
+
+
+def gap_ranges(gaps):
+    result = []
+    for gap in gaps:
+        start, end = gap['start'], gap['end']
+        a, b = clock(start), clock(end)
+        if Decimal(str(end)) <= Decimal(str(start)):
+            raise ValueError('invalid gap ordering')
+        result.append(a + '–' + b)
+    return result
+
+
+def norm(text):
+    # Only rendering whitespace changes are tolerated, never punctuation/date repair.
+    return re.sub(r'\s+', '', text)
+
+
+def source_summary(source):
+    ss = sentences(source)
+    quality = source.get('qualityReview', {})
+    if not isinstance(quality, dict):
+        raise ValueError('invalid qualityReview')
+    notice = quality.get('readerNotice', source.get('readerNotice'))
+    if not isinstance(notice, str) or not notice.strip() or not isinstance(source.get('lastUpdated'), str) or not source['lastUpdated'].strip():
+        raise ValueError('source requires actual readerNotice and lastUpdated')
+    speaker = source.get('_meta', {}).get('speakerMarking', {})
+    gaps = speaker.get('untranscribedGaps', [])
+    ranges = gap_ranges(gaps)
+    if 'untranscribedGapCount' in speaker and (type(speaker['untranscribedGapCount']) is not int or speaker['untranscribedGapCount'] != len(gaps)):
+        raise ValueError('inconsistent source gap count')
+    pending = [s for s in ss if s.get('reviewNeeded') is True]
+    digest_value, digest_location = None, None
+    for location, container in (('sourceDigest', source),
+                                ('contentOverview.sourceDigest', source.get('contentOverview', {})),
+                                ('_meta.sourceDigest', source.get('_meta', {}))):
+        if isinstance(container, dict) and 'sourceDigest' in container:
+            digest_value, digest_location = container['sourceDigest'], location
+            break
+    # Bind heading text AND its location to the indexed source, not arbitrary TXT
+    # lines. Older packets lack this field and validate_packet requires repacking.
+    headings = []
+    speaker_fallbacks = {}
+    position = len(source.get('sentences', []))
+    for paragraph in source.get('paragraphs', []):
+        items = paragraph.get('sentences', [])
+        heading = paragraph.get('heading')
+        if heading is not None and not isinstance(heading, str):
+            raise ValueError('unsupported source paragraph heading')
+        if items and heading and heading.strip():
+            headings.append({'before_sentence': position, 'text': heading.strip()})
+        # App.vue supplies sentence.speaker || paragraph.speaker to the exporter.
+        # Keep original sentence objects intact; bind only actual fallback values.
+        if paragraph.get('speaker'):
+            for sentence in items:
+                if not sentence.get('speaker'):
+                    speaker_fallbacks[sentence['id']] = paragraph['speaker']
+        position += len(items)
+    return {'publicationState': source.get('publicationState'), 'qualityReview': quality,
+            'readerNotice': notice, 'lastUpdated': source['lastUpdated'],
+            'sourceDigest': digest_value, 'sourceDigestLocation': digest_location,
+            'speakerMarking': speaker, 'gap_ranges': ranges,
+            'counts': {'sentences': len(ss), 'pending': len(pending), 'gaps': len(gaps)},
+            'pending_sentences': pending, 'sentences': ss, 'paragraph_headings': headings,
+            'sentence_speaker_fallbacks': speaker_fallbacks}
+
+
+def policy(summary, mode, check_disclosures=True):
+    pub, q = summary['publicationState'], summary['qualityReview']
+    status = pub.get('transcriptStatus') if isinstance(pub, dict) else pub
+    if not isinstance(status, str) or not status.strip():
+        raise ValueError('missing publication status')
+    if mode == 'candidate':
+        if status != 'candidate-review-required':
+            raise ValueError('candidate status ambiguous or claimed final')
+        # Missing humanListened is legitimate, but a positive human claim is not.
+        for obj in (q, pub if isinstance(pub, dict) else {}):
+            for key in ('humanProofread', 'humanListened', 'humanVerified'):
+                if obj.get(key) is not None and obj.get(key) is not False:
+                    raise ValueError('candidate conflicts with human verification claim')
+        notice = summary['readerNotice']
+        if not (re.search(r'(?:尚未|未經|非)人工', notice) and re.search(r'待閱校|候選|candidate', notice, re.I)) and not (re.search(r'not human|not been human|no human', notice, re.I) and re.search(r'candidate', notice, re.I)):
+            raise ValueError('candidate requires explicit public no-human and candidate notice')
+    elif mode == 'strict':
+        if re.search(r'待閱校|候選|candidate|not human|no human|尚未經人工|未經人工|非人工聽核定稿', summary['readerNotice'], re.I):
+            raise ValueError('strict public notice conflicts with confirmed status')
+        # §6 permits explicit user-confirmed reading scope without full listening.
+        # Do not manufacture global flags. This preparer cannot authenticate humans;
+        # the independent strict reviewer still requires confirmation provenance.
+        if status == 'candidate-review-required' or summary['counts']['pending'] or summary['counts']['gaps']:
+            raise ValueError('strict unresolved source; cannot relax')
+    else:
+        raise ValueError('invalid mode')
+    if not check_disclosures:
+        return
+    notice = norm(summary['readerNotice'])
+    for token in summary['gap_ranges'] + [s['id'] for s in summary['pending_sentences']]:
+        if norm(token) not in notice:
+            raise ValueError('private-only/missing public disclosure: ' + token)
+
+
+def test_evidence(path, current):
+    obj = load(path)
+    if any(obj.get(k) != v for k, v in current.items()):
+        raise ValueError('stale HEAD/tree/diff test evidence')
+    entries = obj.get('tests')
+    if not isinstance(entries, list) or len(entries) != len(REQUIRED) or sorted(e.get('name', '') for e in entries) != sorted(REQUIRED):
+        raise ValueError('all eight tests required exactly once')
+    result = []
+    for entry in entries:
+        cmd = entry.get('command')
+        if type(entry.get('exit_code')) is not int or entry['exit_code'] != 0 or not isinstance(cmd, list) or not cmd or any(not isinstance(x, str) or not x.strip() for x in cmd):
+            raise ValueError('failed test or missing actual command argv')
+        log = Path(entry['log'])
+        if not log.is_absolute():
+            log = Path(path).resolve().parent / log
+        bound = binding(log)
+        raw = log.read_bytes()
+        if not raw.strip():
+            raise ValueError('empty test log')
+        # Explicitly excerpt logs only. Staged diff and supplied source never truncated.
+        excerpt = raw.decode('utf-8', errors='strict')[:700]
+        result.append({'name': entry['name'], 'command': cmd, 'exit_code': 0,
+                       'log': bound, 'summary_excerpt': excerpt, 'excerpt_only': True})
+    return result
+
+
+def assert_staged_scope(repo, c):
+    changed = gate.git(repo, 'diff', '--cached', '--no-renames', '--name-only', '-z').decode().split('\0')
+    allowed = set(allowed_files(repo, c.get('allowed_derivatives', [])))
+    # Only two named primary files; course directory is NOT an authorization prefix.
+    allowed.update((scope(c['course'], c['session']), c['course'] + '/course.json'))
+    for name in filter(None, changed):
+        safe_path(name)
+        if name not in allowed:
+            raise ValueError('staged paths exceed the exact authorized file scope')
+
+
+def pack(repo, contract_path, tests, out_dir, source_context=None):
+    repo = repository(repo)
+    out_dir = outside(out_dir, repo)
+    if out_dir.exists() and any(out_dir.iterdir()):
+        raise ValueError('nonempty attempt directory; use a fresh attempt')
+    c = contract(contract_path, repo)
+    before, diff = gate.state(repo)
+    gate.assert_safe(diff)
+    assert_staged_scope(repo, c)
+    evidence = test_evidence(tests, before)
+    name = scope(c['course'], c['session'])
+    bound, raw = indexed(repo, before['tree'], name)
+    source = json.loads(raw)
+    summary = source_summary(source)
+    policy(summary, c['mode'])
+    # Only the selected course publication metadata; never enumerate unrelated JSON.
+    cb, cr = indexed(repo, before['tree'], c['course'] + '/course.json')
+    course_source = json.loads(cr)
+    course_quality = course_source.get('qualityReview', {})
+    if not isinstance(course_quality, dict):
+        raise ValueError('invalid course qualityReview')
+    course_summary = dict(summary, publicationState=course_source.get('publicationState'),
+                          qualityReview=course_quality,
+                          readerNotice=course_quality.get('readerNotice', course_source.get('readerNotice', '')))
+    policy(course_summary, c['mode'], check_disclosures=False)
+    course_sources = [{'binding': cb, 'content': course_source}]
+    supplied = None
+    source_text = 'Source context: not supplied; not verified. Audio listening is not verified.\n'
+    if source_context is not None:
+        supplied = binding(source_context)
+        source_text = 'Supplied source context (complete; operator supplied, not independently verified):\n' + Path(source_context).read_text()
+    compact = {k: v for k, v in summary.items() if k not in ('sentences', 'qualityReview', 'pending_sentences')}
+    compact['course_metadata_status'] = ('supplied from exact index' if any(x['binding']['path'] == c['course'] + '/course.json' for x in course_sources) else 'not supplied; not verified')
+    compact['pending_sentences'] = [{k: s[k] for k in ('id', 'start', 'end', 'reviewNote') if k in s} for s in summary['pending_sentences']]
+    context = ('# Prepared context — NOT reviewed, NOT human acceptance\n'
+               'Separate review lanes: content fidelity; evidence completeness; reader/download acceptance.\n'
+               'No Codex PASS. Candidate authorization is not a strict waiver.\n' +
+               json.dumps({'contract': c, 'state': before, 'session': compact,
+                           'course_sources': course_sources, 'tests': evidence}, ensure_ascii=False, indent=2) +
+               '\n' + source_text).encode()
+    if len(context) > 64000:
+        raise ValueError('oversize context; split evidence deliberately, never truncate supplied source')
+    gate.assert_safe(context)
+    packet = seal({'version': VERSION, 'type': 'release_packet', 'status': 'prepared_not_reviewed',
+                   'created_at': time.time(), 'repo': str(repo), 'state': before, 'mode': c['mode'],
+                   'contract': binding(contract_path), 'tests_manifest': binding(tests),
+                   'test_evidence': evidence, 'source_context': supplied,
+                   'source': bound, 'session': summary, 'course_sources': course_sources,
+                   'context_sha256': gate.digest(context), 'diff_sha256': gate.digest(diff)})
+    gate.assert_safe(encoded(packet))
+    if gate.state(repo)[0] != before:
+        raise ValueError('index changed during preparation')
+    # Recheck mutable inputs before publishing the packet as the last file.
+    for b in [packet['contract'], packet['tests_manifest'], supplied] + [e['log'] for e in evidence]:
+        if b and binding(b['path']) != b:
+            raise ValueError('input changed during preparation')
+    out_dir.mkdir(parents=True, exist_ok=True)
+    atomic_bytes(out_dir / 'context.md', context)
+    save(out_dir / 'packet.json', packet)
+    return packet
+
+
+def validate_packet(path):
+    p = load(path, True)
+    if p.get('version') != VERSION or p.get('type') != 'release_packet' or p.get('status') != 'prepared_not_reviewed':
+        raise ValueError('invalid packet')
+    repo = Path(p['repo'])
+    current, diff = gate.state(repo)
+    if current != p['state'] or gate.digest(diff) != p['diff_sha256']:
+        raise ValueError('stale packet index')
+    for b in [p['contract'], p['tests_manifest'], p['source_context']] + [e['log'] for e in p['test_evidence']]:
+        if b and binding(b['path']) != b:
+            raise ValueError('changed bound input')
+    c = contract(p['contract']['path'], repo)
+    assert_staged_scope(repo, c)
+    if c['mode'] != p['mode'] or scope(c['course'], c['session']) != p['source']['path']:
+        raise ValueError('contract scope mismatch')
+    bound, raw = indexed(repo, current['tree'], p['source']['path'])
+    if bound != p['source'] or source_summary(json.loads(raw)) != p['session']:
+        raise ValueError('packet source mismatch')
+    policy(p['session'], p['mode'])
+    if test_evidence(p['tests_manifest']['path'], current) != p['test_evidence']:
+        raise ValueError('packet test/log evidence differs from bound manifest')
+    if [item['binding']['path'] for item in p['course_sources']] != [c['course'] + '/course.json']:
+        raise ValueError('packet must contain only the selected course metadata')
+    for item in p['course_sources']:
+        cb, cr = indexed(repo, current['tree'], item['binding']['path'])
+        if cb != item['binding'] or json.loads(cr) != item['content']:
+            raise ValueError('packet course content mismatch')
+    context = Path(path).with_name('context.md').read_bytes()
+    if len(context) > 64000 or gate.digest(context) != p['context_sha256']:
+        raise ValueError('changed context')
+    gate.assert_safe(context + diff + encoded(p))
+    return p
+
+
+def verify_native_body(text, summary):
+    """Consume the native export body once, in source order (linear in input size).
+
+    Preamble/overview quotes never satisfy a sentence. Each source occurrence has
+    its own timestamp/speaker/text block, including exact multiline continuation
+    boundaries. Only inter-block blank lines are optional; headings are source-bound
+    blocks at their actual paragraph positions. This does not authenticate capture.
+    """
+    lines = text.replace('\r\n', '\n').split('\n')
+    try:
+        cursor = lines.index('---') + 1  # Exact export separator, not a substring.
+    except ValueError:
+        raise ValueError('download missing native body separator') from None
+
+    def consume(block):
+        nonlocal cursor
+        while cursor < len(lines) and not lines[cursor].strip():
+            cursor += 1
+        expected = block.replace('\r\n', '\n').split('\n')
+        for line in expected:
+            if cursor >= len(lines) or norm(lines[cursor]) != norm(line):
+                raise ValueError('download native body differs from ordered source')
+            cursor += 1
+
+    headings = iter(summary['paragraph_headings'])
+    heading = next(headings, None)
+    for index, sentence in enumerate(summary['sentences']):
+        if heading is not None and heading['before_sentence'] == index:
+            consume(heading['text'])
+            heading = next(headings, None)
+        start = sentence.get('start_time')
+        if start is None:
+            start = sentence.get('start')
+        if start is None:
+            start = 0
+        # Numeric finite source values follow formatTranscriptText: nullish
+        # start_time/start fallback, floor, then clamp to zero. Other types fail
+        # closed rather than guessing JS coercions for unsupported source schemas.
+        if isinstance(start, bool) or not isinstance(start, (int, float)) or not math.isfinite(start):
+            raise ValueError('unsupported native sentence timestamp')
+        seconds = max(0, math.floor(start))
+        timestamp = f'{seconds // 3600:02}:{seconds // 60 % 60:02}:{seconds % 60:02}'
+        speaker = sentence.get('speaker') or summary['sentence_speaker_fallbacks'].get(sentence['id'])
+        if speaker is not None and not isinstance(speaker, str):
+            raise ValueError('unsupported native sentence speaker')
+        speaker = (speaker or '').strip()
+        prefix = f'【{speaker}】' if speaker else ''
+        consume(f'[{timestamp}] {prefix}{sentence["text"].strip()}')
+    if heading is not None or any(line.strip() for line in lines[cursor:]):
+        raise ValueError('download native body has extra content')
+
+
+def verify_reader(packet_path, page_text, download, page_url, phase, out, all_sentences=False):
+    # Invalidate a prior successful receipt before any validation can fail.
+    raw_packet = load(packet_path)
+    target = outside(out, Path(raw_packet['repo']))
+    protected = [packet_path, Path(packet_path).with_name('context.md'), page_text, download]
+    for key in ('contract', 'tests_manifest', 'source_context'):
+        if raw_packet.get(key):
+            protected.append(raw_packet[key]['path'])
+    protected.extend(e['log']['path'] for e in raw_packet.get('test_evidence', []))
+    if target in {Path(x).resolve() for x in protected}:
+        raise ValueError('receipt output must not overwrite evidence inputs')
+    save(target, {'version': VERSION, 'status': 'failed_or_incomplete', 'created_at': time.time(),
+                  'verification': 'supplied artifacts only; capture origin not verified'})
+    p = validate_packet(packet_path)
+    url = urlsplit(page_url)
+    if phase not in ('preview', 'deployed') or url.scheme not in ('http', 'https') or not url.netloc or url.username or url.password:
+        raise ValueError('actual reader URL and phase required')
+    s = p['session']
+    pub = s['publicationState']
+    status = pub.get('transcriptStatus') if isinstance(pub, dict) else pub
+    required = [s['readerNotice'], s['lastUpdated']] + s['gap_ranges'] + [x['id'] for x in s['pending_sentences']]
+    # Machine status need not render verbatim: candidate/no-human status is already
+    # required in the entire actual source notice, which must render on BOTH artifacts.
+    if not status:
+        raise ValueError('missing publication status')
+    for artifact in (page_text, download):
+        text = norm(Path(artifact).read_text())
+        for token in required:
+            if norm(token) not in text:
+                raise ValueError('missing/stale public artifact disclosure: ' + token[:80])
+    if all_sentences:
+        verify_native_body(Path(download).read_text(), s)
+    result = seal({'version': VERSION, 'status': 'artifact_checks_passed', 'created_at': time.time(),
+                   'verification': 'supplied artifacts only; NOT browser evidence, real-download origin, human listening or review approval',
+                   'packet': binding(packet_path), 'page_text': binding(page_text), 'download': binding(download),
+                   'page_url': page_url, 'phase': phase, 'state': p['state'],
+                   'all_sentence_texts_checked': bool(all_sentences)})
+    gate.assert_safe(encoded(result))
+    save(target, result)
+    return result
+
+
+def classify_event(state, task, revision, run_id, gate_name, kind, current_revision):
+    """Pure transition. monitor_error means monitoring infrastructure, NOT remote CI.
+
+    Caller must serialize read/modify/write (CLI uses an advisory lock). Audit stores
+    only identifiers/reasons, never arbitrary error text or source content.
+    """
+    for token in (task, revision, run_id, gate_name, current_revision):
+        if not isinstance(token, str) or not re.fullmatch(r'[\w./:@+-]{1,160}', token):
+            raise ValueError('invalid event identifier')
+        gate.assert_safe(token.encode())
+    if kind not in ('progress', 'monitor_error', 'blocker', 'final'):
+        raise ValueError('invalid event kind')
+    if not isinstance(state, dict) or set(state) != {'version', 'events'} or type(state['version']) is not int or state['version'] != VERSION or not isinstance(state['events'], list):
+        raise ValueError('malformed notification history')
+    for e in state['events']:
+        if not isinstance(e, dict) or set(e) != {'task', 'revision', 'run_id', 'gate', 'kind', 'notify', 'reason'} or e['kind'] not in ('progress', 'monitor_error', 'blocker', 'final') or type(e['notify']) is not bool or any(not isinstance(e[k], str) for k in ('task', 'revision', 'run_id', 'gate', 'reason')):
+            raise ValueError('malformed notification event')
+    event = {'task': task, 'revision': revision, 'run_id': run_id, 'gate': gate_name, 'kind': kind}
+    duplicate = any(all(e[k] == v for k, v in event.items()) for e in state['events'])
+    completed = any(e['task'] == task and e['revision'] == revision and e['kind'] == 'final' and e['notify'] for e in state['events'])
+    if revision != current_revision:
+        notify, reason = False, 'stale_revision_recorded'
+    elif duplicate:
+        notify, reason = False, 'duplicate_event'
+    elif kind == 'final' and completed:
+        notify, reason = False, 'duplicate_task_revision_final'
+    elif kind == 'progress':
+        notify, reason = False, 'current_progress_recorded'
+    elif kind == 'monitor_error':
+        notify, reason = False, 'monitor_infrastructure_error_not_remote_ci_failure'
+    else:
+        notify, reason = True, 'current_' + kind
+    event.update(notify=notify, reason=reason)
+    result = copy.deepcopy(state)
+    result['events'].append(event)
+    return result, event
+
+
+def notify_cli(path, **kwargs):
+    import fcntl
+    path = Path(path).resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(str(path) + '.lock', os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        state = load(path) if path.exists() else {'version': VERSION, 'events': []}
+        state, event = classify_event(state, **kwargs)
+        save(path, state)
+        return event
+    finally:
+        os.close(fd)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='action', required=True)
+    p = sub.add_parser('plan')
+    for flag in ('repo', 'course', 'session', 'authorization-ref', 'out'):
+        p.add_argument('--' + flag, required=True)
+    p.add_argument('--mode', choices=('candidate', 'strict'), required=True)
+    p.add_argument('--allow-path', action='append', default=[],
+                   help='exact indexed file exception authorized by the same authorization reference; repeatable')
+    p = sub.add_parser('pack')
+    for flag in ('repo', 'contract', 'tests', 'out-dir'):
+        p.add_argument('--' + flag, required=True)
+    p.add_argument('--source-context')
+    p = sub.add_parser('verify-reader')
+    for flag in ('packet', 'page-text', 'download', 'page-url', 'out'):
+        p.add_argument('--' + flag, required=True)
+    p.add_argument('--phase', choices=('preview', 'deployed'), required=True)
+    p.add_argument('--all-sentences', action='store_true')
+    p = sub.add_parser('check-packet')
+    p.add_argument('--packet', required=True)
+    p = sub.add_parser('notification')
+    for flag in ('state', 'task', 'revision', 'run-id', 'gate', 'current-revision'):
+        p.add_argument('--' + flag, required=True)
+    p.add_argument('--kind', choices=('progress', 'monitor_error', 'blocker', 'final'), required=True)
+    args = vars(parser.parse_args(argv))
+    action = args.pop('action')
+    try:
+        if action == 'plan':
+            result = plan(**args)
+        elif action == 'pack':
+            args['contract_path'] = args.pop('contract')
+            result = pack(**args)
+        elif action == 'verify-reader':
+            args['packet_path'] = args.pop('packet')
+            result = verify_reader(**args)
+        elif action == 'check-packet':
+            result = validate_packet(args['packet'])
+        else:
+            args['gate_name'] = args.pop('gate')
+            result = notify_cli(args.pop('state'), **args)
+        print(json.dumps({'status': result.get('status', 'recorded'), 'result': result}, ensure_ascii=False))
+        return 0
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
+        # No raw source/error payloads in summaries.
+        print('BLOCKED: workflow input or binding validation failed (' + type(exc).__name__ + ')')
+        return 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

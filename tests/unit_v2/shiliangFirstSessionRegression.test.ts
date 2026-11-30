@@ -1,10 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { mount, enableAutoUnmount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import fs from 'node:fs';
 import path from 'node:path';
 import TOCBottomSheet from '../../src/components/TOCBottomSheet.vue';
 import App from '../../src/App.vue';
+
+// Run App's onUnmounted cleanup before happy-dom removes document; otherwise
+// the YouTube polling interval can escape the test environment teardown.
+enableAutoUnmount(afterEach);
 
 const ROOT = process.cwd();
 const COURSE = path.join(ROOT, 'courses/釋量論第二品/course.json');

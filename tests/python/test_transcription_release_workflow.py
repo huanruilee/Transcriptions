@@ -1,0 +1,796 @@
+"""Synthetic local repositories only; no provider/browser/publication calls."""
+import copy
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / 'scripts/transcription-release-workflow.py'
+spec = importlib.util.spec_from_file_location('release_workflow', SCRIPT)
+assert spec is not None and spec.loader is not None
+w = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(w)
+
+
+class WorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='release-workflow-test-')
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.repo = self.root / 'repo'
+        self.repo.mkdir()
+        self.git('init', '-q')
+        self.git('config', 'user.name', 'Synthetic Fixture')
+        self.git('config', 'user.email', 'synthetic@example.invalid')
+        self.course = 'courses/synthetic'
+        self.relative = self.course + '/sessions/session_01.json'
+        self.src = self.repo / self.relative
+        self.src.parent.mkdir(parents=True)
+        self.src.write_text('{}')
+        self.git('add', '.')
+        self.git('commit', '-qm', 'synthetic baseline')
+        gaps = [{'start': 119, 'end': 126}, {'start': 253.123, 'end': 259.99}]
+        notice = 'Candidate transcript; not human verified. Pending s1. ' + ' '.join(w.gap_ranges(gaps))
+        self.source = {'publicationState': {'transcriptStatus': 'candidate-review-required'},
+                       'lastUpdated': '2026-11-30 21:39', 'sourceDigest': 'synthetic-source',
+                       'qualityReview': {'humanProofread': False, 'readerNotice': notice},
+                       '_meta': {'speakerMarking': {'untranscribedGaps': gaps, 'untranscribedGapCount': 2}},
+                       'paragraphs': [{'sentences': [{'id': 's1', 'text': 'Actual synthetic sentence.',
+                                                      'start': 1, 'end': 2, 'reviewNeeded': True,
+                                                      'reviewNote': 'Pending model disagreement; not listened.'}]}]}
+        self.stage_source()
+        self.cp = self.root / 'contract.json'
+        self.mp = self.root / 'tests.json'
+        self.out = self.root / 'attempt'
+        self.plan()
+        self.manifest()
+
+    def git(self, *args):
+        return subprocess.check_output(['git', '-C', str(self.repo), *args], stderr=subprocess.PIPE)
+
+    def stage_source(self):
+        self.src.write_text(json.dumps(self.source, ensure_ascii=False))
+        self.git('add', self.relative)
+        course = self.repo / self.course / 'course.json'
+        course.write_text(json.dumps({k: self.source[k] for k in ('publicationState', 'qualityReview') if k in self.source}))
+        self.git('add', str(course))
+
+    def plan(self, mode='candidate', allow_path=None):
+        return w.plan(self.repo, self.course, 'sessions/session_01.json', mode,
+                      'synthetic-test-user-authorization-NOT-real', self.cp, allow_path=allow_path)
+
+    def manifest(self):
+        obj, _ = w.gate.state(self.repo)
+        obj['tests'] = []
+        for name in w.REQUIRED:
+            log = self.root / (name + '.log')
+            log.write_text('Synthetic fixture test ' + name + ': 1 check passed\n')
+            obj['tests'].append({'name': name, 'command': ['python', 'synthetic.py', name],
+                                 'exit_code': 0, 'log': str(log), 'seconds': 0.1})
+        w.save(self.mp, obj)
+        return obj
+
+    def pack(self, **kwargs):
+        return w.pack(self.repo, self.cp, self.mp, self.out, **kwargs)
+
+    def artifacts(self):
+        text = self.source['qualityReview']['readerNotice'] + '\n' + self.source['lastUpdated']
+        self.page = self.root / 'dom.txt'
+        self.txt = self.root / 'native.txt'
+        self.page.write_text(text)
+        body = []
+        for paragraph in self.source['paragraphs']:
+            if paragraph.get('heading', '').strip():
+                body.extend([paragraph['heading'].strip(), ''])
+            for sentence in paragraph['sentences']:
+                start = sentence.get('start_time')
+                if start is None:
+                    start = sentence.get('start') or 0
+                seconds = max(0, int(start))
+                timestamp = f'{seconds // 3600:02}:{seconds // 60 % 60:02}:{seconds % 60:02}'
+                speaker = sentence.get('speaker') or paragraph.get('speaker') or ''
+                prefix = f'【{speaker.strip()}】' if speaker.strip() else ''
+                body.append(f'[{timestamp}] {prefix}{sentence["text"].strip()}')
+            body.append('')
+        self.txt.write_text(text + '\n---\n\n' + '\n'.join(body))
+        self.receipt = self.root / 'reader.json'
+
+    def verify(self, **kwargs):
+        return w.verify_reader(self.out / 'packet.json', self.page, self.txt,
+                               'https://reader.example.invalid/#session-01', 'preview', self.receipt, **kwargs)
+
+    def test_outside_to_course_rename_is_not_scope_bypass(self):
+        original = self.repo / 'outside-course.txt'
+        original.write_text('outside baseline file')
+        self.git('add', 'outside-course.txt')
+        self.git('commit', '-qm', 'outside fixture with candidate staged')
+        original.rename(self.repo / self.course / 'moved.txt')
+        self.git('add', '-A')
+        self.manifest()
+        with self.assertRaisesRegex(ValueError, 'scope'):
+            self.pack()
+
+    def test_same_course_other_session_requires_explicit_authorization(self):
+        extra = self.course + '/sessions/session_02.json'
+        (self.repo / extra).write_text(json.dumps(self.source))
+        self.git('add', extra)
+        self.manifest()
+        with self.assertRaisesRegex(ValueError, 'scope'):
+            self.pack()
+
+    def test_same_course_derivative_requires_explicit_authorization(self):
+        extra = self.course + '/unrelated-notes.md'
+        (self.repo / extra).write_text('unrelated course notes')
+        self.git('add', extra)
+        self.manifest()
+        with self.assertRaisesRegex(ValueError, 'scope'):
+            self.pack()
+
+    def test_same_course_derivative_is_allowed_only_when_enumerated(self):
+        extra = self.course + '/authorized-notes.md'
+        (self.repo / extra).write_text('authorized derivative')
+        self.git('add', extra)
+        self.plan(allow_path=[extra])
+        self.manifest()
+        self.assertEqual(self.pack()['status'], 'prepared_not_reviewed')
+
+    def test_candidate_packet_exact_index_and_permissions(self):
+        self.src.write_text('{"wrong": "working copy must never be used"}')
+        p = self.pack()
+        self.assertEqual(p['session']['sentences'][0]['text'], 'Actual synthetic sentence.')
+        self.assertEqual(p['status'], 'prepared_not_reviewed')
+        self.assertEqual(p['session']['counts'], {'sentences': 1, 'pending': 1, 'gaps': 2})
+        self.assertEqual(p['session']['gap_ranges'][1], '4:13.123–4:19.99')
+        self.assertIn(self.source['qualityReview']['readerNotice'], (self.out / 'context.md').read_text())
+        self.assertIn('not supplied; not verified', (self.out / 'context.md').read_text())
+        w.validate_packet(self.out / 'packet.json')
+        for path in (self.cp, self.out / 'packet.json', self.out / 'context.md'):
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
+    def stage_extra(self, name, text='// regression fixture'):
+        path = self.repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        self.git('add', name)
+        return path
+
+    def test_exact_regression_exception_requires_explicit_authorization(self):
+        name = 'tests/unit/chaoshengCandidateNotice.test.js'
+        self.stage_extra(name)
+        self.manifest()
+        self.assertEqual(w.load(self.cp)['allowed_derivatives'], [])
+        with self.assertRaises(ValueError):
+            self.pack()
+        c = self.plan(allow_path=[name])
+        self.assertEqual(c['allowed_derivatives'], [name])
+        self.assertEqual(c['authorization_ref'], 'synthetic-test-user-authorization-NOT-real')
+        self.assertFalse(c['authorization_verified'])
+        self.assertEqual(self.pack()['status'], 'prepared_not_reviewed')
+        w.validate_packet(self.out / 'packet.json')
+
+    def test_allowed_file_never_authorizes_sibling_or_prefix(self):
+        name = 'tests/unit/chaoshengCandidateNotice.test.js'
+        self.stage_extra(name)
+        self.plan(allow_path=[name])
+        self.stage_extra(name + '.unrelated')
+        self.manifest()
+        with self.assertRaises(ValueError):
+            self.pack()
+
+    def test_allowed_paths_plan_and_contract_reject_unsafe_and_nonfiles(self):
+        name = 'tests/unit/chaoshengCandidateNotice.test.js'
+        self.stage_extra(name)
+        for values in ([name, name], ['tests'], ['tests/unit'], ['tests/unit/'],
+                       ['tests/*'], ['tests/?.js'], ['tests/[ab].js'],
+                       ['../outside'], ['/absolute'], ['tests/./file'],
+                       ['tests/../file'], ['tests//file'], ['tests\\file'],
+                       ['tests/.env'], ['tests/credentials.json'], ['tests/key.pem'],
+                       ['tests/missing.js'], 'tests/unit'):
+            with self.subTest(values=values):
+                with self.assertRaises(ValueError):
+                    self.plan(allow_path=values)
+                c = w.load(self.cp)
+                c.pop('integrity_sha256')
+                c['allowed_derivatives'] = values
+                w.save(self.cp, w.seal(c))
+                with self.assertRaises(ValueError):
+                    w.contract(self.cp, self.repo)
+                with self.assertRaises(ValueError):
+                    self.pack()
+                self.plan()
+
+    def test_allowed_symlink_rejected(self):
+        target = self.repo / 'tests/link.js'
+        target.parent.mkdir()
+        target.symlink_to(self.src)
+        self.git('add', 'tests/link.js')
+        with self.assertRaises(ValueError):
+            self.plan(allow_path=['tests/link.js'])
+
+    def test_cli_repeatable_allow_path(self):
+        names = ['tests/unit/chaoshengCandidateNotice.test.js', 'tests/unit/other.test.js']
+        for name in names:
+            self.stage_extra(name)
+        argv = [sys.executable, str(SCRIPT), 'plan', '--repo', str(self.repo),
+                '--course', self.course, '--session', 'sessions/session_01.json',
+                '--mode', 'candidate', '--authorization-ref', 'synthetic', '--out', str(self.cp)]
+        for name in names:
+            argv.extend(['--allow-path', name])
+        result = subprocess.run(argv, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(w.load(self.cp)['allowed_derivatives'], names)
+        self.manifest()
+        self.pack()
+
+    def test_source_digest_known_locations_preserve_actual_values(self):
+        del self.source['sourceDigest']
+        stored = {'sha256': 'actual-stored-digest', 'note': 'operator supplied, not verified'}
+        self.source['contentOverview'] = {'sourceDigest': stored}
+        self.stage_source(); self.manifest()
+        p = self.pack()
+        self.assertEqual(p['session']['sourceDigest'], stored)
+        self.assertEqual(p['session']['sourceDigestLocation'], 'contentOverview.sourceDigest')
+        self.assertIn('actual-stored-digest', (self.out / 'context.md').read_text())
+        del self.source['contentOverview']['sourceDigest']
+        self.source['_meta']['sourceDigest'] = stored
+        self.assertEqual(w.source_summary(self.source)['sourceDigest'], stored)
+        self.assertEqual(w.source_summary(self.source)['sourceDigestLocation'], '_meta.sourceDigest')
+        self.source['sourceDigest'] = ''
+        self.assertEqual(w.source_summary(self.source)['sourceDigest'], '')
+        self.assertEqual(w.source_summary(self.source)['sourceDigestLocation'], 'sourceDigest')
+        del self.source['sourceDigest']; del self.source['_meta']['sourceDigest']
+        self.assertIsNone(w.source_summary(self.source)['sourceDigest'])
+        self.assertIsNone(w.source_summary(self.source)['sourceDigestLocation'])
+
+    def test_unrelated_root_json_is_never_read_or_transmitted(self):
+        private = self.course + '/private.json'
+        self.stage_extra(private, json.dumps({'private': 'sk-' + 'A' * 25}))
+        self.git('commit', '-qm', 'private baseline, must not be read')
+        self.source['lastUpdated'] = '2026-11-30 22:00'
+        self.stage_source(); self.manifest()
+        with patch.object(w, 'indexed', wraps=w.indexed) as read:
+            p = self.pack()
+            self.assertEqual([call.args[2] for call in read.call_args_list],
+                             [self.relative, self.course + '/course.json'])
+        self.assertEqual([x['binding']['path'] for x in p['course_sources']],
+                         [self.course + '/course.json'])
+        self.assertNotIn('private.json', (self.out / 'context.md').read_text())
+        self.assertNotIn('sk-' + 'A' * 25, (self.out / 'packet.json').read_text())
+        w.validate_packet(self.out / 'packet.json')
+
+    def test_missing_index_course_json_fails_closed(self):
+        course = self.course + '/course.json'
+        self.git('rm', '--cached', course)
+        self.assertTrue((self.repo / course).exists())
+        self.manifest()
+        with self.assertRaisesRegex(ValueError, 'missing indexed source'):
+            self.pack()
+        self.assertFalse(self.out.exists())
+
+    def test_candidate_course_human_flags_may_be_absent(self):
+        path = self.repo / self.course / 'course.json'
+        obj = json.loads(path.read_text())
+        obj['qualityReview'].pop('humanProofread')
+        path.write_text(json.dumps(obj))
+        self.git('add', str(path)); self.manifest()
+        p = self.pack()
+        self.assertNotIn('humanProofread', p['course_sources'][0]['content']['qualityReview'])
+
+    def test_cli_requires_mode(self):
+        result = subprocess.run([sys.executable, str(SCRIPT), 'plan', '--repo', str(self.repo),
+                                 '--course', self.course, '--session', 'sessions/session_01.json',
+                                 '--authorization-ref', 'synthetic', '--out', str(self.cp)], capture_output=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn(b'--mode', result.stderr)
+
+    def test_path_rejections(self):
+        for value in ('../x', '/tmp/x', 'courses//x', 'courses/./x', 'courses/x/../y',
+                      'courses\\x', 'courses/.env', 'courses/credentials.json',
+                      'courses/id_rsa', 'courses/.env.prod', 'courses/cert.pem'):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                w.plan(self.repo, value, 'sessions/session_01.json', 'candidate', 'synthetic', self.cp)
+        with self.assertRaises(ValueError):
+            w.plan(self.repo, self.course, '/sessions/session_01.json', 'candidate', 'synthetic', self.cp)
+
+    def test_no_inferred_authorization(self):
+        for ref in ('', '  '):
+            with self.assertRaises(ValueError):
+                w.plan(self.repo, self.course, 'sessions/session_01.json', 'candidate', ref, self.cp)
+        self.assertIs(w.load(self.cp)['authorization_verified'], False)
+
+    def test_contract_tamper(self):
+        c = w.load(self.cp)
+        c['mode'] = 'strict'
+        w.save(self.cp, c)
+        with self.assertRaises(ValueError):
+            self.pack()
+
+    def test_outputs_must_be_outside_source(self):
+        with self.assertRaises(ValueError):
+            w.pack(self.repo, self.cp, self.mp, self.repo / 'result')
+        with self.assertRaises(ValueError):
+            w.plan(self.repo, self.course, 'sessions/session_01.json', 'candidate', 'synthetic', self.repo / 'contract')
+
+    def test_stale_tests_bind_all_revision_fields(self):
+        original = w.load(self.mp)
+        for key in ('head', 'tree', 'diff_sha256'):
+            with self.subTest(key=key):
+                stale = copy.deepcopy(original)
+                stale[key] = '0' * 64
+                w.save(self.mp, stale)
+                with self.assertRaises(ValueError):
+                    self.pack()
+        w.save(self.mp, original)
+
+    def test_missing_duplicate_failed_or_bool_test(self):
+        original = w.load(self.mp)
+        variants = []
+        a = copy.deepcopy(original); a['tests'].pop(); variants.append(a)
+        a = copy.deepcopy(original); a['tests'][0] = a['tests'][1]; variants.append(a)
+        for code in (1, True, False, 0.0, '0'):
+            a = copy.deepcopy(original); a['tests'][0]['exit_code'] = code; variants.append(a)
+        for command in ([], 'python synthetic.py', [False], ['']):
+            a = copy.deepcopy(original); a['tests'][0]['command'] = command; variants.append(a)
+        for a in variants:
+            with self.subTest(a=a['tests'][0]):
+                w.save(self.mp, a)
+                with self.assertRaises(ValueError):
+                    self.pack()
+
+    def test_nonexistent_or_empty_log(self):
+        original = w.load(self.mp)
+        log = Path(original['tests'][0]['log'])
+        log.write_text('')
+        with self.assertRaises(ValueError):
+            self.pack()
+        log.unlink()
+        with self.assertRaises(OSError):
+            self.pack()
+
+    def test_changed_log_contract_manifest_context_or_source_binding(self):
+        self.pack()
+        for path in (Path(w.load(self.mp)['tests'][0]['log']), self.cp, self.mp, self.out / 'context.md'):
+            with self.subTest(path=path):
+                old = path.read_bytes()
+                path.write_bytes(old + b' ')
+                with self.assertRaises(ValueError):
+                    w.validate_packet(self.out / 'packet.json')
+                path.write_bytes(old)
+        p = w.load(self.out / 'packet.json')
+        p.pop('integrity_sha256')
+        p['session']['sentences'][0]['text'] = 'Altered packet, even with recomputed checksum'
+        w.save(self.out / 'packet.json', w.seal(p))
+        with self.assertRaises(ValueError):
+            w.validate_packet(self.out / 'packet.json')
+
+    def test_changed_stage_or_head_invalidates(self):
+        self.pack()
+        original = self.src.read_text()
+        self.src.write_text(original + ' ')
+        self.git('add', self.relative)
+        with self.assertRaises(ValueError):
+            w.validate_packet(self.out / 'packet.json')
+        self.src.write_text(original)
+        self.git('add', self.relative)
+        self.git('commit', '--allow-empty', '-qm', 'synthetic head changed')
+        with self.assertRaises(ValueError):
+            w.validate_packet(self.out / 'packet.json')
+
+    def test_secret_in_source_context_log_and_diff(self):
+        secret = 'sk-' + 'A' * 25
+        ctx = self.root / 'source.md'
+        ctx.write_text(secret)
+        with self.assertRaises(ValueError):
+            self.pack(source_context=ctx)
+        ctx.write_text('safe')
+        log = Path(w.load(self.mp)['tests'][0]['log'])
+        log.write_text(secret)
+        with self.assertRaises(ValueError):
+            self.pack()
+        self.manifest()
+        (self.repo / 'secret.txt').write_text(secret)
+        self.git('add', 'secret.txt')
+        with self.assertRaises(ValueError):
+            self.pack()
+
+    def test_sensitive_index_filename(self):
+        (self.repo / '.env').write_text('not a secret but forbidden filename')
+        self.git('add', '.env')
+        with self.assertRaises(ValueError):
+            self.pack()
+
+    def test_sensitive_rename_into_exact_allowed_path_is_rejected(self):
+        self.stage_extra('.env', 'SYNTHETIC=1\n')
+        self.git('commit', '-qm', 'synthetic sensitive-name baseline')
+        self.git('mv', '.env', 'ordinary.txt')
+        self.plan(allow_path=['ordinary.txt'])
+        with self.assertRaisesRegex(ValueError, 'sensitive filename'):
+            self.pack()
+
+    def test_cli_help_from_unrelated_directory(self):
+        result = subprocess.run([sys.executable, str(SCRIPT), '--help'],
+                                cwd=self.root, capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for action in ('plan', 'pack', 'verify-reader', 'check-packet', 'notification'):
+            self.assertIn(action, result.stdout)
+
+    def test_oversize_source_context_and_diff_fail_closed(self):
+        ctx = self.root / 'source.md'
+        ctx.write_text('x' * 64001)
+        with self.assertRaises(ValueError):
+            self.pack(source_context=ctx)
+        self.assertFalse(self.out.exists())
+        (self.repo / 'large.txt').write_text('x' * 256001)
+        self.git('add', 'large.txt')
+        with self.assertRaises(ValueError):
+            self.pack()
+
+    def test_supplied_source_complete_and_bound(self):
+        ctx = self.root / 'source.md'
+        supplied = 'START\n' + ('source evidence\n' * 50) + 'END'
+        ctx.write_text(supplied)
+        self.pack(source_context=ctx)
+        self.assertIn(supplied, (self.out / 'context.md').read_text())
+        ctx.write_text('changed')
+        with self.assertRaises(ValueError):
+            w.validate_packet(self.out / 'packet.json')
+
+    def test_nonempty_attempt_never_reuses_success(self):
+        self.pack()
+        with self.assertRaises(ValueError):
+            self.pack()
+        self.assertEqual(w.load(self.out / 'packet.json')['status'], 'prepared_not_reviewed')
+
+    def test_candidate_human_ambiguity_and_private_gaps(self):
+        original = copy.deepcopy(self.source)
+        variants = []
+        a = copy.deepcopy(original); a['qualityReview']['humanListened'] = True; variants.append(a)
+        a = copy.deepcopy(original); a['publicationState']['transcriptStatus'] = 'final'; variants.append(a)
+        a = copy.deepcopy(original); del a['publicationState']; variants.append(a)
+        a = copy.deepcopy(original); a['qualityReview']['readerNotice'] = 'Candidate transcript.'; variants.append(a)
+        a = copy.deepcopy(original); a['qualityReview']['readerNotice'] = a['qualityReview']['readerNotice'].replace('1:59–2:06', ''); variants.append(a)
+        a = copy.deepcopy(original); a['qualityReview']['readerNotice'] = a['qualityReview']['readerNotice'].replace('s1', ''); variants.append(a)
+        for a in variants:
+            self.source = a; self.stage_source(); self.manifest()
+            with self.subTest(source=a), self.assertRaises(ValueError):
+                self.pack()
+
+    def strict_source(self):
+        self.source['publicationState'] = {'transcriptStatus': 'confirmed'}
+        self.source['qualityReview'] = {'humanProofread': True, 'humanListened': True,
+                                        'readerNotice': 'Final transcript; human listening recorded by supplied source.'}
+        self.source['_meta']['speakerMarking'] = {'untranscribedGaps': [], 'untranscribedGapCount': 0}
+        self.source['paragraphs'][0]['sentences'][0]['reviewNeeded'] = False
+        self.stage_source(); self.manifest(); self.plan('strict')
+
+    def test_strict_ordinary_source_succeeds(self):
+        self.strict_source()
+        self.pack(); self.artifacts()
+        self.verify(all_sentences=True)
+
+    def test_strict_reading_confirmation_does_not_require_global_listening(self):
+        self.strict_source()
+        self.source['qualityReview'] = {
+            'humanProofread': False, 'humanListened': False,
+            'readerNotice': 'Reading-confirmed within the supplied user-approved scope; not fully audio-checked.'}
+        self.stage_source(); self.manifest()
+        context = self.root / 'confirmation.md'
+        context.write_text('Synthetic fixture, NOT authentic human approval. '
+                           'Confirmer: Synthetic User; date: 2026-12-01; '
+                           'version: ' + w.gate.state(self.repo)[0]['tree'] + '; '
+                           'scope: reading of sentence s1; remaining limitation: no full-audio listening. '
+                           'No unresolved source uncertainty within this fixture scope.')
+        packet = self.pack(source_context=context)
+        self.assertEqual(packet['status'], 'prepared_not_reviewed')
+        self.assertFalse(packet['session']['qualityReview']['humanListened'])
+        self.assertIn(context.read_text(), (self.out / 'context.md').read_text())
+        w.validate_packet(self.out / 'packet.json')
+
+    def test_strict_reading_context_never_waives_source_gap(self):
+        self.strict_source()
+        self.source['qualityReview']['humanListened'] = False
+        self.source['_meta']['speakerMarking'] = {
+            'untranscribedGaps': [{'start': 1, 'end': 2}], 'untranscribedGapCount': 1}
+        self.stage_source(); self.manifest()
+        context = self.root / 'confirmation.md'
+        context.write_text('Synthetic user reading confirmation; cannot resolve the source gap.')
+        with self.assertRaisesRegex(ValueError, 'strict unresolved'):
+            self.pack(source_context=context)
+
+    def test_strict_never_relaxes_for_candidate(self):
+        self.plan('strict')
+        with self.assertRaises(ValueError):
+            self.pack()
+        self.strict_source()
+        self.source['paragraphs'][0]['sentences'][0]['reviewNeeded'] = True
+        self.stage_source(); self.manifest()
+        with self.assertRaises(ValueError):
+            self.pack()
+
+    def test_chinese_string_publication_without_human_listened(self):
+        self.source['publicationState'] = 'candidate-review-required'
+        self.source['qualityReview']['readerNotice'] = '尚未經人工逐句聽核，屬待閱校正版；s1 ' + ' '.join(w.gap_ranges(self.source['_meta']['speakerMarking']['untranscribedGaps']))
+        self.stage_source(); self.manifest()
+        self.pack(); self.artifacts(); self.verify()
+
+    def test_reader_both_artifacts_full_notice_fractional_windows(self):
+        self.pack(); self.artifacts()
+        result = self.verify(all_sentences=True)
+        self.assertEqual(result['status'], 'artifact_checks_passed')
+        self.assertEqual(result['state']['tree'], w.gate.state(self.repo)[0]['tree'])
+        for artifact in (self.page, self.txt):
+            original = artifact.read_text()
+            for token in ('4:13.123–4:19.99', '2026-11-30 21:39', 'Candidate', 'not human verified', 's1'):
+                with self.subTest(artifact=artifact, token=token):
+                    artifact.write_text(original.replace(token, ''))
+                    with self.assertRaises(ValueError):
+                        self.verify()
+                    self.assertEqual(w.load(self.receipt)['status'], 'failed_or_incomplete')
+            artifact.write_text(original)
+
+    def test_reader_whitespace_only_normalization_and_missing_sentence(self):
+        self.pack(); self.artifacts()
+        self.page.write_text(self.page.read_text().replace(' ', '\n '))
+        self.verify()
+        self.txt.write_text(self.txt.read_text().replace('Actual synthetic sentence.', ''))
+        with self.assertRaises(ValueError):
+            self.verify(all_sentences=True)
+        self.verify(all_sentences=False)
+
+    def prepare_body_fixture(self, repeated=False):
+        first = self.source['paragraphs'][0]['sentences'][0]
+        first['speaker'] = ' 主持 '
+        second = dict(first, id='s2', start=62.9, start_time=3662.9, reviewNeeded=False,
+                      speaker='法師', text=first['text'] if repeated else 'Second distinct sentence!')
+        self.source['paragraphs'][0]['heading'] = 'Opening section'
+        self.source['paragraphs'].append({'heading': 'Second section', 'sentences': [second]})
+        self.stage_source(); self.manifest(); self.pack(); self.artifacts()
+        self.verify(all_sentences=True)
+        return self.txt.read_text()
+
+    def assert_body_rejected(self, text):
+        self.txt.write_text(text)
+        with self.assertRaises(ValueError):
+            self.verify(all_sentences=True)
+        self.assertEqual(w.load(self.receipt)['status'], 'failed_or_incomplete')
+
+    def test_reader_rejects_reversed_distinct_body_records(self):
+        original = self.prepare_body_fixture()
+        first = '[00:00:01] 【主持】Actual synthetic sentence.'
+        second = '[01:01:02] 【法師】Second distinct sentence!'
+        self.assert_body_rejected(original.replace(first, 'PLACEHOLDER').replace(second, first).replace('PLACEHOLDER', second))
+
+    def test_reader_rejects_missing_repeated_sentence_occurrence(self):
+        original = self.prepare_body_fixture(repeated=True)
+        self.assert_body_rejected(original.replace('[01:01:02] 【法師】Actual synthetic sentence.', ''))
+
+    def test_reader_rejects_summary_or_header_only_source_quotes(self):
+        original = self.prepare_body_fixture()
+        header, body = original.split('\n---\n', 1)
+        for text in (header + '\n本講內容導讀\n' + body,
+                     header + '\n本講內容導讀\n' + body + '\n---\n',
+                     header + '\n本講內容導讀\n' + body + '\n---\nOpening section\nSecond section\n'):
+            with self.subTest(text=text):
+                self.assert_body_rejected(text)
+
+    def test_reader_rejects_wrong_timestamp_speaker_punctuation_and_extra_body(self):
+        original = self.prepare_body_fixture()
+        for old, new in (('[01:01:02]', '[00:01:02]'), ('【法師】', '【主持】'),
+                         ('sentence!', 'sentence?'), ('Second section', 'Unknown heading'),
+                         ('[01:01:02]', 'prefix [01:01:02]')):
+            with self.subTest(old=old):
+                self.assert_body_rejected(original.replace(old, new))
+        self.assert_body_rejected(original + '\nUnexpected body text\n')
+        self.assert_body_rejected(original + '\n[00:00:01] 【主持】Actual synthetic sentence.\n')
+
+    def test_reader_known_headings_and_whitespace_preserve_body_order(self):
+        original = self.prepare_body_fixture()
+        self.txt.write_text(original.replace('synthetic sentence', 'synthetic  sentence').replace('\n', '\r\n'))
+        self.assertTrue(self.verify(all_sentences=True)['all_sentence_texts_checked'])
+        self.assert_body_rejected(original.replace('Opening section', 'PLACEHOLDER').replace('Second section', 'Opening section').replace('PLACEHOLDER', 'Second section'))
+
+    def test_reader_multiline_source_requires_exact_continuation(self):
+        self.source['paragraphs'][0]['sentences'][0]['text'] = 'First line.\n\nSecond line!'
+        self.stage_source(); self.manifest(); self.pack(); self.artifacts()
+        self.verify(all_sentences=True)
+        original = self.txt.read_text()
+        for text in (original.replace('Second line!', ''),
+                     original.replace('First line.\n\nSecond line!', 'Second line!\n\nFirst line.'),
+                     original.replace('First line.\n\nSecond line!', 'First line.Second line!')):
+            with self.subTest(text=text):
+                self.assert_body_rejected(text)
+
+    def test_reader_paragraph_speaker_fallback_is_bound_without_changing_source(self):
+        paragraph = self.source['paragraphs'][0]
+        paragraph['speaker'] = ' 學員 '
+        first = paragraph['sentences'][0]
+        paragraph['sentences'].append(dict(first, id='s2', start=3, speaker='法師', reviewNeeded=False))
+        self.stage_source(); self.manifest()
+        packet = self.pack(); self.artifacts()
+        self.assertEqual(packet['session']['sentences'], paragraph['sentences'])
+        self.assertEqual(packet['session']['sentence_speaker_fallbacks'], {'s1': ' 學員 '})
+        self.verify(all_sentences=True)
+        self.assert_body_rejected(self.txt.read_text().replace('【學員】', ''))
+
+    def test_reader_legacy_packet_without_bound_headings_requires_repack(self):
+        self.pack(); self.artifacts(); self.verify(all_sentences=True)
+        path = self.out / 'packet.json'
+        packet = w.load(path)
+        packet.pop('integrity_sha256')
+        packet['session'].pop('paragraph_headings')
+        w.save(path, w.seal(packet))
+        with self.assertRaisesRegex(ValueError, 'source mismatch'):
+            self.verify(all_sentences=True)
+        self.assertEqual(w.load(self.receipt)['status'], 'failed_or_incomplete')
+
+    def test_native_timestamp_fallback_floor_zero_and_unsupported_values(self):
+        sentence = self.source['paragraphs'][0]['sentences'][0]
+        for values, timestamp in (({'start_time': None, 'start': 62.99}, '00:01:02'),
+                                  ({'start_time': 0, 'start': 62}, '00:00:00'),
+                                  ({'start_time': -0.5}, '00:00:00'),
+                                  ({}, '00:00:00')):
+            with self.subTest(values=values):
+                item = dict(sentence)
+                item.pop('start', None)
+                item.update(values)
+                summary = dict(w.source_summary(self.source), sentences=[item])
+                w.verify_native_body(f'Header\n---\n[{timestamp}] {item["text"]}\n', summary)
+        for value in ('1', True, float('inf'), float('nan')):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'unsupported'):
+                summary = dict(w.source_summary(self.source), sentences=[dict(sentence, start_time=value)])
+                w.verify_native_body('---\n[00:00:01] Actual synthetic sentence.\n', summary)
+
+    def test_duplicate_json_keys_and_nonfinite_fail(self):
+        for text in ('{"version":1,"version":1}', '{"value":NaN}', '[]'):
+            self.mp.write_text(text)
+            with self.assertRaises(ValueError):
+                w.load(self.mp)
+
+    def test_clock_bad_endpoints_and_gap_counts(self):
+        for x in (True, -1, float('inf'), '12'):
+            with self.assertRaises(ValueError):
+                w.clock(x)
+        self.source['_meta']['speakerMarking']['untranscribedGapCount'] = 11
+        self.stage_source(); self.manifest()
+        with self.assertRaises(ValueError):
+            self.pack()
+
+    def test_course_metadata_is_index_bound(self):
+        path = self.repo / self.course / 'course.json'
+        path.write_text(json.dumps({'qualityReview': {'readerNotice': 'Public course notice. Candidate; not human verified.'}, 'publicationState': 'candidate-review-required'}))
+        self.git('add', str(path)); self.manifest()
+        path.write_text('{"wrong":true}')
+        p = self.pack()
+        self.assertEqual(p['course_sources'][0]['content']['qualityReview']['readerNotice'], 'Public course notice. Candidate; not human verified.')
+        self.assertIn('Public course notice', (self.out / 'context.md').read_text())
+
+    def test_packet_log_cannot_be_unbound_from_manifest(self):
+        self.pack()
+        path = self.out / 'packet.json'
+        p = w.load(path)
+        p.pop('integrity_sha256')
+        other = self.root / 'unrelated.log'
+        other.write_text('unrelated passing output')
+        p['test_evidence'][0]['log'] = w.binding(other)
+        w.save(path, w.seal(p))
+        with self.assertRaises(ValueError):
+            w.validate_packet(path)
+
+    def test_reader_eleven_dynamic_windows_each_is_required(self):
+        gaps = [{'start': 60 * n + 1.23, 'end': 60 * n + 5.67} for n in range(11)]
+        self.source['_meta']['speakerMarking'] = {'untranscribedGaps': gaps, 'untranscribedGapCount': 11}
+        self.source['qualityReview']['readerNotice'] = 'Candidate; not human verified; pending s1. ' + ' '.join(w.gap_ranges(gaps))
+        self.stage_source(); self.manifest(); self.pack(); self.artifacts(); self.verify()
+        for token in w.gap_ranges(gaps):
+            original = self.txt.read_text()
+            self.txt.write_text(original.replace(token, ''))
+            with self.subTest(window=token), self.assertRaises(ValueError):
+                self.verify()
+            self.txt.write_text(original)
+
+    def test_cross_course_stage_and_nested_repo_rejected(self):
+        with self.assertRaises(ValueError):
+            w.plan(self.repo / self.course, self.course, 'sessions/session_01.json', 'candidate', 'synthetic', self.cp)
+        (self.repo / 'unrelated.txt').write_text('unrelated staged content')
+        self.git('add', 'unrelated.txt'); self.manifest()
+        with self.assertRaises(ValueError):
+            self.pack()
+
+    def test_conflicting_course_publication_rejected(self):
+        path = self.repo / self.course / 'course.json'
+        path.write_text(json.dumps({'publicationState': 'confirmed', 'qualityReview': {'readerNotice': 'Final'}}))
+        self.git('add', str(path)); self.manifest()
+        with self.assertRaises(ValueError):
+            self.pack()
+
+    def test_reader_cannot_destroy_packet_or_input(self):
+        self.pack(); self.artifacts()
+        original = self.cp.read_bytes()
+        with self.assertRaises(ValueError):
+            w.verify_reader(self.out / 'packet.json', self.page, self.txt, 'https://reader.example.invalid', 'preview', self.cp)
+        self.assertEqual(self.cp.read_bytes(), original)
+
+    def test_strict_notice_cannot_claim_candidate(self):
+        self.strict_source()
+        self.source['qualityReview']['readerNotice'] = 'Candidate; not human verified.'
+        self.stage_source(); self.manifest()
+        with self.assertRaises(ValueError):
+            self.pack()
+
+    def test_cli_pack_check_and_reader_real_execution(self):
+        def run(*args):
+            result = subprocess.run([sys.executable, str(SCRIPT), *map(str, args)], capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stdout.decode() + result.stderr.decode())
+            return json.loads(result.stdout)
+        run('pack', '--repo', self.repo, '--contract', self.cp, '--tests', self.mp, '--out-dir', self.out)
+        run('check-packet', '--packet', self.out / 'packet.json')
+        self.artifacts()
+        run('verify-reader', '--packet', self.out / 'packet.json', '--page-text', self.page,
+            '--download', self.txt, '--page-url', 'https://reader.example.invalid', '--phase', 'deployed',
+            '--all-sentences', '--out', self.receipt)
+
+
+class NotificationTests(unittest.TestCase):
+    def setUp(self):
+        self.state = {'version': 1, 'events': []}
+
+    def event(self, kind, **kwargs):
+        args = dict(task='task-a', revision='rev-new', run_id='run1', gate_name='reader',
+                    kind=kind, current_revision='rev-new')
+        args.update(kwargs)
+        self.state, result = w.classify_event(self.state, **args)
+        return result
+
+    def test_pure_dedupe_and_stale_failure_audit(self):
+        original = copy.deepcopy(self.state)
+        progress = self.event('progress')
+        self.assertFalse(progress['notify'])
+        self.assertEqual(progress['reason'], 'current_progress_recorded')
+        self.assertEqual(original, {'version': 1, 'events': []})
+        self.assertFalse(self.event('progress')['notify'])
+        event = self.event('blocker', revision='rev-old')
+        self.assertFalse(event['notify'])
+        self.assertEqual(event['reason'], 'stale_revision_recorded')
+        self.assertEqual(len(self.state['events']), 3)
+
+    def test_monitor_not_ci_failure_and_current_blocker_not_muted(self):
+        e = self.event('monitor_error')
+        self.assertFalse(e['notify'])
+        self.assertIn('not_remote_ci_failure', e['reason'])
+        self.assertTrue(self.event('blocker')['notify'])
+
+    def test_final_across_runs_tasks_and_new_regression_after_final(self):
+        self.assertTrue(self.event('final')['notify'])
+        self.assertFalse(self.event('final', run_id='duplicate-card-run')['notify'])
+        self.assertTrue(self.event('final', task='task-b')['notify'])
+        self.assertTrue(self.event('blocker', run_id='regression')['notify'])
+        self.assertFalse(self.event('blocker', run_id='regression')['notify'])
+        self.assertTrue(self.event('blocker', run_id='another-real-failure')['notify'])
+
+    def test_malformed_history_never_reset_and_cli_persistence(self):
+        with tempfile.TemporaryDirectory(prefix='release-notification-test-') as temp:
+            path = Path(temp) / 'events.json'
+            args = dict(task='task', revision='rev', run_id='run', gate_name='build', kind='final', current_revision='rev')
+            self.assertTrue(w.notify_cli(path, **args)['notify'])
+            self.assertFalse(w.notify_cli(path, **args)['notify'])
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            for text in ('broken-json', '{"version":1,"events":{}}', '{"version":1,"events":[{}]}'):
+                path.write_text(text)
+                with self.assertRaises(ValueError):
+                    w.notify_cli(path, **args)
+                self.assertEqual(path.read_text(), text)
+
+    def test_secret_and_raw_text_identifiers_rejected(self):
+        for task in ('sk-' + 'A' * 25, 'raw source text with spaces', ''):
+            with self.assertRaises(ValueError):
+                self.event('blocker', task=task)
+
+
+if __name__ == '__main__':
+    unittest.main()
