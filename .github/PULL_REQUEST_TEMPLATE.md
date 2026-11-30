@@ -28,3 +28,33 @@ Closes #
 
 The implementer and reviewer must use separate workspaces. A comment or green
 structural test does not by itself establish transcript-content acceptance.
+
+## Release acceptance — required for every agent
+
+Follow [the release standard](../docs/RELEASE_ACCEPTANCE.md). Docs/tools-only changes
+may mark transcript-specific fields N/A with a scope explanation; never use N/A
+for changed session content or reader behavior.
+
+### Before merge
+- Canonical task ID / owner / protected dirty files:
+- Course/session and exact allowed derivatives (or docs-only scope):
+- Candidate/strict mode / actual authorization reference / remaining limitations:
+- Source inventory, rawText/audio/ledger checks (not synthetic proof):
+- Exact precommit HEAD / index tree / diff SHA256 / context SHA256:
+- Real current test commands, exit codes and logs (including reading-quality):
+- Separate content / evidence / reader reviewers and evidence:
+- Early real preview / visible native-download capture / all gap ranges:
+- Real Codex gpt-6.1-sol mode-bound receipt and immediate precommit --check:
+- Exact PR head required CI and browser gate / legitimate findings resolved:
+
+### After merge — owner fills final evidence comment before claiming completion
+- Merge main SHA / same-SHA Acceptance run / Pages deployment run:
+- ORIGINAL public course+session URL / public JSON and date hashes:
+- Real browser and native TXT capture, full text/timecodes/status/gap ranges:
+- Effective annotation links / original audio and opening/ending checks:
+- OBSERVED / VERIFIED / NOT_RUN; remaining limitations and next_action:
+
+Opening this PR, green CI, auto-merge, an artifact checksum, or HTTP 200 alone is
+not publication completion. Do not fabricate browser, test, authorization or human
+listening evidence. Monitor failures are not automatically remote CI failures;
+retain stale/duplicate events without repeating final notifications.

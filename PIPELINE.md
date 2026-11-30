@@ -1,8 +1,10 @@
 # 🎙️ Tibetan Buddhist Lecture Transcription & AI Alignment Pipeline
 
-本專案提供一套**100% 本地化（零外部雲端 API 依賴）**的高精度佛學錄音逐字稿轉錄、聲學時間戳對齊、論疏底本真值校正、語意分段與小標題生成流程。
+本頁保留本地 ASR／校訂管線與特定課程修復規則，**不是 repo-wide 發布完成標準**。開工必讀 [AGENTS.md](AGENTS.md)、[正式流程 v1.15](docs/TRANSCRIPTION_WORKFLOW.md) 與 [發布驗收專則](docs/RELEASE_ACCEPTANCE.md)。本地路徑不代表所有任務零雲端依賴；正式獨立 Codex 終審及 provider／隱私授權依正式規範，未具能力不得宣稱 PASS。
 
-任何 AI Agent 或開發者均可在具備 GPU（如 GX10）的環境下一鍵重現完全一致的成果。
+任何 Agent 依實際能力、負載與獨立性接手；不保證一鍵重現模型結果。原話／實音優先於底本推定，保留 `rawText`，不得因底本不同而補造未講內容。Step 0 聯網奠基、Schema、鎖定講次與課程專屬規則仍全數適用。
+
+發布須完成 scope／mode／授權契約、早期真瀏覽器／原生下載與 Codex disclosure 檢查、content／evidence／reader 三線、mode-bound exact-hash Codex 終審、PR exact-head CI／正常 merge、同一 main SHA Acceptance／Pages 及 ORIGINAL URL、日期、公開 JSON、effective annotations、音訊／原生 TXT 全文狀態與 gap ranges。HTTP 200、開 PR 或 auto-merge 不是完成；可攜工具不代替實際測試、source audit、browser capture 或授權。失敗分類、一次安全重試、通知與 checkpoint 詳見發布專則。
 
 ---
 
@@ -20,7 +22,7 @@
 
 ## 🚀 複製與批次處理工作流程（5 步標準 Grounded Pipeline）
 
-針對任何單堂課（例如 `01`、`29A`），依序執行以下 5 個步驟即可生成標準成果：
+以下是《入中論善顯密意疏》等既有本地管線範例（例如 `01`、`29A`），須先依該課 guide 確認適用；一般校訂使用正式流程的版控標準介面，不以本頁批次範例取代正式流程或發布驗收：
 
 ### 步驟 0：課次頁碼切片與底本掛載（Ground Truth Slicing）
 * 依據 `course.json` 中的 `pageRange`（例如 `29A`: `p.97-p.100`，`01`: `p.63`），自動載入對應頁碼之論疏文字（`page_097.txt` ~ `page_100.txt`）。
@@ -31,7 +33,7 @@
 # 在 GX10 上執行 Whisper Large-v3 轉錄
 python3 scripts/batch_convert_all.py --sessions 01
 ```
-* **產出**：提取無遺漏的講述音軌，生成具備嚴格單調遞增時間戳（`start`, `end`）的句子陣列。
+* **產出目標**：提取完整講述音軌與單調遞增時間戳（`start`, `end`）的句子陣列；是否漏辨仍須依正式流程的密度／幻覺稽核及實音核對，不由 ASR 執行成功保證。
 
 ### 步驟 2：動態術語庫注入與標點初修（Pre-polishing）
 * **產出**：依據停頓（`gap < 1.1s`）將碎片語音整併為自然全句，加上正體中文標點（`，` `。` `？` `！`），並套用動態佛學詞庫初修同音字。
@@ -59,15 +61,17 @@ npm test
 
 ## 📊 成果檢驗標準
 
-1. **論疏引文真值吻合度**：凡法師誦讀之頌文與論疏，需與 `source_text/` 底本 100% 一致。
+1. **論疏引文真值吻合度**：確認屬同一版本且實際誦讀之頌文與論疏，以 `source_text/` 底本 100% 一致為核字目標；實音有異文、省略或無法核定時明列差異／待核範圍，禁止為湊一致而補造原音未講內容。
 2. **聲學吻合度**：`verify_audio_sync.py` 盲測通過率需 $\ge 75\%$。
 3. **時間戳單調性**：所有句子必須滿足 $s[i].\text{start} \ge s[i-1].\text{end} - 0.05$。
 4. **音訊連結**：`audioUrl` 與 `audio_map.json` 指向官方原始 Flyday 串流。
-5. **測試套件**：`npm test` 包含 148 項單元與驗收測試全數通過（PASS 綠燈；1 項品質測試預設跳過，可透過 `TRANSCRIPTIONS_RUN_QUALITY=1` 啟用）。
+5. **測試套件**：實際執行正式流程 §8 與發布專則要求的測試，保存當次版本、命令、exit code 與 skip 範圍，不沿用歷史測試數；可透過 `TRANSCRIPTIONS_RUN_QUALITY=1` 啟用之品質測試須如實記錄是否執行。`npm test` 綠燈本身不證明音訊全核定或發布完成。
 
 ---
 
 ## 🧱 段落邊界（Paragraph Boundary）完整性規則
+
+以下為既有《釋量論第二品》資料的最小差異段落／科判修復契約，不是所有課程的「禁止合句」或標題預設。一般校訂仍依正式流程先合句、校字、保留原始軌；不得把這項局部修復擴大成跨課程重寫或略過原音／grounding。
 
 段落劃分只服務「閱讀節奏」與「小標題主題切換」，不得切斷句法。下一段轉錄／校對／結構化步驟都必須遵守以下規則：
 
