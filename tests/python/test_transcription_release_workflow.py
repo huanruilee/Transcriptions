@@ -84,7 +84,21 @@ class WorkflowTests(unittest.TestCase):
         self.page = self.root / 'dom.txt'
         self.txt = self.root / 'native.txt'
         self.page.write_text(text)
-        self.txt.write_text(text + '\nActual synthetic sentence.')
+        body = []
+        for paragraph in self.source['paragraphs']:
+            if paragraph.get('heading', '').strip():
+                body.extend([paragraph['heading'].strip(), ''])
+            for sentence in paragraph['sentences']:
+                start = sentence.get('start_time')
+                if start is None:
+                    start = sentence.get('start') or 0
+                seconds = max(0, int(start))
+                timestamp = f'{seconds // 3600:02}:{seconds // 60 % 60:02}:{seconds % 60:02}'
+                speaker = sentence.get('speaker') or paragraph.get('speaker') or ''
+                prefix = f'【{speaker.strip()}】' if speaker.strip() else ''
+                body.append(f'[{timestamp}] {prefix}{sentence["text"].strip()}')
+            body.append('')
+        self.txt.write_text(text + '\n---\n\n' + '\n'.join(body))
         self.receipt = self.root / 'reader.json'
 
     def verify(self, **kwargs):
@@ -528,6 +542,109 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.verify(all_sentences=True)
         self.verify(all_sentences=False)
+
+    def prepare_body_fixture(self, repeated=False):
+        first = self.source['paragraphs'][0]['sentences'][0]
+        first['speaker'] = ' 主持 '
+        second = dict(first, id='s2', start=62.9, start_time=3662.9, reviewNeeded=False,
+                      speaker='法師', text=first['text'] if repeated else 'Second distinct sentence!')
+        self.source['paragraphs'][0]['heading'] = 'Opening section'
+        self.source['paragraphs'].append({'heading': 'Second section', 'sentences': [second]})
+        self.stage_source(); self.manifest(); self.pack(); self.artifacts()
+        self.verify(all_sentences=True)
+        return self.txt.read_text()
+
+    def assert_body_rejected(self, text):
+        self.txt.write_text(text)
+        with self.assertRaises(ValueError):
+            self.verify(all_sentences=True)
+        self.assertEqual(w.load(self.receipt)['status'], 'failed_or_incomplete')
+
+    def test_reader_rejects_reversed_distinct_body_records(self):
+        original = self.prepare_body_fixture()
+        first = '[00:00:01] 【主持】Actual synthetic sentence.'
+        second = '[01:01:02] 【法師】Second distinct sentence!'
+        self.assert_body_rejected(original.replace(first, 'PLACEHOLDER').replace(second, first).replace('PLACEHOLDER', second))
+
+    def test_reader_rejects_missing_repeated_sentence_occurrence(self):
+        original = self.prepare_body_fixture(repeated=True)
+        self.assert_body_rejected(original.replace('[01:01:02] 【法師】Actual synthetic sentence.', ''))
+
+    def test_reader_rejects_summary_or_header_only_source_quotes(self):
+        original = self.prepare_body_fixture()
+        header, body = original.split('\n---\n', 1)
+        for text in (header + '\n本講內容導讀\n' + body,
+                     header + '\n本講內容導讀\n' + body + '\n---\n',
+                     header + '\n本講內容導讀\n' + body + '\n---\nOpening section\nSecond section\n'):
+            with self.subTest(text=text):
+                self.assert_body_rejected(text)
+
+    def test_reader_rejects_wrong_timestamp_speaker_punctuation_and_extra_body(self):
+        original = self.prepare_body_fixture()
+        for old, new in (('[01:01:02]', '[00:01:02]'), ('【法師】', '【主持】'),
+                         ('sentence!', 'sentence?'), ('Second section', 'Unknown heading'),
+                         ('[01:01:02]', 'prefix [01:01:02]')):
+            with self.subTest(old=old):
+                self.assert_body_rejected(original.replace(old, new))
+        self.assert_body_rejected(original + '\nUnexpected body text\n')
+        self.assert_body_rejected(original + '\n[00:00:01] 【主持】Actual synthetic sentence.\n')
+
+    def test_reader_known_headings_and_whitespace_preserve_body_order(self):
+        original = self.prepare_body_fixture()
+        self.txt.write_text(original.replace('synthetic sentence', 'synthetic  sentence').replace('\n', '\r\n'))
+        self.assertTrue(self.verify(all_sentences=True)['all_sentence_texts_checked'])
+        self.assert_body_rejected(original.replace('Opening section', 'PLACEHOLDER').replace('Second section', 'Opening section').replace('PLACEHOLDER', 'Second section'))
+
+    def test_reader_multiline_source_requires_exact_continuation(self):
+        self.source['paragraphs'][0]['sentences'][0]['text'] = 'First line.\n\nSecond line!'
+        self.stage_source(); self.manifest(); self.pack(); self.artifacts()
+        self.verify(all_sentences=True)
+        original = self.txt.read_text()
+        for text in (original.replace('Second line!', ''),
+                     original.replace('First line.\n\nSecond line!', 'Second line!\n\nFirst line.'),
+                     original.replace('First line.\n\nSecond line!', 'First line.Second line!')):
+            with self.subTest(text=text):
+                self.assert_body_rejected(text)
+
+    def test_reader_paragraph_speaker_fallback_is_bound_without_changing_source(self):
+        paragraph = self.source['paragraphs'][0]
+        paragraph['speaker'] = ' 學員 '
+        first = paragraph['sentences'][0]
+        paragraph['sentences'].append(dict(first, id='s2', start=3, speaker='法師', reviewNeeded=False))
+        self.stage_source(); self.manifest()
+        packet = self.pack(); self.artifacts()
+        self.assertEqual(packet['session']['sentences'], paragraph['sentences'])
+        self.assertEqual(packet['session']['sentence_speaker_fallbacks'], {'s1': ' 學員 '})
+        self.verify(all_sentences=True)
+        self.assert_body_rejected(self.txt.read_text().replace('【學員】', ''))
+
+    def test_reader_legacy_packet_without_bound_headings_requires_repack(self):
+        self.pack(); self.artifacts(); self.verify(all_sentences=True)
+        path = self.out / 'packet.json'
+        packet = w.load(path)
+        packet.pop('integrity_sha256')
+        packet['session'].pop('paragraph_headings')
+        w.save(path, w.seal(packet))
+        with self.assertRaisesRegex(ValueError, 'source mismatch'):
+            self.verify(all_sentences=True)
+        self.assertEqual(w.load(self.receipt)['status'], 'failed_or_incomplete')
+
+    def test_native_timestamp_fallback_floor_zero_and_unsupported_values(self):
+        sentence = self.source['paragraphs'][0]['sentences'][0]
+        for values, timestamp in (({'start_time': None, 'start': 62.99}, '00:01:02'),
+                                  ({'start_time': 0, 'start': 62}, '00:00:00'),
+                                  ({'start_time': -0.5}, '00:00:00'),
+                                  ({}, '00:00:00')):
+            with self.subTest(values=values):
+                item = dict(sentence)
+                item.pop('start', None)
+                item.update(values)
+                summary = dict(w.source_summary(self.source), sentences=[item])
+                w.verify_native_body(f'Header\n---\n[{timestamp}] {item["text"]}\n', summary)
+        for value in ('1', True, float('inf'), float('nan')):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'unsupported'):
+                summary = dict(w.source_summary(self.source), sentences=[dict(sentence, start_time=value)])
+                w.verify_native_body('---\n[00:00:01] Actual synthetic sentence.\n', summary)
 
     def test_duplicate_json_keys_and_nonfinite_fail(self):
         for text in ('{"version":1,"version":1}', '{"value":NaN}', '[]'):

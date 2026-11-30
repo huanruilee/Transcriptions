@@ -101,7 +101,7 @@ python3 scripts/transcription-release-workflow.py check-packet \
 - 讀者看得到 candidate／未完整人工聽核狀態、日期、每個缺文起迄與待核位置；不能只藏在私有 context／metadata，不能指向已被覆寫的舊提醒。
 - 原音可載入並驗開頭／結尾定位；核對說話者與必要問答。
 - 校注與待核清單有實際可存取的入口；僅 JSON 有檔名或伺服器 200 不能證明可用。
-- 點可見的正式下載按鈕，保存瀏覽器原生檔案；驗完整預期正文、時間碼、日期、狀態、全部缺文與限制。
+- 點可見的正式下載按鈕，保存瀏覽器原生檔案；驗完整預期正文、時間碼、日期、狀態、全部缺文與限制。`--all-sentences` 僅消費原生 `---` 分隔線後的正文，逐次核對每一個句子出現、順序、時間碼、實際說話者及段標／多行文字；摘要中出現同文、重複句缺次、順序顛倒或正文多漏字均不得算完整。工具更新後舊 packet 須重新 pack，不沿用缺少新來源欄位的驗收包。
 
 ```sh
 python3 scripts/transcription-release-workflow.py verify-reader \

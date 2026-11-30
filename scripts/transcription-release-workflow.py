@@ -15,6 +15,7 @@ import copy
 from decimal import Decimal
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -251,12 +252,32 @@ def source_summary(source):
         if isinstance(container, dict) and 'sourceDigest' in container:
             digest_value, digest_location = container['sourceDigest'], location
             break
+    # Bind heading text AND its location to the indexed source, not arbitrary TXT
+    # lines. Older packets lack this field and validate_packet requires repacking.
+    headings = []
+    speaker_fallbacks = {}
+    position = len(source.get('sentences', []))
+    for paragraph in source.get('paragraphs', []):
+        items = paragraph.get('sentences', [])
+        heading = paragraph.get('heading')
+        if heading is not None and not isinstance(heading, str):
+            raise ValueError('unsupported source paragraph heading')
+        if items and heading and heading.strip():
+            headings.append({'before_sentence': position, 'text': heading.strip()})
+        # App.vue supplies sentence.speaker || paragraph.speaker to the exporter.
+        # Keep original sentence objects intact; bind only actual fallback values.
+        if paragraph.get('speaker'):
+            for sentence in items:
+                if not sentence.get('speaker'):
+                    speaker_fallbacks[sentence['id']] = paragraph['speaker']
+        position += len(items)
     return {'publicationState': source.get('publicationState'), 'qualityReview': quality,
             'readerNotice': notice, 'lastUpdated': source['lastUpdated'],
             'sourceDigest': digest_value, 'sourceDigestLocation': digest_location,
             'speakerMarking': speaker, 'gap_ranges': ranges,
             'counts': {'sentences': len(ss), 'pending': len(pending), 'gaps': len(gaps)},
-            'pending_sentences': pending, 'sentences': ss}
+            'pending_sentences': pending, 'sentences': ss, 'paragraph_headings': headings,
+            'sentence_speaker_fallbacks': speaker_fallbacks}
 
 
 def policy(summary, mode, check_disclosures=True):
@@ -426,6 +447,58 @@ def validate_packet(path):
     return p
 
 
+def verify_native_body(text, summary):
+    """Consume the native export body once, in source order (linear in input size).
+
+    Preamble/overview quotes never satisfy a sentence. Each source occurrence has
+    its own timestamp/speaker/text block, including exact multiline continuation
+    boundaries. Only inter-block blank lines are optional; headings are source-bound
+    blocks at their actual paragraph positions. This does not authenticate capture.
+    """
+    lines = text.replace('\r\n', '\n').split('\n')
+    try:
+        cursor = lines.index('---') + 1  # Exact export separator, not a substring.
+    except ValueError:
+        raise ValueError('download missing native body separator') from None
+
+    def consume(block):
+        nonlocal cursor
+        while cursor < len(lines) and not lines[cursor].strip():
+            cursor += 1
+        expected = block.replace('\r\n', '\n').split('\n')
+        for line in expected:
+            if cursor >= len(lines) or norm(lines[cursor]) != norm(line):
+                raise ValueError('download native body differs from ordered source')
+            cursor += 1
+
+    headings = iter(summary['paragraph_headings'])
+    heading = next(headings, None)
+    for index, sentence in enumerate(summary['sentences']):
+        if heading is not None and heading['before_sentence'] == index:
+            consume(heading['text'])
+            heading = next(headings, None)
+        start = sentence.get('start_time')
+        if start is None:
+            start = sentence.get('start')
+        if start is None:
+            start = 0
+        # Numeric finite source values follow formatTranscriptText: nullish
+        # start_time/start fallback, floor, then clamp to zero. Other types fail
+        # closed rather than guessing JS coercions for unsupported source schemas.
+        if isinstance(start, bool) or not isinstance(start, (int, float)) or not math.isfinite(start):
+            raise ValueError('unsupported native sentence timestamp')
+        seconds = max(0, math.floor(start))
+        timestamp = f'{seconds // 3600:02}:{seconds // 60 % 60:02}:{seconds % 60:02}'
+        speaker = sentence.get('speaker') or summary['sentence_speaker_fallbacks'].get(sentence['id'])
+        if speaker is not None and not isinstance(speaker, str):
+            raise ValueError('unsupported native sentence speaker')
+        speaker = (speaker or '').strip()
+        prefix = f'【{speaker}】' if speaker else ''
+        consume(f'[{timestamp}] {prefix}{sentence["text"].strip()}')
+    if heading is not None or any(line.strip() for line in lines[cursor:]):
+        raise ValueError('download native body has extra content')
+
+
 def verify_reader(packet_path, page_text, download, page_url, phase, out, all_sentences=False):
     # Invalidate a prior successful receipt before any validation can fail.
     raw_packet = load(packet_path)
@@ -457,9 +530,7 @@ def verify_reader(packet_path, page_text, download, page_url, phase, out, all_se
             if norm(token) not in text:
                 raise ValueError('missing/stale public artifact disclosure: ' + token[:80])
     if all_sentences:
-        text = norm(Path(download).read_text())
-        if any(norm(x['text']) not in text for x in s['sentences']):
-            raise ValueError('download missing sentence text')
+        verify_native_body(Path(download).read_text(), s)
     result = seal({'version': VERSION, 'status': 'artifact_checks_passed', 'created_at': time.time(),
                    'verification': 'supplied artifacts only; NOT browser evidence, real-download origin, human listening or review approval',
                    'packet': binding(packet_path), 'page_text': binding(page_text), 'download': binding(download),
