@@ -1,0 +1,172 @@
+{
+  "source": "/var/www/remote-audio/20261129-chaosheng-zhengxing/session_03.mp3",
+  "srcSha256": "c4103d2650648d33fa56351016a71628264634927af7a935779faeef6cd54bc9",
+  "durationSec": 3779.396,
+  "method": "本機 ffmpeg silencedetect（noise=-35dB, d=0.4s）掃全檔求靜音區間，語音區＝全長扣靜音；再以 cleaned ASR 段時間聯集計算每個語音區被轉寫覆蓋的比例，覆蓋率 <0.9 且長度 ≥1s 者列為未覆蓋語音區。音檔未離開本機。",
+  "silenceCount": 1315,
+  "silenceTotalSec": 1638.165,
+  "speechTotalSec": 2141.231,
+  "leadingNonSilenceSec": 2.203,
+  "trailingNonSilenceSec": 0.0,
+  "uncoveredSpeechRegions": [
+    {
+      "start": 600.97,
+      "end": 603.05,
+      "duration": 2.09,
+      "asrCoverage": 0.821
+    },
+    {
+      "start": 639.29,
+      "end": 643.31,
+      "duration": 4.02,
+      "asrCoverage": 0.831
+    },
+    {
+      "start": 864.94,
+      "end": 870.96,
+      "duration": 6.01,
+      "asrCoverage": 0.81
+    },
+    {
+      "start": 895.97,
+      "end": 900.89,
+      "duration": 4.93,
+      "asrCoverage": 0.508
+    },
+    {
+      "start": 3571.57,
+      "end": 3577.33,
+      "duration": 5.76,
+      "asrCoverage": 0.696
+    },
+    {
+      "start": 3777.94,
+      "end": 3779.4,
+      "duration": 1.46,
+      "asrCoverage": 0.0
+    }
+  ],
+  "uncoveredCount": 6,
+  "uncoveredTotalSec": 24.27,
+  "asrSegmentCount": 415,
+  "asrSpanSec": 3752.67,
+  "gapProbes": [
+    {
+      "index": 0,
+      "probeStart": 600.17,
+      "probeEnd": 603.85,
+      "gapStart": 600.97,
+      "gapEnd": 603.05,
+      "asrCoverage": 0.821,
+      "retranscribed": "久而久之就不想學了。",
+      "probeHead": "久而久之就不想學",
+      "probeHeadInBody": true,
+      "probeHeadInRaw": true
+    },
+    {
+      "index": 1,
+      "probeStart": 638.49,
+      "probeEnd": 644.11,
+      "gapStart": 639.29,
+      "gapEnd": 643.31,
+      "asrCoverage": 0.831,
+      "retranscribed": "困難到一種境界。這個到底是在講什麼?",
+      "probeHead": "困難到一種境界這",
+      "probeHeadInBody": true,
+      "probeHeadInRaw": true
+    },
+    {
+      "index": 2,
+      "probeStart": 864.14,
+      "probeEnd": 871.76,
+      "gapStart": 864.94,
+      "gapEnd": 870.96,
+      "asrCoverage": 0.81,
+      "retranscribed": "一點快樂都沒有。 真的嗎? 那如果有美食咧?",
+      "probeHead": "一點快樂都沒有真",
+      "probeHeadInBody": false,
+      "probeHeadInRaw": false
+    },
+    {
+      "index": 3,
+      "probeStart": 895.17,
+      "probeEnd": 901.69,
+      "gapStart": 895.97,
+      "gapEnd": 900.89,
+      "asrCoverage": 0.508,
+      "retranscribed": "眾生都有想要獲得快樂的本能。",
+      "probeHead": "眾生都有想要獲得",
+      "probeHeadInBody": true,
+      "probeHeadInRaw": true
+    },
+    {
+      "index": 4,
+      "probeStart": 3570.77,
+      "probeEnd": 3578.13,
+      "gapStart": 3571.57,
+      "gapEnd": 3577.33,
+      "asrCoverage": 0.696,
+      "retranscribed": "还真ать不錯。 人民并不能悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄悄� breathing。",
+      "probeHead": "还真不錯人民并不",
+      "probeHeadInBody": false,
+      "probeHeadInRaw": false
+    },
+    {
+      "index": 5,
+      "probeStart": 3777.14,
+      "probeEnd": 3780.2,
+      "gapStart": 3777.94,
+      "gapEnd": 3779.4,
+      "asrCoverage": 0.0,
+      "retranscribed": "好,那就這樣。",
+      "probeHead": "好那就這樣",
+      "probeHeadInBody": false,
+      "probeHeadInRaw": false
+    }
+  ],
+  "gapProbeMethod": "未覆蓋語音區逐區前後各加 0.8s，用本機 whisper 服務（/v1/audio/transcriptions，large-v3-turbo，language=zh）重轉；音檔未離開本機。",
+  "assessment": {
+    "measured": {
+      "silenceTotalSec": 1638.165,
+      "speechTotalSec": 2141.231,
+      "leadingNonSilenceSec": 2.203,
+      "trailingNonSilenceSec": 0.0,
+      "firstAsrSegmentStart": 2.01,
+      "lastAsrSegmentEnd": 3774.64,
+      "durationSec": 3779.396
+    },
+    "probeResults": [
+      {
+        "gap": "600.97–603.05",
+        "retranscribed": "久而久之就不想學了",
+        "status": "文字已見於正文（時間不同）"
+      },
+      {
+        "gap": "639.29–643.31",
+        "retranscribed": "困難到一種境界。這個到底是在講什麼?",
+        "status": "文字已見於正文（時間不同）"
+      },
+      {
+        "gap": "864.94–870.96",
+        "retranscribed": "一點快樂都沒有。真的嗎? 那如果有美食咧?",
+        "status": "正文該處作「因為根本沒有樂啊，真的嗎？」，措辭不同，是否漏收未定"
+      },
+      {
+        "gap": "895.97–900.89",
+        "retranscribed": "眾生都有想要獲得快樂的本能",
+        "status": "文字已見於正文（時間不同）"
+      },
+      {
+        "gap": "3571.57–3577.33",
+        "retranscribed": "（輸出含西里爾字母與「悄悄」重複，內容不可用）",
+        "status": "該區是否有可辨語音未定；輸出不可作內容證據"
+      },
+      {
+        "gap": "3777.94–3779.40",
+        "retranscribed": "好，那就這樣",
+        "status": "正文最後一句止於 3774.64s；3774.64–3779.40s 無 ASR 段，重轉有輸出，是否另有發言未定"
+      }
+    ],
+    "conclusion": "量測結果如上；6 處未覆蓋區中，3 處重轉文字與正文既有句相同（600.97–603.05、639.29–643.31、895.97–900.89，時間不同），864.94–870.96、3571.57–3577.33、3774.64–3779.40 三處內容未定，不宣稱音訊已完整轉寫；尾端 3774.64–3779.40s（4.76s）無 ASR 段已列入 sourceDivergences 公開揭露。"
+  }
+}

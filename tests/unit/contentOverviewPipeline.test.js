@@ -32,7 +32,8 @@ test('discovers every canonical transcript without including derivative artifact
 
   // 2026-11-30 新增「20261129-朝聖正行開示」1 節（ASR 候選稿）→ 388 + 1 = 389
   // 2026-12-01 同課程補第二講（2026.11.30 初轉法輪塔）→ 389 + 1 = 390
-  assert.equal(targets.length, 390);
+  // 2026-12-01 同課程補第三講（2026.11.30 第一次問答）→ 390 + 1 = 391
+  assert.equal(targets.length, 391);
   assert.ok(relativePaths.includes('courses/四念住/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/四法印/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/三主要道/sessions/session_01.json'));
@@ -51,7 +52,8 @@ test('selects a deterministic risk-stratified sample across every course', () =>
 
   // 2026-11-30 新增「20261129-朝聖正行開示」1 節 → 抽樣數 49 + 1 = 50、課程數 9 + 1 = 10
   // 2026-12-01 同課程補第二講 → 抽樣數 50 + 1 = 51（課程數不變）
-  assert.equal(first.length, 51);
+  // 2026-12-01 同課程補第三講 → 抽樣數 51 + 1 = 52（課程數不變）
+  assert.equal(first.length, 52);
   assert.deepEqual(first.map((target) => target.sourceTranscriptId), second.map((target) => target.sourceTranscriptId));
   assert.equal(Object.keys(courseCounts).length, 10);
   // 每個課程至少要抽到 1 份；只有累積達 minPerCourse 的課程才要求抽滿 3 份。
