@@ -5,9 +5,11 @@
   "noBaseText": true,
   "humanListened": null,
   "sourceAudio": {
-    "url": "https://huanruilee.github.io/Transcriptions/audio/20261129-chaosheng-zhengxing/session_01.mp3",
+    "url": "https://gx10-2887.tail378c21.ts.net/audio/20261129-chaosheng-zhengxing/session_01.mp3",
     "sha256": "abe8d2c7f5915008b33d601db96eac1b2242ed58ad2f68930ac1589302add9f0",
-    "use": "same-talk original audio; machine interpretation only"
+    "use": "same-talk original audio; machine interpretation only",
+    "note": "第一講；逐講音檔見 sourceAudioBySession。",
+    "hosting": "GX10 自托管，不進 Git"
   },
   "referenceInventory": "reviews/evidence/20261129-朝聖正行開示/recheck-20261130/reference_inventory.md",
   "sameTalkOfficialTranscriptFound": false,
@@ -33,10 +35,25 @@
       "use": "五比丘受教與乞食輪替的經文旁證",
       "referenceId": "R03",
       "retrieved_at": "2026-11-30"
+    },
+    {
+      "title": "《雜阿含》379 轉法輪經（初轉法輪、四聖諦與三轉十二行相）",
+      "url": "https://agama.buddhason.org/SA/SA0379.htm",
+      "use": "本講經典骨架與法相核字旁證，非本場逐字底本",
+      "referenceId": "R04",
+      "retrieved_at": "2026-12-01",
+      "localExcerpt": "references/za-ahan-379-zhuan-falun.md"
+    },
+    {
+      "title": "《緣起讚》（宗喀巴造，依龍樹《緣起讚》傳統）",
+      "url": "https://dlbs.liberal.ntu.edu.tw/FULLTEXT/sutra/B/B0052.pdf",
+      "use": "「我見堅固故」一句的名相旁證；本場書名與引文未經人工確認",
+      "referenceId": "R05",
+      "retrieved_at": "2026-12-01"
     }
   ],
-  "verified_at": "2026-11-30T20:10:46.315775+08:00",
-  "verification_scope": "來源清單、既有課程實體與引用範圍核對；不是本場錄音人工聽核或已確認定稿。",
+  "verified_at": "2026-12-01T08:05:00+08:00",
+  "verification_scope": "來源清單、既有課程實體與引用範圍核對；第二講（2026.11.30 初轉法輪塔）新增音檔來源與經典旁證；不是本場錄音人工聽核或已確認定稿。",
   "entities": {
     "instructor": {
       "name": "如性法師",
@@ -64,6 +81,33 @@
       "term": "依止",
       "scope": "seg-0237師長語境，醫生譬喻之醫治保留",
       "basis": "同音核字及本句前後文"
+    },
+    {
+      "term": "四聖諦／三轉十二行相",
+      "scope": "本講經典骨架",
+      "basis": "《雜阿含》379 轉法輪經；ASR 原形「四聖地／苦地／極地」依法相正字"
+    },
+    {
+      "term": "歌利王、忍辱仙人",
+      "scope": "本講公案引用",
+      "basis": "《金剛經》歌利王公案；ASR 原形「戈利王／忍辱先人」"
+    },
+    {
+      "term": "五比丘、憍陳如、迦葉佛",
+      "scope": "初轉法輪敘事",
+      "basis": "同課程 11.29 逐字 diff 前次紀錄為「吳比丘→五比丘」57 處（本批沿用、未重驗）；large-v3 音窗複辨「憍陳如」"
     }
-  ]
+  ],
+  "sourceAudioBySession": {
+    "01": {
+      "url": "https://gx10-2887.tail378c21.ts.net/audio/20261129-chaosheng-zhengxing/session_01.mp3",
+      "sha256": "abe8d2c7f5915008b33d601db96eac1b2242ed58ad2f68930ac1589302add9f0",
+      "use": "same-talk original audio; machine interpretation only"
+    },
+    "02": {
+      "url": "https://gx10-2887.tail378c21.ts.net/audio/20261129-chaosheng-zhengxing/session_02.mp3",
+      "sha256": "e92a272f9b2f79a4b0961c9d1ba907315fef2f5fbb7fdb3af711a0ba27ebb19a",
+      "use": "same-talk original audio; machine interpretation only"
+    }
+  }
 }
