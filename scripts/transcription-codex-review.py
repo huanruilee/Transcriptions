@@ -93,6 +93,40 @@ def save(path, obj):
         if os.path.exists(temp): os.unlink(temp)
 
 
+def assert_context_facts(repo, context):
+    """Refuse a context whose machine-readable manifest no longer matches the index.
+
+    A hand-assembled context can describe a revision that no longer exists (a
+    review round was spent on a context still claiming "3 句學員" after those
+    fields had been removed). Contexts built by
+    scripts/build_review_context.mjs carry a manifest; verify it here so a stale
+    context can never be reviewed as if it were the staged revision.
+    """
+    text = context.read_text()
+    if not re.search(r'^<!-- REVIEW_CONTEXT_MANIFEST\b', text, re.M):
+        return
+    script = Path(repo) / 'scripts/build_review_context.mjs'
+    if not script.exists():
+        raise ValueError('context carries a manifest but scripts/build_review_context.mjs is missing in repo')
+    # Verify against the base the context was generated with; a context built from
+    # a branch point must not be re-judged against origin/main.
+    base = None
+    m = re.search(r'^<!-- REVIEW_CONTEXT_MANIFEST\s*(\{.*?\})\s*REVIEW_CONTEXT_MANIFEST -->',
+                  text, re.M | re.S)
+    if m:
+        try:
+            base = json.loads(m.group(1)).get('base')
+        except json.JSONDecodeError:
+            base = None
+    args = ['node', str(script), '--verify', str(context)]
+    if base:
+        args += ['--base', str(base)]
+    proc = subprocess.run(args, cwd=str(repo), capture_output=True, text=True)
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout).strip()
+        raise ValueError('context facts do not match the staged revision: ' + detail[:2000])
+
+
 def review(repo, context, report, runner=subprocess.run, review_mode='strict'):
     if review_mode not in REVIEW_MODES:
         raise ValueError('invalid review mode')
@@ -100,6 +134,7 @@ def review(repo, context, report, runner=subprocess.run, review_mode='strict'):
     evidence = context.read_bytes()
     if not evidence.strip() or len(evidence) > 64000:
         raise ValueError('missing/oversize context: provide source, scope, actual test evidence and unresolved items')
+    assert_context_facts(repo, context)
     assert_safe(diff+evidence)
     receipt = {'version': 2, 'review_mode': review_mode, 'policy_version': POLICY_VERSION,
                'repo': str(repo), 'model': MODEL, 'reviewed_at': time.time(),
@@ -174,13 +209,18 @@ Synthetic fixture tests are NOT real audio tests. Do not waive blocking errors o
 def check(repo, context, report, review_mode='strict'):
     r = json.loads(report.read_text())
     current, _ = state(repo)
-    return (review_mode in REVIEW_MODES and r.get('version') == 2
+    if not (review_mode in REVIEW_MODES and r.get('version') == 2
             and r.get('review_mode') == review_mode and r.get('policy_version') == POLICY_VERSION
             and r.get('repo') == str(repo) and r.get('model') == MODEL
             and r.get('approved') is True and r.get('codex_exit') == 0
             and approved(r.get('result'), review_mode) and r.get('state') == current
             and digest(context.read_bytes()) == r.get('context_sha256')
-            and 0 <= time.time()-r.get('reviewed_at', 0) <= 86400)
+            and 0 <= time.time()-r.get('reviewed_at', 0) <= 86400):
+        return False
+    # Same staleness rule as review(): a PASS is not valid if the context's own
+    # facts no longer describe the index it is bound to.
+    assert_context_facts(repo, context)
+    return True
 
 
 def main():

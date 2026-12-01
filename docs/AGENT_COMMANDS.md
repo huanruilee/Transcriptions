@@ -48,6 +48,8 @@
 4. **全套驗收（全綠才准開 PR）**：
    ```bash
    node scripts/check_session.mjs --file courses/<課程名>/sessions/session_XX.json --strict
+   node scripts/audit_review_disclosure.mjs --file courses/<課程名>/sessions/session_XX.json
+   python3 scripts/ledger_alignment.py --self-test
    npm run audit:reading-quality -- courses/<課程名>
    npm run summaries:audit   # 必須 complete: true, invalid: 0
    npm run test:v2
