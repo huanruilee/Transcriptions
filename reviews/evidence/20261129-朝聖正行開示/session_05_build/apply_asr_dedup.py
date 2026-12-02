@@ -13,6 +13,7 @@ Usage:
   python3 apply_asr_dedup.py            # apply (idempotent)
   python3 apply_asr_dedup.py --check    # verify only, exit 1 if drift
 """
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -56,6 +57,44 @@ NOTICE = ('本版另依同一音檔的第二次解碼比對，移除 5 處重複
           '逐句待核狀態未因此解除。')
 
 
+def _finalize():
+    """Reuse finalize_session05.compute_digest so the overview digest stays canonical."""
+    spec = importlib.util.spec_from_file_location('finalize_session05', B / 'finalize_session05.py')
+    if spec is None or spec.loader is None:
+        raise SystemExit('BLOCKED: cannot load finalize_session05.py for compute_digest')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def sync_overview(session):
+    """Re-sync contentOverview evidence quotes + sourceDigest to the edited body."""
+    index = {r['id']: r for r in rows_of(session) if isinstance(r.get('start'), (int, float))}
+
+    def sync(node):
+        if isinstance(node, dict):
+            if 'sentenceId' in node and 'quote' in node and node['sentenceId'] in index:
+                node['quote'] = index[node['sentenceId']]['text']
+            for v in node.values():
+                sync(v)
+        elif isinstance(node, list):
+            for v in node:
+                sync(v)
+
+    co = session.get('contentOverview')
+    if not isinstance(co, dict):
+        return None
+    sync(co)
+    digest = _finalize().compute_digest(session)
+    co['sourceDigest'] = digest
+    if isinstance(co.get('review'), dict):
+        co['review']['sourceDigest'] = digest
+    note = str(co.get('revisionNote', '')).rstrip()
+    if '[dedup]' not in note:
+        co['revisionNote'] = (note + ' [dedup] 導讀引句與 sourceDigest 依去重後正文重算。').strip()
+    return digest
+
+
 def rows_of(session):
     out = []
 
@@ -92,6 +131,8 @@ def apply(session):
             row['text'] = row['text'].replace(NAME_FIX[0], NAME_FIX[1])
             changes.append({'id': row['id'], 'action': 'normalise-name',
                             'removed': NAME_FIX[0], 'kept': NAME_FIX[1]})
+    # keep the overview digest + evidence quotes aligned with the edited body
+    sync_overview(session)
     # disclose in readerNotice (append once)
     notice = session['qualityReview']['readerNotice']
     if NOTICE_MARKER not in notice:
