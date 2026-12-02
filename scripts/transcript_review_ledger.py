@@ -46,7 +46,11 @@ import sys
 import tempfile
 
 SCHEMA = "transcript-review-ledger/v1"
-SEVERITIES = ("mustfix", "should", "nit")
+SEVERITIES = ("mustfix", "should", "human", "nit")
+# `human` = an item only a human listener can close (e.g. a reviewNeeded sentence
+# awaiting an audio check). It is never auto-closable by a machine review, so it is
+# reported separately and only blocks when the caller asks for it (--require-human,
+# i.e. a publication gate rather than a review gate).
 STATUSES = ("open", "verified", "rejected")
 SOURCES = ("codex", "independent", "human", "test")
 
@@ -292,13 +296,85 @@ def cmd_reject(args) -> int:
     return 0
 
 
-def _gate_report(data: dict, allow_rejected: bool) -> dict:
+def cmd_sync_pending(args) -> int:
+    """Upsert one `human` finding per reviewNeeded sentence in a session file.
+
+    Machine-derived and idempotent: the finding ID is derived from the stable
+    sentence id (`<prefix>-<seg id>`), so re-running after an edit adds only the
+    newly flagged sentences. Existing findings are never auto-closed: a machine
+    cannot listen, so closing one is a human `verify`.
+    """
+    data = _load(args.ledger)
+    with open(args.session_file, "r", encoding="utf-8") as fh:
+        session = json.load(fh)
+    prefix = args.id_prefix or data["session"].upper().replace("SESSION_", "S")
+    seen: dict[str, dict] = {}
+    for para in session.get("paragraphs", []):
+        for sentence in para.get("sentences", []):
+            if not (sentence.get("reviewNeeded") or sentence.get("needsReview")):
+                continue
+            seg = sentence.get("id") or ""
+            if not seg:
+                continue
+            text = " ".join(str(sentence.get("text", "")).split())
+            if len(text) > 140:
+                text = text[:137] + "…"
+            seen[f"{prefix}-{seg}"] = {
+                "summary": f"{seg} {sentence.get('start', '')}–{sentence.get('end', '')}s 待人工聽核：{text}",
+                "evidence": args.session_file,
+            }
+    existing = {item["id"]: item for item in data["findings"]}
+    added, kept = [], []
+    for finding_id, payload in seen.items():
+        if finding_id in existing:
+            kept.append(finding_id)
+            continue
+        data["findings"].append(
+            {
+                "id": finding_id,
+                "severity": "human",
+                "status": "open",
+                "source": "test",
+                "summary": payload["summary"],
+                "evidence": payload["evidence"],
+                "round_opened": len(data["rounds"]) + 1,
+                "round_closed": None,
+            }
+        )
+        added.append(finding_id)
+    stale = sorted(set(existing) - set(seen))
+    if not args.dry_run:
+        _save(args.ledger, data)
+    print(
+        json.dumps(
+            {
+                "session_file": args.session_file,
+                "flagged": len(seen),
+                "added": added,
+                "kept": len(kept),
+                "no_longer_flagged": stale,
+                "note": "no_longer_flagged items stay open until a human verifies or rejects them",
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
+def _gate_report(data: dict, allow_rejected: bool, require_human: bool = False) -> dict:
     blockers: list[dict] = []
     warnings: list[dict] = []
+    pending_human: list[dict] = []
     rnd = data["rounds"][-1] if data["rounds"] else None
     if rnd is None:
         blockers.append({"code": "no_frozen_round", "detail": "ledger has no frozen review round"})
-        return {"verdict": "BLOCKED", "blockers": blockers, "warnings": warnings, "round": None}
+        return {
+            "verdict": "BLOCKED",
+            "blockers": blockers,
+            "warnings": warnings,
+            "pending_human": pending_human,
+            "round": None,
+        }
 
     for finding_id in rnd["frozen_ids"]:
         item = _finding(data, finding_id)
@@ -317,7 +393,18 @@ def _gate_report(data: dict, allow_rejected: bool) -> dict:
         )
 
     for item in data["findings"]:
-        if item["status"] == "open" and item["id"] not in rnd["frozen_ids"]:
+        if item["status"] != "open":
+            continue
+        if item["severity"] == "human":
+            pending_human.append(
+                {
+                    "id": item["id"],
+                    "summary": item.get("summary", ""),
+                    "detail": "needs a human audio check; not closable by machine review",
+                }
+            )
+            continue
+        if item["id"] not in rnd["frozen_ids"]:
             warnings.append(
                 {
                     "code": "open_outside_freeze",
@@ -330,13 +417,30 @@ def _gate_report(data: dict, allow_rejected: bool) -> dict:
     if not rnd["range"].get("to"):
         blockers.append({"code": "no_reviewed_sha", "detail": "round has no reviewed commit range"})
 
+    if require_human:
+        for item in pending_human:
+            blockers.append(
+                {
+                    "code": "human_pending",
+                    "id": item["id"],
+                    "status": "open",
+                    "detail": item.get("summary", ""),
+                }
+            )
+
     verdict = "PASS" if not blockers else "BLOCKED"
-    return {"verdict": verdict, "blockers": blockers, "warnings": warnings, "round": rnd["round"]}
+    return {
+        "verdict": verdict,
+        "blockers": blockers,
+        "warnings": warnings,
+        "pending_human": pending_human,
+        "round": rnd["round"],
+    }
 
 
 def cmd_gate(args) -> int:
     data = _load(args.ledger)
-    report = _gate_report(data, args.allow_rejected)
+    report = _gate_report(data, args.allow_rejected, args.require_human)
     report.update(
         {
             "session": data.get("session"),
@@ -436,8 +540,22 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--ledger", required=True)
     p.add_argument("--receipt", default="")
     p.add_argument("--allow-rejected", action="store_true")
+    p.add_argument(
+        "--require-human",
+        action="store_true",
+        help="also block on open `human` findings (publication gate, not review gate)",
+    )
     p.add_argument("--no-record", action="store_true")
     p.set_defaults(func=cmd_gate)
+
+    p = sub.add_parser(
+        "sync-pending", help="import reviewNeeded sentences as `human` findings"
+    )
+    p.add_argument("--ledger", required=True)
+    p.add_argument("--session-file", required=True)
+    p.add_argument("--id-prefix", default="")
+    p.add_argument("--dry-run", action="store_true")
+    p.set_defaults(func=cmd_sync_pending)
 
     p = sub.add_parser("status", help="human summary")
     p.add_argument("--ledger", required=True)
