@@ -236,6 +236,29 @@ npm run build:v2
 
 另跑本課程所需來源／ledger 稽核；不修改 gate 或測試預期來掩蓋正文錯誤。發現歷史 skip 或門檻只掃部分 engine，報告範圍，不宣稱全庫皆驗證。公開文字要求繁體中文、零適用禁止同音錯字、零殘留純發語詞（`呃/嗯/啊`），且符合下表之最低閱讀品質量化門檻；原始辨識證據（`rawText`）則保留原貌。新訂正規則不能因湊零禁字而誤改實詞。
 
+### 揭露、context 與 ledger 對齊 gate（v1.15）
+
+三個機械化關卡補上過去靠 reviewer 才發現的缺口。CI（`acceptance.yml`）直接執行的是揭露 gate 與 ledger self-test；context 驗證則在 `transcription-codex-review.py` 收到帶 manifest 的 context 時才跑，不是獨立 CI 步驟。CI 只對 PR 改到的 session 執行，既有講次不需回頭補資料：
+
+```sh
+# 1. 待核句必須在讀者端可及：宣告 reviewPage、檔案存在、頁面列出每個待核 id、
+#    每句有 reviewNote/uncertainty、readerNotice 夠長、humanListened 不與待核並存。
+node scripts/audit_review_disclosure.mjs --changed-since origin/main
+
+# 2. Codex 終審 context 由 staged tree 產生（數字全為機器計算，末段附 manifest）。
+node scripts/build_review_context.mjs --course <課程名> --session <NN> --out <ctx.md>
+node scripts/build_review_context.mjs --verify <ctx.md>   # index 一變即 CONTEXT_STALE
+
+# 3. 一句拆多句不得記成多次改字：子句標 splitOf，ledger 只計父句一次。
+python3 scripts/ledger_alignment.py --self-test
+```
+
+- 產生器只讀 **index**（`git show :path`）：檔案沒 staged 就直接報錯，工作區的未提交修改不會混進 context。
+- `transcription-codex-review.py` 遇到帶 manifest 的 context 會先跑 `--verify`，facts 或可讀正文與 index 不符即拒絕審查（不再有「context 說 3 句學員、staged 已改成 0 句」這種過期描述）。
+- 一句拆多句時，**父句必須從正文移除**（父句留著會讓讀者看到重複內容；清空則留下空句，觸發 reading-quality 的標點檢查）。子句以 `splitOf: "<父句 id>"` 標記且必須連續、依時間排序、互不重疊（零時長或任何重疊都視為錯誤，沒有容差）；父句原文與時間範圍改記在 ledger 的 boundary 記錄（`{"text","start","end","children"}`）。子句在 ledger 記為 `split-boundary`（`countsAsCorrection:false`），`counts.sentenceCorrections` 只計該單元一次。
+- 這些 gate 只證明「揭露可及、context 未過期、計數不含切分假改字」，**不證明**人工聽核、音訊完整性或內容正確；`humanListened` 仍不得在有待核句時填 true。
+
+
 ### 最低閱讀品質量化門檻（Minimum Reading Quality Gate，含「待閱校版」）
 
 即使以「待閱校版（`candidate-review-required`）」先上線，仍須通過 `npm run audit:reading-quality -- courses/<課程名>` 自動化稽核與以下紅線，**不得以「Schema 合法、無空字串」代替閱讀品質驗收，亦禁止以未整編的 Raw ASR 原始段直接套粗綱充數**：
@@ -286,6 +309,7 @@ gh pr merge PR_NUMBER --merge
 
 | 版本 | 日期 | 變更 |
 | --- | --- | --- |
+| 1.16 | 2026-12-01 | 新增三個機械化關卡：揭露 gate（待核 id 須在讀者可見文字中出現、待核句不得配非 candidate-review-required 狀態）、review context 產生器（只讀 index、manifest＋正文雙重驗證）、ledger 對齊單元（拆句只計一次；父句自正文移除、原文與時間記於 boundary 記錄） |
 | 1.15 | 2026-12-01 | 納入六項發布教訓：開工契約與 candidate 常設授權／confirmed 範圍分離、早期瀏覽器與 Codex disclosure 檢查、content／evidence／reader 三線、mode-bound exact-hash Codex 終審、故障分類與一次安全重試、通知／owner 接續紀律；以 RELEASE_ACCEPTANCE 專則統一 exact-head CI、同 SHA Pages 與原始入口／原生 TXT 真驗收，取消 AGY 唯一 gatekeeper 與 HTTP 200 完成捷徑 |
 | 1.13 | 2026-11-26 | 依第 49 講實戰覆盤新增 GX10 單一 Agent 串行紀律、批次腳本 `max_workers <= 2` 與 15～20 句分批規範、進度回報與 `PROGRESS.md` 解耦、強化 `scripts/check_session.mjs`（`qualityFlags` 檢查空段／`id`／`reviewNeeded`／繁簡混用／講者清單），並要求提交前必跑全套 `npm test` 且排除 `correction-dates.html` |
 | 1.12 | 2026-11-25 | 依 PR #498 實戰覆盤補強 §2.1：明訂「先合句與校字，再補標點」（禁止以零改字守衛對碎行硬塞句號）、區分導讀重算與重寫（舊 `mainPoints` 漏段時須重生）、新增批次腳本導向 `auto-fast` 分流原則，並於《2025 釋量論大組共學》`COURSE_GUIDE.md` 頂端補齊快速開工與關聯檔清單 |

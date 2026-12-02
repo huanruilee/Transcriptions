@@ -26,6 +26,17 @@ REPO = Path(__file__).resolve().parents[3]
 COURSE = REPO / "courses/20261129-朝聖正行開示"
 EV = Path(__file__).resolve().parent
 
+# Split-aware alignment lives in scripts/ so it is shared and unit-tested; a
+# sentence split into several body sentences must not be counted as N edits.
+sys.path.insert(0, str(REPO / "scripts"))
+from ledger_alignment import (  # noqa: E402
+    SPLIT_KIND,
+    LedgerAlignmentError,
+    analyse_unit,
+    boundary_records,
+    group_units,
+)
+
 PUNCT = str.maketrans({",": "，", "?": "？", "!": "！", ".": "。", ";": "；", ":": "："})
 
 try:  # OpenCC lives in the transcription-web venv
@@ -153,6 +164,95 @@ def load_windows(sid: str) -> list[dict]:
     return out
 
 
+def LEDGER_PATH(sid: str):
+    return EV / f"session_{sid}_build/correction_ledger.json"
+
+
+def _host(sents: list[dict], sid: str) -> dict:
+    """Body sentence by id; a split unit has none, so callers must not rely on it."""
+    hit = next((s for s in sents if s["id"] == sid), None)
+    if hit is None:
+        raise LedgerAlignmentError(f"對齊單元 {sid} 在正文找不到對應句子，且沒有子句可承接")
+    return hit
+
+
+def unit_corrections(units, sents, clean, wins, boundaries, *, norm, bare, to_trad):
+    """Ledger records for a list of alignment units.
+
+    Kept as a function so the split path (parent removed from the body, children
+    carrying the text) can be exercised without the whole course on disk.
+    """
+    corrections = []
+    split_boundaries = []
+    # 以「對齊單元」而非逐句比對：splitOf 的子句共用同一 ASR 段，
+    # 子句只記 split-boundary，不計入改字數（見 scripts/ledger_alignment.py）。
+    for u in units:
+        src = [c for c in clean if u["start"] - 0.01 <= mid(c) < u["end"] - 0.01]
+        asr = norm("".join(c.get("text", "") for c in src))
+        rec = analyse_unit(u, asr, norm=norm, bare=bare, to_trad=to_trad)
+        # 父句出處與是否需要改字無關：先寫 splitBoundaries，否則未改字的切分
+        # 在重建後會失去父句原文與時間，下一次重建就無從比對。
+        if u["children"]:
+            prev = boundaries.get(u["id"]) or {}
+            split_boundaries.append({
+                "parentId": u["id"],
+                # 時間碼是唯一出處，原樣沿用／原樣寫入，不四捨五入：
+                # 捨入會改寫證據，也可能讓父句終點早於子句終點而漏配音窗。
+                "text": str(prev.get("text") or u["text"]),
+                "start": prev.get("start", u["start"]),
+                "end": prev.get("end", u["end"]),
+                "children": [c["id"] for c in u["children"]],
+                "source": "preserved-from-previous-ledger" if prev else "recomputed-from-children",
+            })
+        if rec is None:
+            # 單元本身不需要改字，但切分的子句仍要留下出處記錄，
+            # 否則「已切分但未改字」在 ledger 裡完全看不到。
+            corrections.extend(boundary_records(u))
+            continue
+        body = norm(u["text"])
+        # 音窗直證：改後整句須與某音窗「同一句讀」完全相等；時間重疊或字面巧合都不算。
+        tgt = bare(body)
+        win = next((w for w in wins
+                    if w.get("usable", True) and w["range"] and w["range"][0] is not None
+                    and w["range"][0] - 2 <= u["start"] <= w["range"][1] + 2
+                    and any(bare(cl) == tgt for cl in re.split(r"[，。！？；、,.!?;]", w["text"]) if cl)), None)
+        # 切分單元沒有對應的正文句子（父句已移除），待核狀態取自子句。
+        if u["children"]:
+            review_needed = any(bool(c.get("reviewNeeded")) for c in u["children"])
+        else:
+            review_needed = bool(_host(sents, u["id"])["reviewNeeded"])
+        corrections.append({
+            "id": u["id"],
+            "start": round(u["start"], 2),
+            "kind": rec["kind"],
+            # 基準要寫進 ledger：ASR 基準與「切分後再校字」是不同出處，不能混。
+            "basis": rec.get("basis", "asr"),
+            "deltas": rec["deltas"],
+            "evidence": (f"large-v3 音窗 {win['id']} {win['range'][0]}–{win['range'][1]}s"
+                         if win else "無音窗直證：依規則表或法義推定"),
+            "stage": "audio-window" if win else "inferred-from-context-or-doctrine",
+            "reviewNeeded": review_needed,
+            "countsAsCorrection": True,
+            "splitChildren": [c["id"] for c in u["children"]],
+            **({"sourceText": rec["sourceText"]} if rec.get("sourceText") else {}),
+            **({"boundaryEdit": rec["boundaryEdit"]} if rec.get("boundaryEdit") else {}),
+        })
+        for child in rec["children"]:
+            cs = _host(sents, child["id"])
+            corrections.append({
+                "id": child["id"],
+                "start": round(float(cs["start"]), 2),
+                "kind": SPLIT_KIND,
+                "deltas": [],
+                "evidence": f"切分邊界：與父句 {child['parentId']} 共用同一 ASR 段，差異屬切分而非改字",
+                "stage": "split-boundary",
+                "reviewNeeded": bool(cs["reviewNeeded"]),
+                "countsAsCorrection": False,
+                "parentId": child["parentId"],
+            })
+    return corrections, split_boundaries
+
+
 def build(sid: str) -> dict:
     cfg = CONFIG[sid]
     sess = json.loads((COURSE / f"sessions/session_{sid}.json").read_text())
@@ -160,37 +260,28 @@ def build(sid: str) -> dict:
     clean = segs(EV / f"raw_asr/session_{sid}.cleaned_asr.json")
     wins = load_windows(sid)
 
-    corrections = []
-    for s in sents:
-        src = [c for c in clean if s["start"] - 0.01 <= mid(c) < s["end"] - 0.01]
-        asr = norm("".join(c.get("text", "") for c in src))
-        body = norm(s["text"])
-        if asr == body:
-            continue
-        # 音窗直證：改後整句須與某音窗「同一句讀」完全相等；時間重疊或字面巧合都不算。
-        tgt = bare(body)
-        win = next((w for w in wins
-                    if w.get("usable", True) and w["range"] and w["range"][0] is not None
-                    and w["range"][0] - 2 <= s["start"] <= w["range"][1] + 2
-                    and any(bare(cl) == tgt for cl in re.split(r"[，。！？；、,.!?;]", w["text"]) if cl)), None)
-        deltas = [f"{a[:18]}→{b[:18]}" for tag, i1, i2, j1, j2 in
-                  difflib.SequenceMatcher(None, asr, body).get_opcodes() if tag != "equal"
-                  for a, b in [(asr[i1:i2], body[j1:j2])]]
-        # 兩側同時轉繁，避免 OpenCC 異體（吃→喫）被誤判為實質改字
-        a2, b2 = norm(to_trad(asr)), norm(to_trad(body))
-        lexical = any(bare(a) != bare(b) for a, b in
-                      [(a2[i1:i2], b2[j1:j2]) for tag, i1, i2, j1, j2 in
-                       difflib.SequenceMatcher(None, a2, b2).get_opcodes() if tag != "equal"])
-        corrections.append({
-            "id": s["id"],
-            "start": round(s["start"], 2),
-            "kind": "lexical" if lexical else "script-and-punctuation",
-            "deltas": deltas,
-            "evidence": (f"large-v3 音窗 {win['id']} {win['range'][0]}–{win['range'][1]}s"
-                         if win else "無音窗直證：依規則表或法義推定"),
-            "stage": "audio-window" if win else "inferred-from-context-or-doctrine",
-            "reviewNeeded": bool(s["reviewNeeded"]),
-        })
+    # 切分後父句已自正文移除，其原文與時間範圍只存在於既有 ledger 的
+    # splitBoundaries；重跑時必須沿用，否則出處會被自己的重建洗掉。
+    # 既有 ledger 讀不到就停手：切分後父句原文只存在 ledger 裡，若默默當成空檔，
+    # 重建會用子句重算並覆蓋掉唯一出處。
+    prev_ledger = {}
+    if LEDGER_PATH(sid).exists():
+        try:
+            prev_ledger = json.loads(LEDGER_PATH(sid).read_text())
+        except (OSError, ValueError) as exc:
+            raise SystemExit(
+                f"既有 ledger 無法讀取或解析（{LEDGER_PATH(sid)}）：{exc}；"
+                "請先修好或移走該檔再重建，避免覆蓋唯一出處"
+            )
+    boundaries = {
+        str(b.get("parentId")): b for b in (prev_ledger.get("splitBoundaries") or []) if b.get("parentId")
+    }
+
+    corrections, split_boundaries = unit_corrections(
+        group_units(sents, boundaries=boundaries),
+        sents, clean, wins, boundaries,
+        norm=norm, bare=bare, to_trad=to_trad,
+    )
 
     removed = []
     for i, c in enumerate(clean):
@@ -268,19 +359,22 @@ def build(sid: str) -> dict:
             "rawSegments": len(segs(EV / f"raw_asr/session_{sid}.raw_asr.json")),
             "cleanedSegments": len(clean),
             "sentences": len(sents),
-            "sentenceCorrections": len(corrections),
-            "lexicalCorrections": sum(1 for c in corrections if c["kind"] == "lexical"),
-            "scriptOrPunctuationOnly": sum(1 for c in corrections if c["kind"] != "lexical"),
+            "sentenceCorrections": sum(1 for c in corrections if c.get("countsAsCorrection", True)),
+            "lexicalCorrections": sum(1 for c in corrections if c.get("countsAsCorrection", True) and c["kind"] == "lexical"),
+            "scriptOrPunctuationOnly": sum(1 for c in corrections if c.get("countsAsCorrection", True) and c["kind"] != "lexical"),
+            "splitBoundaryRecords": sum(1 for c in corrections if not c.get("countsAsCorrection", True)),
             "removedSegments": len(removed),
             "rules": len(rules["rules"]),
             "audioWindows": len(wins),
             "reviewNeeded": sum(1 for s in sents if s["reviewNeeded"]),
         },
         "removedSegments": removed,
+        "splitBoundaries": split_boundaries,
         "segmentCoverage": coverageSummary,
         "sourceDivergences": cfg["source_divergences"],
-        "sentenceCorrections": [c for c in corrections if c["kind"] == "lexical"],
-        "scriptPunctuationCorrections": [c for c in corrections if c["kind"] != "lexical"],
+        "sentenceCorrections": [c for c in corrections if c.get("countsAsCorrection", True) and c["kind"] == "lexical"],
+        "scriptPunctuationCorrections": [c for c in corrections if c.get("countsAsCorrection", True) and c["kind"] != "lexical"],
+        "splitBoundaryCorrections": [c for c in corrections if not c.get("countsAsCorrection", True)],
         "audioWindowCorpus": {
             "count": len(wins),
             "usableCount": sum(1 for w in wins if w.get("usable", True)),
@@ -299,7 +393,7 @@ def build(sid: str) -> dict:
                          for s in sents if s["reviewNeeded"]],
     }
 
-    (EV / f"session_{sid}_build/correction_ledger.json").write_text(
+    LEDGER_PATH(sid).write_text(
         json.dumps(ledger, ensure_ascii=False, separators=(",", ":")) + "\n")
 
     n = ledger["counts"]["reviewNeeded"]
