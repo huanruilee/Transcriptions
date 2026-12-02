@@ -53,7 +53,8 @@ class ShardedReviewTests(unittest.TestCase):
         p = self.repo / name; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(data)
         self.git('add', '--', name)
 
-    def evidence_spec(self, m) -> dict:
+    def evidence_spec(self, m, bundle=None) -> dict:
+        bundle = self.bundle if bundle is None else bundle
         paths = [x['path'] for x in m['state']['changed']]
         evidence, obligations = [], []
         def add(id, role, related, origin, path, raw, a=0, b=None):
@@ -61,10 +62,14 @@ class ShardedReviewTests(unittest.TestCase):
             # Keep a complete UTF8 prefix; semantic adequacy remains the reviewer's job.
             while b < len(raw) and raw[b] & 0xc0 == 0x80:
                 b -= 1
-            evidence.append(dict(id=id, role=role, paths=related, origin=origin, path=path,
+            entry = dict(id=id, role=role, paths=related, origin=origin, path=path,
                 version_sha256=g.sha(raw), start=a, end=b, quote=raw[a:b].decode(),
                 evidence_type='original', command=[sys.executable, '-c', 'print("synthetic test executed")'] if role == 'tests' else [],
-                exit_code=0 if role == 'tests' else None))
+                exit_code=0 if role == 'tests' else None)
+            if not raw:
+                # 0-byte staged blob: explicit empty-file semantics (B1).
+                entry.update(empty_file=True, start=0, end=0, quote='')
+            evidence.append(entry)
         log = self.root / 'actual-synthetic-test.log'
         proc = subprocess.run([sys.executable, '-c', 'print("synthetic test executed")'], capture_output=True)
         self.assertEqual(proc.returncode, 0)
@@ -82,7 +87,7 @@ class ShardedReviewTests(unittest.TestCase):
         if len(paths) > 1:
             obligations.append(dict(id='cross-file', kind='cross-file', paths=paths, relation='Synthetic publication and source claims must agree across all related paths; inspect all endpoints together.',
                                     evidence_ids=[e['id'] for e in evidence]))
-        diff = g.read(self.bundle / 'full.diff')
+        diff = g.read(bundle / 'full.diff')
         for edge in m['boundaries']:
             offset = edge['offset']
             a = diff.rfind(b'\n', 0, max(0, offset - 1)) + 1
@@ -440,7 +445,7 @@ class ShardedReviewTests(unittest.TestCase):
             data, _ = g.context_bytes(paths, self.repo)
             edges = [b for b in m['boundaries'] if b['offset'] in
                      (m['shards'][n]['start'], m['shards'][n]['end'])]
-            data += originals + b'\n<BOUNDARY_CLOSURE>\n' + g.encoded(edges) + b'</BOUNDARY_CLOSURE>\n'
+            data += g.contract_reference(m, originals) + b'\n<BOUNDARY_CLOSURE>\n' + g.encoded(edges) + b'</BOUNDARY_CLOSURE>\n'
             self.assertLessEqual(len(data), g.CONTEXT_LIMIT)
         with self.assertRaisesRegex(ValueError, 'full evidence/boundaries exceed 64000'):
             g.seal(self.repo, self.bundle, spec)
@@ -504,8 +509,21 @@ class ShardedReviewTests(unittest.TestCase):
                 self.assertFalse((self.bundle / 'seal.json').exists())
         g.seal(self.repo, self.bundle, spec)
         self.review_all()
-        self.assertIn('public B original', self.prompts[-1])
+        # B2: contexts reference the sealed contract by digest instead of duplicating
+        # every quote. The exact quote bytes stay authoritative in seal.json, the
+        # integration context carries the compact locator table, and shard contexts
+        # carry the digest only.
+        sealed = g.load(self.bundle / 'seal.json')['required_evidence']
+        quote = next(e for e in sealed['evidence'] if e['id'] == 'public:b.txt')['quote']
+        self.assertIn('public B original', quote)
+        self.assertIn('public:b.txt', self.prompts[-1])
+        self.assertIn(g.EVIDENCE_REF_SCHEMA, self.prompts[-1])
+        self.assertIn('"path",1,', self.prompts[-1])
+        self.assertNotIn('"quote"', self.prompts[-1])
         self.assertIn('FULL necessary', self.prompts[-1])
+        shard_prompt = self.prompts[0]
+        self.assertIn(g.sha(g.encoded(sealed)), shard_prompt)
+        self.assertNotIn('"obligations"', shard_prompt)
 
     def test_wrong_worktree_version_and_malicious_legacy_marker_never_execute(self):
         script = self.repo / 'scripts/build_review_context.mjs'
@@ -677,16 +695,22 @@ class ShardedReviewTests(unittest.TestCase):
         for _ in range(5):
             self.evidence.write_bytes(b'x' * size)
             spec = self.evidence_spec(m)
-            raw, _ = g.context_bytes(spec['shards'][0], self.repo)
-            raw += g.evidence_contract(self.repo, self.bundle, m, spec['required_evidence'])
-            raw += b'\n<BOUNDARY_CLOSURE>\n' + g.encoded([]) + b'</BOUNDARY_CLOSURE>\n'
+            contract = g.evidence_contract(self.repo, self.bundle, m, spec['required_evidence'])
+            shard, _ = g.context_bytes(spec['shards'][0], self.repo)
+            shard += g.contract_reference(m, contract)
+            shard += b'\n<BOUNDARY_CLOSURE>\n' + g.encoded([]) + b'</BOUNDARY_CLOSURE>\n'
+            integration, _ = g.context_bytes(spec['integration'], self.repo)
+            integration += g.contract_reference(m, contract, full=True)
+            # The integration context is the binding one: it carries the compact
+            # contract body, so it must be the one pinned to exactly 64000.
+            raw = max((shard, integration), key=len)
             if len(raw) == 64000:
                 break
             size += 64000 - len(raw)
         self.assertEqual(len(raw), 64000)
         g.seal(self.repo, self.bundle, spec)
         g.validate(self.repo, self.bundle)
-        self.assertEqual(len(g.read(self.bundle / 'shard-000000.context')), 64000)
+        self.assertEqual(len(g.read(self.bundle / 'integration.context')), 64000)
         self.bundle = self.root / 'plus-one'
         m = g.prepare(self.repo, self.bundle)
         self.evidence.write_bytes(b'x' * (size + 1))
@@ -725,6 +749,283 @@ class ShardedReviewTests(unittest.TestCase):
         self.assertEqual([len(x) for x in g.split_bytes(b'x' * 256000)], [256000])
         self.git('reset', '-q', 'HEAD')
         self.rejected(g.prepare, self.repo, self.bundle)
+
+    # ---------------------------------------------------------------- B1 (0-byte)
+    def test_zero_byte_staged_file_seals_with_explicit_empty_semantics(self):
+        """B1: a 0-byte staged file has no bytes to quote but still owes a path
+        obligation. It must seal with declared empty-file semantics, and the sealed
+        contract must keep the empty-blob sha."""
+        self.stage('empty.err', b'')
+        m = g.prepare(self.repo, self.bundle)
+        self.assertIn('empty.err', {c['path'] for c in m['state']['changed']})
+        spec = self.evidence_spec(m)
+        zero = [e for e in spec['required_evidence']['evidence'] if e['path'] == 'empty.err']
+        self.assertTrue(zero)
+        for e in zero:
+            self.assertIs(e['empty_file'], True)
+            self.assertEqual((e['start'], e['end'], e['quote']), (0, 0, ''))
+            self.assertEqual(e['version_sha256'], g.sha(b''))
+        g.seal(self.repo, self.bundle, spec)
+        g.validate(self.repo, self.bundle)
+        self.review_all()
+        sealed = g.load(self.bundle / 'seal.json')['required_evidence']
+        empty = [e for e in sealed['evidence'] if e['path'] == 'empty.err']
+        self.assertTrue(empty and all(e['empty_file'] is True for e in empty))
+        self.assertTrue(all(e['version_sha256'] == g.sha(b'') for e in empty))
+        obligations = {o['id'] for o in sealed['obligations']}
+        self.assertIn('path:empty.err', obligations)
+        # The integration context flags the empty evidence ids explicitly.
+        ref = g.read(self.bundle / 'integration.context')
+        self.assertIn(b'"empty_evidence"', ref)
+        self.assertIn(b'"disclosure:empty.err"', ref)
+
+    def test_zero_byte_evidence_negative_cases_fail_closed(self):
+        """B1 negative: empty-file semantics can never be abused or omitted."""
+        self.stage('empty.err', b'')
+        m = g.prepare(self.repo, self.bundle)
+        spec = self.evidence_spec(m)
+
+        def mutate(fn, path='empty.err'):
+            v = copy.deepcopy(spec)
+            target = next(e for e in v['required_evidence']['evidence'] if e['path'] == path)
+            fn(target)
+            return v
+
+        cases = [
+            lambda e: e.pop('empty_file'),
+            lambda e: e.update(empty_file=False),
+            lambda e: e.update(empty_file='true'),
+            lambda e: e.update(empty_file=1),
+            lambda e: e.update(end=1),
+            lambda e: e.update(quote='x'),
+            lambda e: e.update(version_sha256='0' * 64),
+        ]
+        for i, fn in enumerate(cases):
+            with self.subTest(i=i):
+                self.rejected(g.seal, self.repo, self.bundle, mutate(fn))
+                self.assertFalse((self.bundle / 'seal.json').exists())
+        # A non-empty file may never borrow the empty-file escape hatch.
+        v = copy.deepcopy(spec)
+        next(e for e in v['required_evidence']['evidence'] if e['path'] == 'a.txt')['empty_file'] = True
+        self.rejected(g.seal, self.repo, self.bundle, v)
+        self.assertFalse((self.bundle / 'seal.json').exists())
+
+    # ------------------------------------------------- B2 (contract declared once)
+    def test_contract_declared_once_so_shard_contexts_do_not_scale_with_paths(self):
+        """B2: the per-path contract lives once in seal.json; shard contexts carry
+        only its digest, so their size is independent of the changed-path count."""
+        def seal_and_measure(count):
+            for i in range(count):
+                self.stage(f'file-{i:02d}.txt', f'public synthetic body {i}\n'.encode())
+            bundle = self.root / f'bundle-{count}'
+            m = g.prepare(self.repo, bundle)
+            spec = self.evidence_spec(m, bundle)
+            contract = g.evidence_contract(self.repo, bundle, m, spec['required_evidence'])
+            g.seal(self.repo, bundle, spec)
+            g.validate(self.repo, bundle)
+            sizes = {k: v['size'] for k, v in g.load(bundle / 'seal.json')['contexts'].items()}
+            self.assertEqual(len(m['shards']), 1)
+            return dict(m=m, bundle=bundle, spec=spec, contract=contract, sizes=sizes)
+
+        small = seal_and_measure(0)
+        large = seal_and_measure(24)
+        changed = [c['path'] for c in large['m']['state']['changed']]
+        self.assertEqual(len(changed), 25)
+        self.assertLessEqual(max(large['sizes'].values()), g.CONTEXT_LIMIT)
+        # Shard context does not grow with the number of changed paths: only the
+        # digit counts of the referenced totals differ (1 vs 25 paths), i.e. bytes.
+        delta = large['sizes']['shard-000000'] - small['sizes']['shard-000000']
+        self.assertLess(delta, 16)
+        self.assertLess(large['sizes']['shard-000000'], 2048)
+        # Integration carries the compact table, not the duplicated contract.
+        self.assertLess(large['sizes']['integration'], g.CONTEXT_LIMIT // 2)
+        self.assertLess(large['sizes']['integration'], len(g.encoded(large['contract'])))
+        shard = g.read(large['bundle'] / 'shard-000000.context')
+        integration = g.read(large['bundle'] / 'integration.context')
+        digest = g.sha(g.encoded(large['contract']))
+        self.assertIn(digest.encode(), shard)
+        self.assertIn(digest.encode(), integration)
+        self.assertNotIn(b'"obligations"', shard)
+        self.assertNotIn(b'"version_sha256"', shard)
+        self.assertIn(b'"obligations"', integration)
+        self.assertIn(b'"cross-file"', integration)
+        self.assertNotIn(b'"version_sha256"', integration)
+        self.assertNotIn(b'"quote"', integration)
+        for path in ('a.txt', 'file-23.txt'):
+            self.assertIn(f'"path",{changed.index(path)},'.encode(), integration)
+        # Every obligation is still enforced from authoritative bytes.
+        obligations = large['contract']['obligations']
+        self.assertEqual(sum(1 for o in obligations if o['kind'] == 'path'), 25)
+        self.assertTrue(any(o['kind'] == 'cross-file' for o in obligations))
+
+    def test_contract_reference_tamper_fails_closed(self):
+        """B2 negative: neither the sealed contract nor the generated reference can
+        be edited, even when the recorded context size/hash is recomputed to match."""
+        self.stage('b.txt', b'public B original\n')
+        m = g.prepare(self.repo, self.bundle)
+        spec = self.evidence_spec(m)
+        g.seal(self.repo, self.bundle, spec)
+        g.validate(self.repo, self.bundle)
+        for key in ('shard-000000', 'integration'):
+            ctx = self.bundle / (key + '.context')
+            original = g.read(ctx)
+            tampered = original.replace(b'"contract_sha256":"', b'"contract_sha256":"0')
+            self.assertNotEqual(original, tampered)
+            ctx.write_bytes(tampered)
+            s = g.load(self.bundle / 'seal.json')
+            s['contexts'][key].update(size=len(tampered), sha256=g.sha(tampered))
+            g.save(self.bundle / 'seal.json', s)
+            self.rejected(g.validate, self.repo, self.bundle)
+            ctx.write_bytes(original)
+            s['contexts'][key].update(size=len(original), sha256=g.sha(original))
+            g.save(self.bundle / 'seal.json', s)
+            g.validate(self.repo, self.bundle)
+        # Editing the sealed contract itself is rejected by authoritative-byte
+        # revalidation, and every context digest stops matching.
+        s = g.load(self.bundle / 'seal.json')
+        s['required_evidence']['evidence'][0]['quote'] = 'forged quote'
+        g.save(self.bundle / 'seal.json', s)
+        self.rejected(g.validate, self.repo, self.bundle)
+        # Dropping a path obligation is never allowed to make a context fit.
+        dropped = copy.deepcopy(spec)
+        dropped['required_evidence']['obligations'] = [
+            o for o in dropped['required_evidence']['obligations'] if o['id'] != 'path:b.txt']
+        self.rejected(g.seal, self.repo, self.root / 'dropped-bundle', dropped)
+        self.assertFalse((self.root / 'dropped-bundle' / 'seal.json').exists())
+
+    # ------------------------------------------- S1 (synthetic / aggregate binding)
+    def formalize(self):
+        """Test-only: turn a synthetic lifecycle into a formal-looking one by
+        fabricating the reviewer transcript, so the formal path can be exercised
+        end-to-end and later tampering can be shown to fail closed.
+
+        This is NOT a claim that a local log cannot be forged -- see the documented
+        trust boundary. It is the barrier that stops a JSON-only edit."""
+        m = g.load(self.bundle / 'manifest.json')
+        keys = [f'shard-{i:06d}' for i in range(len(m['shards']))] + ['integration']
+        transcript = (b'OpenAI Codex v0.172.0\n--------\nworkdir: /synthetic\nmodel: '
+                      + g.legacy.MODEL.encode() + b'\nprovider: openai\nsession id: 0000-synthetic\n--------\n')
+        for key in keys:
+            (self.bundle / (key + '.log')).write_bytes(transcript)
+        for key in keys:
+            p = g.receipt_path(self.bundle, key)
+            r = g.load(p)
+            r['synthetic'] = False
+            r['log_sha256'] = g.sha(g.read(self.bundle / (key + '.log')))
+            r['review_sha256'] = g.review_sha(self.bundle, m, key, 'strict', False)
+            g.save(p, r)
+        for key in keys:  # integration payload embeds shard receipts, so order matters
+            p = g.receipt_path(self.bundle, key)
+            r = g.load(p)
+            r['payload_sha256'] = g.sha(g.payload_bytes(self.repo, self.bundle, 'strict', key, False))
+            g.save(p, r)
+        a = g.aggregate(self.repo, self.bundle, 'strict', synthetic=False)
+        self.assertTrue(a['approved'])
+        self.assertFalse(a['synthetic'])
+        self.assertTrue(g.check(self.repo, self.bundle))
+        return a
+
+    def test_formal_path_check_passes_then_tamper_fails_closed(self):
+        self.setup_bundle()
+        self.review_all()
+        a = self.formalize()
+        keys = [f'shard-{i:06d}' for i in range(len(g.load(self.bundle / 'manifest.json')['shards']))] + ['integration']
+        # aggregate.json is byte-bound (whitespace) and semantically recomputed.
+        p = self.bundle / 'aggregate.json'
+        original = g.read(p)
+        p.write_bytes(original + b' ')
+        self.rejected(g.check, self.repo, self.bundle)
+        p.write_bytes(original)
+        for key, value in (('approved', False), ('synthetic', True), ('synthetic_lifecycle_ok', True),
+                           ('base', '0' * 40), ('receipt_hashes', {}), ('mode', 'candidate'),
+                           ('binding', {}), ('schema', 'forged')):
+            g.save(p, dict(a, **{key: value}))
+            self.rejected(g.check, self.repo, self.bundle)
+        g.save(p, a)
+        self.assertTrue(g.check(self.repo, self.bundle))
+        # Any receipt field flip breaks the receipt's own hash binding.
+        for key in keys:
+            receipt = g.receipt_path(self.bundle, key)
+            saved = g.load(receipt)
+            for field, value in (('synthetic', True), ('base', '0' * 40), ('approved', False),
+                                 ('codex_exit', 1), ('review_sha256', '0' * 64)):
+                r = dict(saved); r[field] = value; g.save(receipt, r)
+                self.rejected(g.check, self.repo, self.bundle)
+            g.save(receipt, saved)
+        self.assertTrue(g.check(self.repo, self.bundle))
+        # Dropping the reviewer transcript invalidates the formal receipt.
+        log = self.bundle / (keys[0] + '.log')
+        saved_log = g.read(log)
+        log.write_bytes(b'')
+        self.rejected(g.check, self.repo, self.bundle)
+        log.write_bytes(saved_log)
+        self.assertTrue(g.check(self.repo, self.bundle))
+
+    def test_synthetic_receipt_cannot_be_promoted_by_editing_bundle_json(self):
+        """S1: flipping `synthetic` and recomputing the hashes the tool itself would
+        compute must still fail closed -- the real reviewer transcript is missing."""
+        self.setup_bundle()
+        a = self.review_all()
+        self.assertFalse(a['approved'])
+        m = g.load(self.bundle / 'manifest.json')
+        keys = [f'shard-{i:06d}' for i in range(len(m['shards']))] + ['integration']
+        for key in keys:
+            p = g.receipt_path(self.bundle, key)
+            r = g.load(p)
+            r['synthetic'] = False
+            r['review_sha256'] = g.review_sha(self.bundle, m, key, 'strict', False)
+            if key != 'integration':
+                r['payload_sha256'] = g.sha(g.payload_bytes(self.repo, self.bundle, 'strict', key, False))
+            g.save(p, r)
+        # The integration payload cannot even be recomputed formally, because its
+        # shard receipts now fail the transcript check.
+        with self.assertRaisesRegex(ValueError, 'transcript'):
+            g.payload_bytes(self.repo, self.bundle, 'strict', 'integration', False)
+        self.rejected(g.aggregate, self.repo, self.bundle)
+        self.rejected(g.check, self.repo, self.bundle)
+        for key in keys:
+            self.assertFalse(g.formal_transcript(g.read(self.bundle / (key + '.log'))))
+        # A synthetic aggregate can never be re-labelled into a formal one either.
+        g.save(self.bundle / 'aggregate.json', dict(a, approved=True, synthetic=False))
+        self.rejected(g.check, self.repo, self.bundle)
+
+    def test_receipt_binds_review_base_and_merge_base(self):
+        self.git('commit', '-qm', 'synthetic second commit')
+        head = self.git('rev-parse', 'HEAD').decode().strip()
+        older = self.git('rev-parse', 'HEAD~1').decode().strip()
+        self.stage('a.txt', b'second synthetic state\n')
+        m = g.prepare(self.repo, self.bundle, 'strict', 'HEAD~1')
+        self.assertEqual(m['base'], older)
+        self.assertNotEqual(m['base'], head)
+        self.assertEqual(m['state']['head'], head)
+        g.seal(self.repo, self.bundle, self.evidence_spec(m))
+        g.validate(self.repo, self.bundle)
+        self.review_all()
+        self.formalize()
+        # The receipt carries the reviewed base and cannot be replayed elsewhere.
+        r = g.load(g.receipt_path(self.bundle, 'shard-000000'))
+        self.assertEqual(r['base'], older)
+        flipped = dict(r, base=head)
+        g.save(g.receipt_path(self.bundle, 'shard-000000'), flipped)
+        self.rejected(g.check, self.repo, self.bundle)
+        g.save(g.receipt_path(self.bundle, 'shard-000000'), r)
+        self.assertTrue(g.check(self.repo, self.bundle))
+        # A manifest base that is not an ancestor of HEAD is rejected.
+        manifest = g.load(self.bundle / 'manifest.json')
+        g.save(self.bundle / 'manifest.json', dict(manifest, base='0' * 40))
+        self.rejected(g.validate_base, self.repo, self.bundle, 'strict')
+        g.save(self.bundle / 'manifest.json', manifest)
+        g.validate_base(self.repo, self.bundle, 'strict')
+        # Unresolvable base refs fail closed at prepare time.
+        self.rejected(g.prepare, self.repo, self.root / 'bad-base', 'strict', 'no-such-ref')
+
+    def test_giant_connecting_line_beyond_any_payload_blocks(self):
+        self.stage('a.txt', b'A_SOURCE_ORIGINAL ' + b'x' * (g.PAYLOAD_LIMIT + 10) + b' B_PUBLIC_ORIGINAL\n')
+        m = g.prepare(self.repo, self.bundle)
+        spec = self.evidence_spec(m)
+        with self.assertRaisesRegex(ValueError, 'complete connecting line exceeds any review payload'):
+            g.seal(self.repo, self.bundle, spec)
+        self.assertFalse((self.bundle / 'seal.json').exists())
 
 
 if __name__ == '__main__':

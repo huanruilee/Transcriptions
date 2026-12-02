@@ -97,6 +97,12 @@ spec is no longer accepted. Populate the sealed evidence universe before sealing
   `origin`, `path`, `version_sha256` (SHA256 of the **entire authoritative bytes**),
   `start`, `end` (UTF8 half-open byte offsets), `quote` (exact nonempty original
   bytes decoded as UTF8), `evidence_type: "original"`, `command`, `exit_code`.
+  **A 0-byte staged file** (e.g. an intentionally empty `.err` log) has no bytes to
+  quote and must be declared explicitly: `empty_file: true` with `start: 0`,
+  `end: 0`, `quote: ""` and the SHA256 of the empty blob. `empty_file` is the ONLY
+  optional key and is forbidden for non-empty evidence; it never waives the path
+  obligation. Integration receives the empty evidence IDs in `empty_evidence`, and
+  the sealed contract keeps the empty-blob hash.
 - Roles are `source`, `public`, `disclosure`, `tests`, `boundary`. Summaries and
   hash-only entries are not originals. Test entries include actual command argv,
   integer exit 0 and original log excerpt, not merely a PASS label. Non-test entries
@@ -122,11 +128,21 @@ spec is no longer accepted. Populate the sealed evidence universe before sealing
   but cannot manufacture integration readiness. Larger semantic units and remote
   source/public endpoints must also be declared/supplied when needed.
 
-The **entire contract, including exact original quotes**, is embedded in every
-shard context AND integration context and revalidated from authoritative bytes on
-every check. Wrappers, quotes and boundary metadata all count toward 64000 bytes;
-no deduplication-by-hash, truncation, cap increase, or evidence omission is allowed.
-These are minimum machine-verifiable obligations, not a semantic sufficiency proof.
+The **entire contract, including exact original quotes**, is declared exactly once in
+`seal.json` and revalidated from authoritative bytes on every check. Contexts carry
+only a **reference**: each shard context embeds a digest-only reference (schema,
+`contract_sha256`, counts) so its size does not scale with the number of changed
+paths; the integration context additionally embeds a compact locator table
+(`evidence_by_path`, `shared_evidence`, `obligations`, `relations`, `empty_evidence`)
+that indexes `manifest.state.changed` order and the sealed contract, because the
+integration reviewer must return exact `obligation_closures`. Quotes, hashes and full
+relation text stay in `seal.json`; the reference never replaces them, so no evidence
+is dropped. `seal.json` is byte-bound (its canonical bytes are hashed into every
+receipt and the aggregate), so editing the contract breaks every context digest.
+Wrappers and generated metadata still count toward 64000 bytes; the cap is **not**
+waived, deduplicated away by hash-only evidence, or raised, and any context that
+cannot fit is BLOCKED rather than truncated. These are minimum machine-verifiable
+obligations, not a semantic sufficiency proof.
 The genuinely independent integration reviewer must inspect all necessary full
 originals and always BLOCK if supplied excerpts/relations are insufficient, even
 if every hash and local PASS matches.
@@ -157,6 +173,17 @@ prefer a fresh bundle even then. The seal and receipt machine metadata use canon
 JSON; that formatting restriction **never applies to original diff/evidence/model
 result bytes**, which are retained exactly. Original result JSON is saved as
 `<key>.result.json`; terminal logs as `<key>.log` and both hashes are checked.
+
+`aggregate.json` is **recomputed, never trusted**: `aggregate` writes the one
+canonical aggregate object and `check` recomputes it from the bundle and requires
+byte-identical canonical bytes, so `approved`, `synthetic`, `binding`, `base`,
+`receipt_hashes` and the limitation provenance cannot be hand-edited into an
+approval. A receipt binds its review key, payload hash, log hash, result hash,
+reviewed `base` (the merge-base of the PR base ref recorded by `prepare --base`) and
+the `synthetic` flag into its own hash, so a synthetic receipt cannot be promoted to
+a formal one by editing bundle JSON: the formal path additionally requires a real
+reviewer transcript that the tool checks (`review_sha256`), and integration cannot
+be recomputed while any shard receipt is synthetic.
 
 Each review invalidates old aggregate approval before preflight. Rereviewing a shard
 also invalidates integration. Every review has a final state/context/tool/coverage

@@ -217,11 +217,39 @@ def outside(repo, bundle):
     return repo, bundle
 
 
-def prepare(repo, bundle, mode='strict'):
+def resolve_base(repo, base=None):
+    """The exact commit the staged diff is reviewed against.
+
+    Defaults to HEAD. Pass the PR base ref to record its true merge-base instead,
+    so a receipt can never be replayed against a different base.
+    """
+    head = git(repo, 'rev-parse', 'HEAD').decode().strip()
+    if base is None:
+        return head
+    require(isinstance(base, str) and base.strip(), 'invalid base ref')
+    proc = subprocess.run(['git', '-C', str(repo), 'merge-base', base, head],
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          env={**os.environ, 'GIT_OPTIONAL_LOCKS': '0'})
+    require(proc.returncode == 0, 'cannot resolve merge-base for base ref')
+    resolved = proc.stdout.decode().strip()
+    require(re.fullmatch(r'[0-9a-f]{40}', resolved) is not None, 'cannot resolve merge-base')
+    return resolved
+
+
+def ancestor(repo, older, newer):
+    proc = subprocess.run(['git', '-C', str(repo), 'merge-base', '--is-ancestor', older, newer],
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          env={**os.environ, 'GIT_OPTIONAL_LOCKS': '0'})
+    require(proc.returncode in (0, 1), 'cannot check base ancestry')
+    return proc.returncode == 0
+
+
+def prepare(repo, bundle, mode='strict', base=None):
     repo, bundle = outside(repo, bundle)
     require(mode in legacy.REVIEW_MODES, 'invalid mode')
     require(not bundle.exists(), 'use a fresh bundle directory')
     state, diff = snapshot(repo)
+    review_base = resolve_base(repo, base)
     bundle.mkdir(mode=0o700, parents=True)
     put(bundle / 'full.diff', diff)
     slices, offset = [], 0
@@ -232,7 +260,8 @@ def prepare(repo, bundle, mode='strict'):
                            size=len(piece), sha256=sha(piece)))
         offset += len(piece)
     manifest = dict(schema=VERSION, state=state, model=legacy.MODEL, mode=mode,
-                    policy=legacy.POLICY_VERSION, tool_sha256=tool_hash(), shards=slices,
+                    policy=legacy.POLICY_VERSION, tool_sha256=tool_hash(),
+                    base=review_base, shards=slices,
                     boundaries=[boundary(diff, s['end']) for s in slices[:-1]],
                     scope_notice='Byte-range fragments, NOT independent complete patches. '
                     'File/hunk/line continuation and cross-file closure require integration review.')
@@ -248,6 +277,9 @@ def validate_base(repo, bundle, mode):
             'unknown schema/mode mismatch')
     require(m.get('model') == legacy.MODEL and m.get('policy') == legacy.POLICY_VERSION
             and m.get('tool_sha256') == tool_hash(), 'tool/model/policy changed')
+    # The reviewed base commit is part of the manifest and of every receipt.
+    require(isinstance(m.get('base'), str) and re.fullmatch(r'[0-9a-f]{40}', m['base']) is not None
+            and ancestor(repo, m['base'], m['state']['head']), 'review base changed/invalid')
     state, diff = snapshot(repo)
     require(state == m['state'] and read(bundle / 'full.diff') == diff, 'target/full diff changed')
     offset, expected_names = 0, []
@@ -287,6 +319,9 @@ def context_bytes(paths, repo):
 
 
 EVIDENCE_SCHEMA = 'required-original-evidence-v1'
+EVIDENCE_REF_SCHEMA = 'required-original-evidence-ref-v1'
+EVIDENCE_KEYS = {'id', 'role', 'paths', 'origin', 'path', 'version_sha256',
+                 'start', 'end', 'quote', 'evidence_type', 'command', 'exit_code'}
 
 
 def evidence_contract(repo, bundle, m, contract):
@@ -303,9 +338,8 @@ def evidence_contract(repo, bundle, m, contract):
     by_id = {}
     changed = {x['path']: x for x in m['state']['changed']}
     for e in evidence:
-        require(set(e) == {'id', 'role', 'paths', 'origin', 'path', 'version_sha256',
-                           'start', 'end', 'quote', 'evidence_type', 'command', 'exit_code'},
-                'evidence descriptor schema')
+        # `empty_file` is the ONLY optional key, and only an empty blob may use it.
+        require(set(e) - {'empty_file'} == EVIDENCE_KEYS, 'evidence descriptor schema')
         require(isinstance(e['id'], str) and e['id'] and e['id'] not in by_id, 'duplicate/empty evidence id')
         require(e['role'] in ('source', 'public', 'disclosure', 'tests', 'boundary')
                 and e['evidence_type'] == 'original', 'missing role/original bytes; summaries forbidden')
@@ -338,10 +372,20 @@ def evidence_contract(repo, bundle, m, contract):
                 'public disclosure must be actual staged public bytes, never private context')
         require(e['role'] not in ('public', 'disclosure') or e['path'] in e['paths'], 'public path coverage mismatch')
         a, b = e['start'], e['end']
-        require(type(a) is int and type(b) is int and 0 <= a < b <= len(raw)
-                and e['version_sha256'] == sha(raw), 'wrong evidence version/hash/range')
-        require(isinstance(e['quote'], str) and e['quote'].strip() and
-                raw[a:b] == e['quote'].encode(), 'missing/mismatched original quote')
+        require(type(a) is int and type(b) is int and e['version_sha256'] == sha(raw),
+                'wrong evidence version/hash')
+        if not raw:
+            # Empty staged blob: there are no bytes to quote, so the ONLY legal
+            # locator is the whole (empty) file and it must be declared
+            # explicitly. An empty quote can therefore never stand in for real
+            # content, and a non-empty file can never borrow this escape hatch.
+            require(e.get('empty_file') is True and a == 0 and b == 0 and e['quote'] == '',
+                    'empty-file evidence must declare empty_file=true, range 0..0 and empty quote')
+        else:
+            require('empty_file' not in e and 0 <= a < b <= len(raw),
+                    'wrong evidence version/hash/range')
+            require(isinstance(e['quote'], str) and e['quote'].strip() and
+                    raw[a:b] == e['quote'].encode(), 'missing/mismatched original quote')
         if e['role'] == 'tests':
             require(isinstance(e['command'], list) and e['command'] and
                     all(isinstance(x, str) and x.strip() for x in e['command']) and
@@ -383,7 +427,89 @@ def evidence_contract(repo, bundle, m, contract):
         require(o and o['kind'] == 'boundary' and any(
             by_id[i]['origin'] == 'diff' and by_id[i]['start'] <= a and by_id[i]['end'] >= b
             for i in o['evidence_ids']), 'boundary lacks complete connecting original lines')
-    return b'\n<SEALED_REQUIRED_ORIGINALS>\n' + encoded(contract) + b'</SEALED_REQUIRED_ORIGINALS>\n'
+        # A line larger than a whole review payload can never be inspected whole by
+        # any reviewer, so it can never be made integration-ready: BLOCK.
+        require(b - a <= PAYLOAD_LIMIT, 'BLOCKED: complete connecting line exceeds any review payload')
+    return contract
+
+
+def compact(obj):
+    """Deterministic single-line canonical JSON for generated reference blocks."""
+    return (json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(',', ':'),
+                       allow_nan=False) + '\n').encode()
+
+
+def contract_reference(m, contract, full=False):
+    """Declare the sealed contract ONCE; contexts only reference it.
+
+    `seal.json` is the single authoritative copy of the complete contract,
+    including every exact original quote, version hash and relation text. It is
+    byte-bound (`seal.json` canonical bytes are hashed into `binding()` and every
+    receipt) and is revalidated from authoritative bytes on every command, so the
+    reference below cannot be used to smuggle a different contract: any edit to
+    the sealed contract changes `contract_sha256` and breaks every context.
+
+    Shard contexts embed the digest only, so context size no longer scales with
+    the number of changed paths. The integration context additionally carries a
+    compact obligation table, because the integration reviewer must return exact
+    `obligation_closures`. The 64000-byte context limit is unchanged; the cap is
+    not waived and no evidence file is dropped.
+
+    Compact encoding (integration only):
+      evidence_by_path[i] / obligations[i] indices refer to
+      `manifest.state.changed[i]` order in REVIEW_PAYLOAD;
+      evidence rows are [id, role, origin, start, end, command, exit_code];
+      shared rows are [path, id, role, origin, start, end, command, exit_code];
+      obligation rows are [kind, target, evidence_ids, relation_index] where
+      target is the changed-path index ('path'), null ('cross-file', all changed
+      paths) or the diff offset ('boundary'); relation_index indexes `relations`.
+    """
+    ref: dict = dict(schema=EVIDENCE_REF_SCHEMA, contract_sha256=sha(encoded(contract)),
+                     evidence_count=len(contract['evidence']),
+                     obligation_count=len(contract['obligations']),
+                     path_obligation_count=sum(1 for o in contract['obligations'] if o['kind'] == 'path'))
+    if not full:
+        return (b'\n<SEALED_REQUIRED_ORIGINALS_REF>\n' + compact(ref) +
+                b'</SEALED_REQUIRED_ORIGINALS_REF>\n')
+    order = {c['path']: i for i, c in enumerate(m['state']['changed'])}
+    by_path, shared, empty = {}, [], []
+    for e in contract['evidence']:
+        row = [e['id'], e['role'], e['origin'], e['start'], e['end'],
+               list(e['command']), e['exit_code']]
+        if e.get('empty_file') is True:
+            empty.append(e['id'])
+        if e['path'] in order and e['paths'] == [e['path']]:
+            by_path.setdefault(order[e['path']], []).append(row)
+        else:
+            shared.append([e['path']] + row)
+    relations, obligations = [], []
+    for o in contract['obligations']:
+        if o['relation'] not in relations:
+            relations.append(o['relation'])
+        if o['kind'] == 'path':
+            target = order[o['paths'][0]]
+        elif o['kind'] == 'boundary':
+            target = int(o['id'].split(':', 1)[1])
+        else:
+            target = None
+        obligations.append([o['kind'], target, list(o['evidence_ids']), relations.index(o['relation'])])
+    body = dict(ref)
+    body['evidence_by_path'] = {str(k): v for k, v in sorted(by_path.items())}
+    body['shared_evidence'] = shared
+    body['obligations'] = obligations
+    body['relations'] = relations
+    body['empty_evidence'] = empty
+    body['note'] = (
+        'Compact reference to the sealed contract (authoritative copy, with exact quotes and '
+        'version hashes, is seal.json; it is revalidated from authoritative bytes and bound by '
+        'contract_sha256). Indices refer to manifest.state.changed order in REVIEW_PAYLOAD. '
+        'Obligation ids: path obligations are "path:"+changed[target].path, "cross-file" covers '
+        'every changed path, boundary obligations are "boundary:"+target. Integration must '
+        'return one obligation_closure per obligation with these exact evidence_ids in this '
+        'exact order, and sufficient=true only after independently checking the supplied '
+        'originals.')
+    return (b'\n<SEALED_REQUIRED_ORIGINALS_REF>\n' + compact(body) +
+            b'</SEALED_REQUIRED_ORIGINALS_REF>\n')
 
 
 def result_schema(key):
@@ -451,7 +577,7 @@ def seal(repo, bundle, spec, mode='strict'):
             all(isinstance(paths, list) and paths for paths in spec['shards']) and
             isinstance(spec['integration'], list) and spec['integration'],
             'context count/schema; required originals missing')
-    originals = evidence_contract(repo, bundle, m, spec['required_evidence'])
+    contract = evidence_contract(repo, bundle, m, spec['required_evidence'])
     # Full original evidence union, not just summaries/hashes, must reach integration.
     union = {str(safe_path(p)) for group in spec['shards'] for p in group}
     require(union <= {str(safe_path(p)) for p in spec['integration']}, 'integration missing full shard evidence')
@@ -459,7 +585,7 @@ def seal(repo, bundle, spec, mode='strict'):
     for i, paths in enumerate(spec['shards'] + [spec['integration']]):
         key = f'shard-{i:06d}' if i < len(m['shards']) else 'integration'
         data, refs = context_bytes(paths, repo)
-        data += originals
+        data += contract_reference(m, contract, full=(key == 'integration'))
         if key != 'integration':
             edges = [b for b in m['boundaries'] if b['offset'] in (m['shards'][i]['start'], m['shards'][i]['end'])]
             data += b'\n<BOUNDARY_CLOSURE>\n' + encoded(edges) + b'</BOUNDARY_CLOSURE>\n'
@@ -484,7 +610,7 @@ def validate(repo, bundle, mode='strict'):
     require(sorted(p.name for p in bundle.glob('*.context')) == sorted(k + '.context' for k in keys), 'extra/missing context files')
     all_sources = set()
     integration_sources = set()
-    originals = evidence_contract(repo, bundle, m, s['required_evidence'])
+    contract = evidence_contract(repo, bundle, m, s['required_evidence'])
     for key in keys:
         c = s['contexts'][key]
         require(c['path'] == key + '.context', 'unsafe context path')
@@ -492,7 +618,7 @@ def validate(repo, bundle, mode='strict'):
         text_safe(data)
         require(0 < len(data) <= CONTEXT_LIMIT and len(data) == c['size'] and sha(data) == c['sha256'], 'context tamper/limit')
         original, refs = context_bytes([r['path'] for r in c['sources']], repo)
-        original += originals
+        original += contract_reference(m, contract, full=(key == 'integration'))
         require(refs == c['sources'], 'source evidence changed')
         if key != 'integration':
             i = int(key.split('-')[1])
@@ -510,6 +636,32 @@ def binding(bundle):
     return dict(manifest_sha256=sha(read(bundle / 'manifest.json')), seal_sha256=sha(read(bundle / 'seal.json')))
 
 
+def review_binding(bundle, m, key, mode, synthetic):
+    """Everything a receipt attests to, including `synthetic` and the reviewed base.
+
+    `synthetic` and `base` are hash inputs, so a receipt can never be promoted to
+    formal, or replayed against another base, by editing JSON fields alone: the
+    recorded `review_sha256` stops matching. (Local unforgeability is impossible
+    without a secret -- see the trust boundary; the transcript check below is the
+    independent barrier for a real Codex run.)
+    """
+    return dict(manifest_sha256=sha(read(bundle / 'manifest.json')),
+                seal_sha256=sha(read(bundle / 'seal.json')), base=m['base'], key=key,
+                mode=mode, model=legacy.MODEL, tool_sha256=tool_hash(), synthetic=synthetic)
+
+
+def review_sha(bundle, m, key, mode, synthetic):
+    return sha(compact(review_binding(bundle, m, key, mode, synthetic)))
+
+
+def formal_transcript(log):
+    """A real Codex run always writes its banner/model/session to the log; a
+    synthetic runner writes nothing. Flipping `synthetic` in JSON therefore fails
+    closed instead of promoting a fixture to a formal PASS."""
+    return (b'OpenAI Codex v' in log and b'session id: ' in log
+            and ('model: ' + legacy.MODEL).encode() in log)
+
+
 def receipt_path(bundle, key):
     return bundle / (key + '.receipt.json')
 
@@ -517,10 +669,13 @@ def receipt_path(bundle, key):
 def valid_receipt(repo, bundle, mode, key, synthetic=False):
     r = load(receipt_path(bundle, key))
     require(read(receipt_path(bundle, key)) == encoded(r), 'receipt bytes changed/noncanonical')
+    m = load(bundle / 'manifest.json')
     require(r.get('schema') == VERSION + '/receipt' and r.get('key') == key
             and r.get('binding') == binding(bundle) and r.get('mode') == mode
             and r.get('model') == legacy.MODEL and r.get('tool_sha256') == tool_hash()
             and r.get('synthetic') is synthetic and r.get('approved') is True
+            and r.get('base') == m.get('base')
+            and r.get('review_sha256') == review_sha(bundle, m, key, mode, synthetic)
             and type(r.get('codex_exit')) is int and r['codex_exit'] == 0
             and result_approved(bundle, r.get('result'), mode, key, synthetic), 'invalid/blocked/synthetic receipt')
     stamp = r.get('reviewed_at')
@@ -531,7 +686,10 @@ def valid_receipt(repo, bundle, mode, key, synthetic=False):
     require(r.get('context_sha256') == sha(read(bundle / (key + '.context'))), 'review context changed')
     raw = read(bundle / (key + '.result.json'))
     require(r.get('result_sha256') == sha(raw) and parse(raw) == r['result'], 'raw result changed')
-    require(r.get('log_sha256') == sha(read(bundle / (key + '.log'))), 'review log changed')
+    log = read(bundle / (key + '.log'))
+    require(r.get('log_sha256') == sha(log), 'review log changed')
+    if not synthetic:
+        require(formal_transcript(log), 'formal receipt lacks a real reviewer transcript')
     return r
 
 
@@ -588,6 +746,8 @@ def review(repo, bundle, key, mode='strict', runner=None):
         m, _ = validate(repo, bundle, mode)
         require(key == 'integration' or key in {f'shard-{i:06d}' for i in range(len(m['shards']))}, 'unknown shard')
         before = binding(bundle)
+        r['base'] = m['base']
+        r['review_sha256'] = review_sha(bundle, m, key, mode, runner is not None)
         payload = payload_bytes(repo, bundle, mode, key, runner is not None)
         context = read(bundle / (key + '.context'))
         r.update(binding=before, payload_sha256=sha(payload), context_sha256=sha(context))
@@ -645,38 +805,43 @@ def limitation_provenance(receipts):
                        for c in r['result']['limitation_closures']] for r in receipts}
 
 
+def aggregate_object(repo, bundle, mode, synthetic):
+    """The ONE canonical aggregate for the current bundle/receipts.
+
+    `aggregate()` writes it and `check()` recomputes it, so any hand edit of
+    `aggregate.json` (including flipping `approved`/`synthetic`/`binding`) fails
+    closed instead of being trusted.
+    """
+    m, _ = validate(repo, bundle, mode)
+    keys = [f'shard-{i:06d}' for i in range(len(m['shards']))] + ['integration']
+    expected = {k + '.receipt.json' for k in keys}
+    require({p.name for p in bundle.glob('*.receipt.json')} == expected, 'extra/missing receipts')
+    receipts = [valid_receipt(repo, bundle, mode, k, synthetic) for k in keys]
+    return dict(schema=VERSION + '/aggregate', approved=not synthetic, synthetic=synthetic,
+                synthetic_lifecycle_ok=synthetic, mode=mode, binding=binding(bundle),
+                base=m['base'],
+                accepted_limitations=receipts[-1]['result']['accepted_limitations'],
+                limitation_provenance=limitation_provenance(receipts),
+                receipt_hashes={r['key']: sha(read(receipt_path(bundle, r['key']))) for r in receipts})
+
+
 def aggregate(repo, bundle, mode='strict', *, synthetic=False):
     repo, bundle = outside(repo, bundle)
     save(bundle / 'aggregate.json', {'schema': VERSION + '/aggregate', 'approved': False})
-    m, _ = validate(repo, bundle, mode)
-    expected = {f'shard-{i:06d}.receipt.json' for i in range(len(m['shards']))} | {'integration.receipt.json'}
-    require({p.name for p in bundle.glob('*.receipt.json')} == expected, 'extra/missing receipts')
-    receipts = [valid_receipt(repo, bundle, mode, f'shard-{i:06d}', synthetic) for i in range(len(m['shards']))]
-    receipts.append(valid_receipt(repo, bundle, mode, 'integration', synthetic))
-    obj = dict(schema=VERSION + '/aggregate', approved=not synthetic, synthetic=synthetic,
-               synthetic_lifecycle_ok=synthetic, mode=mode, binding=binding(bundle),
-               accepted_limitations=receipts[-1]['result']['accepted_limitations'],
-               limitation_provenance=limitation_provenance(receipts),
-               receipt_hashes={r['key']: sha(read(receipt_path(bundle, r['key']))) for r in receipts})
+    obj = aggregate_object(repo, bundle, mode, synthetic)
     save(bundle / 'aggregate.json', obj)
     return obj
 
 
 def check(repo, bundle, mode='strict'):
     repo, bundle = outside(repo, bundle)
-    a = load(bundle / 'aggregate.json')
+    raw = read(bundle / 'aggregate.json')
+    a = parse(raw)
+    require(raw == encoded(a), 'aggregate bytes changed/noncanonical')
     require(a.get('schema') == VERSION + '/aggregate' and a.get('approved') is True
             and a.get('synthetic') is False and a.get('mode') == mode and a.get('binding') == binding(bundle),
             'no formal aggregate approval')
-    m, _ = validate(repo, bundle, mode)
-    keys = [f'shard-{i:06d}' for i in range(len(m['shards']))] + ['integration']
-    for key in keys:
-        valid_receipt(repo, bundle, mode, key)
-    require(a.get('accepted_limitations') == load(receipt_path(bundle, 'integration'))['result']['accepted_limitations']
-            and a.get('limitation_provenance') == limitation_provenance([load(receipt_path(bundle, k)) for k in keys]),
-            'aggregate limitation provenance mismatch')
-    require(a['receipt_hashes'] == {k: sha(read(receipt_path(bundle, k))) for k in keys}, 'receipt tamper')
-    require({p.name for p in bundle.glob('*.receipt.json')} == {k + '.receipt.json' for k in keys}, 'extra/missing receipts')
+    require(a == aggregate_object(repo, bundle, mode, False), 'aggregate tamper')
     return True
 
 
@@ -687,12 +852,13 @@ def main():
     p.add_argument('--bundle', required=True, type=Path)
     p.add_argument('--mode', choices=legacy.REVIEW_MODES, default='strict')
     p.add_argument('--contexts', type=Path, help='seal only: shard/integration path-lists plus required_evidence original-byte obligations')
+    p.add_argument('--base', help='prepare only: PR base ref; records its merge-base as the reviewed base (default HEAD)')
     p.add_argument('--shard', type=int, help='review only: zero-based shard ID')
     args = p.parse_args()
     try:
         repo, bundle = safe_path(args.repo), safe_path(args.bundle)
         if args.command == 'prepare':
-            prepare(repo, bundle, args.mode)
+            prepare(repo, bundle, args.mode, args.base)
         elif args.command == 'seal':
             require(args.contexts is not None, '--contexts required')
             seal(repo, bundle, load(args.contexts), args.mode)
