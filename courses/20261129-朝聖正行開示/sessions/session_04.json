@@ -76,7 +76,8 @@
           "rawText": "亂中有序當中有序當中的那個序當中的那個序?各位是亂中有序當中的那個序當中的序當中各位是亂中有序當中的序當中各位是亂中有序當中的序當中的序當中",
           "reviewNeeded": true,
           "timePrecision": "interpolated",
-          "reviewNote": "本句文字依 W01 音窗重寫（去重複區段），但該句讀在窗內位於絕對 116.94–148.26 秒，超出本句 116.52–127.17 秒（時間涵蓋率 0.33）；時間碼沿用候選稿插值近似值，未重對時，句界與時長待人工聽核定界。（逐句時間涵蓋狀態見 correction_ledger.json 的 timeOverlap／timeNote。）"
+          "reviewNote": "U-seg-0007：本句文字依 W01 音窗重寫（去重複區段）。116.94–148.26 秒是該音窗輸出的機器 segment 外框（含前後重複語句），不是本問句的實測時長；本句時間碼 116.52–127.17 秒為候選稿插值近似值，未重對時，句界與時長待人工聽核定界。",
+          "uncertainty": "U-seg-0007：本句文字依 W01 音窗重寫（去重複區段）。116.94–148.26 秒是該音窗輸出的機器 segment 外框（含前後重複語句），不是本問句的實測時長；本句時間碼 116.52–127.17 秒為候選稿插值近似值，未重對時，句界與時長待人工聽核定界。"
         },
         {
           "id": "seg-0008",
@@ -482,7 +483,8 @@
           "text": "那我們呢？",
           "rawText": "",
           "reviewNeeded": false,
-          "timePrecision": "interpolated"
+          "timePrecision": "interpolated",
+          "reviewBasis": "音窗直證：W02（795.0–860.0s，faster-whisper large-v3-turbo）本機段 34.66–46.72s（絕對 829.66–841.72s）作「那我们呢?我们手中应该是有正确的方法」；原軌 ASR 該處無獨立段（rawText 空），正文依音窗補回並斷為「那我們呢？」。有音窗直證，未經人工聽核。"
         },
         {
           "id": "seg-0048",
@@ -642,8 +644,10 @@
           "end": 960.91,
           "text": "我們也是忍辱仙人。",
           "rawText": "我們也是忍辱先人。",
-          "reviewNeeded": false,
-          "timePrecision": "interpolated"
+          "reviewNeeded": true,
+          "timePrecision": "interpolated",
+          "reviewNote": "U-seg-0062：與 seg-0061 同一法相校正（忍辱仙人，本生）；兩引擎皆作「先人」，非同音直證，正文依本生典故校為「忍辱仙人」，未經人工聽核。",
+          "uncertainty": "U-seg-0062：與 seg-0061 同一法相校正（忍辱仙人，本生）；兩引擎皆作「先人」，非同音直證，正文依本生典故校為「忍辱仙人」，未經人工聽核。"
         },
         {
           "id": "seg-0063",
@@ -1225,8 +1229,10 @@
           "end": 1356.81,
           "text": "這一點才值得我們不為。",
           "rawText": "這一點才值得我們不為。",
-          "reviewNeeded": false,
-          "timePrecision": "segment"
+          "reviewNeeded": true,
+          "timePrecision": "segment",
+          "reviewNote": "U-seg-0120：「不為」raw 同形，語意（不為／不謂／不應為）未經人工聽核確認，依語境保留原字不猜改。",
+          "uncertainty": "U-seg-0120：「不為」raw 同形，語意（不為／不謂／不應為）未經人工聽核確認，依語境保留原字不猜改。"
         }
       ]
     },
@@ -1500,8 +1506,10 @@
           "end": 1491.51,
           "text": "但如果我們相信有前後事的話，應該要先淨化一些惡業。",
           "rawText": "但如果我們相信有前後事的話,應該要先進化一些惡葉。",
-          "reviewNeeded": false,
-          "timePrecision": "interpolated"
+          "reviewNeeded": true,
+          "timePrecision": "interpolated",
+          "reviewNote": "U-seg-0147：raw 作「先進化一些惡葉」，正文作「先淨化一些惡業」（同音校字：進化→淨化、惡葉→惡業），未經人工聽核；「前後事」用字同形保留。",
+          "uncertainty": "U-seg-0147：raw 作「先進化一些惡葉」，正文作「先淨化一些惡業」（同音校字：進化→淨化、惡葉→惡業），未經人工聽核；「前後事」用字同形保留。"
         },
         {
           "id": "seg-0148",
@@ -2091,7 +2099,8 @@
           "rawText": "就像大師說的,聽文不能持文,思維不能解意,休息相续不生。我們能忍受嗎?我是不知道各位,我完全無法忍受。",
           "reviewNeeded": true,
           "timePrecision": "interpolated",
-          "reviewNote": "道次第正典句「聽聞不能持文，思維不能解義，修習相續不生」；兩引擎作「持聞」"
+          "reviewNote": "U-seg-0209：道次第正典句「聽聞不能持文，思維不能解義，修習相續不生」。raw（1822.72–1839.12s）作「聽文不能持文,思維不能解意,休息相续不生」；W16 音窗（1815–1865s）作「听闻不能持闻」「思维不能解译」「休息相续不生」。正文採正典用字，非同音直證；未經人工聽核。",
+          "uncertainty": "U-seg-0209：道次第正典句「聽聞不能持文，思維不能解義，修習相續不生」。raw（1822.72–1839.12s）作「聽文不能持文,思維不能解意,休息相续不生」；W16 音窗（1815–1865s）作「听闻不能持闻」「思维不能解译」「休息相续不生」。正文採正典用字，非同音直證；未經人工聽核。"
         }
       ]
     },
@@ -2848,8 +2857,10 @@
           "end": 2428.61,
           "text": "我還記得有一次，寺院我們康村裡面有一批新進來的法師，他們準備要學攝類學。",
           "rawText": "我還記得有一次,寺院我們康村裡面有一批新進來的法師,他們準備要學涉類學。",
-          "reviewNeeded": false,
-          "timePrecision": "interpolated"
+          "reviewNeeded": true,
+          "timePrecision": "interpolated",
+          "reviewNote": "U-seg-0281：與 seg-0270 同一專名校正（攝類學 bsdus grwa）；raw 作「涉類學」，非同音直證，正文依專名校為「攝類學」，未經人工聽核。",
+          "uncertainty": "U-seg-0281：與 seg-0270 同一專名校正（攝類學 bsdus grwa）；raw 作「涉類學」，非同音直證，正文依專名校為「攝類學」，未經人工聽核。"
         },
         {
           "id": "seg-0282",
@@ -2866,8 +2877,10 @@
           "end": 2440.7,
           "text": "他們去請我的那位親教師，教他們攝類學。",
           "rawText": "",
-          "reviewNeeded": false,
-          "timePrecision": "interpolated"
+          "reviewNeeded": true,
+          "timePrecision": "interpolated",
+          "reviewNote": "U-seg-0283：與 seg-0270 同一專名校正（攝類學 bsdus grwa）；raw 作「涉類學」，本句 rawText 為空、依相鄰句與音窗推定，正文依專名校為「攝類學」，未經人工聽核。",
+          "uncertainty": "U-seg-0283：與 seg-0270 同一專名校正（攝類學 bsdus grwa）；raw 作「涉類學」，本句 rawText 為空、依相鄰句與音窗推定，正文依專名校為「攝類學」，未經人工聽核。"
         },
         {
           "id": "seg-0284",
@@ -2884,8 +2897,10 @@
           "end": 2451.81,
           "text": "所以那批同學就變成是我在教他們攝類學。",
           "rawText": "所以那批同學就變成是我在教他們涉類學。",
-          "reviewNeeded": false,
-          "timePrecision": "interpolated"
+          "reviewNeeded": true,
+          "timePrecision": "interpolated",
+          "reviewNote": "U-seg-0285：與 seg-0270 同一專名校正（攝類學 bsdus grwa）；raw 作「涉類學」，非同音直證，正文依專名校為「攝類學」，未經人工聽核。",
+          "uncertainty": "U-seg-0285：與 seg-0270 同一專名校正（攝類學 bsdus grwa）；raw 作「涉類學」，非同音直證，正文依專名校為「攝類學」，未經人工聽核。"
         }
       ]
     },
@@ -3135,8 +3150,10 @@
           "end": 2593.03,
           "text": "六年苦行，我們想做嘛。",
           "rawText": "六年苦行,我們想做嘛。",
-          "reviewNeeded": false,
-          "timePrecision": "segment"
+          "reviewNeeded": true,
+          "timePrecision": "segment",
+          "reviewNote": "U-seg-0310：raw 同形「我們想做嘛」，句末「嘛」為疑問或肯定語氣未定，未改字、未改標點，待人工聽核。",
+          "uncertainty": "U-seg-0310：raw 同形「我們想做嘛」，句末「嘛」為疑問或肯定語氣未定，未改字、未改標點，待人工聽核。"
         },
         {
           "id": "seg-0311",
@@ -3950,7 +3967,8 @@
           "rawText": "如果你發現,你有剛剛所說的,聽聞不能持聞等問題,來到聖地,認真地祈求,認真地唱歌。",
           "reviewNeeded": true,
           "timePrecision": "interpolated",
-          "reviewNote": "W15 音窗作「聽聞不能持聞」「認真的懺悔」；raw 作「聽聞不能持文」「認真的唱歌」。正文沿用「持文」，採音窗「懺悔」，兩者均不是已人工聽核；與 seg-0209 正典句的關係僅屬文字旁證，待核。"
+          "reviewNote": "U-seg-0392：raw（3151.35–3162.93s）作「聽聞不能持聞」「認真的唱歌」；W15 音窗（3140–3185s）本機段 14.81–16.97s 作「听闻不能持闻」、20.74–22.87s 作「认真的忏悔」。正文「持文」採道次第正典用字、「懺悔」採音窗，兩者皆非人工聽核；「持文／持聞」何者為講者原話未定。",
+          "uncertainty": "U-seg-0392：raw（3151.35–3162.93s）作「聽聞不能持聞」「認真的唱歌」；W15 音窗（3140–3185s）本機段 14.81–16.97s 作「听闻不能持闻」、20.74–22.87s 作「认真的忏悔」。正文「持文」採道次第正典用字、「懺悔」採音窗，兩者皆非人工聽核；「持文／持聞」何者為講者原話未定。"
         },
         {
           "id": "seg-0393",
@@ -4155,7 +4173,8 @@
           "rawText": "",
           "reviewNeeded": true,
           "timePrecision": "interpolated",
-          "reviewNote": "W45 音窗（3378.09–3379.29 秒）機器輸出『七知自己做』，正文作『七支自己做啊』：「知→支」屬同音校字（七支供養），句末語氣詞「啊」在音窗輸出中無對應字，屬無音窗直證的候選補字，待人工聽核。"
+          "reviewNote": "U-seg-0411：W45 音窗（3378.09–3379.29s）機器輸出「七知自己做」；正文作「七支自己做啊」：「知→支」為同音校字（七支供養）。句末「啊」並非無據補字——前句 seg-0410 的 rawText（「可以嗎?欺之自己做啊。」）已含該語氣詞，屬跨句來源歸屬；斷句位置未經人工聽核定界。",
+          "uncertainty": "U-seg-0411：W45 音窗（3378.09–3379.29s）機器輸出「七知自己做」；正文作「七支自己做啊」：「知→支」為同音校字（七支供養）。句末「啊」並非無據補字——前句 seg-0410 的 rawText（「可以嗎?欺之自己做啊。」）已含該語氣詞，屬跨句來源歸屬；斷句位置未經人工聽核定界。"
         },
         {
           "id": "seg-0412",
