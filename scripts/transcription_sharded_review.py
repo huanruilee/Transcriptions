@@ -530,7 +530,16 @@ def result_schema(key):
     return schema
 
 
-def result_approved(bundle, result, mode, key, synthetic):
+def result_approved(bundle, result, mode, key):
+    """Content-only verdict check: does this reviewer result satisfy the sealed
+    contract for `key`?
+
+    There is deliberately NO `synthetic` argument. Whether a run was a real
+    reviewer or a local fixture is never decided here -- it is decided by
+    `review_binding()` (which hashes `synthetic` and the reviewed `base` into
+    `review_sha256`) and by `formal_transcript()` in `valid_receipt()`. Passing a
+    flag into the content check is what let a JSON-only edit look approved.
+    """
     require(isinstance(result, dict) and set(result) == set(result_schema(key)['required']), 'result closure schema')
     require(legacy.approved({k: result[k] for k in legacy.SCHEMA['required']}, mode), 'blocked result')
     contract = load(bundle / 'seal.json')['required_evidence']
@@ -677,7 +686,7 @@ def valid_receipt(repo, bundle, mode, key, synthetic=False):
             and r.get('base') == m.get('base')
             and r.get('review_sha256') == review_sha(bundle, m, key, mode, synthetic)
             and type(r.get('codex_exit')) is int and r['codex_exit'] == 0
-            and result_approved(bundle, r.get('result'), mode, key, synthetic), 'invalid/blocked/synthetic receipt')
+            and result_approved(bundle, r.get('result'), mode, key), 'invalid/blocked/synthetic receipt')
     stamp = r.get('reviewed_at')
     require(type(stamp) in (float, int) and math.isfinite(stamp) and 0 <= time.time() - stamp <= 86400,
             'expired/future receipt')
@@ -792,7 +801,7 @@ def review(repo, bundle, key, mode='strict', runner=None):
             validate(repo, bundle, mode)
             require(before is not None and binding(bundle) == before, 'bundle changed during review')
             require(r.get('payload_sha256') == sha(payload_bytes(repo, bundle, mode, key, runner is not None)), 'payload changed')
-            r['approved'] = r['codex_exit'] == 0 and result_approved(bundle, r['result'], mode, key, runner is not None)
+            r['approved'] = r['codex_exit'] == 0 and result_approved(bundle, r['result'], mode, key)
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
             r['approved'] = False
             r['error'] = type(exc).__name__ + ': ' + str(exc)
