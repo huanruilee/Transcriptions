@@ -5,6 +5,7 @@ Pins the delivery invariants of the release-ready candidate so a later edit cann
 silently re-merge the mechanical punctuation scan into per-sentence reviewNeeded,
 drop a substantive flag, or desynchronise the reader page / digest / ledgers.
 """
+import copy
 import importlib.util
 import json
 import unittest
@@ -43,6 +44,26 @@ class Finalize(unittest.TestCase):
         F = module('finalize_session05')
         again, _ = F.transform(self.s)
         self.assertEqual(again, self.s)
+
+    def test_body_times_must_match_the_split_timing_ledger(self):
+        """A sentence moved to another *distinct* start must be blocked.
+
+        The earlier gate only rejected two sentences sharing one start, so a body
+        moved to any other distinct timecode passed.  finalize now compares every
+        ledger sentence's start/end with `ledger.after` (tolerance 1e-6).
+        """
+        F = module('finalize_session05')
+        F.write = lambda path, obj: None      # never touch the committed ledgers here
+        ledger = load(B / 'split_timing_ledger.json')
+        target = ledger['sentences'][0]['id']
+        s = copy.deepcopy(self.s)
+        rows = [x for p in s['paragraphs'] for x in p['sentences']]
+        row = next(x for x in rows if x['id'] == target)
+        row['start'] = round(row['start'] + 0.37, 2)
+        self.assertNotEqual(row['start'], self.i[target]['start'])   # still distinct
+        with self.assertRaises(SystemExit) as ctx:
+            F.transform(s)
+        self.assertIn('split_timing_ledger.json disagrees', str(ctx.exception))
 
     def test_pending_is_substantive_only(self):
         self.assertEqual(len(self.rows), 481)
