@@ -844,6 +844,8 @@ def aggregate(repo, bundle, mode='strict', *, synthetic=False):
 
 def check(repo, bundle, mode='strict'):
     repo, bundle = outside(repo, bundle)
+    require((bundle / 'aggregate.json').exists(),
+            'no formal aggregate approval (aggregate.json absent; run every review, then aggregate)')
     raw = read(bundle / 'aggregate.json')
     a = parse(raw)
     require(raw == encoded(a), 'aggregate bytes changed/noncanonical')

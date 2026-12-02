@@ -409,6 +409,14 @@ class ShardedReviewTests(unittest.TestCase):
         p = self.bundle / 'aggregate.json'; g.save(p, dict(a, approved=True))
         self.rejected(g.check, self.repo, self.bundle)
 
+    def test_check_without_aggregate_blocks_with_an_explicit_reason(self):
+        """`check` is formal approval, so a prepared+sealed-but-unreviewed bundle
+        must BLOCK with a message that names the missing approval, not a bare
+        file-not-found from the generic reader."""
+        self.setup_bundle()
+        with self.assertRaisesRegex(ValueError, 'no formal aggregate approval'):
+            g.check(self.repo, self.bundle)
+
     def test_cli_help_prepare_seal_check_synthetic(self):
         def cli(*args):
             return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=self.root, capture_output=True, text=True)

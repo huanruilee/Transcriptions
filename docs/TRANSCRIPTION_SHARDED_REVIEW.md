@@ -165,6 +165,9 @@ Every command exits **0** only for its own successful phase, otherwise **2 / BLO
 shard success is only scoped approval. Only `aggregate` plus an immediately successful
 `check` is whole-diff formal approval. It is not human listening acceptance, confirmed
 status, a release authorization, a Git hook, CI, browser verification or publication.
+`check` before any aggregate exists BLOCKS with `no formal aggregate approval
+(aggregate.json absent; ...)` rather than a bare file-not-found, so an unreviewed
+bundle can never be mistaken for a failed read.
 
 `seal.json` locks exact manifest bytes and complete generated context bytes/source
 references. It cannot be resealed or silently repaired. On changes create a fresh
