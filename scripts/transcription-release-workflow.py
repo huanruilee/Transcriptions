@@ -32,6 +32,33 @@ REQUIRED = ['reading-quality', 'strict', 'summaries', 'npm-test', 'v2', 'golden'
 VERSION = 1
 
 
+def sharded_tool():
+    spec = importlib.util.spec_from_file_location('release_sharded_gate', Path(__file__).with_name('transcription_sharded_review.py'))
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def packet_state(repo, approval_kind, review_bundle=None, mode=None, expected=None, require_approval=False):
+    if approval_kind == 'legacy-v2':
+        if review_bundle is not None or expected is not None or require_approval:
+            raise ValueError('legacy packet cannot carry sharded approval')
+        return gate.state(repo)
+    s = sharded_tool()
+    if approval_kind != s.VERSION or review_bundle is None:
+        raise ValueError('unknown approval kind or missing explicit graph')
+    bundle = s.safe_path(review_bundle)
+    s.validate(repo, bundle, mode)
+    if expected is not None and s.binding(bundle) != expected:
+        raise ValueError('packet graph binding changed')
+    # A graph with review output is NEVER silently treated as merely prepared.
+    # Synthetic, stale, malformed or blocked aggregates must fail the official check.
+    if require_approval or (bundle / 'aggregate.json').exists():
+        s.check(repo, bundle, mode)
+    return s.snapshot(repo)
+
+
 def encoded(obj):
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
 
@@ -174,9 +201,20 @@ def contract(path, repo):
     return obj
 
 
-def indexed(repo, tree, name):
+def indexed(repo, tree, name, index_mode=False):
     safe_path(name)
-    entry = gate.git(repo, 'ls-tree', '-z', tree, '--', name).decode().rstrip('\0')
+    if index_mode:
+        entries = gate.git(repo, 'ls-files', '--stage', '-z', '--', name).decode().split('\0')
+        entries = [x for x in entries if x]
+        if len(entries) != 1:
+            raise ValueError('missing/ambiguous exact index source')
+        metadata, actual = entries[0].split('\t', 1)
+        mode, oid, stage = metadata.split()
+        if stage != '0':
+            raise ValueError('unmerged source')
+        entry = mode + ' blob ' + oid + '\t' + actual
+    else:
+        entry = gate.git(repo, 'ls-tree', '-z', tree, '--', name).decode().rstrip('\0')
     if not entry:
         raise ValueError('missing indexed source: ' + name)
     mode, kind, rest = entry.split(' ', 2)
@@ -351,23 +389,23 @@ def assert_staged_scope(repo, c):
             raise ValueError('staged paths exceed the exact authorized file scope')
 
 
-def pack(repo, contract_path, tests, out_dir, source_context=None):
+def pack(repo, contract_path, tests, out_dir, source_context=None, approval_kind='legacy-v2', review_bundle=None):
     repo = repository(repo)
     out_dir = outside(out_dir, repo)
     if out_dir.exists() and any(out_dir.iterdir()):
         raise ValueError('nonempty attempt directory; use a fresh attempt')
     c = contract(contract_path, repo)
-    before, diff = gate.state(repo)
+    before, diff = packet_state(repo, approval_kind, review_bundle, c['mode'])
     gate.assert_safe(diff)
     assert_staged_scope(repo, c)
     evidence = test_evidence(tests, before)
     name = scope(c['course'], c['session'])
-    bound, raw = indexed(repo, before['tree'], name)
+    bound, raw = indexed(repo, before['tree'], name, approval_kind != 'legacy-v2')
     source = json.loads(raw)
     summary = source_summary(source)
     policy(summary, c['mode'])
     # Only the selected course publication metadata; never enumerate unrelated JSON.
-    cb, cr = indexed(repo, before['tree'], c['course'] + '/course.json')
+    cb, cr = indexed(repo, before['tree'], c['course'] + '/course.json', approval_kind != 'legacy-v2')
     course_source = json.loads(cr)
     course_quality = course_source.get('qualityReview', {})
     if not isinstance(course_quality, dict):
@@ -400,8 +438,15 @@ def pack(repo, contract_path, tests, out_dir, source_context=None):
                    'test_evidence': evidence, 'source_context': supplied,
                    'source': bound, 'session': summary, 'course_sources': course_sources,
                    'context_sha256': gate.digest(context), 'diff_sha256': gate.digest(diff)})
+    if approval_kind != 'legacy-v2':
+        assert review_bundle is not None
+        packet = dict(packet)
+        packet.pop('integrity_sha256')
+        packet.update(version=2, approval_kind=approval_kind, review_bundle=str(Path(review_bundle).absolute()),
+                      graph_binding=sharded_tool().binding(Path(review_bundle)))
+        packet = seal(packet)
     gate.assert_safe(encoded(packet))
-    if gate.state(repo)[0] != before:
+    if packet_state(repo, approval_kind, review_bundle, c['mode'])[0] != before:
         raise ValueError('index changed during preparation')
     # Recheck mutable inputs before publishing the packet as the last file.
     for b in [packet['contract'], packet['tests_manifest'], supplied] + [e['log'] for e in evidence]:
@@ -413,12 +458,20 @@ def pack(repo, contract_path, tests, out_dir, source_context=None):
     return packet
 
 
-def validate_packet(path):
+def validate_packet(path, require_approval=False):
     p = load(path, True)
-    if p.get('version') != VERSION or p.get('type') != 'release_packet' or p.get('status') != 'prepared_not_reviewed':
+    if p.get('version') not in (VERSION, 2) or p.get('type') != 'release_packet' or p.get('status') != 'prepared_not_reviewed':
         raise ValueError('invalid packet')
     repo = Path(p['repo'])
-    current, diff = gate.state(repo)
+    if p['version'] == VERSION:
+        if any(k in p for k in ('approval_kind', 'review_bundle', 'graph_binding')):
+            raise ValueError('legacy packet contains sharded fields')
+        current, diff = packet_state(repo, 'legacy-v2', require_approval=require_approval)
+    else:
+        if type(p['version']) is not int or p.get('approval_kind') != sharded_tool().VERSION:
+            raise ValueError('unknown sharded packet schema/kind')
+        current, diff = packet_state(repo, p['approval_kind'], p['review_bundle'], p['mode'],
+                                     p['graph_binding'], require_approval)
     if current != p['state'] or gate.digest(diff) != p['diff_sha256']:
         raise ValueError('stale packet index')
     for b in [p['contract'], p['tests_manifest'], p['source_context']] + [e['log'] for e in p['test_evidence']]:
@@ -428,7 +481,7 @@ def validate_packet(path):
     assert_staged_scope(repo, c)
     if c['mode'] != p['mode'] or scope(c['course'], c['session']) != p['source']['path']:
         raise ValueError('contract scope mismatch')
-    bound, raw = indexed(repo, current['tree'], p['source']['path'])
+    bound, raw = indexed(repo, current['tree'], p['source']['path'], p['version'] == 2)
     if bound != p['source'] or source_summary(json.loads(raw)) != p['session']:
         raise ValueError('packet source mismatch')
     policy(p['session'], p['mode'])
@@ -437,13 +490,15 @@ def validate_packet(path):
     if [item['binding']['path'] for item in p['course_sources']] != [c['course'] + '/course.json']:
         raise ValueError('packet must contain only the selected course metadata')
     for item in p['course_sources']:
-        cb, cr = indexed(repo, current['tree'], item['binding']['path'])
+        cb, cr = indexed(repo, current['tree'], item['binding']['path'], p['version'] == 2)
         if cb != item['binding'] or json.loads(cr) != item['content']:
             raise ValueError('packet course content mismatch')
     context = Path(path).with_name('context.md').read_bytes()
     if len(context) > 64000 or gate.digest(context) != p['context_sha256']:
         raise ValueError('changed context')
     gate.assert_safe(context + diff + encoded(p))
+    if p['version'] == 2 and packet_state(repo, p['approval_kind'], p['review_bundle'], p['mode'], p['graph_binding'], require_approval)[0] != current:
+        raise ValueError('target changed during packet validation')
     return p
 
 
@@ -608,6 +663,8 @@ def main(argv=None):
     for flag in ('repo', 'contract', 'tests', 'out-dir'):
         p.add_argument('--' + flag, required=True)
     p.add_argument('--source-context')
+    p.add_argument('--approval-kind', choices=('legacy-v2', 'sharded-precommit-v2'), default='legacy-v2')
+    p.add_argument('--review-bundle', help='explicit sealed sharded graph; never inferred or auto-fallback')
     p = sub.add_parser('verify-reader')
     for flag in ('packet', 'page-text', 'download', 'page-url', 'out'):
         p.add_argument('--' + flag, required=True)
@@ -615,6 +672,7 @@ def main(argv=None):
     p.add_argument('--all-sentences', action='store_true')
     p = sub.add_parser('check-packet')
     p.add_argument('--packet', required=True)
+    p.add_argument('--require-approval', action='store_true', help='require a formal sharded aggregate, not preparation')
     p = sub.add_parser('notification')
     for flag in ('state', 'task', 'revision', 'run-id', 'gate', 'current-revision'):
         p.add_argument('--' + flag, required=True)
@@ -631,7 +689,7 @@ def main(argv=None):
             args['packet_path'] = args.pop('packet')
             result = verify_reader(**args)
         elif action == 'check-packet':
-            result = validate_packet(args['packet'])
+            result = validate_packet(args['packet'], args['require_approval'])
         else:
             args['gate_name'] = args.pop('gate')
             result = notify_cli(args.pop('state'), **args)
