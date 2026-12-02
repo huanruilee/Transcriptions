@@ -1,0 +1,110 @@
+{
+  "schema": "transcription-checkpoint/v1",
+  "phase": "body-frozen",
+  "source": {
+    "schema": "transcription-source/v1",
+    "claim": "provenance-only-not-content-correctness",
+    "spec": {
+      "path": "/home/henry/.gx10/projects/chaosheng-20261201-zhengjue/evidence/source-first/source-spec.json",
+      "sha256": "057f0da1f23ef57d6beb72a6b14df2819d6383a04a4f14df2239eabb6edbfcb0",
+      "bytes": 1661
+    },
+    "metadata": {
+      "taskId": "T-20261202-CHAOSHENG-04",
+      "sessionId": "session_04",
+      "origin": "mac-fallback",
+      "audio": "/home/henry/.gx10/projects/chaosheng-20261201-zhengjue/evidence/audio/2026.12.01 印度朝聖法師開示（正覺大塔）.mp3",
+      "rawAsr": [
+        "/home/henry/.gx10/projects/chaosheng-20261201-zhengjue/evidence/source-first/raw/session_04.raw_asr.json"
+      ],
+      "engine": "whisper.cpp large-v3-turbo-q5_0 (Metal, ggml-large-v3-turbo-q5_0.bin)",
+      "params": {
+        "model": "ggml-large-v3-turbo-q5_0.bin",
+        "language": "zh",
+        "chunkSeconds": 600,
+        "threads": "unknown (Mac whisper.cpp default)",
+        "beam": "unknown (Mac whisper.cpp default)",
+        "initial_prompt": "unknown（原始執行紀錄未留存）",
+        "note": "初稿於 Mac 本機執行；執行紀錄未保存完整 CLI 參數，未知項明寫 unknown，不虛構預設值。"
+      },
+      "chunks": [
+        {
+          "start": 0,
+          "end": 600,
+          "rawIndex": 0,
+          "note": "chunk 0：0–600s"
+        },
+        {
+          "start": 600,
+          "end": 1200,
+          "rawIndex": 0,
+          "note": "chunk 1：600–1200s（同一 raw 檔內 chunk=1）"
+        },
+        {
+          "start": 1200,
+          "end": 1800,
+          "rawIndex": 0,
+          "note": "chunk 2：1200–1800s"
+        },
+        {
+          "start": 1800,
+          "end": 2400,
+          "rawIndex": 0,
+          "note": "chunk 3：1800–2400s"
+        },
+        {
+          "start": 2400,
+          "end": 3000,
+          "rawIndex": 0,
+          "note": "chunk 4：2400–3000s"
+        },
+        {
+          "start": 3000,
+          "end": 3467.467667,
+          "rawIndex": 0,
+          "note": "chunk 5：3000–3467.467667s（尾段）"
+        }
+      ],
+      "coverage": {
+        "audioDurationSec": 3467.467667,
+        "asrSegmentSpanSec": [
+          0.0,
+          3467.47
+        ],
+        "statement": "618 segments 依 chunk 串接；本欄僅記辨識段時間範圍，不宣稱音訊已完整覆蓋或已聽核。"
+      }
+    },
+    "audio": {
+      "path": "/home/henry/.gx10/projects/chaosheng-20261201-zhengjue/evidence/audio/2026.12.01 印度朝聖法師開示（正覺大塔）.mp3",
+      "sha256": "46734b043632f7b5fcececeabb59b634818f94e5614144462be7918205ef5f31",
+      "bytes": 20804861
+    },
+    "rawAsr": [
+      {
+        "path": "/home/henry/.gx10/projects/chaosheng-20261201-zhengjue/evidence/source-first/raw/session_04.raw_asr.json",
+        "sha256": "54902885a6d7bca368d26c8f103e3b0bf3f208551338ff2d90028902f8f9604d",
+        "bytes": 85454
+      }
+    ]
+  },
+  "previous": {
+    "path": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/03-edited.json",
+    "sha256": "2c4409bdc621801f4921046c120452206412b4103b6ad376fdc0c45a1bef29f6",
+    "bytes": 3716
+  },
+  "evidence": [
+    {
+      "path": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/strict.log",
+      "sha256": "eaf885bcc313df2e189e762159dfb3b56312cc3615346fe39461faa121f594ef",
+      "bytes": 815
+    }
+  ],
+  "claim": "bookkeeping-only; not-PASS-or-release-authorization",
+  "snapshot": {
+    "session_path": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/courses/20261129-朝聖正行開示/sessions/session_04.json",
+    "ledger_path": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/correction_ledger.json",
+    "session_sha256": "ec2ada52518645e39d8be0b7a406d5426c373efaca5f812f92e6b8c9573e1b03",
+    "body_sha256": "b84b86298ed869d282a5f1b6d35ccd432d1da70caf45afa7b449d59be4ca0916",
+    "ledger_sha256": "35a5e7dcc099b4a02715ebe5668d7585b81af5951aee5af21d42fe1c3d4998f1"
+  }
+}

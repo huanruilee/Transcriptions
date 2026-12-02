@@ -1,0 +1,328 @@
+[
+  {
+    "name": "builder",
+    "command": [
+      "python",
+      "reviews/evidence/20261129-朝聖正行開示/session_04_build/build_session_04.py"
+    ],
+    "exit": 0,
+    "log": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/builder.log"
+  },
+  {
+    "name": "summary",
+    "command": [
+      "node",
+      "reviews/evidence/20261129-朝聖正行開示/session_04_build/build_summary_04.mjs"
+    ],
+    "exit": 0,
+    "log": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/summary.log"
+  },
+  {
+    "name": "ledger",
+    "command": [
+      "/home/henry/projects/transcription-web/venv/bin/python",
+      "reviews/evidence/20261129-朝聖正行開示/session_04_build/build_ledger_04.py"
+    ],
+    "exit": 0,
+    "log": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/ledger.log"
+  },
+  {
+    "name": "renderer",
+    "command": [
+      "python",
+      "reviews/evidence/20261129-朝聖正行開示/session_04_build/render_quality_review_04.py"
+    ],
+    "exit": 0,
+    "log": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/renderer.log"
+  },
+  {
+    "name": "strict",
+    "command": [
+      "node",
+      "scripts/check_session.mjs",
+      "--file",
+      "courses/20261129-朝聖正行開示/sessions/session_04.json",
+      "--strict"
+    ],
+    "exit": 0,
+    "log": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/strict.log"
+  },
+  {
+    "name": "disclosure",
+    "command": [
+      "node",
+      "--loader",
+      "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/dependency-loader.mjs",
+      "/home/henry/.gx10/xiaoguanjia/worktrees/transcription-source-first/scripts/audit_review_disclosure.mjs",
+      "--file",
+      "courses/20261129-朝聖正行開示/sessions/session_04.json"
+    ],
+    "exit": 0,
+    "log": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/disclosure.log"
+  },
+  {
+    "name": "reading-quality",
+    "command": [
+      "node",
+      "scripts/audit_reading_quality.mjs",
+      "courses/20261129-朝聖正行開示"
+    ],
+    "exit": 0,
+    "log": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/reading-quality.log"
+  },
+  {
+    "name": "raw",
+    "command": [
+      "python",
+      "/home/henry/.gx10/xiaoguanjia/worktrees/transcription-source-first/scripts/transcription_checkpoint.py",
+      "check-raw",
+      "--session",
+      "courses/20261129-朝聖正行開示/sessions/session_04.json",
+      "--track",
+      "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/raw-track.json"
+    ],
+    "exit": 0,
+    "log": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/raw.log"
+  },
+  {
+    "name": "regression",
+    "command": [
+      "node",
+      "--test",
+      "tests/unit/zhengjueSession04BoundedFix.test.js"
+    ],
+    "exit": 0,
+    "log": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/regression.log"
+  },
+  {
+    "name": "summaries-global",
+    "command": [
+      "node",
+      "scripts/content_overview_pipeline.mjs",
+      "--audit"
+    ],
+    "exit": 0,
+    "log": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/summaries-global.log"
+  },
+  {
+    "name": "npm-test",
+    "command": [
+      "npm",
+      "test"
+    ],
+    "exit": 0,
+    "log": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/npm-test.log"
+  },
+  {
+    "name": "test-v2",
+    "command": [
+      "npm",
+      "run",
+      "test:v2"
+    ],
+    "exit": 0,
+    "log": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/test-v2.log"
+  },
+  {
+    "name": "build-v2",
+    "command": [
+      "npm",
+      "run",
+      "build:v2"
+    ],
+    "exit": 0,
+    "log": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/build-v2.log"
+  },
+  {
+    "name": "golden",
+    "command": [
+      "node",
+      "--test",
+      "tests/acceptance/goldenStandard.test.js"
+    ],
+    "exit": 0,
+    "log": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/golden.log"
+  },
+  {
+    "name": "summary-gate",
+    "command": [
+      "node",
+      "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/summary-gate.mjs"
+    ],
+    "exit": 0,
+    "log": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/summary-gate.log"
+  },
+  {
+    "name": "browser",
+    "command": [
+      "node",
+      "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/zhengjue-bounded-fix/browser-check.mjs"
+    ],
+    "exit": 0,
+    "log": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/browser.log"
+  },
+  {
+    "name": "edited",
+    "command": [
+      "python",
+      "/home/henry/.gx10/xiaoguanjia/worktrees/transcription-source-first/scripts/transcription_checkpoint.py",
+      "advance",
+      "--previous",
+      "/home/henry/.gx10/projects/chaosheng-20261201-zhengjue/evidence/source-first/02-asr.json",
+      "--phase",
+      "edited",
+      "--session",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/courses/20261129-朝聖正行開示/sessions/session_04.json",
+      "--ledger",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/correction_ledger.json",
+      "--evidence",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/raw.log",
+      "--out",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/03-edited.json"
+    ],
+    "exit": 0,
+    "log": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/edited.log"
+  },
+  {
+    "name": "freeze",
+    "command": [
+      "python",
+      "/home/henry/.gx10/xiaoguanjia/worktrees/transcription-source-first/scripts/transcription_checkpoint.py",
+      "advance",
+      "--previous",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/03-edited.json",
+      "--phase",
+      "body-frozen",
+      "--session",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/courses/20261129-朝聖正行開示/sessions/session_04.json",
+      "--ledger",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/correction_ledger.json",
+      "--evidence",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/strict.log",
+      "--out",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/04-body-frozen.json"
+    ],
+    "exit": 0,
+    "log": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/freeze.log"
+  },
+  {
+    "name": "verify",
+    "command": [
+      "python",
+      "/home/henry/.gx10/xiaoguanjia/worktrees/transcription-source-first/scripts/transcription_checkpoint.py",
+      "verify",
+      "--checkpoint",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/04-body-frozen.json"
+    ],
+    "exit": 0,
+    "log": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/verify.log"
+  },
+  {
+    "name": "pending-json",
+    "command": [
+      "python",
+      "/home/henry/.gx10/xiaoguanjia/worktrees/transcription-source-first/scripts/transcription_checkpoint.py",
+      "pending",
+      "--session",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/courses/20261129-朝聖正行開示/sessions/session_04.json",
+      "--freeze",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/04-body-frozen.json",
+      "--format",
+      "json",
+      "--out",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/pending.json"
+    ],
+    "exit": 0,
+    "log": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/pending-json.log"
+  },
+  {
+    "name": "derivative-json",
+    "command": [
+      "python",
+      "/home/henry/.gx10/xiaoguanjia/worktrees/transcription-source-first/scripts/transcription_checkpoint.py",
+      "verify-derivative",
+      "--receipt",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/pending.json.receipt.json"
+    ],
+    "exit": 0,
+    "log": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/derivative-json.log"
+  },
+  {
+    "name": "pending-md",
+    "command": [
+      "python",
+      "/home/henry/.gx10/xiaoguanjia/worktrees/transcription-source-first/scripts/transcription_checkpoint.py",
+      "pending",
+      "--session",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/courses/20261129-朝聖正行開示/sessions/session_04.json",
+      "--freeze",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/04-body-frozen.json",
+      "--format",
+      "markdown",
+      "--out",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/pending.md"
+    ],
+    "exit": 0,
+    "log": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/pending-md.log"
+  },
+  {
+    "name": "derivative-md",
+    "command": [
+      "python",
+      "/home/henry/.gx10/xiaoguanjia/worktrees/transcription-source-first/scripts/transcription_checkpoint.py",
+      "verify-derivative",
+      "--receipt",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/pending.md.receipt.json"
+    ],
+    "exit": 0,
+    "log": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/derivative-md.log"
+  },
+  {
+    "name": "reproduce-body",
+    "command": [
+      "python",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/build_session_04.py"
+    ],
+    "exit": 0,
+    "log": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/reproduce-body.log"
+  },
+  {
+    "name": "reproduce-summary",
+    "command": [
+      "node",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/build_summary_04.mjs"
+    ],
+    "exit": 0,
+    "log": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/reproduce-summary.log"
+  },
+  {
+    "name": "reproduce-ledger",
+    "command": [
+      "/home/henry/projects/transcription-web/venv/bin/python",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/build_ledger_04.py"
+    ],
+    "exit": 0,
+    "log": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/reproduce-ledger.log"
+  },
+  {
+    "name": "reproduce-html",
+    "command": [
+      "python",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/render_quality_review_04.py"
+    ],
+    "exit": 0,
+    "log": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/reproduce-html.log"
+  },
+  {
+    "name": "verify-after-rebuild",
+    "command": [
+      "python",
+      "/home/henry/.gx10/xiaoguanjia/worktrees/transcription-source-first/scripts/transcription_checkpoint.py",
+      "verify",
+      "--checkpoint",
+      "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/04-body-frozen.json"
+    ],
+    "exit": 0,
+    "log": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/reviews/evidence/20261129-朝聖正行開示/session_04_build/source-first-minimax/verify-after-rebuild.log"
+  }
+]

@@ -1,0 +1,58 @@
+{
+ "label": "w01_1040_1070",
+ "start": 1040.0,
+ "end": 1070.0,
+ "wav": "build/windows/w01_1040_1070_1040_1070.wav",
+ "engine": "faster-whisper-large-v3-turbo @ gx10 whisper service 100.113.144.100:8010",
+ "params": {
+  "language": "zh",
+  "response_format": "verbose_json",
+  "prompt": "以下是台灣法師以繁體中文講述佛法開示的逐字稿，內容涉及緣起、四聖諦、菩提心、出離心、暇滿、無常、種姓、朝聖聖地。請以繁體中文輸出，只輸出聽到的內容。",
+  "sampleRate": 16000,
+  "channels": 1
+ },
+ "response": {
+  "duration": 30.0,
+  "language": "zh",
+  "rtf": 0.0314894116667953,
+  "segments": [
+   {
+    "end": 2.5,
+    "id": 0,
+    "start": 0.5,
+    "text": "不是,不是,不是,不是。"
+   },
+   {
+    "end": 4.9,
+    "id": 1,
+    "start": 2.5,
+    "text": "好,這樣就可以,這樣就可以。"
+   },
+   {
+    "end": 10.45,
+    "id": 2,
+    "start": 4.9,
+    "text": "還有嗎?"
+   },
+   {
+    "end": 20.25,
+    "id": 3,
+    "start": 10.45,
+    "text": "來來,旁邊的同學幫我翻譯一下。"
+   },
+   {
+    "end": 30.19,
+    "id": 4,
+    "start": 20.25,
+    "text": "所以就是我剛剛說的,把坐上修的時間拉長。"
+   }
+  ],
+  "server_elapsed_s": 0.944682350003859,
+  "task": "transcribe",
+  "text": "不是,不是,不是,不是。好,這樣就可以,這樣就可以。還有嗎?來來,旁邊的同學幫我翻譯一下。所以就是我剛剛說的,把坐上修的時間拉長。"
+ },
+ "srcAudioSha256": "cd0790a3bbb4fb65947963166aee3e0d7e152991bbd79a453684aec5cdd5c1b4",
+ "srcDurationSec": 5359.072667,
+ "srcAudioBytes": 32154491,
+ "note": "window cut from the same published audio; machine output only, not human listening"
+}

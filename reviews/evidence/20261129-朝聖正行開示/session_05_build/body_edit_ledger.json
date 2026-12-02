@@ -1,0 +1,3813 @@
+{
+ "schema": "chaosheng-body-edit-ledger/v1",
+ "session": "session_05",
+ "appliedAt": "2026-12-02T08:05:00+08:00",
+ "editor": "xiaomin (manual, second round)",
+ "edits": [
+  {
+   "id": "seg-1108",
+   "kind": "re-split-word-boundary",
+   "before": {
+    "text": "到現在，很多印度人家裡面，誰養的牛多，就可以看得出來誰比較有錢，所以我們俗稱的牧羊女，他的爸爸其實是養牛的，所以各位明天去看牧，牛。",
+    "rawText": "到現在，很多印度人家裡面，誰養的牛多就可以看得出來誰比較有錢。所以我們俗稱的牧羊女他的爸爸，其實是養牛的。所以各位明天去看，牧羊女的那個地方，他旁邊也有一隻牛，但也不知道為什麼，口耳相傳之後，從原本的牧羊",
+    "start": 4896.27,
+    "end": 4928.71
+   },
+   "after": {
+    "text": "到現在，很多印度人家裡面，誰養的牛多，就可以看得出來誰比較有錢。所以我們俗稱的牧羊女，他的爸爸其實是養牛的。",
+    "rawText": "到現在，很多印度人家裡面，誰養的牛多就可以看得出來誰比較有錢。所以我們俗稱的牧羊女他的爸爸，其實是養牛的。",
+    "start": 4896.27,
+    "end": 4912.35
+   },
+   "reason": "原句界切在「牧羊女」詞中（去看牧，牛。／女的那個地方）；改依 ASR 段界重切，rawText 為 cleaned ASR 逐字串接，不新增字"
+  },
+  {
+   "id": "seg-1109",
+   "kind": "re-split-word-boundary",
+   "before": null,
+   "after": {
+    "text": "所以各位明天去看，牧羊女的那個地方，他旁邊也有一隻牛，但也不知道為什麼，口耳相傳之後，從原本的牧牛女變成牧羊女。",
+    "rawText": "所以各位明天去看，牧羊女的那個地方，他旁邊也有一隻牛，但也不知道為什麼，口耳相傳之後，從原本的牧羊女變成牧羊女。",
+    "start": 4912.35,
+    "end": 4928.71
+   },
+   "reason": "原 seg-1108/seg-1110 之間切在詞中；本句為 ASR 段 1109 之完整內容，R101／R105 待核說明移入本句"
+  },
+  {
+   "id": "seg-1110",
+   "kind": "re-split-word-boundary",
+   "before": {
+    "text": "女的那個地方他旁邊也有一隻牛但也不知道為什麼口耳相傳之後從原本的牧牛女，變成牧羊女這個誤會傳了這麼久，而且佛經裡面的記載，他們家就是養牛的，所以不是牧羊女是牧牛女。",
+    "rawText": "女變成牧羊女。這個誤會傳了這麼久。而且佛經裡面的記載，他們家就是養牛的，所以不是牧羊女，是牧羊女。",
+    "start": 4912.35,
+    "end": 4945.07
+   },
+   "after": {
+    "text": "這個誤會傳了這麼久，而且佛經裡面的記載，他們家就是養牛的，所以不是牧羊女，是牧牛女。",
+    "rawText": "這個誤會傳了這麼久。而且佛經裡面的記載，他們家就是養牛的，所以不是牧羊女，是牧羊女。",
+    "start": 4928.71,
+    "end": 4945.07
+   },
+   "reason": "原句首殘留「女的那個地方…」半詞；改依 ASR 段 1110+1111 重切"
+  },
+  {
+   "id": "seg-0643",
+   "kind": "de-identification/punctuation",
+   "before": {
+    "text": "那第二部分時間剛好也有一個師姐問我說：遇到一些這些生活的瑣事啊，然後這麼吵啊，然後這麼多人換餐櫃啊，會不會覺得很煩？"
+   },
+   "after": {
+    "text": "那第二部分時間剛好也有一位同學問我說：遇到一些這些生活的瑣事啊，然後這麼吵啊，然後這麼多人換餐櫃啊，會不會覺得很煩？"
+   },
+   "reason": "「一個師姐」為泛稱非人名，check_session.mjs 的 honorific 規則仍判為可能人名；依 repo 去識別慣例改為泛稱「一位同學」，不改法義"
+  },
+  {
+   "id": "seg-0649",
+   "kind": "de-identification/punctuation",
+   "before": {
+    "text": "就是每一個天氣的時刻的聖地都不太一樣，然後甚至是像我們大概無比說英國堂吧，是在開始的時候，我剛才看到有一個綠色的衣服，那我就很喜歡觀察在聖地當中的搭配環境會有種不一樣的感覺，那所以我很喜歡聖地，這是我的分享，謝謝領隊，我問你一下：如果今年你被分配到的三團都是在誦經，你會怎麼看待這件事？"
+   },
+   "after": {
+    "text": "就是每一個天氣的時刻的聖地都不太一樣，然後甚至是像我們大概無比說英國堂吧，是在開始的時候，我剛才看到有一個綠色的衣服，那我就很喜歡觀察在聖地當中的搭配環境會有種不一樣的感覺，那所以我很喜歡聖地，這是我的分享，謝謝，領隊，我問你一下：如果今年你被分配到的三團都是在誦經，你會怎麼看待這件事？"
+   },
+   "reason": "「謝謝領隊」被謝謝＋人名規則判為可能人名；插入標點分隔（謝謝，領隊），不改原話次序與內容"
+  },
+  {
+   "id": "seg-0878",
+   "kind": "de-identification/punctuation",
+   "before": {
+    "text": "怎麼謝謝這不用謝謝了，但是應該有一點反應吧？"
+   },
+   "after": {
+    "text": "怎麼謝謝？這不用謝謝了，但是應該有一點反應吧？"
+   },
+   "reason": "還原 cleaned ASR 原有的問號（rawText：「怎麼謝謝？這不用謝謝了…」），並避免「謝謝這不用」被讀成姓名"
+  },
+  {
+   "id": "seg-1116",
+   "kind": "remove-inserted-word",
+   "before": {
+    "text": "應該是其中一個AI說牧羊女是有問題，有問題應該是牧牛女，有一個AI沒有發現，然後我們就把這個問題丟給另外一個AI，然後仔細搜尋之後，從經典裡面發現，有問題應該是牧牛女才對。",
+    "rawText": "應該是其中一個AI說牧羊女是有問題，應該是牧羊女。有一個AI沒有發現，然後我們就把這個問題丟給另外一個AI。然後，仔細搜尋之後，從經典裡面發現，應該是牧羊女才對。",
+    "start": 4967.63,
+    "end": 4986.83
+   },
+   "after": {
+    "text": "應該是其中一個AI說牧羊女是有問題，應該是牧牛女，有一個AI沒有發現，然後我們就把這個問題丟給另外一個AI，然後仔細搜尋之後，從經典裡面發現，有問題應該是牧牛女才對。",
+    "rawText": "應該是其中一個AI說牧羊女是有問題，應該是牧羊女。有一個AI沒有發現，然後我們就把這個問題丟給另外一個AI。然後，仔細搜尋之後，從經典裡面發現，應該是牧羊女才對。",
+    "start": 4967.63,
+    "end": 4986.83
+   },
+   "reason": "R103 原規則插入 rawText 沒有的「有問題」；移除插入字，rawText 不變"
+  },
+  {
+   "id": "seg-1119",
+   "kind": "remove-inserted-word",
+   "before": {
+    "text": "所以後來我看到網路上面有一種說法，有問題應該是牧牛女，那個羊是養殖的羊，因為他們家是牧羊牛的，而是那個人的女兒，所以叫牧羊女，三聲羊可能到後面變成可能後面的人發音不標準就變成二聲。",
+    "rawText": "所以後來我看到網路上面，有一種說法。應該是牧羊女，那個羊是養殖的羊。因為他們家是牧羊牛的。而是那個人的女兒，所以叫牧羊女，三聲羊。可能到後面變成，可能後面的人發音不標準，就變成二聲。",
+    "start": 4989.39,
+    "end": 5020.67
+   },
+   "after": {
+    "text": "所以後來我看到網路上面有一種說法，應該是牧牛女，那個羊是養殖的羊，因為他們家是牧羊牛的，而是那個人的女兒，所以叫牧羊女，三聲羊可能到後面變成可能後面的人發音不標準就變成二聲。",
+    "rawText": "所以後來我看到網路上面，有一種說法。應該是牧羊女，那個羊是養殖的羊。因為他們家是牧羊牛的。而是那個人的女兒，所以叫牧羊女，三聲羊。可能到後面變成，可能後面的人發音不標準，就變成二聲。",
+    "start": 4989.39,
+    "end": 5020.67
+   },
+   "reason": "R103 原規則插入 rawText 沒有的「有問題」；移除插入字，rawText 不變"
+  },
+  {
+   "id": "seg-1116",
+   "kind": "remove-inserted-word",
+   "before": {
+    "text": "應該是其中一個AI說牧羊女是有問題，應該是牧牛女，有一個AI沒有發現，然後我們就把這個問題丟給另外一個AI，然後仔細搜尋之後，從經典裡面發現，有問題應該是牧牛女才對。",
+    "rawText": "應該是其中一個AI說牧羊女是有問題，應該是牧羊女。有一個AI沒有發現，然後我們就把這個問題丟給另外一個AI。然後，仔細搜尋之後，從經典裡面發現，應該是牧羊女才對。",
+    "start": 4967.63,
+    "end": 4986.83
+   },
+   "after": {
+    "text": "應該是其中一個AI說牧羊女是有問題，應該是牧牛女，有一個AI沒有發現，然後我們就把這個問題丟給另外一個AI，然後仔細搜尋之後，從經典裡面發現，應該是牧牛女才對。",
+    "rawText": "應該是其中一個AI說牧羊女是有問題，應該是牧羊女。有一個AI沒有發現，然後我們就把這個問題丟給另外一個AI。然後，仔細搜尋之後，從經典裡面發現，應該是牧羊女才對。",
+    "start": 4967.63,
+    "end": 4986.83
+   },
+   "reason": "R103 原規則插入 rawText 沒有的「有問題」（第二處）；移除插入字，rawText 不變"
+  },
+  {
+   "id": "seg-0426",
+   "kind": "punctuation-repair",
+   "before": {
+    "text": "因為正行處在這樣的狀態，到了結，行也就是座間的那個階段自然就會有那樣的行為出現？",
+    "rawText": "因為正行處在這樣的狀態，到了結醒，也就是坐間的那個階段，自然就會有那樣的行為出現。",
+    "start": 1544.01,
+    "end": 1555.01
+   },
+   "after": {
+    "text": "因為正行處在這樣的狀態，到了結行，也就是座間的那個階段自然就會有那樣的行為出現？",
+    "rawText": "因為正行處在這樣的狀態，到了結醒，也就是坐間的那個階段，自然就會有那樣的行為出現。",
+    "start": 1544.01,
+    "end": 1555.01
+   },
+   "reason": "原標點切在「結行」詞中；只移動逗號，未增刪字"
+  },
+  {
+   "id": "seg-0513",
+   "kind": "punctuation-repair",
+   "before": {
+    "text": "學了一堆什麼金剛，經啊，然後什麼一大堆的經啊，學了一大堆的論啊，到處跟別人炫耀，結果沒有一個可以用在自己身上。",
+    "rawText": "學了一堆，什麼金剛金啊。然後什麼一大堆的金啊。學了一大堆的論啊。到處跟別人炫耀。結果沒有一個可以用在自己身上。",
+    "start": 2053.02,
+    "end": 2070.02
+   },
+   "after": {
+    "text": "學了一堆什麼金剛經啊，然後什麼一大堆的經啊，學了一大堆的論啊，到處跟別人炫耀，結果沒有一個可以用在自己身上。",
+    "rawText": "學了一堆，什麼金剛金啊。然後什麼一大堆的金啊。學了一大堆的論啊。到處跟別人炫耀。結果沒有一個可以用在自己身上。",
+    "start": 2053.02,
+    "end": 2070.02
+   },
+   "reason": "原標點切在「金剛經」詞中；只移動逗號，未增刪字"
+  },
+  {
+   "id": "seg-0282",
+   "kind": "punctuation-repair",
+   "before": {
+    "text": "拉長「座上」的時間，縮短「座」間，的時間是不是，不是嗎？",
+    "rawText": "拉長坐上的時間縮短坐肩的時間是不是不是嗎",
+    "start": 900.63,
+    "end": 909.43
+   },
+   "after": {
+    "text": "拉長「座上」的時間，縮短「座間」的時間是不是，不是嗎？",
+    "rawText": "拉長坐上的時間縮短坐肩的時間是不是不是嗎",
+    "start": 900.63,
+    "end": 909.43
+   },
+   "reason": "引號與逗號錯置在「座間」詞中；只調整標點"
+  },
+  {
+   "id": "seg-0351",
+   "kind": "punctuation-repair",
+   "before": {
+    "text": "所以就是我剛剛說的嘛，把「座上」修的時間拉長，「座」間的時間縮短。",
+    "rawText": "所以就是我剛剛說的嘛把坐上修的時間拉長坐肩的時間縮短",
+    "start": 1065.95,
+    "end": 1071.91
+   },
+   "after": {
+    "text": "所以就是我剛剛說的嘛，把「座上」修的時間拉長，「座間」的時間縮短。",
+    "rawText": "所以就是我剛剛說的嘛把坐上修的時間拉長坐肩的時間縮短",
+    "start": 1065.95,
+    "end": 1071.91
+   },
+   "reason": "引號錯置在「座間」詞中；只調整標點"
+  },
+  {
+   "id": "seg-0478",
+   "kind": "punctuation-repair",
+   "before": {
+    "text": "重點是我們也不會刻意地花心思，然後讓自己去用，不會有可能用了之後效果不佳，效果不佳，這個我認同，畢竟我們不熟悉，但問題是我們真的有強迫自己去用嗎？",
+    "rawText": "重點是我們也不會刻意地花心思，然後讓自己去用，不會。有可能用了之後效果不佳，效果不佳，這個我認同，畢竟我們不熟悉。但問題是，我們真的有強迫自己去用嗎？",
+    "start": 1800.02,
+    "end": 1855.02
+   },
+   "after": {
+    "text": "重點是我們也不會刻意地花心思，然後讓自己去用，不會。有可能用了之後效果不佳，效果不佳，這個我認同，畢竟我們不熟悉，但問題是我們真的有強迫自己去用嗎？",
+    "rawText": "重點是我們也不會刻意地花心思，然後讓自己去用，不會。有可能用了之後效果不佳，效果不佳，這個我認同，畢竟我們不熟悉。但問題是，我們真的有強迫自己去用嗎？",
+    "start": 1800.02,
+    "end": 1855.02
+   },
+   "reason": "rawText 作「不會。有可能…」；補回句號，避免否定詞與後句連讀"
+  },
+  {
+   "id": "seg-1128",
+   "kind": "restore-raw-wording",
+   "before": {
+    "text": "這個公案跟我們有什麼關係，還是只是把它當成一則故事在看待，其實當初我看到這則公案的時候，我心裡面就想要，是我是悉達多，我真的會接受他的供養嗎，我明明就跟我的兄弟們約好要一直修苦行的。",
+    "rawText": "這個公案跟我們有什麼關係，還是只是把它當成一則故事在看待。其實當初我看到這則公案的時候，我心裡面就想，要是我是希達多，我真的會接受他的供養嗎？我明明就跟我的兄弟們約好，要一直修苦行的。",
+    "start": 5045.89,
+    "end": 5074.01
+   },
+   "after": {
+    "text": "這個公案跟我們有什麼關係，還是只是把它當成一則故事在看待，其實當初我看到這則公案的時候，我心裡面就想，要是我是悉達多，我真的會接受他的供養嗎，我明明就跟我的兄弟們約好要一直修苦行的。",
+    "rawText": "這個公案跟我們有什麼關係，還是只是把它當成一則故事在看待。其實當初我看到這則公案的時候，我心裡面就想，要是我是希達多，我真的會接受他的供養嗎？我明明就跟我的兄弟們約好，要一直修苦行的。",
+    "start": 5045.89,
+    "end": 5074.01
+   },
+   "reason": "rawText 作「就想，要是我是希達多」；正文誤作「想要，是我是」，還原原話（希達多→悉達多為同音校字）"
+  },
+  {
+   "id": "seg-1147-2",
+   "kind": "reading-deduplication",
+   "before": {
+    "text": "當時世尊是這樣，當時的悉達多是這樣做的，那你遇到類似的情況，你心裡面的聲音就會告訴你悉達多是這樣做的，所以你應該勇敢的做出這樣的決定，不要太在意人情，畢竟生的時候是一個人，生走的時候是一個人走，你有再多的朋友都帶不走，你能帶走的就只有法，所以你要找到最適合自己的法門，最適合自己的方法，而不要太在意。",
+    "rawText": "當時世尊是這樣，當時的希達多是這樣做的，那你遇到類似的情況，你心裡面的聲音就會告訴你，希達多是這樣做的，所以你應該勇敢的做出這樣的決定。不要太在意人情，畢竟生的時候是一個人生，走的時候是一個人走，你有再多的朋友都帶不走，你能帶走的就只有法，所以你要找到最適合自己的法門，最適合自己的方法。而不要太在意，",
+    "start": 5234.33,
+    "end": 5295.27
+   },
+   "after": {
+    "text": "當時世尊是這樣，當時的悉達多是這樣做的，那你遇到類似的情況，你心裡面的聲音就會告訴你悉達多是這樣做的，所以你應該勇敢的做出這樣的決定，不要太在意人情，畢竟生的時候是一個人，走的時候是一個人走，你有再多的朋友都帶不走，你能帶走的就只有法，所以你要找到最適合自己的法門，最適合自己的方法，而不要太在意。",
+    "rawText": "當時世尊是這樣，當時的希達多是這樣做的，那你遇到類似的情況，你心裡面的聲音就會告訴你，希達多是這樣做的，所以你應該勇敢的做出這樣的決定。不要太在意人情，畢竟生的時候是一個人生，走的時候是一個人走，你有再多的朋友都帶不走，你能帶走的就只有法，所以你要找到最適合自己的法門，最適合自己的方法。而不要太在意，",
+    "start": 5234.33,
+    "end": 5295.27
+   },
+   "reason": "閱讀去重：刪除錯接於「走」前的一個「生」字；不是純移動標點，未經人工聽核，rawText 保留。"
+  },
+  {
+   "id": "seg-0737",
+   "kind": "homophone-doctrine",
+   "before": {
+    "text": "各位聽到四聖諦的內容，最近上傳的三主要道的影片，講的也是苦地、疾地，都是同樣的概念啊。",
+    "rawText": "各位聽到四聖地的內容，最近上傳的三主要道的影片，講的也是苦地、疾地，都是同樣的概念啊，",
+    "start": 3124.85,
+    "end": 3139.25
+   },
+   "after": {
+    "text": "各位聽到四聖諦的內容，最近上傳的三主要道的影片，講的也是苦諦、集諦，都是同樣的概念啊。",
+    "rawText": "各位聽到四聖地的內容，最近上傳的三主要道的影片，講的也是苦地、疾地，都是同樣的概念啊，",
+    "start": 3124.85,
+    "end": 3139.25
+   },
+   "reason": "同句上文為「四聖諦」；苦諦、集諦為四聖諦用語，ASR 同音作「苦地、疾地」"
+  },
+  {
+   "id": "seg-0758",
+   "kind": "bounded-reading/disclosure",
+   "before": {
+    "id": "seg-0758",
+    "start": 3330.69,
+    "end": 3367.69,
+    "text": "其實他們的工作很辛苦，不過可能是因為老闆不錯，所以員工這麼賣命，我說的老闆不錯是薪水給的不錯，但我不知道，我不知道，不過小光可以考慮加薪啊，不過小光應該是好老闆來，還有什麼問題嗎？",
+    "rawText": "其實他們的工作很辛苦。不過可能是因為老闆不錯，所以員工這麼賣命。我說的老闆不錯，是薪水給的不錯。但我不知道，我不知道。不過小光可以考慮加薪啊。不過小光應該是好老闆。來，還有什麼問題嗎？",
+    "reviewNeeded": false,
+    "rawAsrSegmentId": 758,
+    "rawAsrSegmentIds": [
+     758,
+     759,
+     760,
+     761,
+     762,
+     763,
+     764
+    ]
+   },
+   "after": {
+    "id": "seg-0758",
+    "start": 3330.69,
+    "end": 3367.69,
+    "text": "其實他們的工作很辛苦，不過可能是因為老闆不錯，所以員工這麼賣命，我說的老闆不錯是薪水給的不錯，但我不知道，我不知道，不過小光可以考慮加薪啊，不過小光應該是好老闆來，還有什麼問題嗎？",
+    "rawText": "其實他們的工作很辛苦。不過可能是因為老闆不錯，所以員工這麼賣命。我說的老闆不錯，是薪水給的不錯。但我不知道，我不知道。不過小光可以考慮加薪啊。不過小光應該是好老闆。來，還有什麼問題嗎？",
+    "reviewNeeded": true,
+    "rawAsrSegmentId": 758,
+    "rawAsrSegmentIds": [
+     758,
+     759,
+     760,
+     761,
+     762,
+     763,
+     764
+    ],
+    "reviewNote": "「小光」的角色及去識別豁免尚無本輪可確認依據；歷史講次出現不代表授權。暫保留來源稱呼並標待核，待 Henry 判定公開範圍，不猜姓名身分。",
+    "uncertainty": "「小光」的角色及去識別豁免尚無本輪可確認依據；歷史講次出現不代表授權。暫保留來源稱呼並標待核，待 Henry 判定公開範圍，不猜姓名身分。"
+   },
+   "reason": "依 qa2-rescue-audit 四組有界修復；未聽音、不改 rawText。",
+   "at": "2026-12-02T14:17:01.690073+08:00"
+  },
+  {
+   "id": "seg-1036",
+   "kind": "bounded-reading/disclosure",
+   "before": {
+    "id": "seg-1036",
+    "start": 4596.96,
+    "end": 4607.16,
+    "text": "大部分的師長只負責上課後續的事情，都是交給其他人處理，甚至根本不處理。",
+    "rawText": "大部分的師長只負責上課後終的事情都是交給其他人處理甚至根本不處理",
+    "reviewNeeded": true,
+    "rawAsrSegmentId": 1036,
+    "rawAsrSegmentIds": [
+     1036,
+     1037,
+     1038,
+     1039,
+     1040
+    ],
+    "reviewNote": "R106：rawText 作「上課後終」，正文依語境作「上課後續」，屬推定，待人工聽核",
+    "uncertainty": "R106：rawText 作「上課後終」，正文依語境作「上課後續」，屬推定，待人工聽核"
+   },
+   "after": {
+    "id": "seg-1036",
+    "start": 4596.96,
+    "end": 4607.16,
+    "text": "大部分的師長只負責上課，後續的事情都是交給其他人處理，甚至根本不處理。",
+    "rawText": "大部分的師長只負責上課後終的事情都是交給其他人處理甚至根本不處理",
+    "reviewNeeded": true,
+    "rawAsrSegmentId": 1036,
+    "rawAsrSegmentIds": [
+     1036,
+     1037,
+     1038,
+     1039,
+     1040
+    ],
+    "reviewNote": "R106：依既有 cleaned ASR 分段（index 1036「只負責上課」、1037「後終的事情」）調整句讀界線為「上課，後續的事情」。後終→後續仍是既有語境推定，非核字確認，待人工聽核。",
+    "uncertainty": "R106：依既有 cleaned ASR 分段（index 1036「只負責上課」、1037「後終的事情」）調整句讀界線為「上課，後續的事情」。後終→後續仍是既有語境推定，非核字確認，待人工聽核。"
+   },
+   "reason": "依 qa2-rescue-audit 四組有界修復；未聽音、不改 rawText。",
+   "at": "2026-12-02T14:17:01.690073+08:00"
+  },
+  {
+   "id": "seg-1102",
+   "kind": "bounded-reading/disclosure",
+   "before": {
+    "id": "seg-1102",
+    "start": 4800.03,
+    "end": 4827.07,
+    "text": "好，超過時間了，讓各位早點休息，明天我們是六點小光，是六點摩尼庫，是嗎？",
+    "rawText": "好，超過時間了，讓各位早點休息，明天我們是六點，小光是六點摩尼庫是嗎？",
+    "reviewNeeded": false,
+    "rawAsrSegmentId": 1102
+   },
+   "after": {
+    "id": "seg-1102",
+    "start": 4800.03,
+    "end": 4827.07,
+    "text": "好，超過時間了，讓各位早點休息，明天我們是六點小光，是六點摩尼庫，是嗎？",
+    "rawText": "好，超過時間了，讓各位早點休息，明天我們是六點，小光是六點摩尼庫是嗎？",
+    "reviewNeeded": true,
+    "rawAsrSegmentId": 1102,
+    "reviewNote": "「摩尼庫」及六點行程語意未定；既有 w06_4795_4835（4795–4835s）覆蓋本句，機器輸出作「六點 六點半吃早餐是」，與原軌不同；兩者均未經人工聽核，不直接採音窗改字。「小光」的去識別豁免亦待 Henry 判定，不猜姓名或角色。",
+    "uncertainty": "「摩尼庫」及六點行程語意未定；既有 w06_4795_4835（4795–4835s）覆蓋本句，機器輸出作「六點 六點半吃早餐是」，與原軌不同；兩者均未經人工聽核，不直接採音窗改字。「小光」的去識別豁免亦待 Henry 判定，不猜姓名或角色。"
+   },
+   "reason": "依 qa2-rescue-audit 四組有界修復；未聽音、不改 rawText。",
+   "at": "2026-12-02T14:17:01.690073+08:00"
+  },
+  {
+   "id": "seg-1103-3",
+   "kind": "bounded-reading/disclosure",
+   "before": {
+    "id": "seg-1103-3",
+    "start": 4829.63,
+    "end": 4846.79,
+    "text": "小光會做講解，關於正覺塔的部分是這樣嘛？",
+    "rawText": "小光會做講解，關於正爵塔的部分，是這樣嘛。",
+    "reviewNeeded": false,
+    "rawAsrSegmentId": 1103
+   },
+   "after": {
+    "id": "seg-1103-3",
+    "start": 4829.63,
+    "end": 4846.79,
+    "text": "小光會做講解，關於正覺塔的部分是這樣嘛？",
+    "rawText": "小光會做講解，關於正爵塔的部分，是這樣嘛。",
+    "reviewNeeded": true,
+    "rawAsrSegmentId": 1103,
+    "reviewNote": "「小光」的角色及去識別豁免尚無本輪可確認依據；歷史講次出現不代表授權。暫保留來源稱呼並標待核，待 Henry 判定公開範圍，不猜姓名身分。",
+    "uncertainty": "「小光」的角色及去識別豁免尚無本輪可確認依據；歷史講次出現不代表授權。暫保留來源稱呼並標待核，待 Henry 判定公開範圍，不猜姓名身分。"
+   },
+   "reason": "依 qa2-rescue-audit 四組有界修復；未聽音、不改 rawText。",
+   "at": "2026-12-02T14:17:01.690073+08:00"
+  },
+  {
+   "id": "seg-1116",
+   "kind": "bounded-reading/disclosure",
+   "before": {
+    "id": "seg-1116",
+    "start": 4967.63,
+    "end": 4986.83,
+    "text": "應該是其中一個AI說牧羊女是有問題，應該是牧牛女，有一個AI沒有發現，然後我們就把這個問題丟給另外一個AI，然後仔細搜尋之後，從經典裡面發現，應該是牧牛女才對。",
+    "rawText": "應該是其中一個AI說牧羊女是有問題，應該是牧羊女。有一個AI沒有發現，然後我們就把這個問題丟給另外一個AI。然後，仔細搜尋之後，從經典裡面發現，應該是牧羊女才對。",
+    "reviewNeeded": true,
+    "reviewNote": "R103：應該是牧羊女→有問題應該是牧牛女（全段主旨為「本應作牧牛女，口耳相傳誤成牧羊女」；本講未取得該段直接音窗輸出，兩引擎皆作「牧羊女」，依全段主旨與前後語境推定為「牧牛女」，待人工聽核。）",
+    "uncertainty": "R103：應該是牧羊女→有問題應該是牧牛女（全段主旨為「本應作牧牛女，口耳相傳誤成牧羊女」；本講未取得該段直接音窗輸出，兩引擎皆作「牧羊女」，依全段主旨與前後語境推定為「牧牛女」，待人工聽核。）",
+    "rawAsrSegmentId": 1116,
+    "rawAsrSegmentIds": [
+     1116,
+     1117,
+     1118
+    ]
+   },
+   "after": {
+    "id": "seg-1116",
+    "start": 4967.63,
+    "end": 4986.83,
+    "text": "應該是其中一個AI說牧羊女是有問題，應該是牧牛女，有一個AI沒有發現，然後我們就把這個問題丟給另外一個AI，然後仔細搜尋之後，從經典裡面發現，應該是牧牛女才對。",
+    "rawText": "應該是其中一個AI說牧羊女是有問題，應該是牧羊女。有一個AI沒有發現，然後我們就把這個問題丟給另外一個AI。然後，仔細搜尋之後，從經典裡面發現，應該是牧羊女才對。",
+    "reviewNeeded": true,
+    "reviewNote": "R103：應該是牧羊女→應該是牧牛女（僅限 cleaned ASR index 1115、1117；依前後語境推定，無該段直接音窗支持，未經人工聽核；不插入來源沒有的「有問題」。）",
+    "uncertainty": "R103：應該是牧羊女→應該是牧牛女（僅限 cleaned ASR index 1115、1117；依前後語境推定，無該段直接音窗支持，未經人工聽核；不插入來源沒有的「有問題」。）",
+    "rawAsrSegmentId": 1116,
+    "rawAsrSegmentIds": [
+     1116,
+     1117,
+     1118
+    ]
+   },
+   "reason": "依 qa2-rescue-audit 四組有界修復；未聽音、不改 rawText。",
+   "at": "2026-12-02T14:17:01.690073+08:00"
+  },
+  {
+   "id": "seg-1119",
+   "kind": "bounded-reading/disclosure",
+   "before": {
+    "id": "seg-1119",
+    "start": 4989.39,
+    "end": 5020.67,
+    "text": "所以後來我看到網路上面有一種說法，應該是牧牛女，那個羊是養殖的羊，因為他們家是牧羊牛的，而是那個人的女兒，所以叫牧羊女，三聲羊可能到後面變成可能後面的人發音不標準就變成二聲。",
+    "rawText": "所以後來我看到網路上面，有一種說法。應該是牧羊女，那個羊是養殖的羊。因為他們家是牧羊牛的。而是那個人的女兒，所以叫牧羊女，三聲羊。可能到後面變成，可能後面的人發音不標準，就變成二聲。",
+    "reviewNeeded": true,
+    "reviewNote": "R103：應該是牧羊女→有問題應該是牧牛女（全段主旨為「本應作牧牛女，口耳相傳誤成牧羊女」；本講未取得該段直接音窗輸出，兩引擎皆作「牧羊女」，依全段主旨與前後語境推定為「牧牛女」，待人工聽核。）",
+    "uncertainty": "R103：應該是牧羊女→有問題應該是牧牛女（全段主旨為「本應作牧牛女，口耳相傳誤成牧羊女」；本講未取得該段直接音窗輸出，兩引擎皆作「牧羊女」，依全段主旨與前後語境推定為「牧牛女」，待人工聽核。）",
+    "rawAsrSegmentId": 1119,
+    "rawAsrSegmentIds": [
+     1119,
+     1120,
+     1121,
+     1122,
+     1123
+    ]
+   },
+   "after": {
+    "id": "seg-1119",
+    "start": 4989.39,
+    "end": 5020.67,
+    "text": "所以後來我看到網路上面有一種說法，應該是牧羊女，那個羊是養殖的羊，因為他們家是牧羊牛的，而是那個人的女兒，所以叫牧羊女，三聲羊可能到後面變成可能後面的人發音不標準就變成二聲。",
+    "rawText": "所以後來我看到網路上面，有一種說法。應該是牧羊女，那個羊是養殖的羊。因為他們家是牧羊牛的。而是那個人的女兒，所以叫牧羊女，三聲羊。可能到後面變成，可能後面的人發音不標準，就變成二聲。",
+    "reviewNeeded": true,
+    "reviewNote": "撤回本句 R103 推改：本句介紹「網路上面有一種說法」，缺直接音窗支持，保留原軌「應該是牧羊女」；不以全段主旨改寫他說。「養殖的羊／牧羊牛／三聲羊」等仍為機器疑義，待人工聽核，不猜改。",
+    "uncertainty": "撤回本句 R103 推改：本句介紹「網路上面有一種說法」，缺直接音窗支持，保留原軌「應該是牧羊女」；不以全段主旨改寫他說。「養殖的羊／牧羊牛／三聲羊」等仍為機器疑義，待人工聽核，不猜改。",
+    "rawAsrSegmentId": 1119,
+    "rawAsrSegmentIds": [
+     1119,
+     1120,
+     1121,
+     1122,
+     1123
+    ]
+   },
+   "reason": "依 qa2-rescue-audit 四組有界修復；未聽音、不改 rawText。",
+   "at": "2026-12-02T14:17:01.690073+08:00"
+  },
+  {
+   "id": "seg-1108",
+   "kind": "raw-id-mapping-only",
+   "before": {
+    "rawAsrSegmentId": 1107,
+    "rawAsrSegmentIds": [
+     1107,
+     1108
+    ]
+   },
+   "after": {
+    "rawAsrSegmentId": 1108,
+    "rawAsrSegmentIds": [
+     1108,
+     1109
+    ]
+   },
+   "reason": "核實原1154 raw/cleaned，修復歷史重切零基偏移；mapping採一基raw id。文字、rawText、時間均不變；1112實已含於seg-1110，不是漏轉。"
+  },
+  {
+   "id": "seg-1109",
+   "kind": "raw-id-mapping-only",
+   "before": {
+    "rawAsrSegmentId": 1109,
+    "rawAsrSegmentIds": [
+     1109
+    ]
+   },
+   "after": {
+    "rawAsrSegmentId": 1110,
+    "rawAsrSegmentIds": [
+     1110
+    ]
+   },
+   "reason": "核實原1154 raw/cleaned，修復歷史重切零基偏移；mapping採一基raw id。文字、rawText、時間均不變；1112實已含於seg-1110，不是漏轉。"
+  },
+  {
+   "id": "seg-1110",
+   "kind": "raw-id-mapping-only",
+   "before": {
+    "rawAsrSegmentId": 1110,
+    "rawAsrSegmentIds": [
+     1110,
+     1111
+    ]
+   },
+   "after": {
+    "rawAsrSegmentId": 1111,
+    "rawAsrSegmentIds": [
+     1111,
+     1112
+    ]
+   },
+   "reason": "核實原1154 raw/cleaned，修復歷史重切零基偏移；mapping採一基raw id。文字、rawText、時間均不變；1112實已含於seg-1110，不是漏轉。"
+  },
+  {
+   "id": "seg-0758",
+   "kind": "post-generation-privacy-edit",
+   "before": {
+    "text": "其實他們的工作很辛苦，不過可能是因為老闆不錯，所以員工這麼賣命，我說的老闆不錯是薪水給的不錯，但我不知道，我不知道，不過小光可以考慮加薪啊，不過小光應該是好老闆來，還有什麼問題嗎？",
+    "reviewNote": "「小光」的角色及去識別豁免尚無本輪可確認依據；歷史講次出現不代表授權。暫保留來源稱呼並標待核，待 Henry 判定公開範圍，不猜姓名身分。",
+    "uncertainty": "「小光」的角色及去識別豁免尚無本輪可確認依據；歷史講次出現不代表授權。暫保留來源稱呼並標待核，待 Henry 判定公開範圍，不猜姓名身分。"
+   },
+   "after": {
+    "text": "其實他們的工作很辛苦，不過可能是因為老闆不錯，所以員工這麼賣命，我說的老闆不錯是薪水給的不錯，但我不知道，我不知道，不過〔稱呼待核〕可以考慮加薪啊，不過〔稱呼待核〕應該是好老闆來，還有什麼問題嗎？",
+    "reviewNote": "人物稱呼角色未知、未確認；公開正文保守去識別為〔稱呼待核〕，不推定為學員或法師。rawText及原始機器證據保留，不代表已聽核或已授權發布。",
+    "uncertainty": "人物稱呼角色未知、未確認；公開正文保守去識別為〔稱呼待核〕，不推定為學員或法師。rawText及原始機器證據保留，不代表已聽核或已授權發布。"
+   },
+   "reason": "人物稱呼角色未知、未確認；公開正文保守去識別為〔稱呼待核〕，不推定為學員或法師。rawText及原始機器證據保留，不代表已聽核或已授權發布。"
+  },
+  {
+   "id": "seg-1102",
+   "kind": "post-generation-privacy-edit",
+   "before": {
+    "text": "好，超過時間了，讓各位早點休息，明天我們是六點小光，是六點摩尼庫，是嗎？",
+    "reviewNote": "「摩尼庫」及六點行程語意未定；既有 w06_4795_4835（4795–4835s）覆蓋本句，機器輸出作「六點 六點半吃早餐是」，與原軌不同；兩者均未經人工聽核，不直接採音窗改字。「小光」的去識別豁免亦待 Henry 判定，不猜姓名或角色。",
+    "uncertainty": "「摩尼庫」及六點行程語意未定；既有 w06_4795_4835（4795–4835s）覆蓋本句，機器輸出作「六點 六點半吃早餐是」，與原軌不同；兩者均未經人工聽核，不直接採音窗改字。「小光」的去識別豁免亦待 Henry 判定，不猜姓名或角色。"
+   },
+   "after": {
+    "text": "好，超過時間了，讓各位早點休息，明天我們是六點〔稱呼待核〕，是六點摩尼庫，是嗎？",
+    "reviewNote": "「摩尼庫」及六點行程語意未定；既有 w06_4795_4835（4795–4835s）覆蓋本句，機器輸出作「六點 六點半吃早餐是」，與原軌不同；兩者均未經人工聽核，不直接採音窗改字。人物稱呼角色未知、未確認；公開正文保守去識別為〔稱呼待核〕，不推定為學員或法師。rawText及原始機器證據保留，不代表已聽核或已授權發布。",
+    "uncertainty": "「摩尼庫」及六點行程語意未定；既有 w06_4795_4835（4795–4835s）覆蓋本句，機器輸出作「六點 六點半吃早餐是」，與原軌不同；兩者均未經人工聽核，不直接採音窗改字。人物稱呼角色未知、未確認；公開正文保守去識別為〔稱呼待核〕，不推定為學員或法師。rawText及原始機器證據保留，不代表已聽核或已授權發布。"
+   },
+   "reason": "人物稱呼角色未知、未確認；公開正文保守去識別為〔稱呼待核〕，不推定為學員或法師。rawText及原始機器證據保留，不代表已聽核或已授權發布。"
+  },
+  {
+   "id": "seg-1103-3",
+   "kind": "post-generation-privacy-edit",
+   "before": {
+    "text": "小光會做講解，關於正覺塔的部分是這樣嘛？",
+    "reviewNote": "「小光」的角色及去識別豁免尚無本輪可確認依據；歷史講次出現不代表授權。暫保留來源稱呼並標待核，待 Henry 判定公開範圍，不猜姓名身分。",
+    "uncertainty": "「小光」的角色及去識別豁免尚無本輪可確認依據；歷史講次出現不代表授權。暫保留來源稱呼並標待核，待 Henry 判定公開範圍，不猜姓名身分。"
+   },
+   "after": {
+    "text": "〔稱呼待核〕會做講解，關於正覺塔的部分是這樣嘛？",
+    "reviewNote": "人物稱呼角色未知、未確認；公開正文保守去識別為〔稱呼待核〕，不推定為學員或法師。rawText及原始機器證據保留，不代表已聽核或已授權發布。",
+    "uncertainty": "人物稱呼角色未知、未確認；公開正文保守去識別為〔稱呼待核〕，不推定為學員或法師。rawText及原始機器證據保留，不代表已聽核或已授權發布。"
+   },
+   "reason": "人物稱呼角色未知、未確認；公開正文保守去識別為〔稱呼待核〕，不推定為學員或法師。rawText及原始機器證據保留，不代表已聽核或已授權發布。"
+  },
+  {
+   "id": "seg-0114",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "一來根本沒有這樣的機會，突然來到彌勒佛的座前聞法，為什麼該具備的我們都沒有具備啊？"
+   },
+   "after": {
+    "text": "一來根本沒有這樣的機會，突然來到彌勒佛的座前聞法，為什麼？該具備的我們都沒有具備啊？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0187",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "結果每一個人聽到的都不一樣，不要投機取巧，緣起性空，還有呢，不要只光發願，每個人都聽到的都不一樣，對不對，這不是我掌控的嗎，所以聞法就是這樣，你的程度到哪裡。"
+   },
+   "after": {
+    "text": "結果每一個人聽到的都不一樣，不要投機取巧，緣起性空，還有呢？不要只光發願，每個人都聽到的都不一樣，對不對？這不是我掌控的嗎？所以聞法就是這樣，你的程度到哪裡。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0196",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "你就只會聽到你相應的那個部分，這跟講法的人是誰，一點關係都沒有，你沒有程度，就算佛來你的面前講法，也是對牛彈琴，耳朵就這樣動一動，動一動，不會有反應，所以重點是怎麼提升自己的程度讓自己跟法相應，而不要太在意講法者到底是誰？"
+   },
+   "after": {
+    "text": "你就只會聽到你相應的那個部分，這跟講法的人是誰？一點關係都沒有，你沒有程度，就算佛來你的面前講法，也是對牛彈琴，耳朵就這樣動一動，動一動，不會有反應，所以重點是怎麼提升自己的程度讓自己跟法相應，而不要太在意講法者到底是誰？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0244",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0244：「下手處應該不是那」語句未完，正讀未知。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0244：「下手處應該不是那」語句未完，正讀未知。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0312",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0312：「讓你打算」及整句接續不明，正讀未知。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0312：「讓你打算」及整句接續不明，正讀未知。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0341",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNote": "R106：同一短語在 ASR 連續重複六次（rawText 亦同），疑為機器重複；正文未刪字，待人工聽核",
+    "uncertainty": "R106：同一短語在 ASR 連續重複六次（rawText 亦同），疑為機器重複；正文未刪字，待人工聽核"
+   },
+   "after": {
+    "reviewNote": "U-seg-0341：同一短語在 ASR 連續重複六次（rawText 亦同），疑為機器重複；正文未刪字，待人工聽核",
+    "uncertainty": "U-seg-0341：同一短語在 ASR 連續重複六次（rawText 亦同），疑為機器重複；正文未刪字，待人工聽核"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0347",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0347：「座上的區域」重複，是否機器誤聽未知。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0347：「座上的區域」重複，是否機器誤聽未知。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0359",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0359：「坐起來」與語意關係未核字，不猜作其他字。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0359：「坐起來」與語意關係未核字，不猜作其他字。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0400-3",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "有五分鐘嗎，沒有？"
+   },
+   "after": {
+    "text": "有五分鐘嗎？沒有。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0400-4",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "有三分鐘嗎，沒有？"
+   },
+   "after": {
+    "text": "有三分鐘嗎？沒有。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0401",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "有一分鐘嗎，沒有啊？"
+   },
+   "after": {
+    "text": "有一分鐘嗎？沒有啊。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0402",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0402：「我們覺得自己有關」與後文關係不明。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0402：「我們覺得自己有關」與後文關係不明。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0403",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0403：「仔細細地想」「我無關」等重複殘缺，未補詞。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0403：「仔細細地想」「我無關」等重複殘缺，未補詞。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0404-2",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNote": "R106：本句 ASR 嚴重殘缺（rawText「在坐姦之所以會有關…在坐姦的階段」重複），正文僅作最小標點整理，未捏補，待人工聽核",
+    "uncertainty": "R106：本句 ASR 嚴重殘缺（rawText「在坐姦之所以會有關…在坐姦的階段」重複），正文僅作最小標點整理，未捏補，待人工聽核"
+   },
+   "after": {
+    "reviewNote": "U-seg-0404-2：ASR 殘缺及重複仍未解。正文除標點外，依語境推定作唸死→念死、狹滿意大難得→暇滿義大難得、輪回→輪迴、緣起信空→緣起性空、坐姦→座間等詞彙校訂；非僅標點、非原音核字確認。「在座間之所以會有關…那些人…階段」正讀未知，未補成通順句，待人工聽核。",
+    "uncertainty": "U-seg-0404-2：ASR 殘缺及重複仍未解。正文除標點外，依語境推定作唸死→念死、狹滿意大難得→暇滿義大難得、輪回→輪迴、緣起信空→緣起性空、坐姦→座間等詞彙校訂；非僅標點、非原音核字確認。「在座間之所以會有關…那些人…階段」正讀未知，未補成通順句，待人工聽核。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0456",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNote": "R106：「自己的大打」語意不明（rawText 同），未猜改，待人工聽核",
+    "uncertainty": "R106：「自己的大打」語意不明（rawText 同），未猜改，待人工聽核"
+   },
+   "after": {
+    "reviewNote": "U-seg-0456：「自己的大打」語意不明（rawText 同），未猜改，待人工聽核",
+    "uncertainty": "U-seg-0456：「自己的大打」語意不明（rawText 同），未猜改，待人工聽核"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0459",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0459：「自己的沒有想到是這樣的場」殘缺。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0459：「自己的沒有想到是這樣的場」殘缺。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0462",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0462：「另外再發行思」語意未定。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0462：「另外再發行思」語意未定。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0463",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0463：「想像的跟現實是有很大的」語句未完。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0463：「想像的跟現實是有很大的」語句未完。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0465",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0465：「自己人的利用法」語意未定。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0465：「自己人的利用法」語意未定。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0476",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "我們平常的座間應該不是長這個樣子，我們平常的座間是貪的，對境進來照樣生貪瞋的，對境出現照樣起瞋，這時候平常學的緣起、性空、諸行無常、有漏皆苦，沒有一個派得上用場，重點是什麼？"
+   },
+   "after": {
+    "text": "我們平常的座間應該不是長這個樣子，我們平常的座間是貪的對境進來，照樣生貪；瞋的對境出現，照樣起瞋，這時候平常學的緣起、性空、諸行無常、有漏皆苦，沒有一個派得上用場，重點是什麼？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0479",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "而且我說的是一而再，再而三，就像你到了正覺塔，如果一開始你有做好前行，我在佛前要發什麼願，要怎麼做，祈求，要想哪些內容，你都做好準備，到了現場發現，哇，人山人海，這麼多人，你心裡面會亂，但再怎麼亂你都會絞盡腦汁想辦法把準備好的東西，就算是念過一遍，也要把它讀出來，對吧？"
+   },
+   "after": {
+    "text": "而且我說的是一而再，再而三，就像你到了正覺塔，如果一開始你有做好前行，我在佛前要發什麼願？要怎麼做，祈求？要想哪些內容？你都做好準備，到了現場發現，哇，人山人海，這麼多人，你心裡面會亂，但再怎麼亂你都會絞盡腦汁想辦法把準備好的東西，就算是念過一遍，也要把它讀出來，對吧？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0481",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "我們的座間絕對不是這個樣子，為什麼我們不覺得座上的學習是在為座間做準備的？"
+   },
+   "after": {
+    "text": "我們的座間絕對不是這個樣子，為什麼？我們不覺得座上的學習是在為座間做準備的？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0481-2",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "有沒有發現學習的時候學很多道理，但我們不覺得這個是在為日常生活做準備？"
+   },
+   "after": {
+    "text": "有沒有發現？學習的時候學很多道理，但我們不覺得這個是在為日常生活做準備？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0483",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "不成立嗎，還有嗎，還有嗎？"
+   },
+   "after": {
+    "text": "不成立嗎？還有嗎？還有嗎？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0485",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "這就像我們去大賣場買東西，可能是因為雙十一，或者是特定的節日，反正今天賣的東西都很便宜，打五折，買，一送一而且還有很多的贈品這個時候我們會買一堆垃圾回家，我們買的時候根本沒有考慮到，我買這個東西回去什麼時候要用，對吧？"
+   },
+   "after": {
+    "text": "這就像我們去大賣場買東西，可能是因為雙十一，或者是特定的節日，反正今天賣的東西都很便宜，打五折，買一送一，而且還有很多的贈品。這個時候我們會買一堆垃圾回家，我們買的時候根本沒有考慮到，我買這個東西回去什麼時候要用，對吧？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0489-2",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "買回家之後呢，我根本不知道什麼時候用，我根本不知道什麼時候用。"
+   },
+   "after": {
+    "text": "買回家之後呢？我根本不知道什麼時候用，我根本不知道什麼時候用。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0504",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "學完之後呢，拿回家就堆在倉庫裡面，根本不知道什麼時候用。"
+   },
+   "after": {
+    "text": "學完之後呢？拿回家就堆在倉庫裡面，根本不知道什麼時候用。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0567",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "不過各位可以再想想，也有可能不一定是，也有可能不一定是今天四位領隊都有到嗎？"
+   },
+   "after": {
+    "text": "不過各位可以再想想，也有可能不一定是，也有可能不一定是。今天四位領隊都有到嗎？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0617",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0617：「彼此都是黑的」可能誤聽，未猜改。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0617：「彼此都是黑的」可能誤聽，未猜改。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0627",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "欸，講實話，講實話，蛤，有些同學真的是我只有兩次的經驗，我不知道我看了五次會不會煩。"
+   },
+   "after": {
+    "text": "欸，講實話，講實話，蛤？有些同學真的是我只有兩次的經驗，我不知道我看了五次會不會煩。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0630-3",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "一定要我舉這樣的例子嗎，一定要我舉這樣的例子嗎？"
+   },
+   "after": {
+    "text": "一定要我舉這樣的例子嗎？一定要我舉這樣的例子嗎？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0630-5",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "不是嗎如果我們多看了那幾次，沒有看到對方的優點，沒有看到對方的功德，怎麼會不煩呢？"
+   },
+   "after": {
+    "text": "不是嗎？如果我們多看了那幾次，沒有看到對方的優點，沒有看到對方的功德，怎麼會不煩呢？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0632",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "如果我每次都講四聖諦，每一年半的營隊都講四聖諦，各位不會煩嗎，會吧。"
+   },
+   "after": {
+    "text": "如果我每次都講四聖諦，每一年半的營隊都講四聖諦，各位不會煩嗎？會吧。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0633-3",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "text": "連這種問題都要回答得這麼矯情，感覺一陣子我有可能來五次，五次都有新的體驗，四聖諦根本不會那，如果多來個幾次都沒有新的進步，應該會覺得了無新意吧，對不對？",
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0633-3：「感覺一陣子」「五次都有新的體驗四聖地，根本不會」來源殘缺，四聖地→四聖諦為既有語境推定；本輪僅恢復根本不會。那如果的來源句界，整句正讀仍未知。保留來源疑義，未經人工聽核，須回原音確認。",
+    "text": "連這種問題都要回答得這麼矯情，感覺一陣子我有可能來五次，五次都有新的體驗，四聖諦，根本不會。那如果多來個幾次都沒有新的進步，應該會覺得了無新意吧？對不對？",
+    "uncertainty": "U-seg-0633-3：「感覺一陣子」「五次都有新的體驗四聖地，根本不會」來源殘缺，四聖地→四聖諦為既有語境推定；本輪僅恢復根本不會。那如果的來源句界，整句正讀仍未知。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0637",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNote": "R106：「不同的LG」為 ASR 原文（rawText 同），疑為英文詞或誤聽，未猜改，待人工聽核",
+    "uncertainty": "R106：「不同的LG」為 ASR 原文（rawText 同），疑為英文詞或誤聽，未猜改，待人工聽核"
+   },
+   "after": {
+    "reviewNote": "U-seg-0637：「不同的LG」為 ASR 原文（rawText 同），疑為英文詞或誤聽，未猜改，待人工聽核 U-seg-0637：除既有「不同的LG」外，「我目前才對於三個問題」「一場正常」等也殘缺，整句正讀未知。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0637：「不同的LG」為 ASR 原文（rawText 同），疑為英文詞或誤聽，未猜改，待人工聽核 U-seg-0637：除既有「不同的LG」外，「我目前才對於三個問題」「一場正常」等也殘缺，整句正讀未知。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0642",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNote": "R106：「業地」疑為同音詞（兩軌不一致），未猜改，待人工聽核",
+    "uncertainty": "R106：「業地」疑為同音詞（兩軌不一致），未猜改，待人工聽核"
+   },
+   "after": {
+    "reviewNote": "U-seg-0642：「業地」疑為同音詞（兩軌不一致），未猜改，待人工聽核",
+    "uncertainty": "U-seg-0642：「業地」疑為同音詞（兩軌不一致），未猜改，待人工聽核"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0643",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0643：「多人換餐櫃」正讀未知，正文另有既有泛稱去識別。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0643：「多人換餐櫃」正讀未知，正文另有既有泛稱去識別。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0646",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "那今天來什麼事情我覺得這都是因緣，為什麼這個人會遇到這件事情，為什麼這個人不會遇到這件事情，都是有他的因緣在，所以其實對我來說，我會覺得每一次的因緣跟無常都是一個新的學習。"
+   },
+   "after": {
+    "text": "那今天來什麼事情我覺得這都是因緣，為什麼這個人會遇到這件事情？為什麼這個人不會遇到這件事情？都是有他的因緣在，所以其實對我來說，我會覺得每一次的因緣跟無常都是一個新的學習。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0648",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0648：「聖地天氣的時候」及尾句接續未定。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0648：「聖地天氣的時候」及尾句接續未定。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0649",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0649：「無比說英國堂」「天氣的時刻」等語意未定；正文既有嘉如→領隊去識別並加標點，不能因此認為整句已核實。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0649：「無比說英國堂」「天氣的時刻」等語意未定；正文既有嘉如→領隊去識別並加標點，不能因此認為整句已核實。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0652",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0652：「聖地時放」「但回來了」「很想聖地」「莫名地待」等語意未定。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0652：「聖地時放」「但回來了」「很想聖地」「莫名地待」等語意未定。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0654",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "其實剛才已經把答案講出來了，為什麼會覺得不會有厭煩的感覺，因為都會聽到新的東西，阿領隊請坐，請坐，我們會聽到新的東西，那學法呢，其實我只是想要從領隊他們發生的事情來告訴各位，我們平常學法不也是如此嗎？"
+   },
+   "after": {
+    "text": "其實剛才已經把答案講出來了，為什麼會覺得不會有厭煩的感覺？因為都會聽到新的東西，阿領隊請坐，請坐，我們會聽到新的東西，那學法呢？其實我只是想要從領隊他們發生的事情來告訴各位，我們平常學法不也是如此嗎？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0661",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "四聖諦就是四聖諦，緣起性空就是緣起性空啊，我們心裡面有沒有，有沒有會有那種煩的感覺出現，如果都沒有，新的東西跑出來，應該會煩，這樣才合理。"
+   },
+   "after": {
+    "text": "四聖諦就是四聖諦，緣起性空就是緣起性空啊，我們心裡面有沒有，有沒有會有那種煩的感覺出現？如果都沒有，新的東西跑出來，應該會煩，這樣才合理。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0683",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "如果不修行、如果不運用這件事情，沒有辦法被克服，為什麼只有修行、只有運用，你看事情的視野才會變得不一樣，你原本看不到的高度，你原本看不到的寬廣度，透過實際去運用之後，你的視野會變得不一樣。"
+   },
+   "after": {
+    "text": "如果不修行、如果不運用，這件事情沒有辦法被克服，為什麼？只有修行、只有運用，你看事情的視野才會變得不一樣，你原本看不到的高度，你原本看不到的寬廣度，透過實際去運用之後，你的視野會變得不一樣。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0720-2",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0720-2：「除非了」接續不明，未猜改。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0720-2：「除非了」接續不明，未猜改。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0725",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "以你們平常回答的調調，應該要這樣回答才對欸，你們覺得我會不會覺得煩啊？"
+   },
+   "after": {
+    "text": "以你們平常回答的調調，應該要這樣回答才對欸，你們覺得我會不會覺得煩？啊？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0733",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "各位沒有發現啊，同樣的課程，我就是可以這樣上，那樣上，這樣上，那樣上，這樣怎麼會煩呢？"
+   },
+   "after": {
+    "text": "各位沒有發現啊？同樣的課程，我就是可以這樣上，那樣上，這樣上，那樣上，這樣怎麼會煩呢？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0740",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "每一次都是新的、挑戰，講到有一天，我真的不知道該講什麼，那就是退休的時候。"
+   },
+   "after": {
+    "text": "每一次都是新的挑戰，講到有一天，我真的不知道該講什麼，那就是退休的時候。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0742",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "text": "回答完之後呢，再問同樣的問題，然後我再回答一次，不然不同的方式，然後講完之後又問同樣的問題，這個時候我就很煩，又不是石頭，這就是我們之前說的，他沒有辦法放下成見，他就是帶著成見在聽我的回答，所以他怎麼聽都說他會說：法師講的我認同，但是然後講一套跟我講的內容完全不一樣，那這樣你是怎麼認同的？",
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0742：「不然不同的方式」「怎麼聽都說他會說」等接續不明。保留來源疑義，未經人工聽核，須回原音確認。",
+    "text": "回答完之後呢？再問同樣的問題，然後我再回答一次，不然不同的方式，然後講完之後又問同樣的問題，這個時候我就很煩，又不是石頭，這就是我們之前說的，他沒有辦法放下成見，他就是帶著成見在聽我的回答，所以他怎麼聽都說他會說：法師講的我認同，但是然後講一套跟我講的內容完全不一樣，那這樣你是怎麼認同的？",
+    "uncertainty": "U-seg-0742：「不然不同的方式」「怎麼聽都說他會說」等接續不明。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0751",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "在三大寺找辯論的物件是自由選擇的，如果我知道有某個人經常用這樣的方式在跟你互動，我就不會去找他，不過也不一定有，時候我會逼我自己去跟這樣的人互動，有時候會這樣，但通常情況下我會找跟我程度差不多的人來互動，這樣比較輕鬆一點，所以有時候我看到他們在做這些事情，我在想他們心裡都不會煩嗎？"
+   },
+   "after": {
+    "text": "在三大寺找辯論的物件是自由選擇的，如果我知道有某個人經常用這樣的方式在跟你互動，我就不會去找他，不過也不一定，有時候我會逼我自己去跟這樣的人互動，有時候會這樣，但通常情況下我會找跟我程度差不多的人來互動，這樣比較輕鬆一點，所以有時候我看到他們在做這些事情，我在想他們心裡都不會煩嗎？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0776",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNote": "R106：「西大門」一段 ASR 殘缺（rawText「真心心所講的」「我們是成功的」），正文僅作最小標點整理，未捏補，待人工聽核",
+    "text": "你經常在提問的時候都是這樣講，我在寫西大門的時候是說要做一個真心希求的，我還能做的問題在裡面，我們是成功的，那我就在想，因為我在想，為什麼要我們真心希求解脫的人不是真心希求的，這個有一點，為什麼經常提到要做一個真心希求解脫的人，而不是真心希求成佛的人，沒有出離心哪來的菩提心呢？",
+    "uncertainty": "R106：「西大門」一段 ASR 殘缺（rawText「真心心所講的」「我們是成功的」），正文僅作最小標點整理，未捏補，待人工聽核"
+   },
+   "after": {
+    "reviewNote": "U-seg-0776：「西大門」「我還能做的問題在裡面」「我們是成功的」等 ASR 殘缺正讀未知。正文除標點外，將真心心所講的／真心所講的→真心希求的、真心追求解脫／真心心求解脫→真心希求解脫、真心心求成佛→真心希求成佛，均為既有語境推定，非僅標點、非原音核字確認；未確認整句正讀，待人工聽核。",
+    "text": "你經常在提問的時候都是這樣講，我在寫西大門的時候是說要做一個真心希求的，我還能做的問題在裡面，我們是成功的，那我就在想，因為我在想，為什麼要我們真心希求解脫的人？不是真心希求的，這個有一點，為什麼經常提到要做一個真心希求解脫的人，而不是真心希求成佛的人？沒有出離心哪來的菩提心呢？",
+    "uncertainty": "U-seg-0776：「西大門」「我還能做的問題在裡面」「我們是成功的」等 ASR 殘缺正讀未知。正文除標點外，將真心心所講的／真心所講的→真心希求的、真心追求解脫／真心心求解脫→真心希求解脫、真心心求成佛→真心希求成佛，均為既有語境推定，非僅標點、非原音核字確認；未確認整句正讀，待人工聽核。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0788",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "如果我們對於自身的苦都生不起最粗淺的厭離，我們要如何對於他人的苦生起粗淺的悲心很難吧？"
+   },
+   "after": {
+    "text": "如果我們對於自身的苦都生不起最粗淺的厭離，我們要如何對於他人的苦生起粗淺的悲心？很難吧？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0806",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "為什麼這樣很不方便啊？"
+   },
+   "after": {
+    "text": "為什麼？這樣很不方便啊。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0810",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "其實我們身上都背著這個袋子，裡面裝滿著惡業，那如果我們對於自己的現狀都不覺得這有怎麼樣，我們都不覺得這是一種麻煩的事情，那當我們看待其他的眾生身上也背著這個袋子，我們會對他生起悲心嗎？"
+   },
+   "after": {
+    "text": "其實我們身上都背著這個袋子，裡面裝滿著惡業，那如果我們對於自己的現狀都不覺得這有怎麼樣？我們都不覺得這是一種麻煩的事情，那當我們看待其他的眾生身上也背著這個袋子，我們會對他生起悲心嗎？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0834",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "這沒什麼啊，反正大家都一樣，我們不會因此而對他人生起悲心吧？"
+   },
+   "after": {
+    "text": "這沒什麼啊？反正大家都一樣，我們不會因此而對他人生起悲心吧？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0852",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "真的這句話是真的，為什麼，為什麼，因為有時候我不懂為什麼各位聽不懂我講的話就像各位聽不懂我在說什麼，有時候我也不知道為什麼各位聽不懂，這就會策勵我對於一切遍智生起渴望哇，要是我有一切遍智，該有多好，這樣我就知道你們哪裡不懂。"
+   },
+   "after": {
+    "text": "真的這句話是真的，為什麼？為什麼？因為有時候我不懂為什麼各位聽不懂我講的話就像各位聽不懂我在說什麼，有時候我也不知道為什麼各位聽不懂，這就會策勵我對於一切遍智生起渴望哇，要是我有一切遍智，該有多好，這樣我就知道你們哪裡不懂。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0864",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "text": "請問我不懂，我儘可能地從我的經驗，從我過往的學習中，看是不是能夠挑出一些有用的東西，分享給各位。",
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0864：「請問我，不懂我」來源接續殘缺；正文原標點曾改為「請問我不懂，我」，正讀未知。保留來源疑義，未經人工聽核，須回原音確認。",
+    "text": "請問我，不懂我。儘可能地從我的經驗，從我過往的學習中，看是不是能夠挑出一些有用的東西，分享給各位。",
+    "uncertainty": "U-seg-0864：「請問我，不懂我」來源接續殘缺；正文原標點曾改為「請問我不懂，我」，正讀未知。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0880",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "還是各位累了，需要喝蠻牛嗎？"
+   },
+   "after": {
+    "text": "還是各位累了？需要喝蠻牛嗎？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0886",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "蛤蛤蛤蛤？"
+   },
+   "after": {
+    "text": "蛤？蛤？蛤？蛤？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0890",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "我決定是不是，我決定是不是講到涅槃的時刻，蛤？"
+   },
+   "after": {
+    "text": "我決定是不是？我決定是不是？講到涅槃的時刻，蛤？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0894",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "來講正經的，來講正經的，各位覺得我要講到什麼時候，蛤？"
+   },
+   "after": {
+    "text": "來講正經的，來講正經的，各位覺得我要講到什麼時候？蛤？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0907",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "各位想要聽聽看我的想法嗎，沒有？"
+   },
+   "after": {
+    "text": "各位想要聽聽看我的想法嗎？沒有。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0911",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "聽什麼法義沒有興趣啊？"
+   },
+   "after": {
+    "text": "聽什麼法義？沒有興趣啊。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0938-3",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-0938-3：共學／自學的對照與前後關係未定，未反向改寫。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0938-3：共學／自學的對照與前後關係未定，未反向改寫。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-1036",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNote": "R106：依既有 cleaned ASR 分段（index 1036「只負責上課」、1037「後終的事情」）調整句讀界線為「上課，後續的事情」。後終→後續仍是既有語境推定，非核字確認，待人工聽核。",
+    "uncertainty": "R106：依既有 cleaned ASR 分段（index 1036「只負責上課」、1037「後終的事情」）調整句讀界線為「上課，後續的事情」。後終→後續仍是既有語境推定，非核字確認，待人工聽核。"
+   },
+   "after": {
+    "reviewNote": "U-seg-1036：依既有 cleaned ASR 分段（index 1036「只負責上課」、1037「後終的事情」）調整句讀界線為「上課，後續的事情」。後終→後續仍是既有語境推定，非核字確認，待人工聽核。",
+    "uncertainty": "U-seg-1036：依既有 cleaned ASR 分段（index 1036「只負責上課」、1037「後終的事情」）調整句讀界線為「上課，後續的事情」。後終→後續仍是既有語境推定，非核字確認，待人工聽核。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-1102-2",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "text": "六點摩尼庫，然後七點六點半吃早餐，然後七點半出發去正覺塔，對對對。",
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-1102-2：「摩尼庫」「然後七點，六點半」行程正讀未定，保留原字及停頓，不猜時間。保留來源疑義，未經人工聽核，須回原音確認。",
+    "text": "六點摩尼庫，然後七點，六點半吃早餐，然後七點半出發去正覺塔，對對對。",
+    "uncertainty": "U-seg-1102-2：「摩尼庫」「然後七點，六點半」行程正讀未定，保留原字及停頓，不猜時間。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-1105-2",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "壁畫旁邊畫的是牛還是羊，牛嘛！"
+   },
+   "after": {
+    "text": "壁畫旁邊畫的是牛還是羊？牛嘛！"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-1106-2",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "text": "牧羊女，其實牧羊女，其實牧羊的，就是牛奶提煉出來的東西，而且他的爸爸是當地的商主，有錢人，當時的有錢人家家裡面都是養牛的，牛才有經濟價值啊！",
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-1106-2：「牧羊的就是牛奶提煉出來的東西」稱呼／詞義正讀未知，不猜補。保留來源疑義，未經人工聽核，須回原音確認。",
+    "text": "牧羊女？其實牧羊女，其實牧羊的，就是牛奶提煉出來的東西，而且他的爸爸是當地的商主，有錢人，當時的有錢人家家裡面都是養牛的，牛才有經濟價值啊！",
+    "uncertainty": "U-seg-1106-2：「牧羊的就是牛奶提煉出來的東西」稱呼／詞義正讀未知，不猜補。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-1119",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNote": "撤回本句 R103 推改：本句介紹「網路上面有一種說法」，缺直接音窗支持，保留原軌「應該是牧羊女」；不以全段主旨改寫他說。「養殖的羊／牧羊牛／三聲羊」等仍為機器疑義，待人工聽核，不猜改。",
+    "uncertainty": "撤回本句 R103 推改：本句介紹「網路上面有一種說法」，缺直接音窗支持，保留原軌「應該是牧羊女」；不以全段主旨改寫他說。「養殖的羊／牧羊牛／三聲羊」等仍為機器疑義，待人工聽核，不猜改。"
+   },
+   "after": {
+    "reviewNote": "撤回本句 R103 推改：本句介紹「網路上面有一種說法」，缺直接音窗支持，保留原軌「應該是牧羊女」；不以全段主旨改寫他說。「養殖的羊／牧羊牛／三聲羊」等仍為機器疑義，待人工聽核，不猜改。 U-seg-1119：「牧羊牛」「養殖的羊」「三聲羊」及稱呼音義未定，未猜改。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "撤回本句 R103 推改：本句介紹「網路上面有一種說法」，缺直接音窗支持，保留原軌「應該是牧羊女」；不以全段主旨改寫他說。「養殖的羊／牧羊牛／三聲羊」等仍為機器疑義，待人工聽核，不猜改。 U-seg-1119：「牧羊牛」「養殖的羊」「三聲羊」及稱呼音義未定，未猜改。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-1128",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "這個公案跟我們有什麼關係，還是只是把它當成一則故事在看待，其實當初我看到這則公案的時候，我心裡面就想，要是我是悉達多，我真的會接受他的供養嗎，我明明就跟我的兄弟們約好要一直修苦行的。"
+   },
+   "after": {
+    "text": "這個公案跟我們有什麼關係，還是只是把它當成一則故事在看待，其實當初我看到這則公案的時候，我心裡面就想，要是我是悉達多，我真的會接受他的供養嗎？我明明就跟我的兄弟們約好要一直修苦行的。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-1132",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "雖然我知道苦行好像行不通，但是不是應該要堅持一下，不然他們會怎麼看我，他們會怎麼看我，各位不會這樣想嗎，這件事情經常出現在我們平常的學習裡面，或許某一種學習根本不適合你，或許某一種學習根本不適合你，但你之所以堅持下來的理由就是我的朋友們都還在這個地方學習，那如果我離開這個地方，那我會不會失去這些朋友？"
+   },
+   "after": {
+    "text": "雖然我知道苦行好像行不通，但是不是應該要堅持一下？不然他們會怎麼看我？他們會怎麼看我？各位不會這樣想嗎？這件事情經常出現在我們平常的學習裡面，或許某一種學習根本不適合你，或許某一種學習根本不適合你，但你之所以堅持下來的理由就是我的朋友們都還在這個地方學習，那如果我離開這個地方，那我會不會失去這些朋友？"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-1142",
+   "kind": "receipt-attempt02",
+   "before": {
+    "text": "那如果他選擇離開五比丘，那就變成孤身一人，雖然知道苦行行不通，但孤身一人感覺不好受吧，而且有時候我們孤單的時候，說不定那也是一種苦行啊。"
+   },
+   "after": {
+    "text": "那如果他選擇離開五比丘，那就變成孤身一人，雖然知道苦行行不通，但孤身一人感覺不好受吧？而且有時候我們孤單的時候，說不定那也是一種苦行啊。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-1147-2",
+   "kind": "receipt-attempt02",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "text": "當時世尊是這樣，當時的悉達多是這樣做的，那你遇到類似的情況，你心裡面的聲音就會告訴你悉達多是這樣做的，所以你應該勇敢的做出這樣的決定，不要太在意人情，畢竟生的時候是一個人，走的時候是一個人走，你有再多的朋友都帶不走，你能帶走的就只有法，所以你要找到最適合自己的法門，最適合自己的方法，而不要太在意。",
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U-seg-1147-2：撤回前版未核實的刪「生」：恢復 rawText「畢竟生的時候是一個人生」原字；此處是否重複或另有正讀未知，不據語境刪字。保留來源疑義，未經人工聽核，須回原音確認。",
+    "text": "當時世尊是這樣，當時的悉達多是這樣做的，那你遇到類似的情況，你心裡面的聲音就會告訴你悉達多是這樣做的，所以你應該勇敢的做出這樣的決定，不要太在意人情，畢竟生的時候是一個人生，走的時候是一個人走，你有再多的朋友都帶不走，你能帶走的就只有法，所以你要找到最適合自己的法門，最適合自己的方法，而不要太在意。",
+    "uncertainty": "U-seg-1147-2：撤回前版未核實的刪「生」：恢復 rawText「畢竟生的時候是一個人生」原字；此處是否重複或另有正讀未知，不據語境刪字。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "reason": "Formal receipt findings remediation; source unknown remains pending, no ASR rerun."
+  },
+  {
+   "id": "seg-0001-2",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0001-2：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0001-2：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0002",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0002：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0002：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0026",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0026：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0026：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0027",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0027：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0027：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0033",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0033：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0033：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0034",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0034：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0034：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0035",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0035：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0035：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0036",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0036：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0036：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0038",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0038：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0038：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0047",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0047：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0047：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0052",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0052：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0052：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0054",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0054：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0054：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0057",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0057：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0057：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0062",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0062：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0062：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0066",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0066：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0066：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0069",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0069：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0069：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0075",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0075：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0075：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0084",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0084：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0084：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0092",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0092：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0092：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0096",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0096：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0096：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0114",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0114：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0114：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0121",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0121：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0121：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0123",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0123：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0123：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0181",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "哈哈，這個才是我想要表達的，各位現在的心態跟我年輕的時候差不多，所以多半的，這是我自己的想法，原本天馬行空的想法，我會設法把它整理成有用的東西，跟各位分享，這段是在講什麼。"
+   },
+   "after": {
+    "text": "哈哈，這個才是我想要表達的，各位現在的心態跟我年輕的時候差不多，所以多半的，這是我自己的想法，原本天馬行空的想法，我會設法把它整理成有用的東西，跟各位分享，這段是在講什麼？"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0187",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "結果每一個人聽到的都不一樣，不要投機取巧，緣起性空，還有呢？不要只光發願，每個人都聽到的都不一樣，對不對？這不是我掌控的嗎？所以聞法就是這樣，你的程度到哪裡。"
+   },
+   "after": {
+    "text": "結果每一個人聽到的都不一樣，不要投機取巧，緣起性空，還有呢？不要只光發願，每個人都聽到的都不一樣，對不對？這不是我掌控的嗎？所以聞法就是這樣，你的程度到哪裡？"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0196",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0196：來源標點對照掃描仍有 negation-adjacent、question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0196：來源標點對照掃描仍有 negation-adjacent、question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0235",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0235：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0235：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0237",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0237：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0237：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0240",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0240：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0240：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0243",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0243：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0243：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0244",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNote": "U-seg-0244：「下手處應該不是那」語句未完，正讀未知。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0244：「下手處應該不是那」語句未完，正讀未知。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "after": {
+    "reviewNote": "U-seg-0244：「下手處應該不是那」語句未完，正讀未知。保留來源疑義，未經人工聽核，須回原音確認。 U03-seg-0244：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U-seg-0244：「下手處應該不是那」語句未完，正讀未知。保留來源疑義，未經人工聽核，須回原音確認。 U03-seg-0244：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0245",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0245：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0245：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0250",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0250：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0250：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0255",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0255：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0255：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0257",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0257：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0257：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0258",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0258：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0258：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0280",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0280：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0280：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0281",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0281：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0281：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0282",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0282：來源標點對照掃描仍有 negation-adjacent、question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0282：來源標點對照掃描仍有 negation-adjacent、question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0286",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0286：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0286：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0289",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0289：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0289：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0319",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0319：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0319：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0331",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0331：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0331：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0335",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0335：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0335：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0337",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0337：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0337：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0356",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0356：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0356：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0357",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0357：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0357：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0358",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0358：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0358：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0364",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0364：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0364：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0366",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0366：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0366：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0370",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0370：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0370：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0375",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0375：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0375：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0377",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0377：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0377：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0379",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0379：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0379：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0381",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0381：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0381：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0383",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0383：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0383：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0384",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0384：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0384：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0388",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0388：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0388：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0393",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0393：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0393：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0397",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0397：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0397：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0398",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0398：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0398：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0399",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0399：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0399：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0399-2",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0399-2：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0399-2：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0400",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0400：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0400：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0400-2",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0400-2：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0400-2：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0401-2",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0401-2：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0401-2：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0401-4",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "沒有把它放在心上，沒有把它放在心上？"
+   },
+   "after": {
+    "text": "沒有把它放在心上。沒有把它放在心上。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0401-6",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "現在這個是問題嘛？"
+   },
+   "after": {
+    "text": "現在這個是問題嘛。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0401-8",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "沒有覺得跟自己有關？"
+   },
+   "after": {
+    "text": "沒有覺得跟自己有關。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0403",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNote": "U-seg-0403：「仔細細地想」「我無關」等重複殘缺，未補詞。保留來源疑義，未經人工聽核，須回原音確認。",
+    "text": "我們會仔細細地想，在座間，我們會仔細地想，在座間之所以會出現那樣的情況，在座間之所以會出現那樣的情況，這個法跟我無關，我無關？",
+    "uncertainty": "U-seg-0403：「仔細細地想」「我無關」等重複殘缺，未補詞。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "after": {
+    "reviewNote": "U-seg-0403：「仔細細地想」「我無關」等重複殘缺，未補詞。保留來源疑義，未經人工聽核，須回原音確認。 U03-seg-0403：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "text": "我們會仔細細地想，在座間，我們會仔細地想，在座間之所以會出現那樣的情況，在座間之所以會出現那樣的情況，這個法跟我無關，我無關。",
+    "uncertainty": "U-seg-0403：「仔細細地想」「我無關」等重複殘缺，未補詞。保留來源疑義，未經人工聽核，須回原音確認。 U03-seg-0403：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0404",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "跟我的生命無關，跟我的生命無關？"
+   },
+   "after": {
+    "text": "跟我的生命無關，跟我的生命無關。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0404-2",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNote": "U-seg-0404-2：ASR 殘缺及重複仍未解。正文除標點外，依語境推定作唸死→念死、狹滿意大難得→暇滿義大難得、輪回→輪迴、緣起信空→緣起性空、坐姦→座間等詞彙校訂；非僅標點、非原音核字確認。「在座間之所以會有關…那些人…階段」正讀未知，未補成通順句，待人工聽核。",
+    "text": "至於什麼樣的法都可以從念死無常暇滿義大難得到思維輪迴的苦到緣起性空的道理，我們把學過的法都套進去，在座間之所以會有關，在座間之所以會出現那些人在座間的階段在座間的階段，為什麼我們不常去運用？",
+    "uncertainty": "U-seg-0404-2：ASR 殘缺及重複仍未解。正文除標點外，依語境推定作唸死→念死、狹滿意大難得→暇滿義大難得、輪回→輪迴、緣起信空→緣起性空、坐姦→座間等詞彙校訂；非僅標點、非原音核字確認。「在座間之所以會有關…那些人…階段」正讀未知，未補成通順句，待人工聽核。"
+   },
+   "after": {
+    "reviewNote": "U-seg-0404-2：ASR 殘缺及重複仍未解。正文除標點外，依語境推定作唸死→念死、狹滿意大難得→暇滿義大難得、輪回→輪迴、緣起信空→緣起性空、坐姦→座間等詞彙校訂；非僅標點、非原音核字確認。「在座間之所以會有關…那些人…階段」正讀未知，未補成通順句，待人工聽核。 U03-seg-0404-2：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "text": "至於什麼樣的法都可以從念死無常暇滿義大難得到思維輪迴的苦到緣起性空的道理，我們把學過的法都套進去，在座間之所以會有關，在座間之所以會出現那些人在座間的階段在座間的階段，為什麼我們不常去運用。",
+    "uncertainty": "U-seg-0404-2：ASR 殘缺及重複仍未解。正文除標點外，依語境推定作唸死→念死、狹滿意大難得→暇滿義大難得、輪回→輪迴、緣起信空→緣起性空、坐姦→座間等詞彙校訂；非僅標點、非原音核字確認。「在座間之所以會有關…那些人…階段」正讀未知，未補成通順句，待人工聽核。 U03-seg-0404-2：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0409",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "text": "會不會是在座上學習的時候，我們就不認為這個法跟我的生命是有關的？",
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0409：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "text": "會不會是在座上學習的時候，我們就不認為這個法跟我的生命是有關的。",
+    "uncertainty": "U03-seg-0409：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0415",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "我們學法的動機就已經有偏差了？"
+   },
+   "after": {
+    "text": "我們學法的動機就已經有偏差了。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0415-3",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "學法的動機，我們根本就不是為了解脫而來學習的？"
+   },
+   "after": {
+    "text": "學法的動機，我們根本就不是為了解脫而來學習的。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0416",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "我們根本就不是為了什麼斷除一切煩惱而來學法的？"
+   },
+   "after": {
+    "text": "我們根本就不是為了什麼斷除一切煩惱而來學法的。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0417",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "就只是為了讓自己看起來像是一個佛教徒而來學習？"
+   },
+   "after": {
+    "text": "就只是為了讓自己看起來像是一個佛教徒而來學習。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0418",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "所以我們頂多就是把佛法當成另外一門學科，另外一種知識在看待？"
+   },
+   "after": {
+    "text": "所以我們頂多就是把佛法當成另外一門學科，另外一種知識在看待。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0419",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "text": "以這樣的動機，正行，也就是學的當下，我們就會有一種想法：我只要把它弄懂就好，至於跟我的生命有什麼關係，這個我們不太會去想？",
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0419：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "text": "以這樣的動機，正行，也就是學的當下，我們就會有一種想法：我只要把它弄懂就好，至於跟我的生命有什麼關係，這個我們不太會去想。",
+    "uncertainty": "U03-seg-0419：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0422",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "那到了座間呢？"
+   },
+   "after": {
+    "text": "那到了座間呢，"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0422-2",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "更不會去想？"
+   },
+   "after": {
+    "text": "更不會去想。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0424",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "所以有沒有可能這個問題是出在一開始學法的動機就已經沒有調整到位？"
+   },
+   "after": {
+    "text": "所以有沒有可能這個問題是出在一開始學法的動機就已經沒有調整到位。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0425",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "因為這樣的動機，正行，就會有相對應的行為表現？"
+   },
+   "after": {
+    "text": "因為這樣的動機，正行，就會有相對應的行為表現。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0426",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "因為正行處在這樣的狀態，到了結行，也就是座間的那個階段自然就會有那樣的行為出現？"
+   },
+   "after": {
+    "text": "因為正行處在這樣的狀態，到了結行，也就是座間的那個階段自然就會有那樣的行為出現。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0428",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "你們也可以說不合理啊？"
+   },
+   "after": {
+    "text": "你們也可以說不合理啊。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0429",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "不要因為是我分析就說合理啊？"
+   },
+   "after": {
+    "text": "不要因為是我分析就說合理啊。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0434",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "那你要舉例給我聽啊？"
+   },
+   "after": {
+    "text": "那你要舉例給我聽啊。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0437",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0437：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0437：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0440",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0440：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0440：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0452",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "你們可以用麥克風？"
+   },
+   "after": {
+    "text": "你們可以用麥克風。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0471",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "我們會盡可能讓自己用心吧。"
+   },
+   "after": {
+    "text": "我們會盡可能讓自己用心吧？"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0473",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "我們並不是因為這個場景跟我預想的不一樣，所以我要格外用心喔？"
+   },
+   "after": {
+    "text": "我們並不是因為這個場景跟我預想的不一樣，所以我要格外用心喔。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0476",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "text": "我們平常的座間應該不是長這個樣子，我們平常的座間是貪的對境進來，照樣生貪；瞋的對境出現，照樣起瞋，這時候平常學的緣起、性空、諸行無常、有漏皆苦，沒有一個派得上用場，重點是什麼？",
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0476：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "text": "我們平常的座間應該不是長這個樣子，我們平常的座間是貪的對境進來，照樣生貪；瞋的對境出現，照樣起瞋，這時候平常學的緣起性空、諸行無常、有漏皆苦，沒有一個派得上用場，重點是什麼？",
+    "uncertainty": "U03-seg-0476：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0481",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "我們的座間絕對不是這個樣子，為什麼？我們不覺得座上的學習是在為座間做準備的？"
+   },
+   "after": {
+    "text": "我們的座間絕對不是這個樣子，為什麼？我們不覺得座上的學習是在為座間做準備的。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0481-2",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "有沒有發現？學習的時候學很多道理，但我們不覺得這個是在為日常生活做準備？"
+   },
+   "after": {
+    "text": "有沒有發現？學習的時候學很多道理，但我們不覺得這個是在為日常生活做準備。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0482-2",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "照樣過原本的樣子，這個才是問題所在吧？"
+   },
+   "after": {
+    "text": "照樣過原本的樣子，這個才是問題所在吧。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0484",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0484：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0484：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0485",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0485：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0485：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0489-2",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0489-2：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0489-2：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0509",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0509：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0509：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0521",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0521：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0521：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0554",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "再去找有什麼樣的師長可以為我傳這樣的法？"
+   },
+   "after": {
+    "text": "再去找有什麼樣的師長可以為我傳這樣的法。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0575",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "領隊有在啊！"
+   },
+   "after": {
+    "text": "領隊有在啊？"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0588",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "如果這一次是第二次，你心裡面會有個底？"
+   },
+   "after": {
+    "text": "如果這一次是第二次，你心裡面會有個底，"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0627",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0627：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0627：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0630-2",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "各位都有結過婚啊？"
+   },
+   "after": {
+    "text": "各位都有結過婚啊。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0632",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "如果我每次都講四聖諦，每一年半的營隊都講四聖諦，各位不會煩嗎？會吧。"
+   },
+   "after": {
+    "text": "如果我每次都講四聖諦，每一年半的營隊都講四聖諦，各位不會煩嗎？會吧？"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0637",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNote": "U-seg-0637：「不同的LG」為 ASR 原文（rawText 同），疑為英文詞或誤聽，未猜改，待人工聽核 U-seg-0637：除既有「不同的LG」外，「我目前才對於三個問題」「一場正常」等也殘缺，整句正讀未知。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0637：「不同的LG」為 ASR 原文（rawText 同），疑為英文詞或誤聽，未猜改，待人工聽核 U-seg-0637：除既有「不同的LG」外，「我目前才對於三個問題」「一場正常」等也殘缺，整句正讀未知。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "after": {
+    "reviewNote": "U-seg-0637：「不同的LG」為 ASR 原文（rawText 同），疑為英文詞或誤聽，未猜改，待人工聽核 U-seg-0637：除既有「不同的LG」外，「我目前才對於三個問題」「一場正常」等也殘缺，整句正讀未知。保留來源疑義，未經人工聽核，須回原音確認。 U03-seg-0637：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U-seg-0637：「不同的LG」為 ASR 原文（rawText 同），疑為英文詞或誤聽，未猜改，待人工聽核 U-seg-0637：除既有「不同的LG」外，「我目前才對於三個問題」「一場正常」等也殘缺，整句正讀未知。保留來源疑義，未經人工聽核，須回原音確認。 U03-seg-0637：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0643",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "那第二部分時間剛好也有一位同學問我說：遇到一些這些生活的瑣事啊，然後這麼吵啊，然後這麼多人換餐櫃啊，會不會覺得很煩？"
+   },
+   "after": {
+    "text": "那第二部分時間剛好也有一位同學問我說：遇到一些這些生活的瑣事啊，然後這麼吵啊，然後這麼多人換餐櫃啊，會不會覺得很煩。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0649",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNote": "U-seg-0649：「無比說英國堂」「天氣的時刻」等語意未定；正文既有嘉如→領隊去識別並加標點，不能因此認為整句已核實。保留來源疑義，未經人工聽核，須回原音確認。",
+    "uncertainty": "U-seg-0649：「無比說英國堂」「天氣的時刻」等語意未定；正文既有嘉如→領隊去識別並加標點，不能因此認為整句已核實。保留來源疑義，未經人工聽核，須回原音確認。"
+   },
+   "after": {
+    "reviewNote": "U-seg-0649：「無比說英國堂」「天氣的時刻」等語意未定；正文既有嘉如→領隊去識別並加標點，不能因此認為整句已核實。保留來源疑義，未經人工聽核，須回原音確認。 U03-seg-0649：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U-seg-0649：「無比說英國堂」「天氣的時刻」等語意未定；正文既有嘉如→領隊去識別並加標點，不能因此認為整句已核實。保留來源疑義，未經人工聽核，須回原音確認。 U03-seg-0649：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0654",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0654：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0654：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0661",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "text": "四聖諦就是四聖諦，緣起性空就是緣起性空啊，我們心裡面有沒有，有沒有會有那種煩的感覺出現？如果都沒有，新的東西跑出來，應該會煩，這樣才合理。",
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0661：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "text": "四聖諦就是四聖諦，緣起性空就是緣起性空啊，我們心裡面有沒有，有沒有會有那種煩的感覺出現？如果都沒有新的東西跑出來，應該會煩，這樣才合理。",
+    "uncertainty": "U03-seg-0661：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0668",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "我們的心態是如此吧。"
+   },
+   "after": {
+    "text": "我們的心態是如此吧？"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0683",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0683：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0683：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0699",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "這件事情呢？"
+   },
+   "after": {
+    "text": "這件事情呢，"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0710",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0710：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0710：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0718",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "如何讓自己重複做同樣一件事情？"
+   },
+   "after": {
+    "text": "如何讓自己重複做同樣一件事情，"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0725",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "以你們平常回答的調調，應該要這樣回答才對欸，你們覺得我會不會覺得煩？啊？"
+   },
+   "after": {
+    "text": "以你們平常回答的調調，應該要這樣回答才對欸，你們覺得我會不會覺得煩？啊，"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0739-3",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "所以為什麼我選擇把上課的內容錄下來？"
+   },
+   "after": {
+    "text": "所以為什麼我選擇把上課的內容錄下來，"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0747",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0747：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0747：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0751",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0751：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0751：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0758",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNote": "人物稱呼角色未知、未確認；公開正文保守去識別為〔稱呼待核〕，不推定為學員或法師。rawText及原始機器證據保留，不代表已聽核或已授權發布。",
+    "uncertainty": "人物稱呼角色未知、未確認；公開正文保守去識別為〔稱呼待核〕，不推定為學員或法師。rawText及原始機器證據保留，不代表已聽核或已授權發布。"
+   },
+   "after": {
+    "reviewNote": "人物稱呼角色未知、未確認；公開正文保守去識別為〔稱呼待核〕，不推定為學員或法師。rawText及原始機器證據保留，不代表已聽核或已授權發布。 U03-seg-0758：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "人物稱呼角色未知、未確認；公開正文保守去識別為〔稱呼待核〕，不推定為學員或法師。rawText及原始機器證據保留，不代表已聽核或已授權發布。 U03-seg-0758：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0775",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "你經常在提問的時候都是這樣講？"
+   },
+   "after": {
+    "text": "你經常在提問的時候都是這樣講。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0776",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNote": "U-seg-0776：「西大門」「我還能做的問題在裡面」「我們是成功的」等 ASR 殘缺正讀未知。正文除標點外，將真心心所講的／真心所講的→真心希求的、真心追求解脫／真心心求解脫→真心希求解脫、真心心求成佛→真心希求成佛，均為既有語境推定，非僅標點、非原音核字確認；未確認整句正讀，待人工聽核。",
+    "uncertainty": "U-seg-0776：「西大門」「我還能做的問題在裡面」「我們是成功的」等 ASR 殘缺正讀未知。正文除標點外，將真心心所講的／真心所講的→真心希求的、真心追求解脫／真心心求解脫→真心希求解脫、真心心求成佛→真心希求成佛，均為既有語境推定，非僅標點、非原音核字確認；未確認整句正讀，待人工聽核。"
+   },
+   "after": {
+    "reviewNote": "U-seg-0776：「西大門」「我還能做的問題在裡面」「我們是成功的」等 ASR 殘缺正讀未知。正文除標點外，將真心心所講的／真心所講的→真心希求的、真心追求解脫／真心心求解脫→真心希求解脫、真心心求成佛→真心希求成佛，均為既有語境推定，非僅標點、非原音核字確認；未確認整句正讀，待人工聽核。 U03-seg-0776：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U-seg-0776：「西大門」「我還能做的問題在裡面」「我們是成功的」等 ASR 殘缺正讀未知。正文除標點外，將真心心所講的／真心所講的→真心希求的、真心追求解脫／真心心求解脫→真心希求解脫、真心心求成佛→真心希求成佛，均為既有語境推定，非僅標點、非原音核字確認；未確認整句正讀，待人工聽核。 U03-seg-0776：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0794",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0794：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0794：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0808",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "而且如果門窄一點的話，還不一定能夠穿得過去啊？"
+   },
+   "after": {
+    "text": "而且如果門窄一點的話，還不一定能夠穿得過去啊。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0818",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "哇，他的狀態真糟，要是能夠早點解決這些問題該有多好？"
+   },
+   "after": {
+    "text": "哇，他的狀態真糟，要是能夠早點解決這些問題該有多好。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0822",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0822：來源標點對照掃描仍有 negation-adjacent 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0822：來源標點對照掃描仍有 negation-adjacent 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0828",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0828：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0828：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0833-2",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "對那當我們拖久了就覺得習慣了，反正就是這樣，當你看到其他人也拖著類似的行李箱，你就會覺得？"
+   },
+   "after": {
+    "text": "對那當我們拖久了就覺得習慣了，反正就是這樣，當你看到其他人也拖著類似的行李箱，你就會覺得，"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0834",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "text": "這沒什麼啊？反正大家都一樣，我們不會因此而對他人生起悲心吧？",
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0834：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "text": "這沒什麼啊？反正大家都一樣，我們不會因此而對他人生起悲心吧。",
+    "uncertainty": "U03-seg-0834：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0834-3",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0834-3：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0834-3：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0837",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0837：來源標點對照掃描仍有 negation-adjacent 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0837：來源標點對照掃描仍有 negation-adjacent 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0839",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0839：來源標點對照掃描仍有 negation-adjacent、pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0839：來源標點對照掃描仍有 negation-adjacent、pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0845",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0845：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0845：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0852",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0852：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0852：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0866",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "這樣的心態，我覺得還蠻接近大乘種姓，我，我比較喜歡哪一個，我說真的，我比較喜歡大乘種姓的，我種姓是可以調整的，又不是常法，它又不是固定不變的，它是可以調整的，不然怎麼會有一些小乘行者走一走，走一走，選擇走大乘道？"
+   },
+   "after": {
+    "text": "這樣的心態，我覺得還蠻接近大乘種姓。我，我比較喜歡哪一個我。說真的，我比較喜歡大乘種姓的我。種姓是可以調整的。又不是常法。它又不是固定不變的。它是可以調整的。不然怎麼會有一些小乘行者走一走走一走，選擇走大乘道。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0874",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "怎麼會有一些大乘行者走一走，走一走，想要走小乘道？"
+   },
+   "after": {
+    "text": "怎麼會有一些大乘行者走一走，走一走，想要走小乘道。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0900",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "我記得我有講過耶？"
+   },
+   "after": {
+    "text": "我記得我有講過耶。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0901",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "我記得我有講過？"
+   },
+   "after": {
+    "text": "我記得我有講過。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0911",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0911：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0911：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0913",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0913：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0913：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0921",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0921：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0921：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0936",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0936：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0936：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0940",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "而且我也想要充實我自己，總不能一輩子都做同樣的事情吧？"
+   },
+   "after": {
+    "text": "而且我也想要充實我自己，總不能一輩子都做同樣的事情吧。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0940-2",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "就像我當仁波切他們的翻譯，為什麼後期我不翻譯？"
+   },
+   "after": {
+    "text": "就像我當仁波切他們的翻譯，為什麼後期我不翻譯。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0942",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "各位大部分的同學都有聽過我翻譯吧？"
+   },
+   "after": {
+    "text": "各位大部分的同學都有聽過我翻譯吧。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0945",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0945：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0945：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0950",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0950：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0950：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0997",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-0997：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-0997：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-1004",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-1004：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-1004：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-1008",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-1008：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-1008：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-1014",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-1014：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-1014：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-1031",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-1031：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-1031：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-1052",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-1052：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-1052：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-1057",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-1057：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-1057：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-1103-2",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "明天自己用功，前半段後半段呢？"
+   },
+   "after": {
+    "text": "明天自己用功，前半段後半段呢，"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-1103-3",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "〔稱呼待核〕會做講解，關於正覺塔的部分是這樣嘛？"
+   },
+   "after": {
+    "text": "〔稱呼待核〕會做講解，關於正覺塔的部分是這樣嘛。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-1105",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "各位有沒有看到外面那幅壁畫？"
+   },
+   "after": {
+    "text": "各位有沒有看到外面那幅壁畫，"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-1132",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "雖然我知道苦行好像行不通，但是不是應該要堅持一下？不然他們會怎麼看我？他們會怎麼看我？各位不會這樣想嗎？這件事情經常出現在我們平常的學習裡面，或許某一種學習根本不適合你，或許某一種學習根本不適合你，但你之所以堅持下來的理由就是我的朋友們都還在這個地方學習，那如果我離開這個地方，那我會不會失去這些朋友？"
+   },
+   "after": {
+    "text": "雖然我知道苦行好像行不通，但是不是應該要堅持一下？不然他們會怎麼看我？他們會怎麼看我？各位不會這樣想嗎？這件事情經常出現在我們平常的學習裡面，或許某一種學習根本不適合你，或許某一種學習根本不適合你，但你之所以堅持下來的理由就是我的朋友們都還在這個地方學習，那如果我離開這個地方，那我會不會失去這些朋友，"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-1139",
+   "kind": "receipt-attempt03",
+   "before": {
+    "reviewNeeded": false,
+    "reviewNote": null,
+    "uncertainty": null
+   },
+   "after": {
+    "reviewNeeded": true,
+    "reviewNote": "U03-seg-1139：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。",
+    "uncertainty": "U03-seg-1139：來源標點對照掃描仍有 pronoun-clause-boundary 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-1149",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "我這樣學，會不會失去一個朋友？"
+   },
+   "after": {
+    "text": "我這樣學，會不會失去一個朋友，"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-1149-2",
+   "kind": "receipt-attempt03",
+   "before": {
+    "text": "早晚都要失去朋友，跟法相比，當然是法重要，對吧？"
+   },
+   "after": {
+    "text": "早晚都要失去，朋友跟法相比，當然是法重要，對吧？"
+   },
+   "reason": "Source punctuation restoration or unadjudicated risk disclosure; no lexical/time/source writes"
+  },
+  {
+   "id": "seg-0337",
+   "kind": "source-divergence-disclosure",
+   "before": {
+    "reviewNote": "U03-seg-0337：來源標點對照掃描仍有 question-force 疑義；未判定為錯誤、未自動推定正讀。保留來源證據與原字，實際語氣／詞界／輪次須回原音確認。"
+   },
+   "after": {
+    "reviewNote": "U-seg-0337：同一段音訊有兩種機器讀法，正讀未定。原軌 raw_asr 段 337–340（Mac whisper large-v3-turbo-q5_0，1038.23–1046.33s）作「好好好／這樣就可以／這樣就可以／還有嗎」，沒有否定詞；本機 GX10 重轉音窗 w01_1040_1070（faster-whisper large-v3-turbo，同一原音 1040–1070s）在 1040.5–1044.9s 作「不是,不是,不是,不是。好,這樣就可以,這樣就可以。」，多出四個「不是」。差異只出現在音窗，原軌沒有；正文依原軌作「好好好，這樣就可以，這樣就可以，還有嗎？」，未依音窗補入或刪去否定，否定內容是否在正文被省略、或音窗誤聽，兩種讀法都未被採為正解。另：句末「還有嗎？」的問號無來源標點支持（來源標點對照掃描 question-force 疑義），亦未判定為錯誤、未自動推定正讀。上列疑義均須回原音確認。"
+   },
+   "reason": "來源否定分歧公開：原軌 raw_asr 段 337–340 無「不是」，音窗 w01_1040_1070 有四個「不是」；正文與 rawText 未改字、未擇一讀法，只改待核說明並公開分歧"
+  }
+ ],
+ "receiptRevision": "attempt04",
+ "idMigrations": [
+  {
+   "sentenceId": "seg-0341",
+   "historicalId": "R106",
+   "newId": "U-seg-0341",
+   "before": "R106：同一短語在 ASR 連續重複六次（rawText 亦同），疑為機器重複；正文未刪字，待人工聽核",
+   "after": "U-seg-0341：同一短語在 ASR 連續重複六次（rawText 亦同），疑為機器重複；正文未刪字，待人工聽核"
+  },
+  {
+   "sentenceId": "seg-0404-2",
+   "historicalId": "R106",
+   "newId": "U-seg-0404-2",
+   "before": "R106：本句 ASR 嚴重殘缺（rawText「在坐姦之所以會有關…在坐姦的階段」重複），正文僅作最小標點整理，未捏補，待人工聽核",
+   "after": "U-seg-0404-2：ASR 殘缺及重複仍未解。正文除標點外，依語境推定作唸死→念死、狹滿意大難得→暇滿義大難得、輪回→輪迴、緣起信空→緣起性空、坐姦→座間等詞彙校訂；非僅標點、非原音核字確認。「在座間之所以會有關…那些人…階段」正讀未知，未補成通順句，待人工聽核。"
+  },
+  {
+   "sentenceId": "seg-0456",
+   "historicalId": "R106",
+   "newId": "U-seg-0456",
+   "before": "R106：「自己的大打」語意不明（rawText 同），未猜改，待人工聽核",
+   "after": "U-seg-0456：「自己的大打」語意不明（rawText 同），未猜改，待人工聽核"
+  },
+  {
+   "sentenceId": "seg-0637",
+   "historicalId": "R106",
+   "newId": "U-seg-0637",
+   "before": "R106：「不同的LG」為 ASR 原文（rawText 同），疑為英文詞或誤聽，未猜改，待人工聽核",
+   "after": "U-seg-0637：「不同的LG」為 ASR 原文（rawText 同），疑為英文詞或誤聽，未猜改，待人工聽核"
+  },
+  {
+   "sentenceId": "seg-0642",
+   "historicalId": "R106",
+   "newId": "U-seg-0642",
+   "before": "R106：「業地」疑為同音詞（兩軌不一致），未猜改，待人工聽核",
+   "after": "U-seg-0642：「業地」疑為同音詞（兩軌不一致），未猜改，待人工聽核"
+  },
+  {
+   "sentenceId": "seg-0776",
+   "historicalId": "R106",
+   "newId": "U-seg-0776",
+   "before": "R106：「西大門」一段 ASR 殘缺（rawText「真心心所講的」「我們是成功的」），正文僅作最小標點整理，未捏補，待人工聽核",
+   "after": "U-seg-0776：「西大門」「我還能做的問題在裡面」「我們是成功的」等 ASR 殘缺正讀未知。正文除標點外，將真心心所講的／真心所講的→真心希求的、真心追求解脫／真心心求解脫→真心希求解脫、真心心求成佛→真心希求成佛，均為既有語境推定，非僅標點、非原音核字確認；未確認整句正讀，待人工聽核。"
+  },
+  {
+   "sentenceId": "seg-1036",
+   "historicalId": "R106",
+   "newId": "U-seg-1036",
+   "before": "R106：依既有 cleaned ASR 分段（index 1036「只負責上課」、1037「後終的事情」）調整句讀界線為「上課，後續的事情」。後終→後續仍是既有語境推定，非核字確認，待人工聽核。",
+   "after": "U-seg-1036：依既有 cleaned ASR 分段（index 1036「只負責上課」、1037「後終的事情」）調整句讀界線為「上課，後續的事情」。後終→後續仍是既有語境推定，非核字確認，待人工聽核。"
+  }
+ ]
+}
