@@ -228,6 +228,77 @@ class LedgerTestCase(unittest.TestCase):
         self.assertEqual(report["session"], "session_04")
         self.assertEqual(report["verdict"], "BLOCKED")
 
+    # ---- human severity + sync-pending ---------------------------------- #
+
+    def _session_file(self, segs):
+        path = os.path.join(self.tmp.name, "session_04.json")
+        paragraphs = [{"id": "p-1", "sentences": segs}]
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump({"sessionId": "session_04", "paragraphs": paragraphs}, fh, ensure_ascii=False)
+        return path
+
+    def _passing_round(self):
+        self.init_ledger()
+        self.run_cli("add", "--ledger", self.ledger, "--id", "L04-F001", "--summary", "x")
+        self.run_cli("freeze", "--ledger", self.ledger, "--repo", self.repo)
+        self._commit("two")
+        self.run_cli("delta", "--ledger", self.ledger, "--repo", self.repo)
+        self.run_cli("verify", "--ledger", self.ledger, "--id", "L04-F001")
+
+    def test_sync_pending_is_idempotent_and_keyed_by_sentence(self):
+        self.init_ledger()
+        session = self._session_file(
+            [
+                {"id": "seg-0002", "text": "南無本師釋迦牟尼佛。", "start": 1.0, "end": 4.0,
+                 "reviewNeeded": True},
+                {"id": "seg-0003", "text": "沒有標記。", "start": 4.0, "end": 6.0},
+            ]
+        )
+        code, out, err = self.run_cli("sync-pending", "--ledger", self.ledger,
+                                      "--session-file", session)
+        self.assertEqual(code, 0, err)
+        first = json.loads(out)
+        self.assertEqual(first["flagged"], 1)
+        self.assertEqual(first["added"], ["S04-seg-0002"])
+
+        code, out, _ = self.run_cli("sync-pending", "--ledger", self.ledger,
+                                    "--session-file", session)
+        second = json.loads(out)
+        self.assertEqual(second["added"], [])
+        self.assertEqual(second["kept"], 1)
+        self.assertEqual(len(self.load()["findings"]), 1)
+        self.assertEqual(self.load()["findings"][0]["severity"], "human")
+
+    def test_human_findings_do_not_block_review_gate(self):
+        self._passing_round()
+        session = self._session_file(
+            [{"id": "seg-0009", "text": "待核句。", "start": 9.0, "end": 11.0, "reviewNeeded": True}]
+        )
+        self.run_cli("sync-pending", "--ledger", self.ledger, "--session-file", session)
+
+        code, out, _ = self.run_cli("gate", "--ledger", self.ledger)
+        self.assertEqual(code, 0)
+        report = json.loads(out)
+        self.assertEqual(report["verdict"], "PASS")
+        self.assertEqual(len(report["pending_human"]), 1)
+
+    def test_require_human_blocks_publication(self):
+        self._passing_round()
+        session = self._session_file(
+            [{"id": "seg-0009", "text": "待核句。", "start": 9.0, "end": 11.0, "reviewNeeded": True}]
+        )
+        self.run_cli("sync-pending", "--ledger", self.ledger, "--session-file", session)
+
+        code, out, _ = self.run_cli("gate", "--ledger", self.ledger, "--require-human")
+        self.assertEqual(code, 2)
+        report = json.loads(out)
+        self.assertEqual(report["blockers"][0]["code"], "human_pending")
+
+        self.run_cli("verify", "--ledger", self.ledger, "--id", "S04-seg-0009",
+                     "--evidence", "listened 9.0-11.0s")
+        code, out, _ = self.run_cli("gate", "--ledger", self.ledger, "--require-human")
+        self.assertEqual(code, 0, out)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

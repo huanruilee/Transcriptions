@@ -66,7 +66,11 @@ acceptance state is auditable and reviewable in the PR).
 Field rules:
 
 - `id`: stable, never reused. Convention `<SESSION>-F<NNN>` (e.g. `L04-F007`).
-- `severity`: `mustfix` | `should` | `nit`. Only `mustfix` enters the acceptance set.
+- `severity`: `mustfix` | `should` | `human` | `nit`. Only `mustfix` enters the
+  acceptance set. `human` marks an item only a human listener can close (a
+  `reviewNeeded` sentence awaiting an audio check): it is machine-derived via
+  `sync-pending`, is reported as `pending_human` by `gate`, and does **not**
+  block a review gate. It does block a publication gate (`gate --require-human`).
 - `status`: `open` | `verified` | `rejected`. `rejected` requires a written reason
   (adjudication), and still blocks the gate unless `--allow-rejected` is passed
   explicitly by a human-authorized run.
@@ -104,6 +108,27 @@ python3 $TOOL gate --ledger $LEDGER --receipt <external>/gate-round1.json
 
 `gate` exit codes: `0` = PASS, `2` = BLOCKED, `1` = usage/validation error.
 Blockers are returned as JSON so a CI log and a human see the same facts.
+
+### Human-only findings (`severity: human`)
+
+A `reviewNeeded` sentence is a defect no machine review can close — only a human
+listening to that audio window can. Those are imported mechanically, one finding
+per flagged sentence, ID `<SESSION>-<sentence id>`:
+
+```bash
+python3 $TOOL sync-pending --ledger $LEDGER \
+  --session-file courses/20261129-朝聖正行開示/sessions/session_04.json \
+  --id-prefix L04
+```
+
+The import is idempotent (keyed by the stable sentence id) and never closes
+anything: an item that is no longer flagged stays open until a human `verify` or
+`reject`s it. `gate` lists them as `pending_human` and does not block on them;
+`gate --require-human` does, which is the gate to run before raising
+`publicationState` above `candidate-review-required`. A candidate lecture can
+therefore be reviewed, merged and published with open `human` items, while the
+ledger still records — machine-readably — that nobody has listened to those 39
+sentences yet.
 
 ## Rules for the reviewer prompt
 
