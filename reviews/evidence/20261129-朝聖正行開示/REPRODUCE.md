@@ -60,27 +60,49 @@ whisper.cpp 在找不到停頓時會退化成 28–30 秒的粗段，一段裡�
 `raw_asr/session_05.raw_asr.json` 只有段級時間戳，段內沒有可用邊界，因此不從它推。改為對同一份已公布音檔（sha256 `cd0790a3…`）重跑詞級辨識：
 
 1. `collect_split_word_timings.py`：對每個共用起點組，用 ffmpeg 切出「母段起點 −0.75s ～ 母段終點 +0.75s」的音窗，交給 GX10 whisper 服務容器內的 faster-whisper large-v3-turbo（`word_timestamps=True`，服務端點本身不輸出詞級時間，故直接驅動同一個模型）。全部音窗寫入單一檔 `session_05_build/timings/words.json`：共同欄位（音檔路徑與 sha256、模型路徑、參數、說明）＋每個 group 的窗界、句子 id、模型的逐段文字與逐詞 `[詞, 起, 訖]`。逐詞機率未保留（未用於邊界計算）。單一審查批次的 staged diff 上限為 256 KB，故證據檔以 minified JSON 提交；`--compact-existing` 可把含完整容器回應的舊檔轉成同一格式。
-2. `apply_split_timing.py`：把交付的句子文字（OpenCC t2s）與詞流做單調字元對齊（`difflib`），兩個相鄰句的邊界放在「前句最後一個詞的結束」與「後句第一個詞的開始」之間的中點（即實測停頓的中點）；跨組內 62 個內部界全部落在兩個不同詞之間（50 個落在實測停頓，中位 1.01s；12 個為詞與詞緊鄰，取交界）。每組外緣（第一句 start、最後一句 end）維持原 ASR 段起點／終點不變，所以段級時間軸與「句間空白 107 處／254.9s」的揭露完全不受影響。逐句 before/after 與錨定詞（含兩詞間實測 gap）寫入 `session_05_build/split_timing_ledger.json`，規則記於該檔頂層 `rule`。
-3. `finalize_session05.py` 新增 fail-closed 關卡：若正文仍存在共用起點的句子組，或 `split_timing_ledger.json` 與正文對不上，直接 BLOCKED；並把這件事寫進 `consolidatedReview.changes`（數字由 ledger 衍生）。
+2. `apply_split_timing.py`：把交付的句子文字（OpenCC t2s）與詞流做單調字元對齊（`difflib`），邊界取「前句最後一個**已匹配且有語音**的字」與「後句首字」之間：
+   - 兩詞之間實測間隔 ≥ `SILENCE_MIN` → 取靜默中點，`boundarySource: "silence-midpoint"`（本講 46 句）。
+   - 無靜默（詞與詞相連）→ 退到詞交界（後詞 `start`），`boundarySource: "word-edge"`、`gapAfter: 0`，**不宣稱靜默中點**（本講 16 句）。
+   - 兩側字落在同一個詞內（不切詞就分不開）→ `fallback` 並記 `sharedWord`（本講 0 筆）。
+   - 句尾正文與詞流不一致的字（如正文「成佛」對詞流「成果」、正文「不煩」對詞流「不反／除」）**不跳過**：被跳過的未匹配詞整段留在前句，邊界落在下一個已匹配詞的起點，逐句記於 `unmatchedChars`／`unmatchedWords`。
+   - 逐句寫入 `before`／`after`、`boundarySource`、`gapBefore`／`gapAfter`（秒）、錨定詞 `anchor.leftWord`／`anchor.rightWord`，規則記於 `split_timing_ledger.json` 頂層 `rule`。
+
+   落詞內檢查：本卡推導的 **62 個內部句界（124 個端點）落在任何詞的 `[start,end]` 內 = 0**（容差 1e-6 為浮點雜訊；`boundaryChecks.maxInternalWordIntrusionSec = 0.0`）。每組外緣（第一句 start、最後一句 end）維持原 ASR 段起點／終點不變，故 76 個外緣端點中有 40 個仍落在某個詞的發音區間內——這是 ASR 段級時間戳的既有不精確度，本卡未改，數字寫入 `boundaryChecks` 並在公開頁 `readerNotice` 揭露，**不宣稱 200 個邊界全部不在詞內**。
+3. `finalize_session05.py` 新增兩道 fail-closed 關卡：①正文仍存在共用起點的句子組 → BLOCKED；②逐句比對正文 `start`／`end` 與 `split_timing_ledger.json` 的 `after`（容差 1e-6），不符即非 0 退出（只驗「起點相異」不夠：把某句移到另一個相異起點也會被這道關卡擋下）。相關數字由 ledger 衍生後寫進 `consolidatedReview.changes`。
 4. `apply_split_timing.py` 對「已修正的正文」重跑時，先依 ledger 的 `before` 值還原修正前狀態再重放，因此產生器可重複執行：不會因為正文已無共用起點而把 ledger 的 `before` 覆寫成 0 組。`--check` 以此路徑重算，對正文與 ledger 兩者逐位元比對（`idempotent`／`ledgerMatches` 皆須為 true）。
+5. 交付後正文已無共用起點，**收集計畫無法再從正文推得**：`collect_split_word_timings.py --from-ledger <split_timing_ledger.json>` 由 ledger 的 `sentenceIds` 把已拆開的子句折回母段，還原同樣的 38 個音窗，並逐窗與已提交的 `timings/words.json` 及 ledger `groups[].window` 核對；`--plan-only` 在核對後停止，不需 GPU 即可重現計畫。
 
 ## 重現
 
 ```bash
 cd <repo>
-# 需要 GPU 與 docker 存取 whisper-gpu-service；音檔在 GX10 自托管目錄
-python3 reviews/evidence/20261129-朝聖正行開示/session_05_build/collect_split_word_timings.py \
-  --audio /var/www/remote-audio/20261129-chaosheng-zhengxing/session_05.mp3
-# 套用（需 opencc：用 transcription-web venv 的 python）
+# (1) 交付後重建收集計畫：不需要 GPU。正文已無共用起點，預設模式會直接退出，必須給 --from-ledger
 /home/henry/projects/transcription-web/venv/bin/python \
-  reviews/evidence/20261129-朝聖正行開示/session_05_build/apply_split_timing.py --check
-python3 reviews/evidence/20261129-朝聖正行開示/session_05_build/finalize_session05.py --check
+  reviews/evidence/20261129-朝聖正行開示/session_05_build/collect_split_word_timings.py \
+  --from-ledger reviews/evidence/20261129-朝聖正行開示/session_05_build/split_timing_ledger.json \
+  --plan-only
+# → {"planSource": "split_timing_ledger.json", "windows": 38,
+#    "verifiedAgainstCommittedWords": true, "mismatches": []}
+
+# (2) 真的要重跑詞級辨識：需 GPU／docker 存取 whisper-gpu-service 與 ffmpeg，音檔在 GX10 自托管目錄
+python3 reviews/evidence/20261129-朝聖正行開示/session_05_build/collect_split_word_timings.py \
+  --from-ledger reviews/evidence/20261129-朝聖正行開示/session_05_build/split_timing_ledger.json \
+  --audio /var/www/remote-audio/20261129-chaosheng-zhengxing/session_05.mp3
+
+# (3) 套用與驗證（需 opencc：用 transcription-web venv 的 python）
+V=/home/henry/projects/transcription-web/venv/bin/python
+B=reviews/evidence/20261129-朝聖正行開示/session_05_build
+$V $B/apply_split_timing.py && $V $B/apply_split_timing.py --check
+$V $B/finalize_session05.py && $V $B/finalize_session05.py --check
+$V $B/render_lecture05_review.py courses/20261129-朝聖正行開示/sessions/session_05.json \
+  courses/20261129-朝聖正行開示/publications/lecture_05_quality_review.html
+(cd $B && $V -m unittest -q test_split_timing.py)
 node scripts/check_sentence_timeline.mjs courses/20261129-朝聖正行開示
 ```
 
 ## 驗證與邊界
 
 - `node scripts/check_sentence_timeline.mjs courses/20261129-朝聖正行開示`：五講皆 `sharedStartGroups=0`；第 5 講 481 句／481 個相異起點／`childIdSentences=62`（子句 id 保留，未改名）。同一支腳本對修正前的檔案會 FAIL（38 組），見 `tests/unit/sentenceTimelineReachability.test.js` 的正反兩向測試。
-- `test_split_timing.py` 由 `split_timing_ledger.json` 的 before 值重建修正前狀態，再從 `timings/` 重放，必須逐位元回到交付的正文；`test_attempt03.py` 的時間戳 pin 改為「只有 ledger 記錄的句子可以移動，且必須等於 ledger 的 after」。
-- 未改任何字詞、`rawText`、`reviewNeeded`（39 句不變）、段內句序、段落歸屬；`contentOverview.sourceDigest` 不變。
-- 殘留限制（未解，不宣稱已解）：各組外緣仍是 ASR 段級時間戳，若母段起點早於該句第一個詞（如 seg-0833 的「很不方便吧？」），該句時間窗仍比實際語音長；此與全篇其他句子同一種不精確度，未用字數比例憑空內縮。相鄰段重疊（`start < 前句 end`）由多段覆蓋造成，修正前 100 處、修正後 38 處，剩餘者不在本卡範圍。全程為模型詞級時間戳，不是人工聽核。
+- `test_split_timing.py` 由 `split_timing_ledger.json` 的 before 值重建修正前狀態，再從 `timings/` 重放，必須逐位元回到交付的正文；並逐一驗證 62 個內部句界不落在任何詞的 `[start,end]` 內、兩個「正文與詞流句尾不一致」的反例（`seg-0834-4` start 3640.64 = 詞「果」的結束、`seg-0720-2` start 3009.84 = 詞「反」的結束；舊版分別切在詞內 0.11s／0.08s），以及「無靜默者不得宣稱靜默中點」。`test_finalize.py` 另證明把一句移到另一個相異起點會被擋；`test_attempt03.py` 的時間戳 pin 為「只有 ledger 記錄的句子可以移動，且必須等於 ledger 的 after」。
+- 未改任何字詞、`rawText`、`reviewNeeded`（39 句不變）、段內句序、段落歸屬；`contentOverview.sourceDigest` 不變。相對已合併的第一輪（`9823c51`／merge `b1b466f`），本輪只改 9 句的時間；相對修正前（ledger `before`）共 100 句。
+- 殘留限制（未解，不宣稱已解）：各組外緣仍是 ASR 段級時間戳。76 個外緣端點中有 40 個落在某個詞的發音區間內，若母段起點早於該句第一個詞（如 seg-0833 的「很不方便吧？」），該句時間窗仍比實際語音長；此與全篇其他句子（含第 1–4 講）同一種不精確度，未用字數比例憑空內縮，亦未改動外緣時間。相鄰句 `start < 前句 end`（多段覆蓋造成）在段落內由 85 處降為 29 處、全篇（含跨段）由 100 處降為 38 處，剩餘者不在本卡範圍。全程為模型詞級時間戳，不是人工聽核。
