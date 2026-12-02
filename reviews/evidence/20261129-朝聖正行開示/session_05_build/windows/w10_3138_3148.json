@@ -1,0 +1,34 @@
+{
+ "label": "w10_3138_3148",
+ "start": 3138.0,
+ "end": 3148.0,
+ "wav": "evidence/build/windows_rescue/w10_3138_3148_3138_3148.wav",
+ "engine": "faster-whisper-large-v3-turbo @ gx10 whisper service 100.113.144.100:8010",
+ "params": {
+  "language": "zh",
+  "response_format": "verbose_json",
+  "prompt": "以下是台灣法師以繁體中文講述佛法開示的逐字稿，內容涉及緣起、四聖諦、菩提心、出離心、暇滿、無常、種姓、朝聖聖地。請以繁體中文輸出，只輸出聽到的內容。",
+  "sampleRate": 16000,
+  "channels": 1
+ },
+ "response": {
+  "duration": 10.0,
+  "language": "zh",
+  "rtf": 0.06698501289938577,
+  "segments": [
+   {
+    "end": 9.69,
+    "id": 0,
+    "start": 0.0,
+    "text": "為什麼我會這樣做?因為我無法忍受一直講同樣的課程。所謂同樣的課程是指,"
+   }
+  ],
+  "server_elapsed_s": 0.6698501289938577,
+  "task": "transcribe",
+  "text": "為什麼我會這樣做?因為我無法忍受一直講同樣的課程。所謂同樣的課程是指,"
+ },
+ "srcAudioSha256": "cd0790a3bbb4fb65947963166aee3e0d7e152991bbd79a453684aec5cdd5c1b4",
+ "srcDurationSec": 5359.072667,
+ "srcAudioBytes": 32154491,
+ "note": "window cut from the same published audio; machine output only, not human listening"
+}

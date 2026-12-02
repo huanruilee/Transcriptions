@@ -1,0 +1,13 @@
+{
+  "model": "MiniMax-M3",
+  "instructions": "只輸出JSON {\"text\":\"...\"}，繁體中文，不解釋。",
+  "input": "集中修正唯一真錯誤：原主旨把「應該是有」寫成確定「已有」，還新增引句未直說的「解脫」。僅忠實微改以下引句一點15-55字，保留應該語氣及目標搖擺不定，不增義。引句：我們手中應該是有正確的方法，只不過，我們的目標搖擺不定。",
+  "max_output_tokens": 2048,
+  "temperature": 0.1,
+  "top_p": 0.9,
+  "tool_choice": "none",
+  "prompt_cache_key": "transcriptions-overview-repair-v1",
+  "reasoning": {
+    "effort": "low"
+  }
+}

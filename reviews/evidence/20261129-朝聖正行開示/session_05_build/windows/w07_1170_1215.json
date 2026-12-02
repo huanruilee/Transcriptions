@@ -1,0 +1,40 @@
+{
+ "label": "w07_1170_1215",
+ "start": 1170.0,
+ "end": 1215.0,
+ "wav": "build/windows/w07_1170_1215_1170_1215.wav",
+ "engine": "faster-whisper-large-v3-turbo @ gx10 whisper service 100.113.144.100:8010",
+ "params": {
+  "language": "zh",
+  "response_format": "verbose_json",
+  "prompt": "以下是台灣法師以繁體中文講述佛法開示的逐字稿，內容涉及緣起、四聖諦、菩提心、出離心、暇滿、無常、種姓、朝聖聖地。請以繁體中文輸出，只輸出聽到的內容。",
+  "sampleRate": 16000,
+  "channels": 1
+ },
+ "response": {
+  "duration": 45.0,
+  "language": "zh",
+  "rtf": 0.044351341711202016,
+  "segments": [
+   {
+    "end": 42.59,
+    "id": 0,
+    "start": 0.0,
+    "text": "摸著良心,我們是不會用嘛。先決條件是在坐上的階段,我們有聽懂某些內容。那為什麼坐肩的時候忘得一乾二淨?不習慣。不習慣是指我們還是會勉強自己去做。只是不習慣,是嗎?但我們真的是不習慣嗎?是根本沒在做吧?誠實地說,我們根本沒在做吧?或許有同學會說有啊。那個有就像路邊的乞丐一樣。"
+   },
+   {
+    "end": 44.91,
+    "id": 1,
+    "start": 42.61,
+    "text": "有一塊錢。也可以說他有"
+   }
+  ],
+  "server_elapsed_s": 1.9958103770040907,
+  "task": "transcribe",
+  "text": "摸著良心,我們是不會用嘛。先決條件是在坐上的階段,我們有聽懂某些內容。那為什麼坐肩的時候忘得一乾二淨?不習慣。不習慣是指我們還是會勉強自己去做。只是不習慣,是嗎?但我們真的是不習慣嗎?是根本沒在做吧?誠實地說,我們根本沒在做吧?或許有同學會說有啊。那個有就像路邊的乞丐一樣。有一塊錢。也可以說他有"
+ },
+ "srcAudioSha256": "cd0790a3bbb4fb65947963166aee3e0d7e152991bbd79a453684aec5cdd5c1b4",
+ "srcDurationSec": 5359.072667,
+ "srcAudioBytes": 32154491,
+ "note": "window cut from the same published audio; machine output only, not human listening"
+}

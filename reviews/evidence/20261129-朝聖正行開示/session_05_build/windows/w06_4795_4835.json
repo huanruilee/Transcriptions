@@ -1,0 +1,40 @@
+{
+ "label": "w06_4795_4835",
+ "start": 4795.0,
+ "end": 4835.0,
+ "wav": "build/windows/w06_4795_4835_4795_4835.wav",
+ "engine": "faster-whisper-large-v3-turbo @ gx10 whisper service 100.113.144.100:8010",
+ "params": {
+  "language": "zh",
+  "response_format": "verbose_json",
+  "prompt": "以下是台灣法師以繁體中文講述佛法開示的逐字稿，內容涉及緣起、四聖諦、菩提心、出離心、暇滿、無常、種姓、朝聖聖地。請以繁體中文輸出，只輸出聽到的內容。",
+  "sampleRate": 16000,
+  "channels": 1
+ },
+ "response": {
+  "duration": 40.0,
+  "language": "zh",
+  "rtf": 0.3980695301499509,
+  "segments": [
+   {
+    "end": 26.46,
+    "id": 0,
+    "start": 0.0,
+    "text": "去發表到的是,超過時間,讓各位早點休息 明天我們是六點 六點半吃早餐是,然後七點半出發去鄭絕塔。"
+   },
+   {
+    "end": 39.64,
+    "id": 1,
+    "start": 26.46,
+    "text": "明天前半段的時間,讓你們自己用功,做期支。應該沒有忘記吧?如果忘記了,回去複習。"
+   }
+  ],
+  "server_elapsed_s": 15.922781205998035,
+  "task": "transcribe",
+  "text": "去發表到的是,超過時間,讓各位早點休息 明天我們是六點 六點半吃早餐是,然後七點半出發去鄭絕塔。明天前半段的時間,讓你們自己用功,做期支。應該沒有忘記吧?如果忘記了,回去複習。"
+ },
+ "srcAudioSha256": "cd0790a3bbb4fb65947963166aee3e0d7e152991bbd79a453684aec5cdd5c1b4",
+ "srcDurationSec": 5359.072667,
+ "srcAudioBytes": 32154491,
+ "note": "window cut from the same published audio; machine output only, not human listening"
+}

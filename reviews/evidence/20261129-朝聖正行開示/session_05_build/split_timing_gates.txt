@@ -1,0 +1,409 @@
+# session_05 切句共用起點修正：gate 實跑紀錄
+
+# 執行時間：2026-12-02 22:05 CST（本輪由 xiaofa 實跑，非引用他人輸出）
+# base：origin/main 77ceb36（PR #555 21:20 合併 b1b466f、PR #556 21:34 合併 77ceb36）
+# 交付分支：fix/chaosheng-05-boundary-f1-20261202（off 77ceb36），本 log 與 12 檔改動同一 commit
+# 本輪修的是 Codex 終審 BLOCKED 的三項 finding（receipt-05-fix-r1.json）：
+#   F1 邊界落在有語音的詞內部（實質錯誤，改程式）
+#   F2 finalize_session05.py 關卡只驗「起點相異」，任意移到另一個相異起點也會過
+#   F3 collect_split_word_timings.py 在已修正正文上找不到共用起點 → REPRODUCE.md 無法重跑
+# 所有輸出原樣貼上；EXIT= 為實際退出碼。
+
+## 修正內容摘要（OBSERVED）
+
+### F1 邊界規則（改寫 apply_split_timing.py::boundary_at）
+- 舊版取「最近相符字」當錨點：句尾若出現正文與詞流不一致的字（正文「成佛」對詞流「成果」、
+  正文「不煩」對詞流「不反／除」），該字被跳過，邊界落在**下一個詞的內部**。
+  以正確 absolute 座標（`absolute = window.start + word_t`，window.start 已含 PAD 0.75s 扣減）實測：
+  - `seg-0834-3`（end 3640.53）詞流 `成` 3640.24–3640.42、`果` 3640.42–3640.64、`没有` 3640.64–3641.26、`啊` 3641.26–3642.60 → 舊邊界落在 `果` 內 0.11s。
+  - `seg-0720`（end 3009.76）詞流 `不` 3009.46–3009.68、`反` 3009.68–3009.84、`除` 3009.84–3010.60 → 舊邊界落在 `反` 內 0.08s。
+- 新版：`difflib.SequenceMatcher` 做字元→詞流的單調對齊，邊界取「前句最後一個**已匹配且有語音**的字」
+  與「後句首字」之間；被跳過的未匹配詞整段留在前句（`unmatchedChars`／`unmatchedWords` 逐句記錄）。
+  - 兩詞之間實測間隔 ≥ `SILENCE_MIN` → 取靜默中點，`boundarySource: "silence-midpoint"`。
+  - 無靜默（詞與詞相連）→ 退到詞交界（後詞 start），`boundarySource: "word-edge"`、`gapAfter: 0`，
+    **不再宣稱靜默中點**。
+  - 兩側字落在同一個詞內（無法在不切詞的前提下分開）→ `fallback` 並記 `sharedWord`（本講 0 筆）。
+  - 每句另記 `gapBefore`／`gapAfter`（秒）、`anchor.leftWord`／`anchor.rightWord`。
+- 實跑分類（481 句中 100 句被改）：**silence-midpoint 46 句、word-edge 16 句、
+  fallback（= 38 組的組首句，沿用 ASR 段起點）38 句**。
+- 落詞內檢查（逐端點套詞流區間，容差 1e-06s＝浮點雜訊）：
+  **內部句界 124 個端點落在詞內 = 0**（`maxInternalWordIntrusionSec = 0.0`）；
+  組外緣 76 個端點中 40 個落在詞內，屬**沿用原 ASR 段時間**的既有不精確度，
+  本卡未改，已在 ledger `boundaryChecks.envelopeNote` 與公開頁 readerNotice 揭露。
+  本卡因此**不宣稱**「200 個邊界全部不在詞內」，只宣稱「由本卡推導的 124 個內部端點 0 個在詞內」。
+
+### F2 finalize_session05.py 關卡
+- 舊：只驗 ledger 句數、id 存在、同組起點相異 → 把某句移到任一個**相異**起點也會過。
+- 新：逐句比對正文 `start`／`end` 與 `split_timing_ledger.json` 的 `after`（容差 1e-6），不符即非 0 退出。
+- 測試 `test_finalize.py::test_body_times_must_match_the_split_timing_ledger` 把一句 start 移 +0.37s
+  （仍是相異起點），必須被擋。
+
+### F3 從交付版重建
+- `collect_split_word_timings.py` 新增 `--from-ledger <split_timing_ledger.json>` 與 `--plan-only`：
+  由 ledger 的 `sentenceIds` 把已拆開的子句折回母段，還原修正前的 38 個音窗，
+  並與 repo 內 `timings/words.json` 逐窗核對（`verifiedAgainstCommittedWords: true`、`mismatches: []`）。
+- 交付後重建指令見 `REPRODUCE.md` §3。
+
+## 交付後現況數字
+- 481 句、`sharedStartGroups` 38→0、`distinctStarts` 419→481；相對修正前（ledger `before`）100 句時間變更，
+  相對 HEAD（已合併的第一輪）本輪只改 9 句的時間
+- `id`／`text`／`rawText` 全同、`reviewNeeded` 39、`publicationState` `candidate-review-required`
+- 音檔 sha256 與 evidence `source.sha256` 相同（見 §3）
+- 本輪 12 檔改動：`courses/20261129-朝聖正行開示/sessions/session_05.json`、
+  `.../publications/lecture_05_quality_review.html`、
+  `reviews/evidence/20261129-朝聖正行開示/REPRODUCE.md`、
+  `.../session_05_build/` 內 9 檔：apply_split_timing.py、collect_split_word_timings.py、
+  finalize_session05.py、test_split_timing.py、test_finalize.py、split_timing_ledger.json、
+  correction_ledger.json、punctuation_scan_final.json、split_timing_gates.txt；
+  未動 `src/stores/course.ts`（已由 PR #556 進 main）。
+
+## 1. F1 證據：200 個組界端點落在「有語音的詞」內部者
+```
+$ /home/henry/projects/transcription-web/venv/bin/python /home/henry/.hermes/profiles/xiaofa/cache/scratch/boundaries_in_words.py
+{"internal": {"endpoints": 124, "insideWord": 0}, "envelope": {"endpoints": 76, "insideWord": 40}, "toleranceSec": 1e-06}
+EXIT=0
+$ /home/henry/projects/transcription-web/venv/bin/python apply_split_timing.py --dry-run | head -34
+{
+ "before": {
+  "sentences": 481,
+  "sharedStartGroups": 38,
+  "sharedStartSentences": 100,
+  "distinctStarts": 419,
+  "nonMonotonicStarts": 0,
+  "nonPositiveDurations": 0
+ },
+ "after": {
+  "sentences": 481,
+  "sharedStartGroups": 0,
+  "sharedStartSentences": 0,
+  "distinctStarts": 481,
+  "nonMonotonicStarts": 0,
+  "nonPositiveDurations": 0
+ },
+ "sentencesChanged": 100,
+ "groups": 38,
+ "boundarySources": {
+  "fallback": 38,
+  "silence-midpoint": 46,
+  "word-edge": 16
+ },
+ "boundaryChecks": {
+  "wordIntrusionToleranceSec": 1e-06,
+  "maxInternalWordIntrusionSec": 0.0,
+  "envelopeBoundaries": 76,
+  "envelopeBoundariesInsideWords": 40,
+  "envelopeNote": "組外緣沿用原 ASR 段起點／終點，非詞級導出；落於詞的發音區間者屬 ASR 段級時間戳既有不精確度，本卡未改，已於公開頁揭露"
+ },
+ "warnings": [
+  {
+   "id": "seg-0400",
+EXIT=0
+$ /home/henry/projects/transcription-web/venv/bin/python -m unittest -v test_split_timing.SplitTiming.test_unmatched_sentence_tail_is_not_skipped test_split_timing.SplitTiming.test_no_internal_boundary_falls_inside_a_word
+test_unmatched_sentence_tail_is_not_skipped (test_split_timing.SplitTiming.test_unmatched_sentence_tail_is_not_skipped)
+The two delivered counterexamples: text and word stream disagree at the end. ... ok
+test_no_internal_boundary_falls_inside_a_word (test_split_timing.SplitTiming.test_no_internal_boundary_falls_inside_a_word)
+Every derived boundary is a word edge or sits in a measured silence. ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.012s
+
+OK
+EXIT=0
+```
+
+## 2. F2 證據：body 時間與 ledger.after 逐句比對（漂移即擋）
+```
+$ /home/henry/projects/transcription-web/venv/bin/python -m unittest -v test_finalize.Finalize.test_body_times_must_match_the_split_timing_ledger
+test_body_times_must_match_the_split_timing_ledger (test_finalize.Finalize.test_body_times_must_match_the_split_timing_ledger)
+A sentence moved to another *distinct* start must be blocked. ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.110s
+
+OK
+EXIT=0
+```
+
+## 3. F3 證據：由交付版 ledger 重建 38 個音窗收集計畫
+```
+$ /home/henry/projects/transcription-web/venv/bin/python collect_split_word_timings.py --from-ledger split_timing_ledger.json --plan-only | head -2
+{"planSource": "split_timing_ledger.json", "windows": 38, "verifiedAgainstCommittedWords": true, "mismatches": []}
+{
+EXIT=0
+$ sha256sum /var/www/remote-audio/20261129-chaosheng-zhengxing/session_05.mp3
+cd0790a3bbb4fb65947963166aee3e0d7e152991bbd79a453684aec5cdd5c1b4  /var/www/remote-audio/20261129-chaosheng-zhengxing/session_05.mp3
+EXIT=0
+```
+
+## 4. 同 start 檢查（check_sentence_timeline.mjs）
+```
+$ node scripts/check_sentence_timeline.mjs courses/20261129-朝聖正行開示
+PASS courses/20261129-朝聖正行開示/sessions/session_01.json
+  sentences=524 distinctStarts=524 sharedStartGroups=0 sharedStartSentences=0 minStartGap=0.84
+  nonMonotonicStarts=0 nonPositiveDurations=0 paragraphEnvelopeMismatches=0 childIdSentences=0
+PASS courses/20261129-朝聖正行開示/sessions/session_02.json
+  sentences=480 distinctStarts=480 sharedStartGroups=0 sharedStartSentences=0 minStartGap=1
+  nonMonotonicStarts=0 nonPositiveDurations=0 paragraphEnvelopeMismatches=0 childIdSentences=0
+PASS courses/20261129-朝聖正行開示/sessions/session_03.json
+  sentences=321 distinctStarts=321 sharedStartGroups=0 sharedStartSentences=0 minStartGap=1
+  nonMonotonicStarts=0 nonPositiveDurations=0 paragraphEnvelopeMismatches=0 childIdSentences=0
+PASS courses/20261129-朝聖正行開示/sessions/session_04.json
+  sentences=426 distinctStarts=426 sharedStartGroups=0 sharedStartSentences=0 minStartGap=0.55
+  nonMonotonicStarts=0 nonPositiveDurations=0 paragraphEnvelopeMismatches=0 childIdSentences=0
+PASS courses/20261129-朝聖正行開示/sessions/session_05.json
+  sentences=481 distinctStarts=481 sharedStartGroups=0 sharedStartSentences=0 minStartGap=0.41
+  nonMonotonicStarts=0 nonPositiveDurations=0 paragraphEnvelopeMismatches=0 childIdSentences=62
+EXIT=0
+```
+
+## 5. check_session --strict（session 05）
+```
+$ node scripts/check_session.mjs courses/20261129-朝聖正行開示 05 --strict
+{
+  "courseId": "20261129-chaosheng-zhengxing",
+  "sessionFile": "courses/20261129-朝聖正行開示/sessions/session_05.json",
+  "publicationState": "candidate-review-required",
+  "hasGrounding": true,
+  "hasCourseGuide": false,
+  "paragraphs": 67,
+  "paraSents": {"min":4,"avg":7.2,"max":14},
+  "totalSentences": 481,
+  "noEndPunctPct": 0,
+  "shortFragmentPct": 0,
+  "maxParaOver35": 0,
+  "headingsCount": 0,
+  "longHeadingsOver35Chars": 0,
+  "discussionQuestionsCount": 0,
+  "contentOverview": {"status":"ai-reviewed","mainPointsCount":3,"hasSourceDigest":true},
+  "rawTextDiffCount": 0,
+  "qualityFlags": {"speakers":[],"emptyParas":0,"missingParaIds":0,"missingReviewNeeded":0,"simplifiedChars":0,"curlyQuotes":0,"possibleNameLeaks":0},
+  "relatedFiles": ["courses/20261129-朝聖正行開示/toc.json"]
+}
+EXIT=0
+```
+
+## 5a. check_session --strict（session 04）
+```
+$ node scripts/check_session.mjs courses/20261129-朝聖正行開示 04 --strict
+{
+  "courseId": "20261129-chaosheng-zhengxing",
+  "sessionFile": "courses/20261129-朝聖正行開示/sessions/session_04.json",
+  "publicationState": "candidate-review-required",
+  "hasGrounding": true,
+  "hasCourseGuide": false,
+  "paragraphs": 59,
+  "paraSents": {"min":1,"avg":7.2,"max":16},
+  "totalSentences": 426,
+  "noEndPunctPct": 0,
+  "shortFragmentPct": 0,
+  "maxParaOver35": 0,
+  "headingsCount": 0,
+  "longHeadingsOver35Chars": 0,
+  "discussionQuestionsCount": 0,
+  "contentOverview": {"status":"ai-reviewed","mainPointsCount":3,"hasSourceDigest":true},
+  "rawTextDiffCount": 0,
+  "qualityFlags": {"speakers":[],"emptyParas":0,"missingParaIds":0,"missingReviewNeeded":0,"simplifiedChars":0,"curlyQuotes":0,"possibleNameLeaks":0},
+  "relatedFiles": ["courses/20261129-朝聖正行開示/toc.json"]
+}
+EXIT=0
+```
+
+## 6. audit:reading-quality
+```
+$ npm run audit:reading-quality -- courses/20261129-朝聖正行開示
+
+> transcriptions-platform@1.1.0-dev audit:reading-quality
+> node scripts/audit_reading_quality.mjs courses/20261129-朝聖正行開示
+
+Reading Quality Audit: courses/20261129-朝聖正行開示 -> PASS
+  [PASS] session_01.json (sents=524, noPunct=0.0%, short=0.0%, maxPara=13, warnings=48)
+  [PASS] session_02.json (sents=480, noPunct=0.0%, short=0.0%, maxPara=14, warnings=23)
+  [PASS] session_03.json (sents=321, noPunct=0.0%, short=0.0%, maxPara=13, warnings=16)
+  [PASS] session_04.json (sents=426, noPunct=0.0%, short=0.0%, maxPara=16, warnings=18)
+  [PASS] session_05.json (sents=481, noPunct=0.0%, short=0.0%, maxPara=14, warnings=33)
+EXIT=0
+```
+
+## 7. summaries:audit
+```
+$ npm run summaries:audit
+
+> transcriptions-platform@1.1.0-dev summaries:audit
+> node scripts/content_overview_pipeline.mjs --audit
+
+{
+  "total": 393,
+  "valid": 393,
+  "missing": 0,
+  "needsReview": 0,
+  "invalid": 0,
+  "complete": true
+}
+EXIT=0
+```
+
+## 8. build_human_review_package.py --check
+```
+$ python3 scripts/build_human_review_package.py --check
+verified committed human-review semantics and HTML manifest
+EXIT=0
+```
+
+## 9. 待核揭露 gate（audit_review_disclosure.mjs；工具不在本分支，sha256 c95bb63f…，與整合方同一份）
+```
+$ node .tmp-gate/audit_review_disclosure.mjs --file courses/20261129-朝聖正行開示/sessions/session_05.json
+PASS courses/20261129-朝聖正行開示/sessions/session_05.json — 481 句、待核 39、page=lecture_05_quality_review.html
+
+checked=1 failing=0
+EXIT=0
+$ node .tmp-gate/audit_review_disclosure.mjs --file courses/20261129-朝聖正行開示/sessions/session_04.json
+PASS courses/20261129-朝聖正行開示/sessions/session_04.json — 426 句、待核 39、page=lecture_04_quality_review.html
+
+checked=1 failing=0
+EXIT=0
+```
+
+## 10. npm test
+```
+$ npm test 2>&1 | tail -10
+  ...
+1..1039
+# tests 1171
+# suites 9
+# pass 1166
+# fail 0
+# cancelled 0
+# skipped 5
+# todo 0
+# duration_ms 42667.402321
+EXIT=0
+```
+
+## 11. npm run test:v2
+```
+$ npm run test:v2 2>&1 | tail -12
+    at processElement (/home/henry/.gx10/xiaoguanjia/worktrees/chaosheng-s04s05-release/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5704:9)
+    at patch (/home/henry/.gx10/xiaoguanjia/worktrees/chaosheng-s04s05-release/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5554:11)
+
+ Test Files  40 passed (40)
+      Tests  142 passed (142)
+   Start at  21:47:30
+   Duration  4.59s (environment 44%, tests 37%, import 10%, transform 8%, worker 1%)
+
+Environment  happy-dom was created 40 times · 19.63s total, 44% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+EXIT=0
+```
+
+## 12. 產生器／回歸測試（含新增反例：F1 兩例、F2 漂移、邊界不落詞內）
+```
+$ /home/henry/projects/transcription-web/venv/bin/python -m unittest -q test_split_timing.py
+----------------------------------------------------------------------
+Ran 10 tests in 0.045s
+
+OK
+EXIT=0
+$ /home/henry/projects/transcription-web/venv/bin/python -m unittest -q test_finalize.py
+----------------------------------------------------------------------
+Ran 9 tests in 0.238s
+
+OK
+EXIT=0
+$ /home/henry/projects/transcription-web/venv/bin/python -m unittest -q test_attempt03.py
+----------------------------------------------------------------------
+Ran 9 tests in 0.552s
+
+OK
+EXIT=0
+$ /home/henry/projects/transcription-web/venv/bin/python -m unittest -q test_bounded_fix.py
+{"out": "/home/henry/.hermes/profiles/xiaofa/cache/scratch/tmprqsv7ztc/review.html", "flagged": 39, "uncertain": 39, "gaps": 2}
+----------------------------------------------------------------------
+Ran 4 tests in 0.052s
+
+OK
+EXIT=0
+$ /home/henry/projects/transcription-web/venv/bin/python -m unittest -q test_receipt_findings.py
+----------------------------------------------------------------------
+Ran 3 tests in 0.026s
+
+OK
+EXIT=0
+```
+
+## 13. 產生器冪等（--check）
+```
+$ /home/henry/projects/transcription-web/venv/bin/python apply_split_timing.py --check
+{"idempotent": true, "ledgerMatches": true, "before": {"sentences": 481, "sharedStartGroups": 38, "sharedStartSentences": 100, "distinctStarts": 419, "nonMonotonicStarts": 0, "nonPositiveDurations": 0}, "after": {"sentences": 481, "sharedStartGroups": 0, "sharedStartSentences": 0, "distinctStarts": 481, "nonMonotonicStarts": 0, "nonPositiveDurations": 0}, "warnings": 11}
+EXIT=0
+$ /home/henry/projects/transcription-web/venv/bin/python finalize_session05.py --check
+{"idempotent": true}
+EXIT=0
+```
+
+## 14. render_lecture05_review.py 重出公開頁並與 repo 內檔 byte 比對
+```
+$ /home/henry/projects/transcription-web/venv/bin/python session_05_build/render_lecture05_review.py courses/20261129-朝聖正行開示/sessions/session_05.json <tmp>/review.html && cmp <repo>/lecture_05_quality_review.html && sha256sum
+{"out": "/home/henry/.hermes/profiles/xiaofa/cache/scratch/tmp.yucXW0uEw2/review.html", "flagged": 39, "uncertain": 39, "gaps": 2}
+HTML_IDENTICAL=True
+b9db1c9f70783af00ccb214d143b7f54f33834f22dda2ca4a7cd8ff5bac60f31  courses/20261129-朝聖正行開示/publications/lecture_05_quality_review.html
+EXIT=0
+```
+
+## 限制與邊界（不得誤讀為已定稿或人工聽核）
+- 時間邊界為**模型詞級時間戳**推得，非人工聽核。內部句界分類為
+  silence-midpoint 46 句／word-edge 16 句／fallback 38 句，
+  **不宣稱全部落在靜默中點**；word-edge 者 `gapAfter = 0`，即詞與詞相連、無實測靜默。
+- 38 組的**外緣**（組首句 start、組末句 end）沿用原 ASR 段級時間戳，未由詞級時間推導：
+  76 個外緣端點中有 40 個落在某個詞的發音區間內。
+  這是全篇（含第 1–4 講）同一種 ASR 段級不精確度，本卡未改，已在 ledger 與公開頁揭露；
+  個別句子時間窗仍可能比實際語音長（如 seg-0833「很不方便吧？」）。
+- 相鄰句 `start < 前句 end`（多段覆蓋造成）仍存在：段落內由修正前 85 處降為 29 處、
+  全篇（含跨段）由 100 處降為 38 處；剩餘者屬既有多段覆蓋現象，不在本卡範圍，
+  且不影響 `findSentenceIndexByTime`（start 已全篇相異）。
+- 62 句為子句 id（`seg-XXXX-N`），保留原 id 以維持既有連結與待核清單對應。
+- 未改門檻、未放寬 strict/candidate、未改第 1–4 講內容、未宣稱人工聽核、未刪字滅證；
+  `publicationState` 維持 `candidate-review-required`。
+
+
+## 5. 追加輪（PR #557）：Codex P2「去識別稱呼前綴被留在前一句」
+
+### finding（OBSERVED，Codex PR #557 review comment 4770879530，P2）
+`seg-1103-3` 正文以「〔稱呼待核〕」開頭，詞流在同段有 `小` 4839.80–4840.24、`光` 4840.24–4840.44。
+舊規則「未匹配詞整段留在前句」使該句 `start` = 4840.44（`會`），讀者點選該句會跳過稱呼音訊、
+播放時高亮前一句。這是「未匹配前綴屬下一句」與「未匹配尾巴屬前一句」沒有區分的實質缺陷。
+
+### 修法（apply_split_timing.py::boundary_at）
+- 新增 `lead_chars`：取「下一句在 S 座標上、第一個已匹配字之前」的未匹配字元；
+  **僅當它是成對括號佔位（`〔…〕`）** 時，才把兩個錨點之間被跳過的詞判給下一句，
+  邊界取 `words[first_skipped].start`，`boundarySource: "leading-prefix"`、
+  `leadingUnmatchedChars` 逐句記錄、`gapAfter: 0`。
+- 其他未匹配單字（`医`／`反`／`对`／`果` 這類 ASR 不一致）仍維持原規則（留在前句、`word-edge`），
+  避免把 ASR 誤差誤判成句子位移。
+- 不切詞、不改字：只動 `start`／`end`；`finalize` 的逐句 ledger 比對（容差 1e-6）同時擋住任何手改。
+
+### 實跑結果（本輪，python3.12，session_05_build/）
+```
+$ python3.12 apply_split_timing.py
+boundarySources: silence-midpoint 46, word-edge 15, leading-prefix 1, fallback 38
+after: sentences 481, sharedStartGroups 0, distinctStarts 481, nonMonotonicStarts 0
+seg-1103-2 after.end 4839.80 / seg-1103-3 after.start 4839.80（原本 4840.44）
+EXIT=0
+$ python3.12 apply_split_timing.py --check   -> {"idempotent": true, "ledgerMatches": true}
+$ python3.12 finalize_session05.py --check   -> {"idempotent": true}
+$ python3.12 -m unittest test_split_timing test_finalize
+Ran 20 tests ... OK
+$ node scripts/check_sentence_timeline.mjs courses/20261129-朝聖正行開示
+PASS session_05.json sentences=481 distinctStarts=481 sharedStartGroups=0 minStartGap=0.41
+$ node scripts/check_session.mjs courses/20261129-朝聖正行開示 05 --strict --base-ref origin/main
+EXIT=0（missingReviewNeeded 0、rawTextDiffCount 0）
+$ node scripts/audit_reading_quality.mjs .../session_05.json
+PASS (warnings=33)
+```
+
+### 揭露同步
+`readerNotice` 與 `consolidatedReview.changes` 由 ledger 的 `boundarySources` 生成，本輪自動變為
+「46 個靜默中點、15 個詞交界、
+1 個落在下一句開頭的去識別稱呼之前」；外緣 76 端點中
+40 個落在詞內的既有揭露不變。新增回歸測試
+`test_redacted_leading_name_stays_with_its_sentence` 鎖住 `seg-1103-3` start = 4839.80 且前句 end 相等。
