@@ -1,0 +1,114 @@
+{
+ "schema": "chaosheng-asr-dedup-audit/v1",
+ "session": "session_05",
+ "audioSha256": "cd0790a3bbb4fb65947963166aee3e0d7e152991bbd79a453684aec5cdd5c1b4",
+ "audioPath": "/var/www/remote-audio/20261129-chaosheng-zhengxing/session_05.mp3",
+ "method": {
+  "engine": "faster-whisper 1.2.1 (container whisper-gpu-service)",
+  "model": "mobiuslabsgmbh/faster-whisper-large-v3-turbo (same model as source pass)",
+  "device": "cuda",
+  "compute_type": "int8",
+  "beam_size": 5,
+  "vad_filter": false,
+  "language": "zh",
+  "initial_prompt": "以下是佛學開示的繁體中文逐字稿。",
+  "window": "segment.start-0.4s, duration = segment duration + 0.8s"
+ },
+ "independenceNote": "同一模型、不同解碼參數的重跑，屬『同源重跑』而非獨立模型或人耳聽核；僅用於判定重複輸出膨脹，不用於宣稱已聽核。",
+ "decisions": {
+  "remove-duplicate": 5,
+  "keep-genuine-repeat": 1,
+  "keep-possible-genuine": 1,
+  "inconclusive": 1
+ },
+ "items": [
+  {
+   "id": "seg-0341",
+   "segmentStart": 1045.93,
+   "segmentEnd": 1058.29,
+   "segmentDurationSec": 11.56,
+   "windowWavSha256": "bb166b5e4e4c8fe0f13737651397064329b03fc517dbbaa12bef0b25b7dd55d2",
+   "origText": "座上的區域，座上的區域，座上的區域，座上的區域，座上的區域，座上的區域。",
+   "rerunText": "词曲 李宗盛",
+   "decision": "inconclusive",
+   "reason": "重跑於同一音窗輸出「词曲 李宗盛」（音樂/噪音幻覺），兩次辨識完全不一致，無法判定實際內容，正文不動，維持待聽核。"
+  },
+  {
+   "id": "seg-0403",
+   "segmentStart": 1315.61,
+   "segmentEnd": 1332.41,
+   "segmentDurationSec": 16.0,
+   "windowWavSha256": "b93c8a528ea9c1d923b5af41cb8a2da9473ba8641cea5cb9b41f488ae1b29363",
+   "origText": "我們會仔細細地想，在座間，我們會仔細地想，在座間之所以會出現那樣的情況，在座間之所以會出現那樣的情況，這個法跟我無關，我無關。",
+   "rerunText": "各位仔細地想,在作奸之所以會出現那樣的情況,這個法跟我無關,跟我的生命無關。至於什麼樣的法都可以,從念死無常。",
+   "decision": "remove-duplicate",
+   "reason": "重跑僅一次「在座間之所以會出現那樣的情況」；原稿同句連續兩次。僅移除重複分句，「仔細細」「我無關」保留待核。"
+  },
+  {
+   "id": "seg-0295",
+   "segmentStart": 931.29,
+   "segmentEnd": 950.73,
+   "segmentDurationSec": 18.64,
+   "windowWavSha256": "bfaa0b8393a0be38891819822047051b4816ff383bc46ddd0eb9b8305490a31c",
+   "origText": "心要被攝持住，意思是心要被心要被法攝持住，我知道，我知道，我懂。",
+   "rerunText": "還有嗎?心要被攝持住,意思是心要被法攝持住。我知道,我知道,我懂,我懂。",
+   "decision": "remove-duplicate",
+   "reason": "重跑作「心要被法攝持住」，原稿「心要被心要被法」為未完成重啟造成的重複。"
+  },
+  {
+   "id": "seg-0943-2",
+   "segmentStart": 4318.84,
+   "segmentEnd": 4337.82,
+   "segmentDurationSec": 18.18,
+   "windowWavSha256": "b37b28553b0c1273995f6fdf7726e1a8418fb9eee56988c49b7958c05ddcfde3",
+   "origText": "我對這件事情已經失去了熱情，並不是說我並不是說我不會做，並不是說我不會做，也不是說我做得不好，而是我對這件事情失去了熱情，所以我選擇放下。",
+   "rerunText": "我對這件事情已經失去了熱情,並不是說我不會做,也不是說我做得不好,而是我對這件事情失去了熱情,所以我選擇放下。",
+   "decision": "remove-duplicate",
+   "reason": "重跑作「並不是說我不會做」，原稿「並不是說我」重啟後又重複整句，兩者皆為重複輸出。"
+  },
+  {
+   "id": "seg-0047",
+   "segmentStart": 225.6,
+   "segmentEnd": 236.4,
+   "segmentDurationSec": 10,
+   "windowWavSha256": "5b5268e7bdf46a34e60068334e3d8c54402c1c63ad0c52052285bf96a9029c66",
+   "origText": "我覺得我覺得這件事情應該要重新審視：為什麼要在彌勒佛的座前聞法？",
+   "rerunText": "我覺得這件事情應該要重新審視。為什麼要在彌勒佛的作前文法?",
+   "decision": "remove-duplicate",
+   "reason": "重跑僅出現一次「我覺得」，原稿連續兩次屬重複輸出膨脹。"
+  },
+  {
+   "id": "seg-0098",
+   "segmentStart": 365.6,
+   "segmentEnd": 392.4,
+   "segmentDurationSec": 26,
+   "windowWavSha256": "ef57d2d5007e764eb448cfb59880344f8742f56506344cfdc8cab048132765b6",
+   "origText": "那如果聽了自己的師長講述四聖諦，內心無動於衷，而且不加修正，所謂的不加修正是聽完之後，內心沒有反應，我們也不檢討自己，我們也不檢討自己，不設法淨罪集資，什麼事情都不想做，只是發願希望能夠在彌勒佛的座前聞法。",
+   "rerunText": "那如果聽了自己的師長講述四聖地,內心無動於衷,而且不加修正,所謂的不加修正是聽完之後內心沒有反應,我們也不檢討自己,不設法禁罪集資,什麼事情都不想做,只是發願希望能夠在彌勒佛的坐前聞法。",
+   "decision": "remove-duplicate",
+   "reason": "重跑僅出現一次「我們也不檢討自己」，原稿連續兩次屬重複輸出膨脹。"
+  },
+  {
+   "id": "seg-0630-3",
+   "segmentStart": 2412.8,
+   "segmentEnd": 2420.12,
+   "segmentDurationSec": 6.52,
+   "windowWavSha256": "45d6d7d4e442a11aae29a1f85962bdd4bab5526be0c28ff8c8b7d02ddc997407",
+   "origText": "一定要我舉這樣的例子嗎？一定要我舉這樣的例子嗎？",
+   "rerunText": "一定要我舉這樣的例子嗎?",
+   "decision": "keep-possible-genuine",
+   "reason": "重跑僅一次，但 6.52s 音窗容得下兩次短問句，且現場追問為常見口語，保留原稿不刪。"
+  },
+  {
+   "id": "seg-1132",
+   "segmentStart": 5074.91,
+   "segmentEnd": 5123.05,
+   "segmentDurationSec": 47.34,
+   "windowWavSha256": "732d6fe425fd0ea3e7f037f6d160f39f1935901345c3d7b9bb2e9fe51a551cfd",
+   "origText": "雖然我知道苦行好像行不通，但是不是應該要堅持一下？不然他們會怎麼看我？他們會怎麼看我？各位不會這樣想嗎？這件事情經常出現在我們平常的學習裡面，或許某一種學習根本不適合你，或許某一種學習根本不適合你，但你之所以堅持下來的理由就是我的朋友們都還在這個地方學習，那如果我離開這個地方，那我會不會失去這些朋友。",
+   "rerunText": "虽然我知道苦行好像行不通,但是不是應該要堅持一下?不然他們會怎麼看我?各位不會這樣想嘛。這件事情經常出現在我們平常的學習裡面。或許某一種學習根本不適合你,或許某一種學習根本不適合你,但你之所以堅持下來的理由就是,我的朋友們都還在這個地方學習啊。那如果我離開這個地方,那我會不會失去這些朋友?",
+   "decision": "keep-genuine-repeat",
+   "reason": "重跑同樣出現「或許某一種學習根本不適合你」兩次，判定為講者實際重複，保留。"
+  }
+ ]
+}
