@@ -30,6 +30,13 @@ import json
 import sys
 from pathlib import Path
 
+_dedup_spec = importlib.util.spec_from_file_location(
+    'apply_asr_dedup', Path(__file__).resolve().parent / 'apply_asr_dedup.py')
+if _dedup_spec is None or _dedup_spec.loader is None:
+    raise SystemExit('BLOCKED: cannot load apply_asr_dedup.py')
+dedup = importlib.util.module_from_spec(_dedup_spec)
+_dedup_spec.loader.exec_module(dedup)
+
 B = Path(__file__).resolve().parent
 R = B.parents[3]
 S = R / 'courses/20261129-朝聖正行開示/sessions/session_05.json'
@@ -318,6 +325,13 @@ def transform(session):
         f'本版最終計數：{len(rows)} 句／{len(s["paragraphs"])} 段／reviewNeeded {len(pending)} 句／'
         f'標點掃描 {len(scan_items)} 句／句末逗號收句號 {len(terminal_ids)} 句。')
 
+    # 3d) ASR duplication pass (see asr_dedup_audit.json). It runs *inside* finalize
+    # so finalize stays the single last writer: the reader notice above is rebuilt
+    # first, the dedup disclosure is appended after it, and the digest / evidence
+    # quotes below are computed from the deduplicated body.
+    dedup_changes = dedup.apply_to_session(s)
+    s['lastUpdated'] = dedup.LAST_UPDATED
+
     # 4) digest + evidence quotes follow the final body
     index = {x['id']: x for x in rows}
 
@@ -355,6 +369,7 @@ def main():
         print(json.dumps({'idempotent': cur == want}, ensure_ascii=False))
         return 0 if cur == want else 1
     write(S, new)
+    summary_synced = dedup.sync_summary_generation(new['contentOverview']['sourceDigest'])
     write(SCAN_OUT, {
         'schema': 'chaosheng-punctuation-scan/v1',
         'session': 'session_05',
@@ -366,7 +381,8 @@ def main():
     })
     print(json.dumps({k: info[k] for k in ('unflagged', 'kept', 'pending')} |
                      {'commaFixed': len(info['commaFixed']), 'scanFlagged': len(info['scanItems']),
-                      'oldDigest': info['oldDigest'], 'digest': info['digest']}, ensure_ascii=False))
+                      'oldDigest': info['oldDigest'], 'digest': info['digest'],
+                      'summarySynced': summary_synced}, ensure_ascii=False))
     return 0
 
 

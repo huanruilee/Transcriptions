@@ -1,17 +1,28 @@
 #!/usr/bin/env python3
-"""Apply the ASR duplication audit to session_05.json.
+"""ASR duplication audit for session_05 — library + standalone CLI.
 
-Deterministic, idempotent post-pass that runs *after* finalize_session05.py.
+`asr_dedup_audit.json` records, for every suspicious repetition, a second decoding
+pass of the same audio window and the resulting decision. This module applies those
+decisions to session_05.json:
 
-It removes only ASR duplication-inflation spans that were re-verified by a second
-decoding pass of the same audio window (see asr_dedup_audit.json). It never adds
-characters, never rewrites wording, never touches timings, never clears a
-reviewNeeded flag, and keeps `rawText` (the untouched ASR original) as the
-evidence of what the source said.
+  * `remove-duplicate` → delete only the recorded duplicated span (never adds,
+    never rewrites wording, never touches timings or `rawText`)
+  * `keep-*` / `inconclusive` → leave the sentence untouched
+
+It is used two ways:
+
+  * imported by `finalize_session05.py`, so finalize stays the single last writer
+    and the overview digest, evidence quotes and the summary_generation binding all
+    follow the deduplicated body in one atomic write;
+  * as a standalone CLI (`apply_asr_dedup.py`) for reproduction and `--check`.
+
+Every guard runs in memory before anything is written: an unaudited sentence, a
+sentence that grew, or a missing reader disclosure aborts with the source file
+untouched.
 
 Usage:
   python3 apply_asr_dedup.py            # apply (idempotent)
-  python3 apply_asr_dedup.py --check    # verify only, exit 1 if drift
+  python3 apply_asr_dedup.py --check    # verify only, exit 1 on drift
 """
 import importlib.util
 import json
@@ -22,31 +33,9 @@ B = Path(__file__).resolve().parent
 R = B.parents[3]
 S = R / 'courses/20261129-朝聖正行開示/sessions/session_05.json'
 AUDIT = B / 'asr_dedup_audit.json'
-LAST_UPDATED = '2026-12-03 00:58'
+SUMMARY = B / 'summary_generation.json'
+LAST_UPDATED = '2026-12-03 01:35'
 NOTICE_MARKER = '本版另依同一音檔的第二次解碼比對'
-
-# (sentenceId, span that must disappear, note)
-REMOVALS = [
-    ('seg-0047', '我覺得我覺得', 'remove one of the duplicated 「我覺得」'),
-    ('seg-0098', '我們也不檢討自己，我們也不檢討自己', 'collapse the duplicated clause'),
-    ('seg-0295', '心要被心要被法', 'collapse the aborted restart 「心要被心要被法」'),
-    ('seg-0403', '在座間之所以會出現那樣的情況，在座間之所以會出現那樣的情況',
-     'collapse the duplicated clause; 「仔細細」「我無關」 stay pending'),
-    ('seg-0943-2', '並不是說我並不是說我不會做，並不是說我不會做',
-     'collapse the aborted restart + duplicated clause'),
-]
-
-REPLACEMENTS = {
-    'seg-0047': ('我覺得我覺得', '我覺得'),
-    'seg-0098': ('我們也不檢討自己，我們也不檢討自己', '我們也不檢討自己'),
-    'seg-0295': ('心要被心要被法', '心要被法'),
-    'seg-0403': ('在座間之所以會出現那樣的情況，在座間之所以會出現那樣的情況',
-                 '在座間之所以會出現那樣的情況'),
-    'seg-0943-2': ('並不是說我並不是說我不會做，並不是說我不會做', '並不是說我不會做'),
-}
-
-# 專名一致性：同一人物在本課程其餘 38 處作「悉達多」，本講 2 處作「西達多」。
-NAME_FIX = ('西達多', '悉達多')
 
 NOTICE = ('本版另依同一音檔的第二次解碼比對，移除 5 處重複輸出膨脹'
           '（seg-0047／0098／0295／0403／0943-2；僅刪除重複片段，未新增或改寫任何字詞，'
@@ -67,9 +56,95 @@ def _finalize():
     return mod
 
 
+def rows_of(session):
+    out = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            if 'id' in node and isinstance(node.get('start'), (int, float)) and 'text' in node:
+                out.append(node)
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+
+    walk(session)
+    return out
+
+
+def load_audit(path=None):
+    return json.loads(Path(path or AUDIT).read_text(encoding='utf-8'))
+
+
+def apply_to_session(session, audit=None):
+    """Apply the audit decisions in memory; return the list of changes.
+
+    Raises SystemExit — before the caller writes anything — when a sentence
+    outside the audited `remove-duplicate` set would change, when any sentence
+    would grow, or when the ASR original (`rawText`) is missing.
+    """
+    audit = audit or load_audit()
+    removals = {}
+    for item in audit['items']:
+        if item['decision'] != 'remove-duplicate':
+            continue
+        if not item.get('removedSpans'):
+            raise SystemExit(f"BLOCKED: {item['id']} is audited remove-duplicate but records no removedSpans")
+        removals[item['id']] = item['removedSpans']
+
+    by_id = {r['id']: r for r in rows_of(session)}
+    before = {k: v['text'] for k, v in by_id.items()}
+    changes = []
+
+    for sid, spans in removals.items():
+        row = by_id.get(sid)
+        if row is None:
+            raise SystemExit(f'BLOCKED: audited sentence {sid} not found in session')
+        for span in spans:
+            if span['removed'] in row['text']:
+                row['text'] = row['text'].replace(span['removed'], span['kept'], 1)
+                changes.append({'id': sid, 'action': 'remove-duplicate',
+                                'removed': span['removed'], 'kept': span['kept']})
+            elif span['kept'] not in row['text']:
+                # neither the audited duplication nor its deduplicated form is present:
+                # the audit and the body have drifted apart — refuse to guess.
+                raise SystemExit(f'BLOCKED: {sid} contains neither {span["removed"]!r} nor '
+                                 f'{span["kept"]!r}; audit and body disagree')
+
+    name = audit.get('nameNormalisation') or {}
+    name_ids = set()
+    if name.get('from') and name.get('to'):
+        for row in rows_of(session):
+            if name['from'] in row['text']:
+                row['text'] = row['text'].replace(name['from'], name['to'])
+                name_ids.add(row['id'])
+                changes.append({'id': row['id'], 'action': 'normalise-name',
+                                'removed': name['from'], 'kept': name['to']})
+
+    # ---- guards (all in memory, before any write) -------------------------
+    after = {k: v['text'] for k, v in by_id.items()}
+    touched = {k for k in before if before[k] != after[k]}
+    unexpected = sorted(touched - set(removals) - name_ids)
+    if unexpected:
+        raise SystemExit(f'BLOCKED: unexpected sentences modified: {unexpected}')
+    grew = sorted(k for k in touched if len(after[k]) > len(before[k]))
+    if grew:
+        raise SystemExit(f'BLOCKED: sentences grew in length: {grew}')
+    for sid in removals:
+        if not by_id[sid].get('rawText'):
+            raise SystemExit(f'BLOCKED: {sid} has no rawText; the ASR original must stay as evidence')
+
+    notice = session['qualityReview']['readerNotice']
+    if NOTICE_MARKER not in notice:
+        session['qualityReview']['readerNotice'] = notice.rstrip() + NOTICE
+        changes.append({'id': None, 'action': 'reader-notice'})
+    return changes
+
+
 def sync_overview(session):
     """Re-sync contentOverview evidence quotes + sourceDigest to the edited body."""
-    index = {r['id']: r for r in rows_of(session) if isinstance(r.get('start'), (int, float))}
+    index = {r['id']: r for r in rows_of(session)}
 
     def sync(node):
         if isinstance(node, dict):
@@ -95,81 +170,63 @@ def sync_overview(session):
     return digest
 
 
-def rows_of(session):
-    out = []
-
-    def walk(node):
-        if isinstance(node, dict):
-            if 'id' in node and isinstance(node.get('start'), (int, float)) and 'text' in node:
-                out.append(node)
-            for v in node.values():
-                walk(v)
-        elif isinstance(node, list):
-            for v in node:
-                walk(v)
-
-    walk(session)
-    return out
+def summary_needs_sync(digest, path=None):
+    """True when summary_generation.json still binds an older source digest."""
+    p = Path(path or SUMMARY)
+    if not p.exists():
+        return False
+    return json.loads(p.read_text(encoding='utf-8')).get('currentSourceDigest') != digest
 
 
-def apply(session):
-    by_id = {r['id']: r for r in rows_of(session)}
-    changes = []
-    for sid, before, note in REMOVALS:
-        row = by_id[sid]
-        after = REPLACEMENTS[sid][1]
-        if before in row['text']:
-            row['text'] = row['text'].replace(before, after, 1)
-            changes.append({'id': sid, 'action': 'remove-duplicate', 'note': note,
-                            'removed': before, 'kept': after})
-        elif after not in row['text']:
-            raise SystemExit(f'BLOCKED: {sid} contains neither the duplication span nor '
-                             f'the deduplicated form; refusing to guess')
-    # name normalisation
-    for row in rows_of(session):
-        if NAME_FIX[0] in row['text']:
-            row['text'] = row['text'].replace(NAME_FIX[0], NAME_FIX[1])
-            changes.append({'id': row['id'], 'action': 'normalise-name',
-                            'removed': NAME_FIX[0], 'kept': NAME_FIX[1]})
-    # keep the overview digest + evidence quotes aligned with the edited body
-    sync_overview(session)
-    # disclose in readerNotice (append once)
-    notice = session['qualityReview']['readerNotice']
-    if NOTICE_MARKER not in notice:
-        session['qualityReview']['readerNotice'] = notice.rstrip() + NOTICE
-    return changes
+def sync_summary_generation(digest, path=None):
+    """Point summary_generation.json at the deduplicated body (idempotent)."""
+    p = Path(path or SUMMARY)
+    if not p.exists():
+        return False
+    data = json.loads(p.read_text(encoding='utf-8'))
+    old = data.get('currentSourceDigest')
+    if old == digest:
+        return False
+    data.setdefault('sourceDigestHistory', []).append(
+        {'digest': old, 'supersededBy': digest,
+         'reason': 'session_05 ASR duplication pass (apply_asr_dedup)'})
+    data['currentSourceDigest'] = digest
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    return True
+
+
+def transform(session):
+    """In-memory transform shared with finalize_session05.py (no disk writes)."""
+    changes = apply_to_session(session)
+    digest = sync_overview(session)
+    session['lastUpdated'] = LAST_UPDATED
+    return changes, digest
 
 
 def main():
     check = '--check' in sys.argv
+    original = json.loads(S.read_text(encoding='utf-8'))
     session = json.loads(S.read_text(encoding='utf-8'))
-    before_text = {r['id']: r['text'] for r in rows_of(session)}
-    changes = apply(session)
+    changes, digest = transform(session)
     if check:
-        if changes:
-            print(f'DRIFT: {len(changes)} change(s) not applied:', [c["id"] for c in changes])
+        drift = (json.dumps(original, ensure_ascii=False, sort_keys=True)
+                 != json.dumps(session, ensure_ascii=False, sort_keys=True))
+        if drift:
+            missing = [c for c in changes if c['action'] == 'reader-notice']
+            detail = 'reader disclosure missing' if missing else 'body/overview not in sync'
+            print(f'DRIFT: {detail}; run without --check')
+            return 1
+        if summary_needs_sync(digest):
+            print('DRIFT: summary_generation.json currentSourceDigest is stale')
             return 1
         print('OK: dedup pass already applied, no drift')
         return 0
-    after_text = {r['id']: r['text'] for r in rows_of(session)}
-    changed = [k for k in before_text if before_text[k] != after_text[k]]
-    session['lastUpdated'] = LAST_UPDATED
+    # every guard passed in memory; only now touch the disk
     S.write_text(json.dumps(session, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-
-    # guard rails: only deletions, only inside the audited sentences
-    audit = json.loads(AUDIT.read_text(encoding='utf-8'))
-    audited = {i['id'] for i in audit['items'] if i['decision'] == 'remove-duplicate'}
-    name_ids = {c['id'] for c in changes if c['action'] == 'normalise-name'}
-    unexpected = [k for k in changed if k not in audited | name_ids]
-    if unexpected:
-        raise SystemExit(f'BLOCKED: unexpected sentences modified: {unexpected}')
-    for k in changed:
-        if len(after_text[k]) > len(before_text[k]):
-            raise SystemExit(f'BLOCKED: {k} grew in length; this pass may only delete')
-    print(f'applied: {len(changes)} edit(s) across {len(changed)} sentence(s)')
+    synced = sync_summary_generation(digest)
+    print(f'applied: {len(changes)} change(s); digest {digest[:20]}…; summary synced={synced}')
     for c in changes:
-        print(f'  {c["id"]}: {c["action"]} — removed {c["removed"]!r} → {c["kept"]!r}')
-    print(f'lastUpdated → {LAST_UPDATED}')
+        print(f'  {c["id"]}: {c["action"]} — {c.get("removed")!r} → {c.get("kept")!r}')
     return 0
 
 
