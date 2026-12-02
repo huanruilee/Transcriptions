@@ -173,8 +173,14 @@ def snapshot(repo):
         tree = git(repo, 'write-tree', env=env).decode().strip()
     # Freeze unstaged tracked bytes too; untracked files cannot masquerade as source evidence.
     work = git(repo, 'diff', '--binary', '--no-ext-diff', '--no-textconv', '--full-index')
+    # Freeze the index by its ENTRIES (mode/blob/stage/path), not by raw index bytes:
+    # a benign stat refresh (`git checkout --`, `git status`, `git update-index
+    # --refresh`) rewrites only cached stat data, and must not invalidate a sealed
+    # bundle whose 15 reviews are already spent. Any real re-stage changes a blob ID
+    # (and the diff/tree), so content is still frozen.
+    index_entries = git(repo, 'ls-files', '--stage', '-z')
     return dict(repo=str(repo), head=git(repo, 'rev-parse', 'HEAD').decode().strip(), tree=tree,
-                index_sha256=sha(original_index), worktree_diff_sha256=sha(work),
+                index_entries_sha256=sha(index_entries), worktree_diff_sha256=sha(work),
                 diff_sha256=sha(diff), diff_bytes=len(diff), changed=changed), diff
 
 

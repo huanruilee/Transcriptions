@@ -11,7 +11,9 @@ No course files, sources, provider configuration, or release authorization are c
 - Python 3.11+, Git; actual review additionally requires the authorized `codex`
   CLI and **gpt-6.1-sol**, `--ignore-user-config`, ephemeral **read-only** sandbox.
   There is no provider/model fallback and no CLI synthetic approval mode.
-- Fix the whole HEAD, actual index tree, index bytes, unstaged tracked diff and
+- Fix the whole HEAD, actual index tree, index entries (mode/blob/stage/path, **not**
+  cached stat metadata, so a benign `git status` / `git checkout --` /
+  `git update-index --refresh` cannot invalidate a sealed bundle), unstaged tracked diff and
   complete staged full-index binary-diff bytes/hash. The caller stages deliberately
   **before** prepare; this tool never stages, commits, pushes, refreshes the target
   index, or writes target Git objects. Tree calculation uses an external copied

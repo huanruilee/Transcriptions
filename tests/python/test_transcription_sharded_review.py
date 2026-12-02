@@ -169,6 +169,22 @@ class ShardedReviewTests(unittest.TestCase):
         self.assertEqual(b''.join(g.read(self.bundle / s['path']) for s in m['shards']), diff)
         self.review_all()
 
+    def test_benign_index_stat_refresh_keeps_the_sealed_bundle_valid(self):
+        """A stat-only index refresh (`git update-index --refresh`, `git checkout --`,
+        `git status`) rewrites cached stat data, never entries. A sealed bundle whose
+        15 reviews are already spent must survive it; a real re-stage of different
+        bytes must still BLOCK."""
+        self.setup_bundle()
+        index = Path(self.git('rev-parse', '--path-format=absolute', '--git-path', 'index').decode().strip())
+        before = index.read_bytes()
+        old = time.time() - 3600
+        os.utime(self.repo / 'a.txt', (old, old))        # stale cached stat, same bytes
+        self.git('update-index', '--refresh')
+        self.assertNotEqual(before, index.read_bytes())  # the refresh really did rewrite bytes
+        g.validate(self.repo, self.bundle)               # ...and the bundle is still valid
+        self.stage('a.txt', b'new synthetic text\n\n')   # a real re-stage still blocks
+        self.rejected(g.validate, self.repo, self.bundle)
+
     def test_no_target_index_objects_or_worktree_writes(self):
         index = Path(self.git('rev-parse', '--path-format=absolute', '--git-path', 'index').decode().strip())
         before_index = index.read_bytes()
