@@ -66,6 +66,18 @@ jobs:
             node scripts/check_session.mjs --file "$f" --strict --base-ref "origin/${{ github.base_ref }}"
           done <<< "$changed"
 
+      - name: Enforce review disclosure on PR-modified sessions
+        # A session may only ship with reviewNeeded sentences if the reader can
+        # actually reach them: declared reviewPage, page listing every flagged id,
+        # per-sentence note/uncertainty, and no contradictory humanListened claim.
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags --depth=50 origin "${{ github.base_ref }}"
+          node scripts/audit_review_disclosure.mjs --changed-since "origin/${{ github.base_ref }}"
+
+      - name: Verify ledger split-alignment self-test
+        run: python3 scripts/ledger_alignment.py --self-test
+
       - name: Verify committed human-review package semantics
         # Rebuilds the review queue in memory without local audio, ignores
         # local-only clip fields, and checks the committed HTML manifest.

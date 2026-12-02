@@ -70,6 +70,10 @@
     "audit:sinianzhu:check": "python3 scripts/audit_sinianzhu_release.py --check",
     "test:reader-smoke": "playwright test --config playwright.reader.config.ts",
     "check:session": "node scripts/check_session.mjs",
+    "review:context": "node scripts/build_review_context.mjs",
+    "review:context:verify": "node scripts/build_review_context.mjs --verify",
+    "audit:review-disclosure": "node scripts/audit_review_disclosure.mjs",
+    "test:ledger-alignment": "python3 scripts/ledger_alignment.py --self-test",
     "preflight:study-group": "node scripts/study_group_preflight.mjs",
     "pr:ship": "bash scripts/pr_ship.sh",
     "asr:course": "python3 scripts/course_asr_pipeline.py"
