@@ -191,13 +191,20 @@ def align_group(sentences, record):
     matched_s = sorted(s_to_w)
     offset = record['window']['start']
 
-    def boundary_at(boundary_s):
-        """Boundary in front of S index `boundary_s`, with its evidence report."""
+    def boundary_at(boundary_s, lead_chars=''):
+        """Boundary in front of S index `boundary_s`, with its evidence report.
+
+        `lead_chars` are the delivered characters at the start of the next sentence
+        that the word stream did not match.  When they are a bracketed placeholder
+        (a redacted 「〔稱呼待核〕」 whose audio carries the real name), the words
+        skipped between the two anchors are that sentence's opening audio, so the
+        boundary goes in front of them instead of after them.
+        """
         left = [i for i in matched_s if i < boundary_s]
         right = [i for i in matched_s if i >= boundary_s]
         wl = w_index[s_to_w[left[-1]]] if left else None
         wr = w_index[s_to_w[right[0]]] if right else None
-        report = {'anchor': {'leftWord': words[wl]['chars'] if wl is not None else None,
+        report: dict = {'anchor': {'leftWord': words[wl]['chars'] if wl is not None else None,
                              'rightWord': words[wr]['chars'] if wr is not None else None}}
         if wl is None or wr is None:
             # no matched word on one side: nothing to measure, keep the envelope
@@ -213,8 +220,18 @@ def align_group(sentences, record):
             return words[wl]['start'], report
         # the boundary sits between the last word before it and the first matched
         # word of the next sentence.  Unmatched words in between stay with the
-        # previous sentence: they are its trailing audio, not a measured silence.
+        # previous sentence: they are its trailing audio, not a measured silence —
+        # unless the next sentence opens with a redacted placeholder, in which case
+        # those words are that sentence's opening audio (see `lead_chars`).
         prev = wr - 1
+        skipped = list(range(wl + 1, wr))
+        if lead_chars and skipped:
+            first = skipped[0]
+            report.update(boundarySource='leading-prefix',
+                          leadingUnmatchedChars=list(lead_chars),
+                          gapBefore=round(words[first]['start'] - words[wl]['end'], 3),
+                          gapAfter=0.0)
+            return words[first]['start'], report
         gap = words[wr]['start'] - words[prev]['end']
         if gap >= SILENCE_MIN:
             report.update(boundarySource='silence-midpoint',
@@ -228,7 +245,13 @@ def align_group(sentences, record):
     boundaries, reports, max_intrusion = [round(sentences[0]['start'], 2)], [], 0.0
     for k in range(1, len(sentences)):
         boundary_s = s_spans[k][0]
-        t, report = boundary_at(boundary_s)
+        right_all = [i for i in matched_s if i >= boundary_s]
+        lead_chars = s_text[boundary_s:right_all[0]] if right_all else ''
+        # only a bracketed placeholder marks words that belong to the next sentence;
+        # a bare unmatched character is an ASR mismatch, not a moved boundary
+        if not (lead_chars.startswith('〔') and lead_chars.endswith('〕')):
+            lead_chars = ''
+        t, report = boundary_at(boundary_s, lead_chars)
         # characters of the previous sentence that the word stream did not match
         left = [i for i in matched_s if i < boundary_s]
         unmatched = s_text[(left[-1] + 1 if left else 0):boundary_s]
@@ -319,7 +342,8 @@ def rebuild(session, timings_dir: Path):
                 ('anchor', None if idx == 0 else reports[idx - 1]['anchor']),
             ])
             if idx:
-                for key in ('unmatchedChars', 'unmatchedWords', 'sharedWord'):
+                for key in ('unmatchedChars', 'unmatchedWords', 'sharedWord',
+                            'leadingUnmatchedChars'):
                     if key in reports[idx - 1]:
                         entry[key] = reports[idx - 1][key]
             ledger_entries.append(entry)
@@ -414,6 +438,8 @@ def main(argv=None):
                  'matched character of the previous sentence and before the first matched '
                  'character of the next; silence-midpoint only inside a measured silence '
                  '>= %.2f s, otherwise the word junction in front of the next matched word; '
+                 'a next sentence that opens with a redacted placeholder keeps the words '
+                 'skipped in front of its first matched word (leading-prefix); '
                  'outer ASR-segment envelope preserved; no text change; no character-count '
                  'allocation' % SILENCE_MIN),
         ('evidence', 'session_05_build/timings/ (faster-whisper large-v3-turbo, '
@@ -422,6 +448,7 @@ def main(argv=None):
         ('boundarySources', OrderedDict([
             ('silence-midpoint', sources.get('silence-midpoint', 0)),
             ('word-edge', sources.get('word-edge', 0)),
+            ('leading-prefix', sources.get('leading-prefix', 0)),
             ('fallback', sources.get('fallback', 0)),
             ('fallbackNote', 'fallback = 該句 start 為組外緣（沿用原 ASR 段起點），'
                              '非詞級時間戳導出'),

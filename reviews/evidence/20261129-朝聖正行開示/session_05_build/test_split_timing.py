@@ -160,11 +160,31 @@ class SplitTiming(unittest.TestCase):
             self.assertAlmostEqual(skipped[0]['end'], entry['start'], delta=0.011, msg=sid)
             self.assertGreater(entry['start'], skipped[0]['start'], sid)
 
+    def test_redacted_leading_name_stays_with_its_sentence(self):
+        """Codex P2: a sentence that opens with 「〔稱呼待核〕」 must start at the name.
+
+        `timings/words.json` carries 「小」「光」 at 4839.80–4840.44 for the audio behind
+        the redacted 「〔稱呼待核〕」 of seg-1103-3.  Leaving those words with the previous
+        sentence put this sentence's start on 「會」 (4840.44), so selecting it in the
+        reader skipped the name's audio and highlighted the previous sentence instead.
+        """
+        entry = next(e for e in self.ledger['sentences'] if e['id'] == 'seg-1103-3')
+        self.assertEqual(entry['boundarySource'], 'leading-prefix')
+        self.assertEqual(round(entry['after']['start'], 2), 4839.80)
+        self.assertEqual(entry['leadingUnmatchedChars'], list('〔称呼待核〕'))
+        self.assertEqual([w[0] for w in entry['unmatchedWords']], ['小', '光'])
+        prev = next(e for e in self.ledger['sentences'] if e['id'] == 'seg-1103-2')
+        self.assertEqual(prev['after']['end'], entry['after']['start'])
+        words = self.group_words(entry['evidence'][1:])
+        self.assertFalse(self.inside_word(entry['after']['start'], words))
+
     def test_ledger_carries_verifiable_boundary_evidence(self):
-        enum = {'silence-midpoint', 'word-edge', 'fallback'}
-        sources = {'silence-midpoint': 0, 'word-edge': 0, 'fallback': 0}
+        enum = {'silence-midpoint', 'word-edge', 'leading-prefix', 'fallback'}
+        sources = {'silence-midpoint': 0, 'word-edge': 0, 'leading-prefix': 0,
+                   'fallback': 0}
         for entry in self.ledger['sentences']:
-            self.assertEqual(set(entry) - {'unmatchedChars', 'unmatchedWords', 'sharedWord'},
+            self.assertEqual(set(entry) - {'unmatchedChars', 'unmatchedWords', 'sharedWord',
+                                           'leadingUnmatchedChars'},
                              {'id', 'before', 'after', 'evidence', 'boundarySource',
                               'gapBefore', 'gapAfter', 'anchor'})
             self.assertIn(entry['boundarySource'], enum)
@@ -183,6 +203,12 @@ class SplitTiming(unittest.TestCase):
                                         self.A.SILENCE_MIN - 1e-9, entry['id'])
                 self.assertAlmostEqual(entry['gapBefore'], entry['gapAfter'], delta=0.002,
                                        msg=entry['id'])
+            elif entry['boundarySource'] == 'leading-prefix':
+                # the words skipped in front of the next sentence's first matched
+                # word are that sentence's opening audio; there may be a measured
+                # silence before them, so only the "cut at a word start" part holds
+                self.assertEqual(entry['gapAfter'], 0.0, entry['id'])
+                self.assertIn('leadingUnmatchedChars', entry, entry['id'])
             else:
                 self.assertEqual(entry['gapAfter'], 0.0, entry['id'])
                 self.assertLess(entry['gapBefore'], self.A.SILENCE_MIN, entry['id'])

@@ -364,3 +364,46 @@ EXIT=0
 - 62 句為子句 id（`seg-XXXX-N`），保留原 id 以維持既有連結與待核清單對應。
 - 未改門檻、未放寬 strict/candidate、未改第 1–4 講內容、未宣稱人工聽核、未刪字滅證；
   `publicationState` 維持 `candidate-review-required`。
+
+
+## 5. 追加輪（PR #557）：Codex P2「去識別稱呼前綴被留在前一句」
+
+### finding（OBSERVED，Codex PR #557 review comment 4770879530，P2）
+`seg-1103-3` 正文以「〔稱呼待核〕」開頭，詞流在同段有 `小` 4839.80–4840.24、`光` 4840.24–4840.44。
+舊規則「未匹配詞整段留在前句」使該句 `start` = 4840.44（`會`），讀者點選該句會跳過稱呼音訊、
+播放時高亮前一句。這是「未匹配前綴屬下一句」與「未匹配尾巴屬前一句」沒有區分的實質缺陷。
+
+### 修法（apply_split_timing.py::boundary_at）
+- 新增 `lead_chars`：取「下一句在 S 座標上、第一個已匹配字之前」的未匹配字元；
+  **僅當它是成對括號佔位（`〔…〕`）** 時，才把兩個錨點之間被跳過的詞判給下一句，
+  邊界取 `words[first_skipped].start`，`boundarySource: "leading-prefix"`、
+  `leadingUnmatchedChars` 逐句記錄、`gapAfter: 0`。
+- 其他未匹配單字（`医`／`反`／`对`／`果` 這類 ASR 不一致）仍維持原規則（留在前句、`word-edge`），
+  避免把 ASR 誤差誤判成句子位移。
+- 不切詞、不改字：只動 `start`／`end`；`finalize` 的逐句 ledger 比對（容差 1e-6）同時擋住任何手改。
+
+### 實跑結果（本輪，python3.12，session_05_build/）
+```
+$ python3.12 apply_split_timing.py
+boundarySources: silence-midpoint 46, word-edge 15, leading-prefix 1, fallback 38
+after: sentences 481, sharedStartGroups 0, distinctStarts 481, nonMonotonicStarts 0
+seg-1103-2 after.end 4839.80 / seg-1103-3 after.start 4839.80（原本 4840.44）
+EXIT=0
+$ python3.12 apply_split_timing.py --check   -> {"idempotent": true, "ledgerMatches": true}
+$ python3.12 finalize_session05.py --check   -> {"idempotent": true}
+$ python3.12 -m unittest test_split_timing test_finalize
+Ran 20 tests ... OK
+$ node scripts/check_sentence_timeline.mjs courses/20261129-朝聖正行開示
+PASS session_05.json sentences=481 distinctStarts=481 sharedStartGroups=0 minStartGap=0.41
+$ node scripts/check_session.mjs courses/20261129-朝聖正行開示 05 --strict --base-ref origin/main
+EXIT=0（missingReviewNeeded 0、rawTextDiffCount 0）
+$ node scripts/audit_reading_quality.mjs .../session_05.json
+PASS (warnings=33)
+```
+
+### 揭露同步
+`readerNotice` 與 `consolidatedReview.changes` 由 ledger 的 `boundarySources` 生成，本輪自動變為
+「46 個靜默中點、15 個詞交界、
+1 個落在下一句開頭的去識別稱呼之前」；外緣 76 端點中
+40 個落在詞內的既有揭露不變。新增回歸測試
+`test_redacted_leading_name_stays_with_its_sentence` 鎖住 `seg-1103-3` start = 4839.80 且前句 end 相等。

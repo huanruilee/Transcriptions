@@ -171,6 +171,7 @@ def transform(session):
     n_internal = len(timing_sentences) - len(timing_groups)
     n_silence = int(boundary_sources.get('silence-midpoint') or 0)
     n_edge = int(boundary_sources.get('word-edge') or 0)
+    n_lead = int(boundary_sources.get('leading-prefix') or 0)
     checks = timing_ledger.get('boundaryChecks') or {}
     n_envelope = int(checks.get('envelopeBoundaries') or 0)
     n_envelope_inside = int(checks.get('envelopeBoundariesInsideWords') or 0)
@@ -190,11 +191,13 @@ def transform(session):
         '「不是,不是,不是,不是」，否定內容是否被省略未定；正文未改字，須回原音確認。'
         f'本講 {n_internal} 個內部句界由同一音檔的詞級時間戳推得：{n_silence} 個落在實測靜默中點、'
         f'{n_edge} 個落在詞與詞交界（該處無實測靜默，邊界只到詞界、未切入詞內），'
+        f'{n_lead} 個落在下一句開頭的去識別稱呼之前（該句起點保留其實際稱呼音訊，'
+        '不把稱呼音訊留在前一句），'
         '未宣稱全部位於靜默中點；逐句邊界來源見公開證據的 split_timing_ledger.json。'
         f'各組第一句起點與最後一句終點仍沿用原 ASR 段時間（{n_envelope} 個外緣邊界中'
         f'{n_envelope_inside} 個落在某詞的發音區間內，屬 ASR 段級時間戳既有的不精確度，本版未動）。'
         '逐句待核不代表已聽核。')
-    s['lastUpdated'] = '2026-12-02 20:40'
+    s['lastUpdated'] = '2026-12-02 22:35'
 
     # 3b) the 2/3/2 overview grouping left the mid-lecture 動機/正行/結行 axis out of
     # mainPoints (it only appeared as body text). Add it as a third main point with
@@ -308,7 +311,8 @@ def transform(session):
         f'{timing_after.get("distinctStarts", len(rows))} 個相異起點、共用起點 0 組；'
         '各組外緣仍沿用原 ASR 段起點／終點，未改字詞、未用字數比例分配；'
         f'{n_internal} 個內部句界中 {n_silence} 個落在實測靜默中點、{n_edge} 個落在詞與詞交界'
-        '（該處無實測靜默，未切入詞內），逐句 before/after 與邊界來源見 '
+        f'（該處無實測靜默，未切入詞內）、{n_lead} 個落在下一句開頭的去識別稱呼之前'
+        '（該句起點保留其實際稱呼音訊），逐句 before/after 與邊界來源見 '
         'session_05_build/split_timing_ledger.json；'
         '音檔上傳後 mediaType=audio/mp3、audioAvailable=true。'
         f'本版最終計數：{len(rows)} 句／{len(s["paragraphs"])} 段／reviewNeeded {len(pending)} 句／'
