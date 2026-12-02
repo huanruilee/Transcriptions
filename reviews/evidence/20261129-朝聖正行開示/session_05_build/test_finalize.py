@@ -62,15 +62,25 @@ class Finalize(unittest.TestCase):
         self.assertIn('不是', self.i['seg-0337']['reviewNote'])
         self.assertIn('seg-0337', self.qr['readerNotice'])
 
-    def test_mechanical_scan_disclosed_in_aggregate(self):
+    def test_mechanical_scan_recorded_as_internal_evidence(self):
+        """The mechanical punctuation scan is kept as evidence, not as a second reader count.
+
+        Reader-facing disclosure policy (2026-12-02, 整合方裁決): the reader page counts
+        substantive wording doubts only (逐句), so the punctuation-inference layer must not
+        appear as a parallel 待核 total. It must still exist as machine-readable evidence
+        and the reader notice must state that punctuation is inserted/inferred.
+        """
         scan = self.cr['punctuationScan']
         items = load(B / 'punctuation_scan_final.json')['items']
         self.assertEqual(scan['flagged'], len(scan['ids']))
         self.assertEqual(scan['flagged'], len(items))
         self.assertEqual(scan['ids'], [x['id'] for x in items])
         self.assertTrue(set(scan['ids']) <= set(self.i))
-        self.assertIn('punctuationScan', self.qr['readerNotice'])
-        self.assertIn(f"{scan['flagged']} 句", self.qr['readerNotice'])
+        # reader notice: blanket punctuation disclosure, no parallel count, no internal path
+        self.assertIn('插入式還原', self.qr['readerNotice'])
+        self.assertIn('非來源原樣', self.qr['readerNotice'])
+        self.assertNotIn('punctuationScan', self.qr['readerNotice'])
+        self.assertNotIn(f"{scan['flagged']} 句", self.qr['readerNotice'])
         self.assertEqual(scan['listFile'], 'reviews/evidence/20261129-朝聖正行開示/session_05_build/punctuation_scan_final.json')
 
     def test_sentence_boundaries_are_terminal(self):

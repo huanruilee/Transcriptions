@@ -30,18 +30,30 @@ class Attempt03(unittest.TestCase):
         self.assertIn('false 不代表',method)
     def test_source_mapping_times_and_no_lexical_moves(self):
         before=load(B/'attempt03_before.json');old=rows(before)
+        timing={e['id']:e for e in load(B/'split_timing_ledger.json')['sentences']}
         self.assertEqual(len(self.rows),481)
         for a,b in zip(old,self.rows):
-            for k in ['id','rawText','rawAsrSegmentId','rawAsrSegmentIds','start','end']:self.assertEqual(a.get(k),b.get(k),(a['id'],k))
+            for k in ['id','rawText','rawAsrSegmentId','rawAsrSegmentIds']:self.assertEqual(a.get(k),b.get(k),(a['id'],k))
             self.assertEqual(M.bare(a['text']),M.bare(b['text']),a['id'])
             if a.get('reviewNeeded'):self.assertTrue(b.get('reviewNeeded'))
+            # A timecode may move only through the split-sentence timing pass, and only to
+            # the value that pass recorded from word-level audio evidence.
+            if a['id'] in timing:
+                e=timing[a['id']]
+                self.assertEqual({'start':a['start'],'end':a['end']},e['before'],a['id'])
+                self.assertEqual({'start':b['start'],'end':b['end']},e['after'],a['id'])
+            else:
+                self.assertEqual((a['start'],a['end']),(b['start'],b['end']),a['id'])
         for k in ['rawAsrEvidence','cleanedAsrEvidence']:
             e=self.s['_meta'][k];self.assertEqual(e,before['_meta'][k]);self.assertEqual(hashlib.sha256((R/e['path']).read_bytes()).hexdigest(),e['sha256'])
         clean=load(R/self.s['_meta']['cleanedAsrEvidence']['path'])['segments']
         self.assertEqual(''.join(x['rawText'] for x in self.rows),''.join(x['text'] for x in clean))
     def test_full_risk_inventory_and_unadjudicated_flags(self):
         inventory=load(B/'attempt03_scan.json');actual=M.scan(self.rows)
-        self.assertEqual(inventory['sentences'],actual);self.assertEqual(len(actual),481)
+        # timecodes are the split-sentence timing pass's business; the risk inventory pins
+        # which sentence was scanned, its hits and its neighbour.
+        strip=lambda items:[{k:v for k,v in x.items() if k not in ('start','end')} for x in items]
+        self.assertEqual(strip(inventory['sentences']),strip(actual));self.assertEqual(len(actual),481)
         self.assertEqual(sum(x['nextId'] is not None for x in actual),480)
         self.assertEqual(inventory['unresolvedIds'],[x['id'] for x in actual if x['hits']])
         # finalize splits the two marker kinds: scan hits are disclosed in
@@ -90,8 +102,11 @@ class Attempt03(unittest.TestCase):
             self.assertTrue(e['sourceSegments'])
     def test_replay_ledgers_summary_and_public_disclosure(self):
         rebuilt,_,_,_,_=M.transform(load(B/'attempt03_before.json'))
-        M4=module('revise_source_divergence');F=module('finalize_session05')
-        final,_=F.transform(M4.transform(rebuilt))
+        M4=module('revise_source_divergence');F=module('finalize_session05');A=module('apply_split_timing')
+        body=M4.transform(rebuilt)
+        # the split-sentence timing pass sits between the content revisions and finalize
+        A.rebuild(body,B/'timings')
+        final,_=F.transform(body)
         self.assertEqual(final,self.s)
         pending=[x for x in self.rows if x.get('reviewNeeded')]
         self.assertEqual(self.s['qualityReview']['consolidatedReview']['reviewNeededCount'],len(pending))

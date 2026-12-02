@@ -1,0 +1,225 @@
+# session_05 切句共用起點修正：gate 實跑紀錄
+
+# 執行時間：2026-12-02 21:05 CST（整合方 xiaoguanjia 實跑，非引用他人輸出）
+# base：59d2482（= 5f27184 + catalog 索引對齊），PR #555 分支 feature/chaosheng-s04-s05-release-20261202
+# staged snapshot tree：1b1ac2c0a4c13b604927ffa040fd50d95a05b69e
+#   快照由 git write-tree 建立，內容即本 commit 的 index（不含本檔）。
+#   本檔在快照建立後才寫入，故最終 commit 樹與上列 tree 的唯一差異就是本 log 檔本身。
+# 所有輸出原樣貼上；EXIT= 為實際退出碼。
+
+## 修正內容摘要（OBSERVED）
+- 缺陷：切句流程把單一 ASR 母段切成 `seg-XXXX`、`seg-XXXX-2`…，子句沿用母段 start（多數亦沿用 end），
+  造成 38 組共用 start、共 100 句。`src/composables/useTimeSync.ts::findSentenceIndexByTime`
+  為 upper-bound 搜尋，同一 start 只會命中該組最後一句，前面句子不亮、seek 同點。
+- 修法（Codex finding 的選項 b）：`collect_split_word_timings.py` 以 faster-whisper
+  （large-v3-turbo、word_timestamps=True、同一個已發布音檔）對受影響音窗取得詞級時間戳；
+  `apply_split_timing.py` 以單調字元對齊把句界放在「前句末詞」與「後句首詞」之間實測靜默的中點。
+  **不以字數比例分配**、不動任何文字。
+- 母段外緣不變：每組第一句保留 ASR 段 start、最後一句保留段 end（envelope 檢查 0 筆不符）。
+- 影響：481 句中 100 句取得新的內部邊界；`text` / `rawText` / `id` / `reviewNeeded`（39）全部未變。
+
+## 1. 同 start 檢查（check_sentence_timeline.mjs）
+```
+$ node scripts/check_sentence_timeline.mjs courses/20261129-朝聖正行開示
+PASS courses/20261129-朝聖正行開示/sessions/session_01.json
+  sentences=524 distinctStarts=524 sharedStartGroups=0 sharedStartSentences=0 minStartGap=0.84
+  nonMonotonicStarts=0 nonPositiveDurations=0 paragraphEnvelopeMismatches=0 childIdSentences=0
+PASS courses/20261129-朝聖正行開示/sessions/session_02.json
+  sentences=480 distinctStarts=480 sharedStartGroups=0 sharedStartSentences=0 minStartGap=1
+  nonMonotonicStarts=0 nonPositiveDurations=0 paragraphEnvelopeMismatches=0 childIdSentences=0
+PASS courses/20261129-朝聖正行開示/sessions/session_03.json
+  sentences=321 distinctStarts=321 sharedStartGroups=0 sharedStartSentences=0 minStartGap=1
+  nonMonotonicStarts=0 nonPositiveDurations=0 paragraphEnvelopeMismatches=0 childIdSentences=0
+PASS courses/20261129-朝聖正行開示/sessions/session_04.json
+  sentences=426 distinctStarts=426 sharedStartGroups=0 sharedStartSentences=0 minStartGap=0.55
+  nonMonotonicStarts=0 nonPositiveDurations=0 paragraphEnvelopeMismatches=0 childIdSentences=0
+PASS courses/20261129-朝聖正行開示/sessions/session_05.json
+  sentences=481 distinctStarts=481 sharedStartGroups=0 sharedStartSentences=0 minStartGap=0.41
+  nonMonotonicStarts=0 nonPositiveDurations=0 paragraphEnvelopeMismatches=0 childIdSentences=62
+EXIT=0
+```
+
+## 2. check_session --strict（session 05）
+```
+$ node scripts/check_session.mjs courses/20261129-朝聖正行開示 05 --strict
+{
+  "courseId": "20261129-chaosheng-zhengxing",
+  "sessionFile": "courses/20261129-朝聖正行開示/sessions/session_05.json",
+  "publicationState": "candidate-review-required",
+  "hasGrounding": true,
+  "hasCourseGuide": false,
+  "paragraphs": 67,
+  "paraSents": {"min":4,"avg":7.2,"max":14},
+  "totalSentences": 481,
+  "noEndPunctPct": 0,
+  "shortFragmentPct": 0,
+  "maxParaOver35": 0,
+  "headingsCount": 0,
+  "longHeadingsOver35Chars": 0,
+  "discussionQuestionsCount": 0,
+  "contentOverview": {"status":"ai-reviewed","mainPointsCount":3,"hasSourceDigest":true},
+  "rawTextDiffCount": null,
+  "qualityFlags": {"speakers":[],"emptyParas":0,"missingParaIds":0,"missingReviewNeeded":0,"simplifiedChars":0,"curlyQuotes":0,"possibleNameLeaks":0},
+  "relatedFiles": ["courses/20261129-朝聖正行開示/toc.json"]
+}
+EXIT=0
+```
+
+## 2a. check_session --strict（session 04）
+```
+$ node scripts/check_session.mjs courses/20261129-朝聖正行開示 04 --strict
+{
+  "courseId": "20261129-chaosheng-zhengxing",
+  "sessionFile": "courses/20261129-朝聖正行開示/sessions/session_04.json",
+  "publicationState": "candidate-review-required",
+  "hasGrounding": true,
+  "hasCourseGuide": false,
+  "paragraphs": 59,
+  "paraSents": {"min":1,"avg":7.2,"max":16},
+  "totalSentences": 426,
+  "noEndPunctPct": 0,
+  "shortFragmentPct": 0,
+  "maxParaOver35": 0,
+  "headingsCount": 0,
+  "longHeadingsOver35Chars": 0,
+  "discussionQuestionsCount": 0,
+  "contentOverview": {"status":"ai-reviewed","mainPointsCount":3,"hasSourceDigest":true},
+  "rawTextDiffCount": null,
+  "qualityFlags": {"speakers":[],"emptyParas":0,"missingParaIds":0,"missingReviewNeeded":0,"simplifiedChars":0,"curlyQuotes":0,"possibleNameLeaks":0},
+  "relatedFiles": ["courses/20261129-朝聖正行開示/toc.json"]
+}
+EXIT=0
+```
+
+## 3. audit:reading-quality
+```
+$ npm run audit:reading-quality -- courses/20261129-朝聖正行開示
+> transcriptions-platform@1.1.0-dev audit:reading-quality
+> node scripts/audit_reading_quality.mjs courses/20261129-朝聖正行開示
+Reading Quality Audit: courses/20261129-朝聖正行開示 -> PASS
+  [PASS] session_01.json (sents=524, noPunct=0.0%, short=0.0%, maxPara=13, warnings=48)
+  [PASS] session_02.json (sents=480, noPunct=0.0%, short=0.0%, maxPara=14, warnings=23)
+  [PASS] session_03.json (sents=321, noPunct=0.0%, short=0.0%, maxPara=13, warnings=16)
+  [PASS] session_04.json (sents=426, noPunct=0.0%, short=0.0%, maxPara=16, warnings=18)
+  [PASS] session_05.json (sents=481, noPunct=0.0%, short=0.0%, maxPara=14, warnings=33)
+EXIT=0
+```
+
+## 4. summaries:audit
+```
+$ npm run summaries:audit
+> node scripts/content_overview_pipeline.mjs --audit
+
+{
+  "total": 393,
+  "valid": 393,
+  "missing": 0,
+  "needsReview": 0,
+  "invalid": 0,
+  "complete": true
+}
+EXIT=0
+```
+
+## 5. build_human_review_package.py --check
+```
+$ python3 scripts/build_human_review_package.py --check
+verified committed human-review semantics and HTML manifest
+EXIT=0
+```
+
+## 6. 待核揭露 gate（audit_review_disclosure.mjs；工具不在本分支，sha256 c95bb63f…，與整合方同一份）
+```
+$ node .tmp-gate/audit_review_disclosure.mjs --file courses/20261129-朝聖正行開示/sessions/session_0{4,5}.json
+PASS courses/20261129-朝聖正行開示/sessions/session_05.json — 481 句、待核 39、page=lecture_05_quality_review.html
+
+checked=1 failing=0
+PASS courses/20261129-朝聖正行開示/sessions/session_04.json — 426 句、待核 39、page=lecture_04_quality_review.html
+
+checked=1 failing=0
+EXIT=0
+```
+
+## 7. npm test
+```
+$ npm test
+  ...
+1..1039
+# tests 1171
+# suites 9
+# pass 1166
+# fail 0
+# cancelled 0
+# skipped 5
+# todo 0
+# duration_ms 41056.156849
+EXIT=0
+```
+
+## 8. npm run test:v2
+```
+$ npm run test:v2
+   Duration  4.40s (environment 44%, tests 37%, import 11%, transform 8%, worker 1%)
+
+Environment  happy-dom was created 40 times · 18.24s total, 44% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+EXIT=0
+```
+
+## 9. 產生器／回歸測試、產生器冪等、公開頁由 session 重出
+```
+$ /home/henry/projects/transcription-web/venv/bin/python -m unittest -q test_split_timing.py test_finalize.py test_attempt03.py test_bounded_fix.py test_receipt_findings.py && /home/henry/projects/transcription-web/venv/bin/python apply_split_timing.py --check && /home/henry/projects/transcription-web/venv/bin/python finalize_session05.py --check && /home/henry/projects/transcription-web/venv/bin/python render_lecture05_review.py <session_05.json> <tmp>/review.html && cmp
+== test_split_timing.py
+----------------------------------------------------------------------
+Ran 6 tests in 0.024s
+
+OK
+EXIT=0
+== test_finalize.py
+----------------------------------------------------------------------
+Ran 8 tests in 0.133s
+
+OK
+EXIT=0
+== test_attempt03.py
+----------------------------------------------------------------------
+Ran 9 tests in 0.564s
+
+OK
+EXIT=0
+== test_bounded_fix.py
+{"out": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/tmp1kdnatq_/review.html", "flagged": 39, "uncertain": 39, "gaps": 2}
+----------------------------------------------------------------------
+Ran 4 tests in 0.039s
+
+OK
+EXIT=0
+== test_receipt_findings.py
+----------------------------------------------------------------------
+Ran 3 tests in 0.026s
+
+OK
+EXIT=0
+== apply_split_timing.py --check
+{"idempotent": true, "ledgerMatches": true, "before": {"sentences": 481, "sharedStartGroups": 38, "sharedStartSentences": 100, "distinctStarts": 419, "nonMonotonicStarts": 0, "nonPositiveDurations": 0}, "after": {"sentences": 481, "sharedStartGroups": 0, "sharedStartSentences": 0, "distinctStarts": 481, "nonMonotonicStarts": 0, "nonPositiveDurations": 0}, "warnings": 11}
+EXIT=0
+== finalize_session05.py --check
+{"idempotent": true}
+EXIT=0
+== render_lecture05_review.py 重出公開頁並 byte 比對
+{"out": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/tmptbb5tujp/review.html", "flagged": 39, "uncertain": 39, "gaps": 2}
+HTML_IDENTICAL=True
+sha256=b9542bfd09d762669061dbc60724460ce185f23f242b5537433c8cd32eb46fcc
+EXIT=0
+EXIT=0
+```
+
+## 限制與邊界（不得誤讀為已定稿或人工聽核）
+- 時間邊界為**模型詞級時間戳**推得，非人工聽核；母段外緣仍是 ASR 段級時間戳，故個別句子時間窗仍比實際語音長
+  （如 seg-0833「很不方便吧？」），此與全篇其他句同一種不精確度，未用字數比例內縮。
+- 同一段落內相鄰句 `start < 前句 end`（多段覆蓋造成）：修正前 85 處、修正後 29 處；
+  剩餘者屬既有多段覆蓋現象，不在本卡範圍，且不影響 `findSentenceIndexByTime`（start 已全篇相異）。
+- 62 句為子句 id（`seg-XXXX-N`），保留原 id 以維持既有連結與待核清單對應。
+- 未改門檻、未放寬 strict/candidate、未改第 1–4 講內容、未宣稱人工聽核；`publicationState` 維持
+  `candidate-review-required`。

@@ -173,7 +173,7 @@ def transform(session):
         '本版另公開 seg-0337 來源否定分歧：同一音段原軌作「好好好」，本機重轉音窗作'
         '「不是,不是,不是,不是」，否定內容是否被省略未定；正文未改字，須回原音確認。'
         '逐句待核不代表已聽核。')
-    s['lastUpdated'] = '2026-12-02 19:25'
+    s['lastUpdated'] = '2026-12-02 20:40'
 
     # 3b) the 2/3/2 overview grouping left the mid-lecture 動機/正行/結行 axis out of
     # mainPoints (it only appeared as body text). Add it as a third main point with
@@ -206,6 +206,42 @@ def transform(session):
         for x in rows if x.get('reviewNeeded')]
     write(ledger_path, ledger)
 
+    # 3c2) split-sentence timing: sentences that a coarse ASR segment forced to share
+    # one start must have their own audio boundary (apply_split_timing.py, driven by
+    # word-level timings of the same published audio).  Fail closed instead of shipping
+    # a body where earlier sentences of a group are unreachable during playback.
+    timing_ledger_path = B / 'split_timing_ledger.json'
+    if not timing_ledger_path.exists():
+        raise SystemExit('BLOCKED: missing split_timing_ledger.json; run '
+                         'collect_split_word_timings.py then apply_split_timing.py')
+    timing_ledger = load(timing_ledger_path)
+    shared_groups = []
+    run = []
+    for x in rows:
+        if run and round(x['start'], 2) == round(run[-1]['start'], 2):
+            run.append(x)
+            continue
+        if len(run) > 1:
+            shared_groups.append(run)
+        run = [x]
+    if len(run) > 1:
+        shared_groups.append(run)
+    if shared_groups:
+        raise SystemExit('BLOCKED: %d sentence group(s) still share one start (%s); run '
+                         'apply_split_timing.py' % (len(shared_groups),
+                                                    ', '.join(g[0]['id'] for g in shared_groups[:5])))
+    timing_groups = timing_ledger.get('groups') or []
+    timing_sentences = timing_ledger.get('sentences') or []
+    body_ids = {x['id'] for x in rows}
+    if len(timing_sentences) != sum(g.get('sentences', 0) for g in timing_groups):
+        raise SystemExit('BLOCKED: split_timing_ledger.json group/sentence counts disagree')
+    stale = [e['id'] for e in timing_sentences if e['id'] not in body_ids]
+    if stale:
+        raise SystemExit('BLOCKED: split_timing_ledger.json names sentences absent from the '
+                         'body: %s' % ', '.join(stale[:5]))
+    timing_before = timing_ledger.get('before') or {}
+    timing_after = timing_ledger.get('after') or {}
+
     # 3d) the revision-history string is derived from the ledgers above (one truth, one script);
     # it replaces the incoming text so a replay always lands on the same string.
     n_rules = len(ledger.get('rules') or [])
@@ -232,6 +268,15 @@ def transform(session):
         '不對讀者端另立計數；讀者端仍逐句列出實質疑義；'
         f'保留 {len(pending)} 句實質未解疑義為 reviewNeeded；'
         f'{len(terminal_ids)} 句句末來源逗號收為句號（未改字、未改時間碼，清單見 terminalCommaNormalized）；'
+        f'另修 {len(timing_groups)} 組「同一 ASR 段被切成的子句共用同一 start」（原共 '
+        f'{timing_before.get("sharedStartSentences", len(timing_sentences))} 句、'
+        f'{timing_before.get("sharedStartGroups", len(timing_groups))} 組）：'
+        '依同一公布音檔的詞級時間戳（faster-whisper large-v3-turbo, word_timestamps=True；'
+        '證據見 session_05_build/timings/）重算句內邊界，'
+        f'該 {len(timing_sentences)} 句現各有獨立起點；全篇 {len(rows)} 句共 '
+        f'{timing_after.get("distinctStarts", len(rows))} 個相異起點、共用起點 0 組；'
+        '各組外緣仍沿用原 ASR 段起點／終點，未改字詞、未用字數比例分配，'
+        '逐句 before/after 見 session_05_build/split_timing_ledger.json；'
         '音檔上傳後 mediaType=audio/mp3、audioAvailable=true。'
         f'本版最終計數：{len(rows)} 句／{len(s["paragraphs"])} 段／reviewNeeded {len(pending)} 句／'
         f'標點掃描 {len(scan_items)} 句／句末逗號收句號 {len(terminal_ids)} 句。')
