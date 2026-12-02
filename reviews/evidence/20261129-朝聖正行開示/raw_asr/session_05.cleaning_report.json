@@ -1,0 +1,101 @@
+{
+  "schema": "chaosheng-cleaning-report/v1",
+  "source": "2026.12.01 印度朝聖法師開示（第二次問答）.mp3",
+  "sourceDurationSec": 5359.072667,
+  "engine": "whisper.cpp-large-v3-turbo-q5_0-metal",
+  "rawSegments": 1154,
+  "cleanedSegments": 1154,
+  "droppedCount": 0,
+  "dropped": [],
+  "opencc": "s2twp (opencc-python-reimplemented 0.1.7)",
+  "openccReversals": [
+    [
+      "隻",
+      "只"
+    ],
+    [
+      "瞭",
+      "了"
+    ]
+  ],
+  "openccReversalHits": [
+    {
+      "index": 414,
+      "fixes": [
+        {
+          "from": "瞭",
+          "to": "了"
+        }
+      ]
+    },
+    {
+      "index": 481,
+      "fixes": [
+        {
+          "from": "瞭",
+          "to": "了"
+        }
+      ]
+    },
+    {
+      "index": 521,
+      "fixes": [
+        {
+          "from": "瞭",
+          "to": "了"
+        }
+      ]
+    },
+    {
+      "index": 644,
+      "fixes": [
+        {
+          "from": "瞭",
+          "to": "了"
+        }
+      ]
+    },
+    {
+      "index": 833,
+      "fixes": [
+        {
+          "from": "隻",
+          "to": "只"
+        }
+      ]
+    },
+    {
+      "index": 1127,
+      "fixes": [
+        {
+          "from": "隻",
+          "to": "只"
+        }
+      ]
+    }
+  ],
+  "clampedStarts": [
+    {
+      "index": 398,
+      "from": 1200.01,
+      "to": 1200.03
+    }
+  ],
+  "repetitionRunsKept": [
+    {
+      "firstIndex": 340,
+      "count": 6,
+      "start": 1046.33,
+      "end": 1057.89,
+      "text": "坐上的區域"
+    },
+    {
+      "firstIndex": 885,
+      "count": 4,
+      "start": 4024.73,
+      "end": 4030.73,
+      "text": "蛤?"
+    }
+  ],
+  "note": "cleaned text = raw whisper text -> s2twp -> full-width punctuation. No word-level substitution happens here; term correction is a separate rule table applied at build time and recorded in the correction ledger."
+}

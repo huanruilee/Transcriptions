@@ -1,0 +1,1911 @@
+{
+  "courseDir": "/home/henry/Documents/huanruilee-github-repos/Transcriptions/.worktrees/chaosheng-04/courses/20261129-朝聖正行開示",
+  "ok": true,
+  "errors": [],
+  "sessions": [
+    {
+      "file": "session_01.json",
+      "sessionId": "session_01",
+      "ok": true,
+      "metrics": {
+        "totalSentences": 524,
+        "emptySentences": 0,
+        "fillerOnlySentences": 0,
+        "missingEndPunct": 0,
+        "missingEndPunctRatio": 0,
+        "shortFragments": 0,
+        "shortFragmentRatio": 0,
+        "hallucinationMatches": 0,
+        "trailingConnectiveMatches": 0,
+        "paragraphCount": 121,
+        "maxParagraphSentences": 13,
+        "correctionsPending": 0,
+        "hallucinationSuspects": 0,
+        "discussionTopicCount": 4,
+        "warningCount": 48
+      },
+      "violations": [],
+      "warnings": [
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0010",
+          "message": "Suspect question with period: \"還有嗎。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0021",
+          "message": "Suspect question with period: \"第二個呢，我會問我自己說我是不是一個真正想要學法的聽聞者。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0022",
+          "message": "Suspect question with period: \"那聽聞者的話呢，這個應該就會變成說，我不是釋量論學過的。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0025",
+          "message": "Suspect chopped clause: \"就是說我如果真的是想要考驗自己是不是真的想要是一個修行者的話。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0025",
+          "message": "Suspect question with period: \"就是說我如果真的是想要考驗自己是不是真的想要是一個修行者的話。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0043",
+          "message": "Suspect chopped clause: \"那這個部分我覺得。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0045",
+          "message": "Suspect question with period: \"自己是不是一個真心想聽法的聞法者。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0046",
+          "message": "Suspect question with period: \"跟法是不是真的想學最核心的。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0054",
+          "message": "Suspect chopped clause: \"但是我覺得這三者當中我會覺得。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0058",
+          "message": "Suspect question with period: \"難道各位都不會冒出很多個問號嗎。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0072",
+          "message": "Suspect question with period: \"請問為什麼他不先想到自己的家人。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0073",
+          "message": "Suspect question with period: \"為什麼。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0074",
+          "message": "Suspect question with period: \"為什麼他不想到自己的家人。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0076",
+          "message": "Suspect question with period: \"是不是。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0078",
+          "message": "Suspect question with period: \"然後呢。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0079",
+          "message": "Suspect question with period: \"為什麼他在成道之後。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0084",
+          "message": "Suspect question with period: \"會不會想要度化自己的父母親。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0110",
+          "message": "Suspect question with period: \"《般若經》就是這樣區分出來的。相同的內容，為什麼分成廣、中、略。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0112",
+          "message": "Suspect question with period: \"這時候你講多，他就嫌你煩。那廣的《般若經》呢，就要講給鈍根者聽。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0127",
+          "message": "Suspect question with period: \"所以表示，關鍵就不在於講法者是誰，而在於聞法者，他到底有沒有準備好。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0130",
+          "message": "Suspect question with period: \"為什麼他的直覺反應是，先想到老師，再想到同行。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0142",
+          "message": "Suspect question with period: \"有沒有這樣的可能性。這樣的可能性是存在的。以剛剛五比丘的那件事情來看的話，我並不是說，每一個選擇換跑道的人，都會變成像悉達多的那個樣子。我想要表達的是，其實沒有哪一種學習方式是最好的。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0178",
+          "message": "Suspect question with period: \"對，但是呢，論今天師長討論是信心的問題，所以我想提供一點點小小的情報給大家做為思考，然後再來回答師長的問題。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0180",
+          "message": "Suspect question with period: \"順序是這樣的嗎是先相信法才相信人是不是。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0182",
+          "message": "Suspect question with period: \"釋量論第二品怎麼說的啊這次來的不是都釋量論班的嗎。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0187",
+          "message": "Suspect question with period: \"我們要如何知道世尊是不欺誑的士夫嗎對吧。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0190",
+          "message": "Suspect question with period: \"我們要如何證明這件事情。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0191",
+          "message": "Suspect chopped clause: \"那必須要翻閱他的經典他所說的話。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0193",
+          "message": "Suspect question with period: \"這個人是值得信任的是不是。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0199",
+          "message": "Suspect question with period: \"而且當事人是什麼樣的人呢。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0201",
+          "message": "Suspect question with period: \"真心希求解脫的人嗎。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0202",
+          "message": "Suspect chopped clause: \"對於真心希求解脫的人來說。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0234",
+          "message": "Suspect question with period: \"我覺得這都不是主軸。真正的關鍵是，你有沒有從他的身上找到你真正需要的東西。如果找不到，你必然會看他的過失。這是必然的。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0244",
+          "message": "Suspect chopped clause: \"我不覺得。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0246",
+          "message": "Suspect chopped clause: \"五比丘，如果你問我他是利根者還是鈍根者，我應該會把它放在利根者的那一欄裡面。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0278",
+          "message": "Suspect chopped clause: \"他在你心中的地位會瞬間高上一截。你不需要走到他的跟前跟他說，師父，我對你生起了不同以往的信心。不用，根本不需要講任何的話。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0309",
+          "message": "Suspect chopped clause: \"他心中的那種，達到證量是100分的話。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0315",
+          "message": "Suspect chopped clause: \"所以別人10天證悟就覺得。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0326",
+          "message": "Suspect chopped clause: \"真的佛陀的傳記裡面。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0328",
+          "message": "Suspect chopped clause: \"當時我就在想，要是我是佛陀的話。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0372",
+          "message": "Suspect chopped clause: \"就是五比丘的這個公案，認真想，有很多的深奧的內涵，值得我們放在心裡面。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0426",
+          "message": "Suspect question with period: \"那為什麼修禪修兩個禮拜，他就可以理解這不是解脫道。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0456",
+          "message": "Suspect chopped clause: \"甚至在我們眼裡我們會覺得。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0495",
+          "message": "Suspect question with period: \"但那個問題對你產生的困擾已經解決了。這樣就可以了。而且我覺得對多數人來說，學法不需要急於求成。不需要太在意自己到底有沒有生起證量。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0496",
+          "message": "Suspect question with period: \"而是要仔細地觀察。我每一次遇到挫折時，我是不是更有耐心、更有毅力、更有勇氣。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0500",
+          "message": "Suspect question with period: \"走到哪裡遇到任何的問題都可以帶著走。這就是一種成長。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0503",
+          "message": "Suspect question with period: \"不要這麼在意我到底有沒有回答正確。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0504",
+          "message": "Suspect question with period: \"我到底有沒有講出一個標準的答案。\""
+        }
+      ],
+      "radarCards": [
+        {
+          "id": "seg-0010",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "也可以這樣講。",
+          "cur": "還有嗎。",
+          "next": "我們自己除了有那個想要去得到解脫心之外。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0021",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "現在的學法對法對我來說相對比較容易。",
+          "cur": "第二個呢，我會問我自己說我是不是一個真正想要學法的聽聞者。",
+          "next": "那聽聞者的話呢，這個應該就會變成說，我不是釋量論學過的。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0022",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "第二個呢，我會問我自己說我是不是一個真正想要學法的聽聞者。",
+          "cur": "那聽聞者的話呢，這個應該就會變成說，我不是釋量論學過的。",
+          "next": "經說修苦者，意依於行苦。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0025",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE+Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "我彼從緣生，是無我見依；空見得解脫，餘修即為此。",
+          "cur": "就是說我如果真的是想要考驗自己是不是真的想要是一個修行者的話。",
+          "next": "那我是真的對那個行苦就要有深刻的體會。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句；含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0043",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "這種方法。",
+          "cur": "那這個部分我覺得。",
+          "next": "如果把剛才說的。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0045",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "如果把剛才說的。",
+          "cur": "自己是不是一個真心想聽法的聞法者。",
+          "next": "跟法是不是真的想學最核心的。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0046",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "自己是不是一個真心想聽法的聞法者。",
+          "cur": "跟法是不是真的想學最核心的。",
+          "next": "空性法跟說法者。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0054",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "那前面也有一些改善空間。",
+          "cur": "但是我覺得這三者當中我會覺得。",
+          "next": "自己在成為說法者的部分就特別不足。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0058",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "我想要得到的反應是看完這個公案。",
+          "cur": "難道各位都不會冒出很多個問號嗎。",
+          "next": "我剛剛看前面第一段。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0072",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "曾經幫助自己修行的五比丘。",
+          "cur": "請問為什麼他不先想到自己的家人。",
+          "next": "為什麼。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0073",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "請問為什麼他不先想到自己的家人。",
+          "cur": "為什麼。",
+          "next": "為什麼他不想到自己的家人。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0074",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "為什麼。",
+          "cur": "為什麼他不想到自己的家人。",
+          "next": "家人對他應該有很大的期許吧。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0076",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "家人對他應該有很大的期許吧。",
+          "cur": "是不是。",
+          "next": "他的家人反對他出家。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0078",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "他的家人反對他出家。",
+          "cur": "然後呢。",
+          "next": "為什麼他在成道之後。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0079",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "然後呢。",
+          "cur": "為什麼他在成道之後。",
+          "next": "不先去度化他的家人。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0084",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "你在成道之後。",
+          "cur": "會不會想要度化自己的父母親。",
+          "next": "應該會。當初的悉達多為什麼沒有做這件事情？為什麼是先想到老師，再想到同行？甚至在傳記裡面，他連想到家人的念頭都沒有冒出來。為什麼？因為悉達多知道他的老師或者是他的同行是希求法的人。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0110",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "越精闢的內容，就可以得知他講述的對象，根器就越利。這個從經文都可以看得出來。",
+          "cur": "《般若經》就是這樣區分出來的。相同的內容，為什麼分成廣、中、略。",
+          "next": "略的《般若經》就是講給利根者聽的。不需要講太多，稍微講幾句，他就可以聽得懂。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0112",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "略的《般若經》就是講給利根者聽的。不需要講太多，稍微講幾句，他就可以聽得懂。",
+          "cur": "這時候你講多，他就嫌你煩。那廣的《般若經》呢，就要講給鈍根者聽。",
+          "next": "你少講幾句，他就會覺得，你怎麼沒有講清楚？這個地方應該要講清楚一點。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0127",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "光看阿難，阿難聽了世尊講這麼多的法，世尊在世的時候，他也沒有證悟。",
+          "cur": "所以表示，關鍵就不在於講法者是誰，而在於聞法者，他到底有沒有準備好。",
+          "next": "沒有準備好，聽再多，其實用處不大。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0130",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "所以當我看到第一段的時候，我就會，我心裡面就在想。",
+          "cur": "為什麼他的直覺反應是，先想到老師，再想到同行。",
+          "next": "當他有了這個想法之後，他就不會選擇在菩提樹下說法，而會先找尋五比丘在的地方說法。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0142",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "那回到剛剛的那個問題。平常我們在學法的時候，我們都有一群同行善友。當某一個人，他覺得，我不想要來參加平臺的共學。我不想要花這麼多時間研討。我想要換另外一條跑道。有時候我們會覺得這個人善根不夠。",
+          "cur": "有沒有這樣的可能性。這樣的可能性是存在的。以剛剛五比丘的那件事情來看的話，我並不是說，每一個選擇換跑道的人，都會變成像悉達多的那個樣子。我想要表達的是，其實沒有哪一種學習方式是最好的。",
+          "next": "即便它是一條好的道路，但它不見得適合所有的人。所以當我們周圍的同行善友，他想要換另外一條跑道，用不同的方式學習佛法。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0178",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "我一直想要等師父明天就開始。",
+          "cur": "對，但是呢，論今天師長討論是信心的問題，所以我想提供一點點小小的情報給大家做為思考，然後再來回答師長的問題。",
+          "next": "所以意思是我們先對法生起信心才能對人生起信心。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0180",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "所以意思是我們先對法生起信心才能對人生起信心。",
+          "cur": "順序是這樣的嗎是先相信法才相信人是不是。",
+          "next": "釋量論第二品怎麼說的啊。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0182",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "釋量論第二品怎麼說的啊。",
+          "cur": "釋量論第二品怎麼說的啊這次來的不是都釋量論班的嗎。",
+          "next": "沒有想出來，今天不要回去啊。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0187",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "釋量論第二品說的是我們要先了解。",
+          "cur": "我們要如何知道世尊是不欺誑的士夫嗎對吧。",
+          "next": "我們經常說他叫正量士夫。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0190",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "正量士夫指的就是他是不欺誑的士夫。",
+          "cur": "我們要如何證明這件事情。",
+          "next": "那必須要翻閱他的經典他所說的話。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0191",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "我們要如何證明這件事情。",
+          "cur": "那必須要翻閱他的經典他所說的話。",
+          "next": "然後先檢擇他所說的法是不欺誑的才能反推。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0193",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "然後先檢擇他所說的法是不欺誑的才能反推。",
+          "cur": "這個人是值得信任的是不是。",
+          "next": "換句話說在還沒有學他的法之前。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0199",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "對吧先確定法是無誤的。",
+          "cur": "而且當事人是什麼樣的人呢。",
+          "next": "什麼正量？果然是學到後面，前面都忘光的一群人。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0201",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "什麼正量？果然是學到後面，前面都忘光的一群人。",
+          "cur": "真心希求解脫的人嗎。",
+          "next": "對於真心希求解脫的人來說。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0202",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "真心希求解脫的人嗎。",
+          "cur": "對於真心希求解脫的人來說。",
+          "next": "世尊所說的法是不欺誑的。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0234",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "佛法講的修信念恩就是這樣來的。所以根本不需要刻意地去探討說，我們不要看師長的過失，我們應該要多看他的功德。",
+          "cur": "我覺得這都不是主軸。真正的關鍵是，你有沒有從他的身上找到你真正需要的東西。如果找不到，你必然會看他的過失。這是必然的。",
+          "next": "只要你沒有辦法從他身上找到你要的東西，你怎麼能不看他的過失呢？對吧？",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0244",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "我不覺得在那個階段，他已經對佛陀生起信心。",
+          "cur": "我不覺得。",
+          "next": "而且照理來說，就像我剛剛講的。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0246",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "而且照理來說，就像我剛剛講的。",
+          "cur": "五比丘，如果你問我他是利根者還是鈍根者，我應該會把它放在利根者的那一欄裡面。",
+          "next": "佛陀講述四聖諦的對象怎麼可能是鈍根者？",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0278",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "這時候，這種心念能不能稱為信心？而且各位回去仔細聽聽看三主要道我在講這一段的時候，為什麼生起證量必須要對師長生起信心？最主要的關鍵就是，因為他身上有我要的東西。當這個東西是你需要的時候，你自然會對那個人有不同的看法。",
+          "cur": "他在你心中的地位會瞬間高上一截。你不需要走到他的跟前跟他說，師父，我對你生起了不同以往的信心。不用，根本不需要講任何的話。",
+          "next": "當你卡在心裡面的問題，久久沒有辦法被解答的時候，有一個人真正懂你，輕描淡寫的幾句話就解決了你的問題。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0309",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "所以隨著信心不斷的提升。",
+          "cur": "他心中的那種，達到證量是100分的話。",
+          "next": "他心中的那種感覺是從0分、10分、20分、30分、40分。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0315",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "那是因為我們坐著一年都沒有證悟。",
+          "cur": "所以別人10天證悟就覺得。",
+          "next": "怎麼一下子就證悟了？",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0326",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "但實際上那個已經有很多的累積了。",
+          "cur": "真的佛陀的傳記裡面。",
+          "next": "最吸引我的就是為五比丘說法的這一段。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0328",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "最吸引我的就是為五比丘說法的這一段。",
+          "cur": "當時我就在想，要是我是佛陀的話。",
+          "next": "我一定會寫公告，貼在最顯眼的地方。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0372",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "而且最好有實況轉播。我覺得這是有問題。",
+          "cur": "就是五比丘的這個公案，認真想，有很多的深奧的內涵，值得我們放在心裡面。",
+          "next": "那各位想想，為什麼佛陀成道之後要講四聖諦，不講其他的？為什麼講四聖諦？",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0426",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "好像也不是啊。",
+          "cur": "那為什麼修禪修兩個禮拜，他就可以理解這不是解脫道。",
+          "next": "修苦行修整整六年，才發現苦行也不是解脫道。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0456",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "用了多大的氣力。",
+          "cur": "甚至在我們眼裡我們會覺得。",
+          "next": "這是假的吧？",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0495",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "什麼一兩個問題想不出來，這個算什麼問題？這不是問題。這根本就不需要拿出來討論。也不需要因此而感到困擾。這根本不是問題。有時候我們面對問題的心態需要矯正。",
+          "cur": "但那個問題對你產生的困擾已經解決了。這樣就可以了。而且我覺得對多數人來說，學法不需要急於求成。不需要太在意自己到底有沒有生起證量。",
+          "next": "而是要仔細地觀察。我每一次遇到挫折時，我是不是更有耐心、更有毅力、更有勇氣。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0496",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "但那個問題對你產生的困擾已經解決了。這樣就可以了。而且我覺得對多數人來說，學法不需要急於求成。不需要太在意自己到底有沒有生起證量。",
+          "cur": "而是要仔細地觀察。我每一次遇到挫折時，我是不是更有耐心、更有毅力、更有勇氣。",
+          "next": "為什麼要觀察這件事？不論你將來想要走的是解脫道或是菩薩道，面對挫折的勇氣、毅力與決心都是必要的條件。它的重要性幾乎就跟空正見一樣。不論你追求解脫、成佛都需要空正見。相同的，不論你想要解脫成佛，都需要有勇氣、都需要有毅力、都需要有決心。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0500",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "所以短時間之內沒有生起空正見，但至少你培養出這三樣好東西。",
+          "cur": "走到哪裡遇到任何的問題都可以帶著走。這就是一種成長。",
+          "next": "為什麼學習非得把某一個問題解決了，找到答案，這才叫成長？不是的。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0503",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "所以我常提醒同學們，不論是平常自己的學習，或者是來參加共學。",
+          "cur": "不要這麼在意我到底有沒有回答正確。",
+          "next": "我到底有沒有講出一個標準的答案。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0504",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "不要這麼在意我到底有沒有回答正確。",
+          "cur": "我到底有沒有講出一個標準的答案。",
+          "next": "不是，這些都不是重點。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "session_02.json",
+      "sessionId": "session_02",
+      "ok": true,
+      "metrics": {
+        "totalSentences": 480,
+        "emptySentences": 0,
+        "fillerOnlySentences": 0,
+        "missingEndPunct": 0,
+        "missingEndPunctRatio": 0,
+        "shortFragments": 0,
+        "shortFragmentRatio": 0,
+        "hallucinationMatches": 0,
+        "trailingConnectiveMatches": 0,
+        "paragraphCount": 83,
+        "maxParagraphSentences": 14,
+        "correctionsPending": 0,
+        "hallucinationSuspects": 0,
+        "discussionTopicCount": 4,
+        "warningCount": 23
+      },
+      "violations": [],
+      "warnings": [
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0027",
+          "message": "Suspect question with period: \"所以有沒有一種可能性，假使把現今的我們放到當時的時空背景。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0038",
+          "message": "Suspect question with period: \"這代表我們能不能證悟不是由佛來決定。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0091",
+          "message": "Suspect question with period: \"那為什麼坐在同樣，坐在那個現場，也就是2500多年前的這塊場地。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0107",
+          "message": "Suspect question with period: \"要怎麼樣才能夠離苦。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0111",
+          "message": "Suspect question with period: \"我要怎麼樣才能夠徹底解決所謂的苦樂問題也好。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0112",
+          "message": "Suspect question with period: \"我要怎麼樣才能夠徹底的離苦。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0123",
+          "message": "Suspect question with period: \"但我們似乎沒有那麼在意該如何徹底離苦的這個議題。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0131",
+          "message": "Suspect chopped clause: \"如果我們的學習是真心為了離苦的話。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0139",
+          "message": "Suspect question with period: \"如果連這件事情都沒有放在心上，就不需要去討論什麼出離心、菩提心、空正見，這些都屬於高談闊論。因此，即便五比丘修苦行，最終無法解脫，但至少他們有把該如何離苦的這件事情放在心上，而我們沒有。他們的修行雖然不究竟，甚至我們會說那是外道的修行。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0141",
+          "message": "Suspect chopped clause: \"但有沒有可能，我們剛好走的是反方向？對於一個沒有把離苦這件事情放在心上的人，請問他真的會往離苦的方向前進嗎？我不認為。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0168",
+          "message": "Suspect question with period: \"一旦沒有找到真正的問題點，我們就不知道如何下手做出調整。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0234",
+          "message": "Suspect question with period: \"明明就是一位乞丐，為什麼你們要對他畢恭畢敬。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0242",
+          "message": "Suspect question with period: \"那這樣的話，我們來看看你的忍辱修得如何。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0265",
+          "message": "Suspect chopped clause: \"菩薩經常在苦尋，沒有方法的情況下。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0280",
+          "message": "Suspect chopped clause: \"眾多的因緣聚集的情況下。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0322",
+          "message": "Suspect question with period: \"我們應該要把五比丘為什麼能夠證悟。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0380",
+          "message": "Suspect chopped clause: \"這時候我們就會聽不進去。然後就會有一個東西卡在心裡面。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0385",
+          "message": "Suspect question with period: \"當我們聽到不同的意見，不同的聲音時，我們有沒有能力，在短時間之內，先把自己的想法放下。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0389",
+          "message": "Suspect question with period: \"你也不知道該如何反駁，甚至聽起來覺得蠻有道理的。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0410",
+          "message": "Suspect chopped clause: \"小光問我，《初轉法輪經》裡面。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0449",
+          "message": "Suspect question with period: \"眼、智、慧、洞察一切。洞察之後呢，明，明指的是什麼，明指的是，當他的力量再次往上提升時，他就有對治煩惱的力量。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0473",
+          "message": "Suspect question with period: \"覺悟是指，我們有沒有將所聽聞的法類，用正確的方式把它放在心裡重要的位置上，反覆地去思考。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0476",
+          "message": "Suspect question with period: \"所以佛陀在講的就是，他是如何證悟的。\""
+        }
+      ],
+      "radarCards": [
+        {
+          "id": "seg-0027",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "這表示即便說法者是圓滿的佛陀，也不代表現場的聞法者能夠同時證悟。",
+          "cur": "所以有沒有一種可能性，假使把現今的我們放到當時的時空背景。",
+          "next": "坐在五比丘的旁邊，同樣聽聞世尊說法。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0038",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "證悟的時間點不同。",
+          "cur": "這代表我們能不能證悟不是由佛來決定。",
+          "next": "這一點應該可以確定吧。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0091",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "不是嘛。",
+          "cur": "那為什麼坐在同樣，坐在那個現場，也就是2500多年前的這塊場地。",
+          "next": "他們都證悟了，為什麼我沒證悟？",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0107",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "所謂的如何能解脫是什麼意思？",
+          "cur": "要怎麼樣才能夠離苦。",
+          "next": "雖然他們修的是苦行，但他們心中想的應該是。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0111",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "我想所有的修行人，心中所想的都是如此。",
+          "cur": "我要怎麼樣才能夠徹底解決所謂的苦樂問題也好。",
+          "next": "我要怎麼樣才能夠徹底的離苦。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0112",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "我要怎麼樣才能夠徹底解決所謂的苦樂問題也好。",
+          "cur": "我要怎麼樣才能夠徹底的離苦。",
+          "next": "這應該是所有修行人的終極目標。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0123",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "我們比較在意眼前的學習，對吧？",
+          "cur": "但我們似乎沒有那麼在意該如何徹底離苦的這個議題。",
+          "next": "是不是？",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0131",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "我們的學習不是為了離苦。",
+          "cur": "如果我們的學習是真心為了離苦的話。",
+          "next": "調整動機對我們來說一點都不困難。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0139",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "追根究底，問題的根源就在於，我們根本沒有把離苦這件事情放在心上。",
+          "cur": "如果連這件事情都沒有放在心上，就不需要去討論什麼出離心、菩提心、空正見，這些都屬於高談闊論。因此，即便五比丘修苦行，最終無法解脫，但至少他們有把該如何離苦的這件事情放在心上，而我們沒有。他們的修行雖然不究竟，甚至我們會說那是外道的修行。",
+          "next": "但我們的學習有比他們好嗎？他們至少有把我該如何離苦這件事放在心上，我們連這件事情都沒做到。但與此同時，我們會不斷地評價，他這個做的不對，他那個不究竟，他這個不能解脫。感覺好像一副我做的都很對，我的學習已經走上了正道，我在不久的將來可以獲得解脫。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0141",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "但我們的學習有比他們好嗎？他們至少有把我該如何離苦這件事放在心上，我們連這件事情都沒做到。但與此同時，我們會不斷地評價，他這個做的不對，他那個不究竟，他這個不能解脫。感覺好像一副我做的都很對，我的學習已經走上了正道，我在不久的將來可以獲得解脫。",
+          "cur": "但有沒有可能，我們剛好走的是反方向？對於一個沒有把離苦這件事情放在心上的人，請問他真的會往離苦的方向前進嗎？我不認為。",
+          "next": "所以當我們在說，他們的修行不究竟，修苦行無法解脫，甚至統稱他們為外道時，有時我們心中生起的只不過是我慢罷了。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0168",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "我們沒有找到那個真正的問題點。",
+          "cur": "一旦沒有找到真正的問題點，我們就不知道如何下手做出調整。",
+          "next": "這就像什麼一樣？",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0234",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "看到宮女們正在對那位修行人請法，他就很不滿意。",
+          "cur": "明明就是一位乞丐，為什麼你們要對他畢恭畢敬。",
+          "next": "然後歌利王就問那位修行人說，你在做什麼？",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0242",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "那表示你很會忍。",
+          "cur": "那這樣的話，我們來看看你的忍辱修得如何。",
+          "next": "歌利王隨身都有佩戴刀。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0265",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "但菩薩跟眾生的結緣，不是僅止於善業。",
+          "cur": "菩薩經常在苦尋，沒有方法的情況下。",
+          "next": "設法讓眾生跟他造惡業。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0280",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "佛最瞭解他們，他們最瞭解佛。",
+          "cur": "眾多的因緣聚集的情況下。",
+          "next": "佛為他們開示四聖諦，一一證悟。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0322",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "不切實際。",
+          "cur": "我們應該要把五比丘為什麼能夠證悟。",
+          "next": "從過去到那一生。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0380",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "這時候我們就有從眾的心態。別人都這樣做，難道他們比你笨嗎？難道他們都是白做工嗎？",
+          "cur": "這時候我們就會聽不進去。然後就會有一個東西卡在心裡面。",
+          "next": "別人說再多，說得再好，對我們而言，都沒有效果。所以，我相信在那個場景，當憍陳如證悟之後，憍陳如的證悟撼動了其他四個人的心。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0385",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "這段公案告訴我們什麼？有時候，我們在聽別人的想法，不論是同行善友，或是師長。",
+          "cur": "當我們聽到不同的意見，不同的聲音時，我們有沒有能力，在短時間之內，先把自己的想法放下。",
+          "next": "仔細地聆聽對方到底在說什麼。先不要直接下結論。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0389",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "如果完全不對，你不需要取。但如果有其中幾句話，是你從來沒有想過的。",
+          "cur": "你也不知道該如何反駁，甚至聽起來覺得蠻有道理的。",
+          "next": "你就應該把那些內涵放在心中思考。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0410",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "應該是昨天吧。",
+          "cur": "小光問我，《初轉法輪經》裡面。",
+          "next": "為什麼一直提到生演至明覺，",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0449",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "明明要思維眾生的苦，才能夠生起悲心，但發現思維眾生的苦，我也好苦。不要，先不要，先不要，還是滑手機比較實在。是不是這樣？就是沒有洞察。那個道理，我們沒有聽過嗎？聽過。那個道理，我們不理解嗎？我們也理解。但我們願意洞察周遭的一切嗎？不願意。我們主動的把心門關上，不想要接觸。但佛陀不是這樣。",
+          "cur": "眼、智、慧、洞察一切。洞察之後呢，明，明指的是什麼，明指的是，當他的力量再次往上提升時，他就有對治煩惱的力量。",
+          "next": "也就是洞察之後，他心中的煩惱，粗猛的煩惱不會再生起。細微的煩惱，生起的頻率大大降低。也就是，可以透過心中的光明，滅除無明的黑暗。這就是明。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0473",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "不是啊。",
+          "cur": "覺悟是指，我們有沒有將所聽聞的法類，用正確的方式把它放在心裡重要的位置上，反覆地去思考。",
+          "next": "方法正確，如果我們所學的法是對的。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0476",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "方法正確，其實我們是可以證悟的。",
+          "cur": "所以佛陀在講的就是，他是如何證悟的。",
+          "next": "他是怎麼覺悟的。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "session_03.json",
+      "sessionId": "session_03",
+      "ok": true,
+      "metrics": {
+        "totalSentences": 321,
+        "emptySentences": 0,
+        "fillerOnlySentences": 0,
+        "missingEndPunct": 0,
+        "missingEndPunctRatio": 0,
+        "shortFragments": 0,
+        "shortFragmentRatio": 0,
+        "hallucinationMatches": 0,
+        "trailingConnectiveMatches": 0,
+        "paragraphCount": 75,
+        "maxParagraphSentences": 13,
+        "correctionsPending": 0,
+        "hallucinationSuspects": 0,
+        "discussionTopicCount": 4,
+        "warningCount": 16
+      },
+      "violations": [],
+      "warnings": [
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0012",
+          "message": "Suspect question with period: \"也就是為什麼學佛的人多半都是寺院的法師，或者比較偏向高知識分子。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0087",
+          "message": "Suspect question with period: \"但偏偏那個在佛法的教義裡面，它稱為苦而不是樂，所以如果把樂放在第一個步驟，這是樂，要如何承辦樂因，眾生根本感覺不到，所以要講，這是苦，先確定什麼是苦。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0096",
+          "message": "Suspect question with period: \"什麼意思，只要把苦避開，這樣就好，至於是不是能夠很快樂，我們不太在意，我們比較在意的是，怎麼把苦避開，換句話說，我們以吃飯為例。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0100",
+          "message": "Suspect question with period: \"只要不要讓我餓肚子，即便我沒有辦法每天都吃米其林的餐點，但只要不餓肚子，吃簡單一點，這樣就可以了，對吧，我們比較在意的是，我明天還有沒有飯吃。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0104",
+          "message": "Suspect question with period: \"我下個月還有沒有飯吃，我們比較在意這個，我們不會那麼在意說，我是不是每天都可以吃到米其林的餐點，是不是每天都可以吃山珍海味。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0152",
+          "message": "Suspect question with period: \"但在三主要道當中提到，要如何避免這樣的情況，可以透過思維暇滿，無常的道理，降低對於現世安樂的貪著。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0228",
+          "message": "Suspect question with period: \"但我們的死無定期呢，是拉出了一段距離。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0230",
+          "message": "Suspect question with period: \"我不確定五年十年之後會不會死。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0242",
+          "message": "Suspect question with period: \"所以學佛的人心中害怕的應該是這個。如果死亡出現的話，當然要與親友分離會苦。要與自己心愛的東西分離會苦。但我們真正害怕的點應該是，不知道來生會去到哪裡。但回到我們剛剛討論的，這些道理我們都可以理解。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0247",
+          "message": "Suspect question with period: \"真正的暇滿義大難得的核心。不是看我們的這個人生。我們的人生之所以會從臭皮囊，變成如意寶的關鍵。不在於我們是不是有去醫美。而在於我們學到的是世尊的教法。是因為它的教法，讓我們的普通人生變得有意義，而且難得。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0275",
+          "message": "Suspect question with period: \"不然怎麼會想要使用它。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0289",
+          "message": "Suspect question with period: \"而追根究底，是不是一開始他要知道，我沒有用這個東西的話，我洗碗洗再久，那個碗都有一種油油的感覺。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0294",
+          "message": "Suspect question with period: \"這是不是要先看到自己的問題所在。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0316",
+          "message": "Suspect question with period: \"相同的，我們要先知道自己的問題在哪裡。好，推到這一步。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0345",
+          "message": "Suspect question with period: \"比到最後，免運。這一家要滿額免運。這一家呢，只要有買就免運。所以要考慮，這一家我要買什麼東西才能夠湊到免運。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0357",
+          "message": "Suspect question with period: \"我們經常在做這樣的事，真的。所以我覺得這個問題還是要回歸到，我們是不是認清自己在學法的道路上，真正的問題出在哪裡。\""
+        }
+      ],
+      "radarCards": [
+        {
+          "id": "seg-0012",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "有同學問我，為什麼佛教多數是精英制度？",
+          "cur": "也就是為什麼學佛的人多半都是寺院的法師，或者比較偏向高知識分子。",
+          "next": "各位有想過這個問題嗎？以漢傳，藏傳為例，真正在學法的人多半都是寺院的法師。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0087",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "真正的樂我們根本感受不到，真正的樂我們根本感受不到，我們能夠感受得到的，頂多就只有壞苦，但壞苦在佛法的教義裡面不叫快樂，但那是我們真正能夠感受得到的最高層級的快樂。",
+          "cur": "但偏偏那個在佛法的教義裡面，它稱為苦而不是樂，所以如果把樂放在第一個步驟，這是樂，要如何承辦樂因，眾生根本感覺不到，所以要講，這是苦，先確定什麼是苦。",
+          "next": "再去分析苦因有什麼，眾生才會有反應，而且還有另外一種可能性，我覺得剛才的這個答案應該是最合理的，但另外一種可能性，我們在乎苦的心態遠大於樂。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0096",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "再去分析苦因有什麼，眾生才會有反應，而且還有另外一種可能性，我覺得剛才的這個答案應該是最合理的，但另外一種可能性，我們在乎苦的心態遠大於樂。",
+          "cur": "什麼意思，只要把苦避開，這樣就好，至於是不是能夠很快樂，我們不太在意，我們比較在意的是，怎麼把苦避開，換句話說，我們以吃飯為例。",
+          "next": "只要不要讓我餓肚子，即便我沒有辦法每天都吃米其林的餐點，但只要不餓肚子，吃簡單一點，這樣就可以了，對吧，我們比較在意的是，我明天還有沒有飯吃。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0100",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "什麼意思，只要把苦避開，這樣就好，至於是不是能夠很快樂，我們不太在意，我們比較在意的是，怎麼把苦避開，換句話說，我們以吃飯為例。",
+          "cur": "只要不要讓我餓肚子，即便我沒有辦法每天都吃米其林的餐點，但只要不餓肚子，吃簡單一點，這樣就可以了，對吧，我們比較在意的是，我明天還有沒有飯吃。",
+          "next": "我下個月還有沒有飯吃，我們比較在意這個，我們不會那麼在意說，我是不是每天都可以吃到米其林的餐點，是不是每天都可以吃山珍海味。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0104",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "只要不要讓我餓肚子，即便我沒有辦法每天都吃米其林的餐點，但只要不餓肚子，吃簡單一點，這樣就可以了，對吧，我們比較在意的是，我明天還有沒有飯吃。",
+          "cur": "我下個月還有沒有飯吃，我們比較在意這個，我們不會那麼在意說，我是不是每天都可以吃到米其林的餐點，是不是每天都可以吃山珍海味。",
+          "next": "我們不太會這樣去思考，所以避苦是我們的念頭當中，我覺得最重要的想法，避開痛苦，至於追求快樂，有的話最好，沒有的話也可以接受。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0152",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "他的問題，簡單來說，我們跟五比丘之間的差距在於，目前的我們不是真心希求解脫的人，原因是我們貪著現世的安樂。",
+          "cur": "但在三主要道當中提到，要如何避免這樣的情況，可以透過思維暇滿，無常的道理，降低對於現世安樂的貪著。",
+          "next": "問題是，這些道理我們都懂，我們也認同。甚至在三主要道的課程中，法師也講了很多的理路，但就還是少了些什麼？",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0228",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "換句話說，隨時都有可能死。",
+          "cur": "但我們的死無定期呢，是拉出了一段距離。",
+          "next": "我不確定五年十年之後會不會死。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0230",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "但我們的死無定期呢，是拉出了一段距離。",
+          "cur": "我不確定五年十年之後會不會死。",
+          "next": "這一點我覺得就需要加強。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0242",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "煩的是什麼？死亡之後還有來生。這一點都不有趣。雖然我們有可能生生增上，但這個機率不大。真的要生生增上難度太高了。",
+          "cur": "所以學佛的人心中害怕的應該是這個。如果死亡出現的話，當然要與親友分離會苦。要與自己心愛的東西分離會苦。但我們真正害怕的點應該是，不知道來生會去到哪裡。但回到我們剛剛討論的，這些道理我們都可以理解。",
+          "next": "那為什麼我們還是沒有降低對於現世安樂的貪著？我覺得跟死亡無常相比，我們真的認同暇身能夠創造極大的利益。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0247",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "雖然嘴巴說暇滿義大難得，但實際上心裡面就覺得都差不多。跟沒有學法的人比，差不多。為什麼會有差不多的想法？我們比較的都是外相。我只有一個頭，別人也是一個頭。我有兩隻手，別人也是兩隻手。我們比較的都是外相。",
+          "cur": "真正的暇滿義大難得的核心。不是看我們的這個人生。我們的人生之所以會從臭皮囊，變成如意寶的關鍵。不在於我們是不是有去醫美。而在於我們學到的是世尊的教法。是因為它的教法，讓我們的普通人生變得有意義，而且難得。",
+          "next": "那現在的問題在哪裡？現在的問題是，我們並沒有真正體會到佛法的殊勝。因此，我們也沒有辦法體會到人生的難得，以及人生的義大。對吧？這樣推論過來就很清楚了。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0275",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "那在還沒有使用之前，應該要先知道自己欠缺它嘛。",
+          "cur": "不然怎麼會想要使用它。",
+          "next": "就像我們洗碗，有些人會用洗潔劑。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0289",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "所以他之所以會選擇使用洗潔劑，是不是他發現使用洗潔劑，跟不使用洗潔劑的差別在哪裡？",
+          "cur": "而追根究底，是不是一開始他要知道，我沒有用這個東西的話，我洗碗洗再久，那個碗都有一種油油的感覺。",
+          "next": "這是不是要先看到自己的問題所在。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0294",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "而追根究底，是不是一開始他要知道，我沒有用這個東西的話，我洗碗洗再久，那個碗都有一種油油的感覺。",
+          "cur": "這是不是要先看到自己的問題所在。",
+          "next": "然後用洗潔劑指的是什麼？",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0316",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "苦因之啊，要先知道苦是什麼。",
+          "cur": "相同的，我們要先知道自己的問題在哪裡。好，推到這一步。",
+          "next": "問題在哪裡啊？嗯？",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0345",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "而且我講的150塊已經很多了。有時候我們比來比去，只差個十幾二十塊。",
+          "cur": "比到最後，免運。這一家要滿額免運。這一家呢，只要有買就免運。所以要考慮，這一家我要買什麼東西才能夠湊到免運。",
+          "next": "對吧？我們的人生的價值就是這樣的。從中就可以知道自己的人生值多少錢。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0357",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "這就跟我們不認識苦，這就跟我們不認識苦，也不了解苦因，花再多時間修苦行，這沒有任何的用處是一樣的。表面看起來做很多事情，但實際上它就只是在原地打轉而已。",
+          "cur": "我們經常在做這樣的事，真的。所以我覺得這個問題還是要回歸到，我們是不是認清自己在學法的道路上，真正的問題出在哪裡。",
+          "next": "不過這個問題就只能問自己，每一個人的問題不一樣。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "session_04.json",
+      "sessionId": "session_04",
+      "ok": true,
+      "metrics": {
+        "totalSentences": 426,
+        "emptySentences": 0,
+        "fillerOnlySentences": 0,
+        "missingEndPunct": 0,
+        "missingEndPunctRatio": 0,
+        "shortFragments": 0,
+        "shortFragmentRatio": 0,
+        "hallucinationMatches": 0,
+        "trailingConnectiveMatches": 0,
+        "paragraphCount": 59,
+        "maxParagraphSentences": 16,
+        "correctionsPending": 0,
+        "hallucinationSuspects": 0,
+        "discussionTopicCount": 3,
+        "warningCount": 18
+      },
+      "violations": [],
+      "warnings": [
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0026",
+          "message": "Suspect question with period: \"就像我們前幾天所討論的，我們要先知道自己的問題出在哪裡。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0038",
+          "message": "Suspect question with period: \"他們是，不論走到哪裡，做任何事情，心心念念想的就是，我這麼做，能否徹底解決痛苦。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0093",
+          "message": "Suspect question with period: \"來生投生在哪裡，這不是我們可以選擇的。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0105",
+          "message": "Suspect question with period: \"它根本沒有一刻能夠放下警戒，時時都在觀察四周，是不是有其他的動物會攻擊它。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0141",
+          "message": "Suspect chopped clause: \"而且，我們很有可能投生在比現在還要糟的環境當中。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0143",
+          "message": "Suspect question with period: \"要如何把身上的幾顆炸彈先拆下來。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0162",
+          "message": "Suspect question with period: \"那是不是應該在現在意識稍微還清楚的時候，認真的想一想。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0180",
+          "message": "Suspect question with period: \"明明走到了廚房，到了廚房之後，不知道為什麼要來廚房。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0236",
+          "message": "Suspect question with period: \"八個小時，那有些人呢，有些人呢，可能是躺在床上八個小時，失眠四個小時，一直告訴自己，我要睡滿八個小時，但是身體就是不聽話。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0239",
+          "message": "Suspect question with period: \"所以一天會希望自己睡滿八個小時，然後呢，處理雜七雜八的事情，如果現在還要工作上班的，上班八個小時，如果不需要工作上班的，要照顧孫子八個小時，睡覺八個小時，處理別人的事情八個小時，我們只剩八個小時。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0254",
+          "message": "Suspect question with period: \"所以我們真的沒有，沒有放逸的本錢呢。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0315",
+          "message": "Suspect question with period: \"他看到老病死的苦，就回去認真的思考，為什麼眾生會這麼苦。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0316",
+          "message": "Suspect question with period: \"並且進一步地，不斷地問自己，我要如何才能夠幫助那些眾生離苦。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0345",
+          "message": "Suspect question with period: \"所以當你發現，你很在意這些外境，你就應該要告訴自己，我的目標在哪裡。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0394",
+          "message": "Suspect question with period: \"我就說，認真懺悔，很多事情不是我們想要做就可以做得到的，就像剛才提到的，我們身上背的行囊裡面裝滿了各式各樣的惡業，不想辦法把這些惡業先淨化掉，我們走到哪裡，都是背著這個行囊，寸步難行，所以來到這個地方，沒有比這個地方更適合修行。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0398",
+          "message": "Suspect question with period: \"所以重點是，我們有沒有認真地思考，我們到底該想什麼。\""
+        },
+        {
+          "code": "Y2_SUSPECT_QUESTION_PERIOD",
+          "sentenceId": "seg-0401",
+          "message": "Suspect question with period: \"也不要在意說，我是不是有機會，可以待在裡面的那個店裡面做一些什麼事情，那些都不是重點。\""
+        },
+        {
+          "code": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "sentenceId": "seg-0403",
+          "message": "Suspect chopped clause: \"這才是關鍵，你能夠帶回去的就是這個。\""
+        }
+      ],
+      "radarCards": [
+        {
+          "id": "seg-0026",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "這個完全不夠。",
+          "cur": "就像我們前幾天所討論的，我們要先知道自己的問題出在哪裡。",
+          "next": "我們跟五比丘，其實沒有那麼大的差距。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0038",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "但他們不是啊。",
+          "cur": "他們是，不論走到哪裡，做任何事情，心心念念想的就是，我這麼做，能否徹底解決痛苦。",
+          "next": "這個目標對他們來說是堅定不移的。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0093",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "光想到這件事情，我們心裡面就應該感到膽戰心驚。",
+          "cur": "來生投生在哪裡，這不是我們可以選擇的。",
+          "next": "我們的掌控範圍內。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0105",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "如果連白天都處在那種狀態，晚上睡覺怎麼辦？",
+          "cur": "它根本沒有一刻能夠放下警戒，時時都在觀察四周，是不是有其他的動物會攻擊它。",
+          "next": "如果我們投生在戰亂頻傳的地方，我們的狀態就跟草原上的斑馬沒有什麼兩樣。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0141",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "如果我們的來生處在未知的狀態。",
+          "cur": "而且，我們很有可能投生在比現在還要糟的環境當中。",
+          "next": "那我們是不是應該要先改變目前的現狀？",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0143",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "那我們是不是應該要先改變目前的現狀？",
+          "cur": "要如何把身上的幾顆炸彈先拆下來。",
+          "next": "這是我們需要思考的問題。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0162",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "那與其，等我們失智之後，想要去想，也想不出個所以然。",
+          "cur": "那是不是應該在現在意識稍微還清楚的時候，認真的想一想。",
+          "next": "這有什麼好處？",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0180",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "欸？我現在在這邊到底要做什麼啊？",
+          "cur": "明明走到了廚房，到了廚房之後，不知道為什麼要來廚房。",
+          "next": "各位也會嗎？",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0236",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "但你要仔細想，假設我們真的可以再活個三十年好了，假設，各位每天睡多久啊？",
+          "cur": "八個小時，那有些人呢，有些人呢，可能是躺在床上八個小時，失眠四個小時，一直告訴自己，我要睡滿八個小時，但是身體就是不聽話。",
+          "next": "一躺在床上，哇，那個思緒，比共學的時候還要敏銳，真的，共學的時候打瞌睡，躺在床上的時候，哇，那個思緒可清晰的，對吧？",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0239",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "這方面你們比較有經驗，我缺乏這方面的經驗，我缺乏這方面的經驗。",
+          "cur": "所以一天會希望自己睡滿八個小時，然後呢，處理雜七雜八的事情，如果現在還要工作上班的，上班八個小時，如果不需要工作上班的，要照顧孫子八個小時，睡覺八個小時，處理別人的事情八個小時，我們只剩八個小時。",
+          "next": "扣掉三分之二，扣掉三分之二的意思是什麼？",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0254",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "是在等什麼？",
+          "cur": "所以我們真的沒有，沒有放逸的本錢呢。",
+          "next": "照理來說，我們現在的狀態，是從今到臨終最好的狀態。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0315",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "但他做的事情，我們沒有一件想做。",
+          "cur": "他看到老病死的苦，就回去認真的思考，為什麼眾生會這麼苦。",
+          "next": "並且進一步地，不斷地問自己，我要如何才能夠幫助那些眾生離苦。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0316",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "他看到老病死的苦，就回去認真的思考，為什麼眾生會這麼苦。",
+          "cur": "並且進一步地，不斷地問自己，我要如何才能夠幫助那些眾生離苦。",
+          "next": "我們看到老病死的苦是甚麼反應？我們看到老病死的苦是甚麼反應？我們看到老病死的苦是甚麼反應？",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0345",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "從看到這些外境，其實是在提醒我們，某某人，你的目標不夠明確。",
+          "cur": "所以當你發現，你很在意這些外境，你就應該要告訴自己，我的目標在哪裡。",
+          "next": "但我說這段話，不是要各位回去完全不需要理會自己缺了哪些東西。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0394",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "應該是昨天吧，有同學問我，法師啊，雖然我很想要思考，但我就是不知道該怎麼思考，我可以怎麼做？",
+          "cur": "我就說，認真懺悔，很多事情不是我們想要做就可以做得到的，就像剛才提到的，我們身上背的行囊裡面裝滿了各式各樣的惡業，不想辦法把這些惡業先淨化掉，我們走到哪裡，都是背著這個行囊，寸步難行，所以來到這個地方，沒有比這個地方更適合修行。",
+          "next": "不要看外在的環境，不需要，我們的目標是世尊，認真地觀想，世尊就在菩提樹下，他當初成道的，他當初成道的場景。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0398",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "跟我們之間不是互牌相違的關係，這個場域又不是我們家，又不是我們租下來的，更不是我們買的，這本來就是大家共有的場地。",
+          "cur": "所以重點是，我們有沒有認真地思考，我們到底該想什麼。",
+          "next": "所以這幾天我們都會在這附近活動。",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0401",
+          "ruleCode": "Y2_SUSPECT_QUESTION_PERIOD",
+          "prev": "我覺得最重要的是，我們的心怎麼安住，而不要只去想，繞塔的時候可不可以看到掉下來的菩提葉，我是不是可以把它撿回家？",
+          "cur": "也不要在意說，我是不是有機會，可以待在裡面的那個店裡面做一些什麼事情，那些都不是重點。",
+          "next": "最重要的事情是，我們有沒有辦法藉由這一段時間的努力來鞏固自己學法的心？",
+          "hint": "含疑問詞卻以句號結尾；若屬實問請改為全形問號「？」",
+          "allowedActions": [
+            "FIX",
+            "KEEP"
+          ]
+        },
+        {
+          "id": "seg-0403",
+          "ruleCode": "Y1_SUSPECT_CHOPPED_CLAUSE",
+          "prev": "最重要的事情是，我們有沒有辦法藉由這一段時間的努力來鞏固自己學法的心？",
+          "cur": "這才是關鍵，你能夠帶回去的就是這個。",
+          "next": "所以今天只是帶著各位來熟悉這個環境。",
+          "hint": "疑似未完子句被句號切斷；請判斷改為逗號、併入下句或維持原句",
+          "allowedActions": [
+            "FIX",
+            "MERGE_NEXT",
+            "KEEP"
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceTexts": []
+}

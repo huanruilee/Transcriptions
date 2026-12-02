@@ -33,7 +33,8 @@ test('discovers every canonical transcript without including derivative artifact
   // 2026-11-30 新增「20261129-朝聖正行開示」1 節（ASR 候選稿）→ 388 + 1 = 389
   // 2026-12-01 同課程補第二講（2026.11.30 初轉法輪塔）→ 389 + 1 = 390
   // 2026-12-01 同課程補第三講（2026.11.30 第一次問答）→ 390 + 1 = 391
-  assert.equal(targets.length, 391);
+  // 2026-12-02 同課程補第四講（2026.12.01 正覺大塔）、第五講（2026.12.01 第二次問答）→ 391 + 2 = 393
+  assert.equal(targets.length, 393);
   assert.ok(relativePaths.includes('courses/四念住/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/四法印/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/三主要道/sessions/session_01.json'));

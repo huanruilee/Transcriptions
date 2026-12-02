@@ -1,0 +1,40 @@
+{
+ "label": "w04_2895_2935",
+ "start": 2895.0,
+ "end": 2935.0,
+ "wav": "build/windows/w04_2895_2935_2895_2935.wav",
+ "engine": "faster-whisper-large-v3-turbo @ gx10 whisper service 100.113.144.100:8010",
+ "params": {
+  "language": "zh",
+  "response_format": "verbose_json",
+  "prompt": "以下是台灣法師以繁體中文講述佛法開示的逐字稿，內容涉及緣起、四聖諦、菩提心、出離心、暇滿、無常、種姓、朝聖聖地。請以繁體中文輸出，只輸出聽到的內容。",
+  "sampleRate": 16000,
+  "channels": 1
+ },
+ "response": {
+  "duration": 40.0,
+  "language": "zh",
+  "rtf": 0.030669900600332766,
+  "segments": [
+   {
+    "end": 34.11,
+    "id": 0,
+    "start": 0.02,
+    "text": "所以當你有這種煩的心態出現時,這就表示這個法對你而言無效。這個法你從來沒有運用過。如果你經常拿來運用,你看待這個法的角度就會不一樣。這件事情呢，倫波切的講法的時候曾經提到上一世的赤江仁波切。"
+   },
+   {
+    "end": 40.02,
+    "id": 1,
+    "start": 34.11,
+    "text": "因為傳統的習俗,每一年都要為信眾。"
+   }
+  ],
+  "server_elapsed_s": 1.2267960240133107,
+  "task": "transcribe",
+  "text": "所以當你有這種煩的心態出現時,這就表示這個法對你而言無效。這個法你從來沒有運用過。如果你經常拿來運用,你看待這個法的角度就會不一樣。這件事情呢，倫波切的講法的時候曾經提到上一世的赤江仁波切。因為傳統的習俗,每一年都要為信眾。"
+ },
+ "srcAudioSha256": "cd0790a3bbb4fb65947963166aee3e0d7e152991bbd79a453684aec5cdd5c1b4",
+ "srcDurationSec": 5359.072667,
+ "srcAudioBytes": 32154491,
+ "note": "window cut from the same published audio; machine output only, not human listening"
+}

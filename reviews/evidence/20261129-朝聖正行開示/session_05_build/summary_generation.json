@@ -1,0 +1,180 @@
+{
+ "schema": "session05-summary-generation/v1",
+ "sourceDigest": "sha256:0a0fb2c8d33d7bc94b24ca6ffbc875e9340cb6d0c5c6bd6ebd25d29ccd7ff2e3",
+ "provider": "MiniMax configured Responses API through scripts/minimax_responses_call.mjs",
+ "actualModel": "MiniMax-M3",
+ "generatedAt": "2026-12-02T06:41:13.959Z",
+ "inputEvidence": {
+  "generation-input.json": {
+   "path": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/qa2-summary-final/generation-input.json",
+   "sha256": "261ab477085f423d610353ea402bb0be0cf5e45f3b7e55ae09d16a478e503097",
+   "bytes": 68240
+  },
+  "generation-raw.stdout": {
+   "path": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/qa2-summary-final/generation-raw.stdout",
+   "sha256": "4fbeade54b3457d2f22651771962bf9d4f1333d9719b1c74826abae40a7bec20",
+   "bytes": 1849
+  },
+  "generation-raw.stderr": {
+   "path": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/qa2-summary-final/generation-raw.stderr",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "repair-input.json": {
+   "path": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/qa2-summary-final/repair-input.json",
+   "sha256": "bba58a4a0f64b4b4375720bd214080d53f2ef96f296682dfde489e6bdcb75fc8",
+   "bytes": 71878
+  },
+  "repair-raw.stdout": {
+   "path": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/qa2-summary-final/repair-raw.stdout",
+   "sha256": "9da47b5145dbfb78acb33abfb8818db53b93286270cd561015495ff3f8d0854a",
+   "bytes": 1394
+  },
+  "repair-raw.stderr": {
+   "path": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/qa2-summary-final/repair-raw.stderr",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "review-input.json": {
+   "path": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/qa2-summary-final/review-input.json",
+   "sha256": "47b689c534b0eda4afac9c3b926464d1015d6b6df56d8f8a526f8eaedd861f31",
+   "bytes": 9234
+  },
+  "review-raw.stdout": {
+   "path": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/qa2-summary-final/review-raw.stdout",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "review-raw.stderr": {
+   "path": "/home/henry/.hermes/profiles/xiaoguanjia/cache/scratch/qa2-summary-final/review-raw.stderr",
+   "sha256": "16b591f8ac5e984f7a3681fabb4a78d35165c227131df6a0b66907dae0dc6c3a",
+   "bytes": 47
+  }
+ },
+ "rawGenerationResponse": {
+  "outputText": "{\"mainPoints\":[{\"text\":\"能否證悟不在宣法者，而在聞法者自身的因緣與條件是否具足。\",\"evidence\":[{\"sentenceId\":\"seg-0004\"},{\"sentenceId\":\"seg-0040\"}]},{\"text\":\"諸法無我與緣起性空並非彌勒佛專講，因此只發願往其座前聞法並不足夠。\",\"evidence\":[{\"sentenceId\":\"seg-0075\"}]},{\"text\":\"座間不刻意運用所學，會使緣起、性空等法在日常生活中派不上用場。\",\"evidence\":[{\"sentenceId\":\"seg-0476\"},{\"sentenceId\":\"seg-0478\"}]},{\"text\":\"學法若只求大量蒐集而不預想何時運用，會像囤積商品般積存而無法使用。\",\"evidence\":[{\"sentenceId\":\"seg-0494\"},{\"sentenceId\":\"seg-0504\"}]}],\"discussionTopics\":[{\"text\":\"為什麼非得在彌勒佛座前聞法，而不是聽經教師講法？\",\"evidence\":[{\"sentenceId\":\"seg-0057\"}]},{\"text\":\"即使坐在世尊說法的現場，條件不具足時是否仍不能證悟？\",\"evidence\":[{\"sentenceId\":\"seg-0014\"},{\"sentenceId\":\"seg-0040\"}]},{\"text\":\"座上修與座間修的落差，究竟可以怎樣縮小？\",\"evidence\":[{\"sentenceId\":\"seg-0281\"}]},{\"text\":\"反覆接觸相同的法與聖地，應如何避免產生厭煩？\",\"evidence\":[{\"sentenceId\":\"seg-0681\"},{\"sentenceId\":\"seg-0721-2\"}]}],\"referenceViews\":[{\"text\":\"真正的發願是自己努力實踐，同时希望佛菩薩助上一臂之力。\",\"evidence\":[{\"sentenceId\":\"seg-0273\"}]},{\"text\":\"透過實際運用，看待同一件事的視野才會改變，重複也不易生煩。\",\"evidence\":[{\"sentenceId\":\"seg-0683\"},{\"sentenceId\":\"seg-0697\"}]}]}",
+  "model": "MiniMax-M3",
+  "status": "completed",
+  "usage": {
+   "input_tokens": 17972,
+   "output_tokens": 426,
+   "total_tokens": 18398,
+   "input_tokens_details": {
+    "cached_tokens": 128
+   }
+  }
+ },
+ "rawAcceptedGenerationResponse": {
+  "outputText": "{\"mainPoints\":[{\"text\":\"能否證悟不在於面前的世尊，而在自己的條件是否具足；即使身處佛前，條件不具足也不會證悟。\",\"evidence\":[{\"sentenceId\":\"seg-0004\"},{\"sentenceId\":\"seg-0040\"}]},{\"text\":\"座間遇到對境照樣生貪瞋，平常學的緣起、性空等道理沒有一個派得上用場，講者因此追問自己是否刻意運用所學。\",\"evidence\":[{\"sentenceId\":\"seg-0476\"},{\"sentenceId\":\"seg-0478\"}]}],\"discussionTopics\":[{\"text\":\"為什麼非得在彌勒佛座前聞法不可？\",\"evidence\":[{\"sentenceId\":\"seg-0057\"}]},{\"text\":\"一年要看這麼多次正覺塔，難道都不會煩嗎？\",\"evidence\":[{\"sentenceId\":\"seg-0757\"}]},{\"text\":\"心很亂的時候，可以用什麼方法把心帶回法上？\",\"evidence\":[{\"sentenceId\":\"seg-1151\"}]}],\"referenceViews\":[{\"text\":\"聞法的價值在於改變一個人的生命，供養金額的多寡不能確定是否真正改變了對方。\",\"evidence\":[{\"sentenceId\":\"seg-1091\"}]},{\"text\":\"如果對自身的苦不生起最粗淺的厭離，要對他人的苦生起粗淺的悲心恐怕很難。\",\"evidence\":[{\"sentenceId\":\"seg-0788\"}]}]}",
+  "model": "MiniMax-M3",
+  "status": "completed",
+  "usage": {
+   "input_tokens": 18839,
+   "output_tokens": 308,
+   "total_tokens": 19147,
+   "input_tokens_details": {
+    "cached_tokens": 128
+   }
+  }
+ },
+ "firstAttemptDisposition": "Rejected:10 items and out-of-bounded-set claims; never applied",
+ "acceptedAttemptDisposition": "Seven items generated by actual MiniMax-M3; quote hydration only; no writer text rewrite",
+ "externalReview": {
+  "exit_code": 1,
+  "error": "MiniMax response incomplete: max_output_tokens",
+  "status": "hard failure; not retried or claimed supported"
+ },
+ "textReview": {
+  "reviewedBy": "gpt-6.1-sol / openai-codex (Hermes writer textual self-review; not independent formal review or audio listening)",
+  "items": [
+   {
+    "group": "mainPoints",
+    "index": 0,
+    "verdict": "supported",
+    "reason": "seg-0004 明示關鍵不在面前世尊；seg-0040 限定條件不具足，即使現場也不證悟。只整理原文論點，不主張全講條件已確認。"
+   },
+   {
+    "group": "mainPoints",
+    "index": 1,
+    "verdict": "supported",
+    "reason": "seg-0476 直接列日常貪瞋及所學派不上用場；seg-0478 直接追問是否刻意運用。是此段所述困境，不是所有人皆不運用的普遍斷言。"
+   },
+   {
+    "group": "discussionTopics",
+    "index": 0,
+    "verdict": "supported",
+    "reason": "seg-0057 是非得在彌勒座前聞法的直接提問，不代答。"
+   },
+   {
+    "group": "discussionTopics",
+    "index": 1,
+    "verdict": "supported",
+    "reason": "seg-0757 直接問每年反覆看塔會否煩，不補原因。"
+   },
+   {
+    "group": "discussionTopics",
+    "index": 2,
+    "verdict": "supported",
+    "reason": "seg-1151 直接以心亂為條件提出修隨喜建議，此處僅保留對應問題。"
+   },
+   {
+    "group": "referenceViews",
+    "index": 0,
+    "verdict": "supported",
+    "reason": "seg-1091 直接對比改變生命與一百萬供養的不確定效果；不斷言供養無價值。"
+   },
+   {
+    "group": "referenceViews",
+    "index": 1,
+    "verdict": "supported",
+    "reason": "seg-0788 以自身厭離不足反問他人悲心，摘要保留如果及恐怕很難的限定，不確定斷言他人狀態。"
+   }
+  ],
+  "sourceDigest": "sha256:0a0fb2c8d33d7bc94b24ca6ffbc875e9340cb6d0c5c6bd6ebd25d29ccd7ff2e3"
+ },
+ "limitations": [
+  "writer self-review, not independent final Codex",
+  "no audio uploaded or listened",
+  "15 pending unchanged; no released checkpoint",
+  "git fetch TLS self-signed-certificate failure; pinned local revision only, not current-main verification"
+ ],
+ "postGenerationPrivacyEdit": {
+  "type": "post-generation privacy edit and digest update",
+  "previousBodyDigest": "sha256:0a0fb2c8d33d7bc94b24ca6ffbc875e9340cb6d0c5c6bd6ebd25d29ccd7ff2e3",
+  "currentBodyDigest": "sha256:5667d324dac11c218c30d527572535930d8ed80f732c1c7f4b61f44a2f2197e0",
+  "sentenceIds": [
+   "seg-0758",
+   "seg-1102",
+   "seg-1103-3"
+  ],
+  "summaryTextAndQuotesChanged": false,
+  "newGenerationPerformed": false,
+  "note": "Original sourceDigest/inputEvidence/provider output retained as historical generation provenance; current digest updated in contentOverview and review only."
+ },
+ "sourceDigestHistory": [
+  {
+   "before": "sha256:5667d324dac11c218c30d527572535930d8ed80f732c1c7f4b61f44a2f2197e0",
+   "after": "sha256:37a5eb2350945dcf8e8a688af394fa6777d9661542d183f28abc5b1cfb988be2",
+   "reason": "receipt-attempt02 body corrections; source quotes resynced, no new AI generation claimed"
+  },
+  {
+   "before": "sha256:37a5eb2350945dcf8e8a688af394fa6777d9661542d183f28abc5b1cfb988be2",
+   "after": "sha256:91645e8fa257f9a0f97ae2186585d60c332badf440b0b6289f8f77873016c388",
+   "reason": "attempt03 punctuation/source quote rebind, no new AI generation"
+  },
+  {
+   "digest": "sha256:82996f02f8fac481a1444f09ab005dff4a28d66be3e46d89275df62edc2f7266",
+   "at": "2026-12-02T19:20:00+08:00",
+   "reason": "finalize：正文標點收束（11 句句末逗號→句號）後重算；引句逐句重同步"
+  }
+ ],
+ "currentSourceDigest": "sha256:82996f02f8fac481a1444f09ab005dff4a28d66be3e46d89275df62edc2f7266",
+ "postGenerationWriterEdit": {
+  "at": "2026-12-02T19:20:00+08:00",
+  "editor": "xiaofa (writer, not a provider generation)",
+  "change": "mainPoints 由 2 點增為 3 點：補入中段「動機→正行→結行」檢核主軸（seg-0419、seg-0424 直接引句）。",
+  "why": "原 MiniMax-M3 第二輪 2/3/2 分組未把中段動機主軸列入 mainPoints；依 TRANSCRIPTION_WORKFLOW §2.1.5 導讀須覆蓋中後段核心論題，故補點而非只重算 digest。",
+  "provenance": "未呼叫 provider、未新增生成輪次；provider 原始輸出 rawAcceptedGenerationResponse 保持原樣，7 點原樣保留，新增點文字與引句由 writer 依正文寫成並逐字核對。",
+  "sourceDigest": "sha256:82996f02f8fac481a1444f09ab005dff4a28d66be3e46d89275df62edc2f7266"
+ }
+}

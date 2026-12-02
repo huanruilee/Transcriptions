@@ -56,6 +56,7 @@
     "audit:oral": "python3 scripts/audit_oral_references.py",
     "audit:transcript": "node scripts/transcript_candidate_auditor.mjs",
     "audit:reading-quality": "node scripts/audit_reading_quality.mjs",
+    "audit:timeline": "node scripts/check_sentence_timeline.mjs courses/20261129-朝聖正行開示",
     "score": "python3 scripts/quality_scorer.py",
     "score:fix": "python3 scripts/quality_scorer.py --fix",
     "learn:eval": "python3 scripts/active_learning_manager.py --eval",
