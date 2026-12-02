@@ -157,10 +157,10 @@ export const useCourseStore = defineStore('course', {
         master: '如性法師',
         path: 'courses/20261129-朝聖正行開示',
         mediaType: 'audio/mp3',
-        sessionCount: 3,
-        updatedAt: '2026-12-01',
+        sessionCount: 5,
+        updatedAt: '2026-12-02',
         description:
-          '如性法師 2026 印度朝聖正行開示：行程中各處開示錄音，逐字稿由本機 Whisper ASR 轉寫，屬待閱校版。三講音檔由 GX10 自托管串流，不進 Git。',
+          '如性法師 2026 印度朝聖正行開示：行程中各處開示錄音，逐字稿由本機 Whisper ASR 轉寫，屬待閱校版。五講音檔由 GX10 自托管串流，不進 Git。',
       },
       {
         id: 'chao-sheng-qian-xing-2026',
