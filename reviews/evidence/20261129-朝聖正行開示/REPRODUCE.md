@@ -94,10 +94,29 @@ V=/home/henry/projects/transcription-web/venv/bin/python
 B=reviews/evidence/20261129-朝聖正行開示/session_05_build
 $V $B/apply_split_timing.py && $V $B/apply_split_timing.py --check
 $V $B/finalize_session05.py && $V $B/finalize_session05.py --check
+$V $B/apply_asr_dedup.py && $V $B/apply_asr_dedup.py --check
 $V $B/render_lecture05_review.py courses/20261129-朝聖正行開示/sessions/session_05.json \
   courses/20261129-朝聖正行開示/publications/lecture_05_quality_review.html
 (cd $B && $V -m unittest -q test_split_timing.py)
 node scripts/check_sentence_timeline.mjs courses/20261129-朝聖正行開示
+```
+
+## 重複輸出膨脹（ASR dedup）pass
+
+`asr_dedup_audit.json` 記錄 8 個疑似重複句的重跑證據：對每個句子的音窗（`start-0.4s`，長度＝句長＋0.8s）以**同一模型、不同解碼參數**（`beam_size=5`、`vad_filter=False`、固定 `initial_prompt`）在 `whisper-gpu-service` 容器（faster-whisper 1.2.1／CUDA int8）重新辨識一次，再逐句比對。
+
+- `remove-duplicate` 5 句（`seg-0047`／`0098`／`0295`／`0403`／`0943-2`）：重跑只出現一次，原稿為連續重複或未完成重啟造成的膨脹 → 只刪除重複片段，**不新增、不改寫任何字詞**
+- `keep-genuine-repeat` 1 句（`seg-1132`）：重跑同樣出現兩次「或許某一種學習根本不適合你」→ 判定為講者實際重述，保留
+- `keep-possible-genuine` 1 句（`seg-0630-3`）：重跑只一次，但 6.52s 音窗容得下兩次短問句，保留
+- `inconclusive` 1 句（`seg-0341`）：重跑輸出「词曲 李宗盛」（音樂／噪音幻覺），與原稿「座上的區域」×6 完全不一致 → 正文不動，維持待聽核
+- 另將 `seg-1141`「西達多」統一為「悉達多」（本課程其餘 38 處均作「悉達多」），`rawText` 保留原字
+
+邊界：同源重跑不是獨立模型、更不是人耳聽核；`rawText` 保留 ASR 原字作證據，`reviewNeeded` 39 句一句未解除。
+
+```bash
+$V $B/apply_asr_dedup.py            # idempotent；只刪不增
+$V $B/apply_asr_dedup.py --check    # 已套用則 exit 0
+(cd $B && $V -m unittest -q test_asr_dedup.py)
 ```
 
 ## 驗證與邊界

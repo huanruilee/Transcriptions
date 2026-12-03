@@ -166,9 +166,24 @@
    "digest": "sha256:82996f02f8fac481a1444f09ab005dff4a28d66be3e46d89275df62edc2f7266",
    "at": "2026-12-02T19:20:00+08:00",
    "reason": "finalize：正文標點收束（11 句句末逗號→句號）後重算；引句逐句重同步"
+  },
+  {
+   "digest": "sha256:82996f02f8fac481a1444f09ab005dff4a28d66be3e46d89275df62edc2f7266",
+   "supersededBy": "sha256:334144cd2c8c6aee8b3ae7cad57bc87dfb897a9ed11fd0b8f9c429bd57ad00ee",
+   "reason": "session_05 ASR duplication pass (apply_asr_dedup)"
+  },
+  {
+   "digest": "sha256:334144cd2c8c6aee8b3ae7cad57bc87dfb897a9ed11fd0b8f9c429bd57ad00ee",
+   "supersededBy": "sha256:ed66493d000fdc59bb9daea6e0f73ecff1cb7479efb73963b7f281eb87596b7f",
+   "reason": "session_05 ASR duplication pass (apply_asr_dedup)"
+  },
+  {
+   "digest": "sha256:ed66493d000fdc59bb9daea6e0f73ecff1cb7479efb73963b7f281eb87596b7f",
+   "supersededBy": "sha256:334144cd2c8c6aee8b3ae7cad57bc87dfb897a9ed11fd0b8f9c429bd57ad00ee",
+   "reason": "session_05 ASR duplication pass (apply_asr_dedup)"
   }
  ],
- "currentSourceDigest": "sha256:82996f02f8fac481a1444f09ab005dff4a28d66be3e46d89275df62edc2f7266",
+ "currentSourceDigest": "sha256:334144cd2c8c6aee8b3ae7cad57bc87dfb897a9ed11fd0b8f9c429bd57ad00ee",
  "postGenerationWriterEdit": {
   "at": "2026-12-02T19:20:00+08:00",
   "editor": "xiaofa (writer, not a provider generation)",
