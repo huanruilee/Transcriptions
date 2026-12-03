@@ -70,7 +70,8 @@ Field rules:
   acceptance set. `human` marks an item only a human listener can close (a
   `reviewNeeded` sentence awaiting an audio check): it is machine-derived via
   `sync-pending`, is reported as `pending_human` by `gate`, and does **not**
-  block a review gate. It does block a publication gate (`gate --require-human`).
+  block a review gate. Publication is governed by the disclosure policy below,
+  not by a human signature.
 - `status`: `open` | `verified` | `rejected`. `rejected` requires a written reason
   (adjudication), and still blocks the gate unless `--allow-rejected` is passed
   explicitly by a human-authorized run.
@@ -123,12 +124,41 @@ python3 $TOOL sync-pending --ledger $LEDGER \
 
 The import is idempotent (keyed by the stable sentence id) and never closes
 anything: an item that is no longer flagged stays open until a human `verify` or
-`reject`s it. `gate` lists them as `pending_human` and does not block on them;
-`gate --require-human` does, which is the gate to run before raising
-`publicationState` above `candidate-review-required`. A candidate lecture can
-therefore be reviewed, merged and published with open `human` items, while the
-ledger still records — machine-readably — that nobody has listened to those 39
-sentences yet.
+`reject`s it. `gate` lists them as `pending_human` and does not block on them.
+
+### Publication policy: disclose, don't wait for a signature
+
+Content that no machine can settle may ship **as long as the reader is told and
+the per-sentence flags stay in place**. That is the default `--human-policy
+disclose`:
+
+```bash
+python3 $TOOL gate --ledger $LEDGER \
+  --session-file courses/20261129-朝聖正行開示/sessions/session_04.json
+```
+
+With `--session-file`, the gate reads `qualityReview.readerNotice`, counts the
+still-flagged sentences, and reports a `disclosure` block:
+
+```json
+"disclosure": {"disclosure_present": true,
+               "disclosure_markers": ["待閱校", "候選稿", "待聽核"],
+               "review_needed_sentences": 39, "notice_chars": 890}
+```
+
+- Disclosure present → `PASS`, with `pending_human` carrying every open item.
+- Disclosure missing → `BLOCKED` (`disclosure_missing`). The failure mode we care
+  about is a lecture that *looks* proofread while nobody checked it, not a
+  lecture that says so plainly.
+- No `--session-file` → `PASS` plus a `disclosure_unchecked` warning; use the
+  flag in any release run.
+- `--human-policy block` (alias `--require-human`) is the strict opt-in: every
+  `human` item must be closed before `PASS`. Use it when a lecture is being
+  promoted past `candidate-review-required`, not as the default review gate.
+
+So a candidate lecture can be reviewed, merged and published with open `human`
+items, while the ledger still records — machine-readably — that nobody has
+listened to those sentences yet, and the page still says so to the reader.
 
 ## Rules for the reviewer prompt
 
