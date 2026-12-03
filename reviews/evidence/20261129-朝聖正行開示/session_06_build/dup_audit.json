@@ -1,0 +1,311 @@
+{
+ "sessionId": "session_06",
+ "method": "same-source re-decode (same model, different decode parameters)",
+ "notIndependent": "同源重跑：同一模型、不同解碼參數；不是獨立模型、不是人耳聽核",
+ "audio": {
+  "file": "2026.12.02 印度朝聖法師開示（正覺大塔實修指導）.mp3",
+  "sha256": "e9c4f42a505d04ee1304be2349ab443a52e75ea64dd0f908a4a162f3c1ae33dc",
+  "durationSec": 6287.751875
+ },
+ "secondDecode": {
+  "beam_size": 1,
+  "vad_filter": false,
+  "condition_on_previous_text": false,
+  "language": "zh",
+  "model": "faster-whisper-large-v3-turbo (CUDA int8)"
+ },
+ "decisions": {
+  "keep-genuine-repeat": 14,
+  "inconclusive": 0,
+  "remove-duplicate": 0
+ },
+ "removedSpans": [],
+ "items": [
+  {
+   "ids": [
+    "seg-0427",
+    "seg-0429"
+   ],
+   "kind": "consecutive-sentences",
+   "start": 1856.06,
+   "end": 1864.21,
+   "window": {
+    "from": 1855.46,
+    "seconds": 9.55
+   },
+   "transcript": [
+    "想修行，先把輪廓做出來。",
+    "想修行，先把輪廓做出來。"
+   ],
+   "asr2": "想修行,先把輪廓做出來想修行,先把輪廓做出來",
+   "reproduced": true,
+   "repeatInSecondDecode": "想修行先把輪廓做出來",
+   "decision": "keep-genuine-repeat",
+   "reason": "第二次解碼（greedy、無 VAD、無跨窗條件）在同一音窗重現同樣的重複，判為講者原話重複"
+  },
+  {
+   "ids": [
+    "seg-0539",
+    "seg-0540"
+   ],
+   "kind": "consecutive-sentences",
+   "start": 2204.28,
+   "end": 2209.89,
+   "window": {
+    "from": 2203.6800000000003,
+    "seconds": 7.01
+   },
+   "transcript": [
+    "懺悔到一半覺得太痛苦啊。",
+    "懺悔到一半覺得太痛苦啊。"
+   ],
+   "asr2": "佔尾到一半覺得太痛苦啊佔尾到一半覺得太痛苦啊",
+   "reproduced": true,
+   "repeatInSecondDecode": "佔尾到一半覺得太痛苦啊",
+   "decision": "keep-genuine-repeat",
+   "reason": "第二次解碼（greedy、無 VAD、無跨窗條件）在同一音窗重現同樣的重複，判為講者原話重複"
+  },
+  {
+   "ids": [
+    "seg-1014",
+    "seg-1015"
+   ],
+   "kind": "consecutive-sentences",
+   "start": 3734.28,
+   "end": 3737.09,
+   "window": {
+    "from": 3733.6800000000003,
+    "seconds": 4.21
+   },
+   "transcript": [
+    "6點7分啊。",
+    "6點7分啊。"
+   ],
+   "asr2": "6.7分6.7分還早",
+   "reproduced": false,
+   "repeatInSecondDecode": "",
+   "decision": "keep-genuine-repeat",
+   "reason": "第二次解碼為「6.7分6.7分還早」，同一數字連說兩次；因去標點後僅 3 字低於自動門檻，改以人讀判定"
+  },
+  {
+   "ids": [
+    "seg-0015"
+   ],
+   "kind": "in-sentence-repeat",
+   "start": 324.13,
+   "end": 327.19,
+   "window": {
+    "from": 323.53,
+    "seconds": 4.46
+   },
+   "transcript": [
+    "當事人的角度，當事人的角度是對的。"
+   ],
+   "asr2": "當事人的角度當事人的角度是對的",
+   "reproduced": true,
+   "repeatInSecondDecode": "當事人的角度",
+   "decision": "keep-genuine-repeat",
+   "reason": "第二次解碼（greedy、無 VAD、無跨窗條件）在同一音窗重現同樣的重複，判為講者原話重複"
+  },
+  {
+   "ids": [
+    "seg-0020-2"
+   ],
+   "kind": "in-sentence-repeat",
+   "start": 427.1,
+   "end": 436.46,
+   "window": {
+    "from": 426.5,
+    "seconds": 10.76
+   },
+   "transcript": [
+    "歌利王幫助了忍辱仙人，歌利王幫助了忍辱仙人，那意思是歌利王沒有傷害忍辱仙人。"
+   ],
+   "asr2": "刀利王幫助了忍辱先人歌利王幫助了忍辱先人那意思是歌利王沒有傷害忍辱先人",
+   "reproduced": false,
+   "repeatInSecondDecode": "",
+   "decision": "keep-genuine-repeat",
+   "reason": "第二次解碼為「刀利王幫助了忍辱先人 歌利王幫助了忍辱先人」，是講者先說錯再自行更正的重複；兩次讀法不同，機器重複不會產生兩種讀法"
+  },
+  {
+   "ids": [
+    "seg-0919"
+   ],
+   "kind": "in-sentence-repeat",
+   "start": 3445.73,
+   "end": 3467.64,
+   "window": {
+    "from": 3445.13,
+    "seconds": 23.31
+   },
+   "transcript": [
+    "我們做七支的對境，照理來說，應該是，照理來說應該是，與上師無二無別的本尊，那才是主要的對境。"
+   ],
+   "asr2": "我們做七支的物件照理來說應該是照理來說應該是與上師無二無別的本尊那才是主要的物件",
+   "reproduced": true,
+   "repeatInSecondDecode": "照理來說應該是",
+   "decision": "keep-genuine-repeat",
+   "reason": "第二次解碼（greedy、無 VAD、無跨窗條件）在同一音窗重現同樣的重複，判為講者原話重複"
+  },
+  {
+   "ids": [
+    "seg-1094"
+   ],
+   "kind": "in-sentence-repeat",
+   "start": 3979.96,
+   "end": 3991.48,
+   "window": {
+    "from": 3979.36,
+    "seconds": 12.92
+   },
+   "transcript": [
+    "所以才說，聽聞不能持文，聽聞不能持文，思維不能解義，修習相續不生。"
+   ],
+   "asr2": "所以才說聽聞不能持聞聽聞不能持聞思維不能解憶修習相續不生",
+   "reproduced": true,
+   "repeatInSecondDecode": "聽聞不能持聞",
+   "decision": "keep-genuine-repeat",
+   "reason": "第二次解碼（greedy、無 VAD、無跨窗條件）在同一音窗重現同樣的重複，判為講者原話重複"
+  },
+  {
+   "ids": [
+    "seg-1178"
+   ],
+   "kind": "in-sentence-repeat",
+   "start": 4234.96,
+   "end": 4244.02,
+   "window": {
+    "from": 4234.36,
+    "seconds": 10.46
+   },
+   "transcript": [
+    "放任煩惱不管，放任煩惱不管，這件事情才需要懺悔吧，對吧？"
+   ],
+   "asr2": "放任煩惱不管放任煩惱不管這件事情才需要懺悔吧對吧",
+   "reproduced": true,
+   "repeatInSecondDecode": "放任煩惱不管",
+   "decision": "keep-genuine-repeat",
+   "reason": "第二次解碼（greedy、無 VAD、無跨窗條件）在同一音窗重現同樣的重複，判為講者原話重複"
+  },
+  {
+   "ids": [
+    "seg-1310"
+   ],
+   "kind": "in-sentence-repeat",
+   "start": 4585.61,
+   "end": 4618.42,
+   "window": {
+    "from": 4585.009999999999,
+    "seconds": 34.21
+   },
+   "transcript": [
+    "我們到底有哪些，比較嚴重的惡行，尤其是跟師長，三寶有關的，然後就可以反推回去，噢，我以前應該也做過類似的事情，還有一種，還有一種思維模式，我們不是提到過，我們不是提到過，法會的供品的例子嗎？"
+   ],
+   "asr2": "我們到底有哪些比較嚴重的惡行尤其是跟師長三保有關的然後就可以反推回去我以前應該也做過類似的事情還有一種還有一種思維模式我們不是提到過我們不是提到過會共的共品的例子嗎",
+   "reproduced": true,
+   "repeatInSecondDecode": "我們不是提到過",
+   "decision": "keep-genuine-repeat",
+   "reason": "第二次解碼（greedy、無 VAD、無跨窗條件）在同一音窗重現同樣的重複，判為講者原話重複"
+  },
+  {
+   "ids": [
+    "seg-1392"
+   ],
+   "kind": "in-sentence-repeat",
+   "start": 4821.52,
+   "end": 4857.04,
+   "window": {
+    "from": 4820.92,
+    "seconds": 36.92
+   },
+   "transcript": [
+    "找到了師長，沒有辦法如理的依止，這些都是過去沒有如理依止的等流，真的，這個我相信同學們可以看得很清楚，有些人真的很想學習，但找不到老師教，找不到老師教，只能在電腦上面找老師，真的找不到老師教。"
+   ],
+   "asr2": "找到了師長沒有辦法如理的醫師這些都是過去沒有如理醫師的等流真的這個我相信同學們可以看得很清楚有些人真的很想學習但找不到老師教找不到老師教只能在電腦上面找老師真的找不到老師教",
+   "reproduced": true,
+   "repeatInSecondDecode": "找不到老師教",
+   "decision": "keep-genuine-repeat",
+   "reason": "第二次解碼（greedy、無 VAD、無跨窗條件）在同一音窗重現同樣的重複，判為講者原話重複"
+  },
+  {
+   "ids": [
+    "seg-1466"
+   ],
+   "kind": "in-sentence-repeat",
+   "start": 5042.4,
+   "end": 5073.39,
+   "window": {
+    "from": 5041.799999999999,
+    "seconds": 32.39
+   },
+   "transcript": [
+    "所以雖然我沒有學過廣論的毗婆舍那，我都是前一晚，晚上用餐完之後備課，去任波切那邊上課，上一個小時，隔天早上八點登臺翻譯，反正就是晚上要把它搞定就對了，這是多麼刺激的一件事，多麼刺激的一件事，各位什麼？"
+   ],
+   "asr2": "所以雖然我沒有學過廣論的毗博神啊我都是前一晚晚上用餐完之後備課去仁波間那邊上課上一個小時隔天早上八點登臺翻譯反正就是晚上要把它搞定就對了這是多麼刺激的一件事多麼刺激的一件事各位什麼",
+   "reproduced": true,
+   "repeatInSecondDecode": "多麼刺激的一件事",
+   "decision": "keep-genuine-repeat",
+   "reason": "第二次解碼（greedy、無 VAD、無跨窗條件）在同一音窗重現同樣的重複，判為講者原話重複"
+  },
+  {
+   "ids": [
+    "seg-1498"
+   ],
+   "kind": "in-sentence-repeat",
+   "start": 5135.29,
+   "end": 5151.26,
+   "window": {
+    "from": 5134.69,
+    "seconds": 17.37
+   },
+   "transcript": [
+    "然後又傳了幾個密教的灌頂，沒有一個是我學過的，沒有一個是我學過的，都是前一天備課，隔天上場，各位都看不出來對吧？"
+   ],
+   "asr2": "然後又傳了幾個密教的冠底沒有一個是我學過的沒有一個是我學過的都是前一天備課隔天上場各位都看不出來對吧",
+   "reproduced": true,
+   "repeatInSecondDecode": "沒有一個是我學過的",
+   "decision": "keep-genuine-repeat",
+   "reason": "第二次解碼（greedy、無 VAD、無跨窗條件）在同一音窗重現同樣的重複，判為講者原話重複"
+  },
+  {
+   "ids": [
+    "seg-1567"
+   ],
+   "kind": "in-sentence-repeat",
+   "start": 5345.64,
+   "end": 5381.64,
+   "window": {
+    "from": 5345.04,
+    "seconds": 37.4
+   },
+   "transcript": [
+    "我為什麼要講這段啊，我為什麼要講這段啊，我是要回答哪一個問題啊，我講的是依止的那一段，我們要從現在的行為去反推過往的自己長什麼樣子，然後講到了依止的這一段，然後講了仁波切的那個公案，所以我要講的是。"
+   ],
+   "asr2": "都不有趣我為什麼要講這段我為什麼要講這段我是要回答哪一個問題我講的是醫師的那一段我們要從現在的行為去反推過往的自己長什麼樣子然後講到了醫師的這一段然後講了任波切的那個公案所以我要講的是",
+   "reproduced": true,
+   "repeatInSecondDecode": "我為什麼要講這段",
+   "decision": "keep-genuine-repeat",
+   "reason": "第二次解碼（greedy、無 VAD、無跨窗條件）在同一音窗重現同樣的重複，判為講者原話重複"
+  },
+  {
+   "ids": [
+    "seg-1575"
+   ],
+   "kind": "in-sentence-repeat",
+   "start": 5383.32,
+   "end": 5413.06,
+   "window": {
+    "from": 5382.719999999999,
+    "seconds": 31.14
+   },
+   "transcript": [
+    "我依止的師長跟你們依止的師長長得不一樣，這一點我可以大聲的說出來，每一個都是當代頂尖的大師，而且我看得出來我自己依止的等流跟各位也不一樣，這一點很清楚啊，這一點很清楚啊，從我拜師父開始。"
+   ],
+   "asr2": "我醫職的師長跟你們醫職的師長長得不一樣這一點我可以大聲的說出來每一個都是當代頂尖的大師而且我看得出來我自己醫師的等流跟各位也不一樣這一點很清楚這一點很清楚從我拜師父開始",
+   "reproduced": true,
+   "repeatInSecondDecode": "這一點很清楚",
+   "decision": "keep-genuine-repeat",
+   "reason": "第二次解碼（greedy、無 VAD、無跨窗條件）在同一音窗重現同樣的重複，判為講者原話重複"
+  }
+ ]
+}

@@ -125,3 +125,70 @@ $V $B/apply_asr_dedup.py --check    # 已套用則 exit 0
 - `test_split_timing.py` 由 `split_timing_ledger.json` 的 before 值重建修正前狀態，再從 `timings/` 重放，必須逐位元回到交付的正文；並逐一驗證 62 個內部句界不落在任何詞的 `[start,end]` 內、兩個「正文與詞流句尾不一致」的反例（`seg-0834-4` start 3640.64 = 詞「果」的結束、`seg-0720-2` start 3009.84 = 詞「反」的結束；舊版分別切在詞內 0.11s／0.08s），以及「無靜默者不得宣稱靜默中點」。`test_finalize.py` 另證明把一句移到另一個相異起點會被擋；`test_attempt03.py` 的時間戳 pin 為「只有 ledger 記錄的句子可以移動，且必須等於 ledger 的 after」。
 - 未改任何字詞、`rawText`、`reviewNeeded`（39 句不變）、段內句序、段落歸屬；`contentOverview.sourceDigest` 不變。相對已合併的第一輪（`9823c51`／merge `b1b466f`），本輪只改 9 句的時間；相對修正前（ledger `before`）共 100 句。
 - 殘留限制（未解，不宣稱已解）：各組外緣仍是 ASR 段級時間戳。76 個外緣端點中有 40 個落在某個詞的發音區間內，若母段起點早於該句第一個詞（如 seg-0833 的「很不方便吧？」），該句時間窗仍比實際語音長；此與全篇其他句子（含第 1–4 講）同一種不精確度，未用字數比例憑空內縮，亦未改動外緣時間。相鄰句 `start < 前句 end`（多段覆蓋造成）在段落內由 85 處降為 29 處、全篇（含跨段）由 100 處降為 38 處，剩餘者不在本卡範圍。全程為模型詞級時間戳，不是人工聽核。
+
+# session_06：第六講（2026.12.02 正覺大塔實修指導）建置（2026-12-03）
+
+## 檔案
+
+- `courses/20261129-朝聖正行開示/sessions/session_06.json`：710 句／89 段，`publicationState=candidate-review-required`
+- `courses/20261129-朝聖正行開示/publications/lecture_06_quality_review.html`：讀者可見的待聽核清單（21 句）
+- `reviews/evidence/20261129-朝聖正行開示/session_06_build/`：建置腳本與證據
+  - `split_sentences.py`：ASR 詞級時間戳 → 句（全域終端標點切分，長跨度於逗號切分，句尾補終端標點）
+  - `rules_06.json`／`correction_ledger.json`：98 條校字規則、161 處命中、逐句 ledger
+  - `build_session_06.py`：套規則 → 合併純填充句與懸空連接詞 → 分段 → 寫 session
+  - `make_overview_06.py`：contentOverview（schema v1，8 條要點，引句由正文填入）
+  - `register_course_06.py`：course.json 登錄（totalSessions 5→6、讀者提示）
+  - `dup_candidates.json`／`dup_audit_raw.json`／`dup_audit.json`：重複輸出稽核
+  - `render_lecture06_review.py`：產生待聽核頁
+
+## ASR
+
+```bash
+# 音檔已在 whisper-gpu-service 容器內（GPU, faster-whisper large-v3-turbo, CUDA int8）
+docker cp asr.py whisper-gpu-service:/tmp/asr.py
+docker cp "<音檔>" whisper-gpu-service:/tmp/s06.mp3
+docker exec whisper-gpu-service python3 /tmp/asr.py /tmp/s06.mp3 /tmp/s06_asr.json
+docker cp whisper-gpu-service:/tmp/s06_asr.json s06_asr.json
+# → 1938 segments／13349 words／6287.75s／RTF 遠低於 1
+```
+
+`beam_size=5`、`vad_filter=True`（min_silence 500ms／pad 200ms）、`condition_on_previous_text=True`、`word_timestamps=True`，`initial_prompt` 固定為本課程術語句。句的 `start`／`end` 取自該句第一個／最後一個詞的時間，非段級近似。
+
+## 校字
+
+`rules_06.json` 98 條規則，全部在正文命中至少一次（`build_session_06.py` 對 0 命中的規則直接 BLOCKED）。主要類別：術語同音（弘法、四聖諦、苦諦／集諦、禮敬、毗婆舍那、依止、宿生、供品、隨喜、七支、瞋、淨化、增上生、四力懺悔）、成語（了無新意、一蹴可及、滾瓜爛熟、百思不得其解）、經論引文（色不異空／空不異色、聽聞不能持文／思惟不能解義／修習相續不生）。`rawText` 一律保留 ASR 原字，未改。
+
+無法判定者不改字、只標待核（`reviewOnly`，14 句），連同規則 `flag=true` 的句子共 21 句 `reviewNeeded`。
+
+## 重複輸出稽核
+
+`find_dups_06.py` 找出 14 處重複（3 處連續同句、11 處句內重複），逐一以**同一模型、不同解碼參數**（`beam_size=1`、`vad_filter=False`、`condition_on_previous_text=False`）重轉同一音窗：
+
+- `keep-genuine-repeat` 14 處：第二次解碼全部重現同樣的重複 → 判為講者原話重複，**未刪任何字**
+- `remove-duplicate` 0 處
+- 2 處（`seg-1014`／`seg-0020-2`）自動判定無法收斂（去標點後僅 3 字低於門檻；以及講者先說「刀利王」再自行更正為「歌利王」造成兩次讀法不同），改以人讀判定並在 `dup_audit.json` 記錄理由
+
+邊界：同源重跑不是獨立模型、也不是人耳聽核。
+
+## 重現
+
+```bash
+B=reviews/evidence/20261129-朝聖正行開示/session_06_build
+$V $B/split_sentences.py /path/to/s06_asr.json $B/sentences_draft.json
+$V $B/build_session_06.py        # 規則 0 命中即 BLOCKED
+$V $B/make_overview_06.py
+$V $B/register_course_06.py
+$V $B/find_dups_06.py            # 只報告，不改檔
+$V $B/make_dup_audit_06.py
+$V $B/render_lecture06_review.py courses/20261129-朝聖正行開示/sessions/session_06.json \
+   courses/20261129-朝聖正行開示/publications/lecture_06_quality_review.html
+```
+
+## 驗證與邊界
+
+- `check_session.mjs … 06 --strict`：`noEndPunctPct=0`、`shortFragmentPct=0`、`maxParaOver35=0`、`simplifiedChars=0`、`missingReviewNeeded=0`
+- `check_sentence_timeline.mjs`：710 句／710 個相異起點／`sharedStartGroups=0`／`minStartGap=0.1`／`paragraphEnvelopeMismatches=0`
+- `audit_reading_quality.mjs`：六講全 PASS
+- `content_overview_pipeline.mjs --audit`：394/394 valid
+- 音檔：GX10 自托管 `session_06.mp3`（37,726,569 B，sha256 `e9c4f42a…`），HTTP Range 206 實測可讀；音檔不進 Git
+- 未做說話者分離；問答處提問者與主講者無法區分；`humanListened=false`、`humanProofread=false`，非定稿

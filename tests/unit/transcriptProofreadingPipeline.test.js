@@ -1137,12 +1137,13 @@ test('repository inventory and pilot are deterministic across all courses', () =
   // 2026-12-01 同課程補第二講（2026.11.30 初轉法輪塔）→ 390 + 1 = 391
   // 2026-12-01 同課程補第三講（2026.11.30 第一次問答）→ 391 + 1 = 392
   // 2026-12-02 同課程補第四講（2026.12.01 正覺大塔）、第五講（2026.12.01 第二次問答）→ 392 + 2 = 394
-  assert.equal(inventory.length, 394);
+  // 2026-12-03 同課程補第六講（2026.12.02 正覺大塔實修指導）→ 394 + 1 = 395
+  assert.equal(inventory.length, 395);
   assert.deepEqual(
     Object.fromEntries(Object.entries(Object.groupBy(inventory, (item) => item.course)).map(([course, rows]) => [course, rows.length])),
     {
       '2025釋量論第二品大組共學': 50,
-      '20261129-朝聖正行開示': 5,
+      '20261129-朝聖正行開示': 6,
       '入中論善顯密意疏': 220,
       '三主要道': 24,
       '四念住': 8,
