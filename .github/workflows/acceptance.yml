@@ -66,6 +66,28 @@ jobs:
             node scripts/check_session.mjs --file "$f" --strict --base-ref "origin/${{ github.base_ref }}"
           done <<< "$changed"
 
+      - name: Enforce frozen review-ledger gate on touched ledgers
+        # Only ledgers added or modified by this PR are gated, so an
+        # in-progress lecture on another branch cannot block unrelated work.
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags --depth=50 origin "${{ github.base_ref }}"
+          changed=$(git -c core.quotePath=false diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" -- 'reviews/ledgers/' 2>/dev/null || git -c core.quotePath=false diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}" HEAD -- 'reviews/ledgers/')
+          if [ -z "$changed" ]; then
+            echo "No review ledgers added or modified in this PR."
+            exit 0
+          fi
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            case "$f" in
+              *.json) ;;
+              *) continue ;;
+            esac
+            echo "Gating $f ..."
+            python3 scripts/transcript_review_ledger.py gate --ledger "$f" \
+              --receipt "review-ledger-receipt-$(basename "$f")"
+          done <<< "$changed"
+
       - name: Verify committed human-review package semantics
         # Rebuilds the review queue in memory without local audio, ignores
         # local-only clip fields, and checks the committed HTML manifest.
