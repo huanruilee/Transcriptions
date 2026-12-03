@@ -293,11 +293,83 @@ class LedgerTestCase(unittest.TestCase):
         self.assertEqual(code, 2)
         report = json.loads(out)
         self.assertEqual(report["blockers"][0]["code"], "human_pending")
+        self.assertEqual(report["human_policy"], "block")
 
         self.run_cli("verify", "--ledger", self.ledger, "--id", "S04-seg-0009",
                      "--evidence", "listened 9.0-11.0s")
         code, out, _ = self.run_cli("gate", "--ledger", self.ledger, "--require-human")
         self.assertEqual(code, 0, out)
+
+    # -- publication policy: disclose, don't demand a signature ---------- #
+
+    def _session_with_notice(self, notice, review_needed=True):
+        path = os.path.join(self.tmp.name, "session_04.json")
+        segs = [{"id": "seg-0009", "text": "待核句。", "start": 9.0, "end": 11.0}]
+        if review_needed:
+            segs[0]["reviewNeeded"] = True
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "sessionId": "session_04",
+                    "qualityReview": {"readerNotice": notice},
+                    "paragraphs": [{"id": "p-1", "sentences": segs}],
+                },
+                fh,
+                ensure_ascii=False,
+            )
+        return path
+
+    def test_disclosure_allows_publication_with_open_human_items(self):
+        self._passing_round()
+        session = self._session_with_notice("本講屬待閱校版，未經人工逐句聽核。")
+        self.run_cli("sync-pending", "--ledger", self.ledger, "--session-file", session)
+
+        code, out, _ = self.run_cli(
+            "gate", "--ledger", self.ledger, "--session-file", session
+        )
+        self.assertEqual(code, 0, out)
+        report = json.loads(out)
+        self.assertEqual(report["verdict"], "PASS")
+        self.assertEqual(report["human_policy"], "disclose")
+        self.assertTrue(report["disclosure"]["disclosure_present"])
+        self.assertEqual(report["disclosure"]["review_needed_sentences"], 1)
+        self.assertEqual(len(report["pending_human"]), 1)
+
+    def test_missing_disclosure_blocks_publication(self):
+        self._passing_round()
+        session = self._session_with_notice("本講已完全校對，可安心閱讀。")
+        self.run_cli("sync-pending", "--ledger", self.ledger, "--session-file", session)
+
+        code, out, _ = self.run_cli(
+            "gate", "--ledger", self.ledger, "--session-file", session
+        )
+        self.assertEqual(code, 2)
+        report = json.loads(out)
+        self.assertFalse(report["disclosure"]["disclosure_present"])
+        self.assertEqual(report["blockers"][0]["code"], "disclosure_missing")
+
+    def test_disclose_policy_warns_when_disclosure_unchecked(self):
+        self._passing_round()
+        session = self._session_with_notice("待閱校版：未經人工聽核。")
+        self.run_cli("sync-pending", "--ledger", self.ledger, "--session-file", session)
+
+        code, out, _ = self.run_cli("gate", "--ledger", self.ledger)
+        self.assertEqual(code, 0)
+        report = json.loads(out)
+        self.assertEqual(report["warnings"][0]["code"], "disclosure_unchecked")
+
+    def test_block_policy_ignores_disclosure(self):
+        self._passing_round()
+        session = self._session_with_notice("待閱校版：未經人工聽核。")
+        self.run_cli("sync-pending", "--ledger", self.ledger, "--session-file", session)
+
+        code, out, _ = self.run_cli(
+            "gate", "--ledger", self.ledger, "--session-file", session,
+            "--human-policy", "block",
+        )
+        self.assertEqual(code, 2)
+        report = json.loads(out)
+        self.assertEqual(report["blockers"][0]["code"], "human_pending")
 
 
 if __name__ == "__main__":

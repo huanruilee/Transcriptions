@@ -49,8 +49,13 @@ SCHEMA = "transcript-review-ledger/v1"
 SEVERITIES = ("mustfix", "should", "human", "nit")
 # `human` = an item only a human listener can close (e.g. a reviewNeeded sentence
 # awaiting an audio check). It is never auto-closable by a machine review, so it is
-# reported separately and only blocks when the caller asks for it (--require-human,
-# i.e. a publication gate rather than a review gate).
+# reported separately and does not block a review gate.
+#
+# Publication policy: content no machine can settle may ship as long as the reader
+# is told and the per-sentence flags stay in place, so the gate's default
+# `--human-policy disclose` blocks on a *missing disclosure*, not on open human
+# items. `--human-policy block` (alias `--require-human`) is the strict opt-in.
+DISCLOSURE_MARKERS = ("待閱校", "候選稿", "待聽核")
 STATUSES = ("open", "verified", "rejected")
 SOURCES = ("codex", "independent", "human", "test")
 
@@ -361,7 +366,37 @@ def cmd_sync_pending(args) -> int:
     return 0
 
 
-def _gate_report(data: dict, allow_rejected: bool, require_human: bool = False) -> dict:
+def _disclosure_state(session_path: str, markers: tuple) -> dict:
+    """Does the session carry a reader-facing 'not human-checked' disclosure?
+
+    Policy: content no machine can settle may ship as long as the reader is told
+    and the per-sentence flags stay in place. The disclosure is therefore the
+    publication condition, not a human signature.
+    """
+    with open(session_path, "r", encoding="utf-8") as fh:
+        session = json.load(fh)
+    notice = (session.get("qualityReview") or {}).get("readerNotice") or ""
+    found = [marker for marker in markers if marker in notice]
+    flagged = 0
+    for para in session.get("paragraphs", []):
+        for sentence in para.get("sentences", []):
+            if sentence.get("reviewNeeded") or sentence.get("needsReview"):
+                flagged += 1
+    return {
+        "session_file": session_path,
+        "disclosure_present": bool(found),
+        "disclosure_markers": found,
+        "review_needed_sentences": flagged,
+        "notice_chars": len(notice),
+    }
+
+
+def _gate_report(
+    data: dict,
+    allow_rejected: bool,
+    human_policy: str = "disclose",
+    disclosure: dict | None = None,
+) -> dict:
     blockers: list[dict] = []
     warnings: list[dict] = []
     pending_human: list[dict] = []
@@ -373,6 +408,8 @@ def _gate_report(data: dict, allow_rejected: bool, require_human: bool = False) 
             "blockers": blockers,
             "warnings": warnings,
             "pending_human": pending_human,
+            "disclosure": disclosure,
+            "human_policy": human_policy,
             "round": None,
         }
 
@@ -417,7 +454,7 @@ def _gate_report(data: dict, allow_rejected: bool, require_human: bool = False) 
     if not rnd["range"].get("to"):
         blockers.append({"code": "no_reviewed_sha", "detail": "round has no reviewed commit range"})
 
-    if require_human:
+    if human_policy == "block":
         for item in pending_human:
             blockers.append(
                 {
@@ -427,6 +464,26 @@ def _gate_report(data: dict, allow_rejected: bool, require_human: bool = False) 
                     "detail": item.get("summary", ""),
                 }
             )
+    elif human_policy == "disclose":
+        # Open human items are allowed to ship only while the reader is told.
+        if disclosure is None:
+            warnings.append(
+                {
+                    "code": "disclosure_unchecked",
+                    "detail": "no --session-file given; reader disclosure not verified",
+                }
+            )
+        elif not disclosure["disclosure_present"]:
+            blockers.append(
+                {
+                    "code": "disclosure_missing",
+                    "detail": "open human findings and no reader-facing disclosure in "
+                    + disclosure["session_file"],
+                    "markers": list(DISCLOSURE_MARKERS),
+                }
+            )
+    else:
+        blockers.append({"code": "bad_human_policy", "detail": human_policy})
 
     verdict = "PASS" if not blockers else "BLOCKED"
     return {
@@ -434,13 +491,20 @@ def _gate_report(data: dict, allow_rejected: bool, require_human: bool = False) 
         "blockers": blockers,
         "warnings": warnings,
         "pending_human": pending_human,
+        "disclosure": disclosure,
+        "human_policy": human_policy,
         "round": rnd["round"],
     }
 
 
 def cmd_gate(args) -> int:
     data = _load(args.ledger)
-    report = _gate_report(data, args.allow_rejected, args.require_human)
+    policy = "block" if args.require_human else args.human_policy
+    disclosure = None
+    if args.session_file:
+        markers = tuple(args.disclosure_marker) if args.disclosure_marker else DISCLOSURE_MARKERS
+        disclosure = _disclosure_state(args.session_file, markers)
+    report = _gate_report(data, args.allow_rejected, policy, disclosure)
     report.update(
         {
             "session": data.get("session"),
@@ -543,7 +607,26 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--require-human",
         action="store_true",
-        help="also block on open `human` findings (publication gate, not review gate)",
+        help="alias for --human-policy block (strict: open `human` items block)",
+    )
+    p.add_argument(
+        "--human-policy",
+        choices=("disclose", "block"),
+        default="disclose",
+        help="disclose = ship with open human items if the reader disclosure is "
+        "present (default); block = require every human item closed",
+    )
+    p.add_argument(
+        "--session-file",
+        default="",
+        help="session JSON to verify the reader disclosure against",
+    )
+    p.add_argument(
+        "--disclosure-marker",
+        action="append",
+        default=[],
+        help="substring that counts as a reader disclosure (repeatable; "
+        "default: 待閱校/候選稿/待聽核)",
     )
     p.add_argument("--no-record", action="store_true")
     p.set_defaults(func=cmd_gate)
