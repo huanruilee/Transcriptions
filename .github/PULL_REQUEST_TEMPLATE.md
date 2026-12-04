@@ -39,13 +39,14 @@ for changed session content or reader behavior.
 - Canonical task ID / owner / protected dirty files:
 - Course/session and exact allowed derivatives (or docs-only scope):
 - Candidate/strict mode / actual authorization reference / remaining limitations:
-- Source inventory, rawText/audio/ledger checks (not synthetic proof):
+- Source inventory, reviewer access/authorization, rawText/audio/ledger checks (not synthetic proof):
 - Exact precommit HEAD / index tree / diff SHA256 / context SHA256:
-- Real current test commands, exit codes and logs (including reading-quality):
+- Real current test commands, exit codes and logs (including reading-quality and staged publish preflight):
 - Separate content / evidence / reader reviewers and evidence:
 - Early real preview / visible native-download capture / all gap ranges:
 - Real Codex gpt-6.1-sol mode-bound receipt and immediate precommit --check:
 - Exact PR head required CI and browser gate / legitimate findings resolved:
+- Current phase, remaining gate, owner, and executable `next_action` (see [stage checkpoints](../docs/RELEASE_ACCEPTANCE.md#stage-checkpoints)):
 
 ### After merge — owner fills final evidence comment before claiming completion
 - Merge main SHA / same-SHA Acceptance run / Pages deployment run:
