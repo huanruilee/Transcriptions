@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdtempSync,mkdirSync,rmSync,writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+
+const cli = fileURLToPath(new URL('../../scripts/transcript-publish-preflight.mjs',import.meta.url));
+const input = 'courses/測試課程/sessions/session_06.json';
+const page = 'courses/測試課程/publications/lecture_06_quality_review.html';
+const meta = 'courses/測試課程/course.json';
+const doc = text => ({publicationState:'candidate-review-required',paragraphs:[{id:'p-01',sentences:[{id:'seg-01',text,rawText:'嗯，原始辨識。'}]}]});
+const fixture = t => {
+  const cwd=mkdtempSync(join(tmpdir(),'transcript-publish-preflight-'));
+  t.after(()=>rmSync(cwd,{recursive:true,force:true}));
+  const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
+  git('init','-q'); git('config','user.email','test@invalid.example'); git('config','user.name','Test'); git('config','commit.gpgsign','false');
+  const put=(name,body)=>{mkdirSync(join(cwd,name.split('/').slice(0,-1).join('/')),{recursive:true});writeFileSync(join(cwd,name),typeof body==='string'?body:JSON.stringify(body));};
+  const commit=()=>{git('add','.');git('commit','-qm','fixture');return git('rev-parse','HEAD');};
+  const run=(base,head)=>{const r=spawnSync(process.execPath,[cli,'--base',base,'--head',head],{cwd,encoding:'utf8'}); return {status:r.status,body:r.status<2?JSON.parse(r.stdout):null,error:r.stderr};};
+  put('README.md','base');return {put,commit,run,git};
+};
+
+test('350 chars pass; a new 351-character paragraph fails; rawText is not scanned', t=>{
+  const {put,commit,run}=fixture(t); const base=commit();
+  put(input,doc('字'.repeat(349)+'。')); const first=commit();
+  assert.equal(run(base,first).status,0);
+  put(input,doc('字'.repeat(350)+'。')); const second=commit();
+  const r=run(first,second);assert.equal(r.status,1);assert.equal(r.body.sessions[0].blocking[0].code,'PARAGRAPH_TOO_LONG');
+});
+
+test('obvious internal fillers block, but questions and lexical uses are preserved',t=>{
+  const {put,commit,run}=fixture(t);const base=commit();
+  put(input,doc('嗯？這是不是阿羅漢？啊？那為什麼呀？'));const good=commit();assert.equal(run(base,good).status,0);
+  put(input,doc('我們這裡，嗯，要先觀察。'));const bad=commit();const r=run(good,bad);assert.equal(r.status,1);assert.equal(r.body.sessions[0].blocking[0].code,'CLEAR_INLINE_FILLER');
+});
+
+test('publication-only, deletion, and session metadata changes select the lecture; old debt is still reported',t=>{
+  const {put,commit,run,git}=fixture(t);put(input,doc('先說，嗯，這件事。'));put(page,'first');put(meta,{sessions:[{sessionId:'06',title:'第六講'}]});const base=commit();
+  put(page,'next');const pageOnly=commit(); let r=run(base,pageOnly);assert.equal(r.status,0);assert.equal(r.body.sessions[0].path,input);assert.equal(r.body.sessions[0].legacy.length,1);
+  git('rm',page);const deleted=commit();assert.equal(run(pageOnly,deleted).body.sessions[0].path,input);
+  put(meta,{sessions:[{sessionId:'06',title:'第六講',publicationState:'candidate-review-required'}]});const metaOnly=commit();assert.equal(run(deleted,metaOnly).body.sessions[0].path,input);
+});
+
+test('existing findings can be reduced but not worsened',t=>{
+  const {put,commit,run,git}=fixture(t);put(input,doc('字'.repeat(400)+'。'));const base=commit();
+  put(input,doc('字'.repeat(399)+'。'));git('add',input);assert.equal(run(base,'INDEX').status,0);
+  put(input,doc('字'.repeat(401)+'。'));git('add',input);assert.equal(run(base,'INDEX').status,1);
+});
+
+test('course reader notice selects every canonical lecture in the affected course, not other courses',t=>{
+  const {put,commit,run}=fixture(t);
+  const extra=input.replace('_06','_07');
+  put(input,doc('第一講。'));put(extra,doc('另一講。'));
+  put(input.replace('測試課程','其他課程'),doc('不在範圍內。'));
+  put(meta,{qualityReview:{readerNotice:'舊提示'}});const base=commit();
+  put(meta,{qualityReview:{readerNotice:'更新提示'}});const head=commit();
+  const result=run(base,head);assert.equal(result.status,0);
+  assert.deepEqual(result.body.sessions.map(s=>s.path),[input,extra]);
+  assert.ok(result.body.sessions.every(s=>s.reasons.includes('course-publication-metadata')));
+});
+
+test('paragraph boundary edits may shrink legacy debt without inheriting unrelated lines',t=>{
+  const {put,commit,run}=fixture(t);
+  const a={id:'a',text:'字'.repeat(360)},b={id:'b',text:'字'.repeat(20)},c={id:'c',text:'旁句。'};
+  const p=(id,...sentences)=>({id,sentences});
+  put(input,{paragraphs:[p('p1',a,b),p('p2',c)]});const base=commit();
+  put(input,{paragraphs:[p('p1',a),p('p2',b,c)]});const shrunk=commit();
+  assert.equal(run(base,shrunk).body.sessions[0].legacy[0].amount,360);
+  put(input,{paragraphs:[p('p1',a,c),p('p2',b)]});const moved=commit();
+  assert.equal(run(base,moved).body.sessions[0].blocking[0].code,'PARAGRAPH_TOO_LONG');
+});
+
+test('legacy paragraph without sentence IDs survives a metadata edit but not changed paragraph text',t=>{
+  const {put,commit,run}=fixture(t);
+  const original={title:'舊標題',paragraphs:[{id:'p-legacy',sentences:[{text:'字'.repeat(360)}]}]};
+  put(input,original);const base=commit();
+  put(input,{...original,title:'新標題'});const metadata=commit();
+  const unchanged=run(base,metadata);
+  assert.equal(unchanged.status,0);assert.equal(unchanged.body.sessions[0].legacy[0].amount,360);
+  original.paragraphs[0].sentences[0].text='甲'+'字'.repeat(359);
+  put(input,original);const changed=commit();
+  assert.equal(run(base,changed).body.sessions[0].blocking[0].code,'PARAGRAPH_TOO_LONG');
+});
+
+test('legacy filler follows stable sentence ID across typo fixes but new filler tokens block',t=>{
+  const {put,commit,run}=fixture(t);
+  put(input,doc('我們，嗯，要先觀查。'));const base=commit();
+  put(input,doc('我們，嗯，要先觀察。'));const corrected=commit();
+  const r=run(base,corrected);assert.equal(r.status,0);assert.equal(r.body.sessions[0].legacy[0].code,'CLEAR_INLINE_FILLER');
+  put(input,doc('我們，嗯，要先，嗯，觀察。'));const extra=commit();
+  assert.equal(run(corrected,extra).body.sessions[0].blocking[0].code,'CLEAR_INLINE_FILLER');
+  put(input,doc('我們，呃，要先觀察。'));const different=commit();
+  assert.equal(run(corrected,different).body.sessions[0].blocking[0].code,'CLEAR_INLINE_FILLER');
+});
+
+test('the gate checks reader-projected approved text and flags a newly invalid rebuild',t=>{
+  const {put,commit,run}=fixture(t);
+  const rebuildPath=page.replace('_quality_review.html','_verbatim_rebuild.json');
+  const source={...doc('我們先觀察。'),sessionId:'06',youtubeVideoId:'test-video'};
+  const raw=source.paragraphs[0].sentences[0];
+  const digest=value=>'sha256:'+createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  const rebuild=text=>{
+    const payload={sourceDigest:digest(source),sections:[{id:'s',sentences:[{...raw,raw,text,pending:[]}]}],ledger:[],overview:{}};
+    return {...payload,schema:'shiliang-source-rebuild/v1',status:'reading-approved',sessionId:'06',youtubeVideoId:'test-video',humanListened:false,readingApproval:{type:'reading-only',humanListened:false,approvedBy:'Henry',sessionId:'06',approvedAt:'2026-12-04',sourceDigest:payload.sourceDigest,contentDigest:digest(payload)}};
+  };
+  put(input,source);
+  put(meta,{sessions:[{sessionId:'06',sourceRebuildInReader:true,sourceRebuildPage:'lecture_06_verbatim_rebuild.html'}]});
+  put(rebuildPath,rebuild(raw.text));const base=commit();
+  put(rebuildPath,rebuild('我們，呃，先觀察。'));const bad=commit();
+  assert.equal(run(base,bad).body.sessions[0].blocking[0].code,'CLEAR_INLINE_FILLER');
+  put(rebuildPath,{...rebuild(raw.text),readingApproval:null});const invalid=commit();
+  assert.equal(run(base,invalid).body.sessions[0].blocking[0].code,'INVALID_APPROVED_REBUILD');
+});
+
+test('repeated fixed paragraph width warns and does not pretend to judge meaning; bad base fails closed',t=>{
+  const {put,commit,run}=fixture(t);const base=commit();const d=doc('一句。');d.paragraphs=Array.from({length:6},(_,p)=>({id:`p-${p}`,sentences:Array.from({length:8},(_,i)=>({id:`s-${p}-${i}`,text:'這是一段尚待人工判讀的測試文字。'}))}));put(input,d);const head=commit();const result=run(base,head);assert.equal(result.status,0);assert.equal(result.body.sessions[0].warnings[0].code,'FIXED_WIDTH_REVIEW_REQUIRED');
+  assert.equal(run('0000000000000000000000000000000000000000',head).status,2);
+});
