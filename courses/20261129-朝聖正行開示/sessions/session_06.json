@@ -1518,13 +1518,20 @@
 {"id":"seg-0021","restored":"嗯？既傷害又幫助啊？","why":"問答語境的回問語（句首「嗯？／啊？」），非無實義發語詞，且句末語氣詞保留"},
 {"id":"seg-0022-2","restored":"啊？他是造惡業嘛。","why":"問答語境的回問語（句首「嗯？／啊？」），非無實義發語詞，且句末語氣詞保留"}
 ]
+},
+{
+"revision": "2026-12-04 修正 sourceDigest 並補充段落切分說明",
+"reason": "contentOverview.sourceDigest 停在回問語還原前的值（sha256:e32afc56e3722a1256c40b30aebdc7385bb60c2d11a28f18bbe21a966c61e8c5），與現行 703 句不符，summaries:audit 對本講報 SOURCE_DIGEST_MISMATCH；重算為 0962d885。並在讀者說明加註段落切分為自動處理、未逐段人工校讀段界，為後續段落重組作公開揭露。",
+"scope": "qualityReview.readerNotice 加一句（同步 publications/lecture_06_quality_review.html）；contentOverview.sourceDigest 重算（generatedAt 與 review.sourceDigest 不變）；未動 sentences、paragraphs。",
+"sourceDigestBefore": "sha256:e32afc56e3722a1256c40b30aebdc7385bb60c2d11a28f18bbe21a966c61e8c5",
+"sourceDigestAfter": "sha256:0962d88598becbf4d515c3d0c4a2acc13b91783bfd26d0cfa250caf980aa4076"
 }
 ]
 },
 "qualityReview": {
 "humanProofread": false,
 "humanListened": false,
-"readerNotice": "本講逐字稿由本機 Whisper ASR（faster-whisper large-v3-turbo, GPU）轉寫，尚未經人工逐句聽核，屬待閱校版，請以音檔為準。正文套用術語與同音錯字規則表（弘法、四聖諦、禮敬、毗婆舍那、依止、隨喜、七支、瞋等），rawText 保留從 ASR 詞序列繁化並去標點的對照文字；待聽核包含已暫校仍須核對的讀法，以及保留候選文字的辨識疑義。本講未做說話者分離，現場問答的提問者與主講者無法區分。待聽核句（47 句）：seg-0009、seg-0032、seg-0186、seg-0378、seg-0386、seg-0394、seg-0451、seg-0527、seg-0626、seg-0673、seg-0675、seg-0678、seg-0706、seg-0711、seg-0716、seg-0724、seg-0854、seg-0899、seg-0901、seg-0904、seg-0925、seg-0962、seg-1000、seg-1021、seg-1028、seg-1151、seg-1165、seg-1267、seg-1297、seg-1310、seg-1322、seg-1444、seg-1542、seg-1551、seg-1567、seg-1594、seg-1626、seg-1654、seg-1666、seg-1681、seg-1710、seg-1731、seg-1749、seg-1808、seg-1818、seg-1831、seg-1861。詳見待聽核清單。 另有 1 段疑似漏轉待回聽（分:秒 93:33.44–93:34.3），兩個模型皆辨識出疑似「是不是」，未經人工確認，不補入正文。",
+"readerNotice": "本講逐字稿由本機 Whisper ASR（faster-whisper large-v3-turbo, GPU）轉寫，尚未經人工逐句聽核，屬待閱校版，請以音檔為準。正文套用術語與同音錯字規則表（弘法、四聖諦、禮敬、毗婆舍那、依止、隨喜、七支、瞋等），rawText 保留從 ASR 詞序列繁化並去標點的對照文字；待聽核包含已暫校仍須核對的讀法，以及保留候選文字的辨識疑義。本講未做說話者分離，現場問答的提問者與主講者無法區分。待聽核句（47 句）：seg-0009、seg-0032、seg-0186、seg-0378、seg-0386、seg-0394、seg-0451、seg-0527、seg-0626、seg-0673、seg-0675、seg-0678、seg-0706、seg-0711、seg-0716、seg-0724、seg-0854、seg-0899、seg-0901、seg-0904、seg-0925、seg-0962、seg-1000、seg-1021、seg-1028、seg-1151、seg-1165、seg-1267、seg-1297、seg-1310、seg-1322、seg-1444、seg-1542、seg-1551、seg-1567、seg-1594、seg-1626、seg-1654、seg-1666、seg-1681、seg-1710、seg-1731、seg-1749、seg-1808、seg-1818、seg-1831、seg-1861。詳見待聽核清單。本講段落切分為自動處理（依句數或字數規則），未逐段人工校讀段界，段落切分不一定等同話題切分。 另有 1 段疑似漏轉待回聽（分:秒 93:33.44–93:34.3），兩個模型皆辨識出疑似「是不是」，未經人工確認，不補入正文。",
 "typoCorrections": {
 "appliedAt": "2026-12-03T09:10:00+08:00",
 "method": "術語規則套用於正文；rawText 保留由 ASR 詞序列繁化並去標點的對照文字。待聽核分為已暫校仍須核對的讀法，以及暫不改字、保留候選文字的辨識疑義。",
@@ -1540,7 +1547,7 @@
 "rawTextUnchanged": false,
 "publicationState": "candidate-review-required",
 "evidenceType": "GX10 ASR 底稿與規則；Mac 文字旁證及同模型重跑僅供比對，非官方底本、非人工聽核",
-"rawTextNote": "699 句 rawText 逐字未動（703 個現存句物件扣除 4 個合併句）；4 個合併句（seg-0186、seg-1567、seg-1594、seg-1710）的 rawText 為原 2–3 個來源段依序串接，原字不增不改；被併入的 6 個原句物件已移除，其 id 列於 _meta.revisions[-1].removedSentenceIds。"
+"rawTextNote": "699 句 rawText 逐字未動（703 個現存句物件扣除 4 個合併句）；4 個合併句（seg-0186、seg-1567、seg-1594、seg-1710）的 rawText 為原 2–3 個來源段依序串接，原字不增不改；被併入的 6 個原句物件已移除，其 id 列於「2026-12-04 修正：冗詞清除＋懸空句界就地合併＋待核標記與公開清單同步（第 A 批，文字層）」那筆修訂的 removedSentenceIds（seg-0191、seg-1575、seg-1582、seg-1604、seg-1613、seg-1720）。"
 },
 "reviewPage": "lecture_06_quality_review.html"
 },
@@ -1548,7 +1555,7 @@
 "schemaVersion": 1,
 "status": "ai-reviewed",
 "sourceTranscriptId": "20261129-chaosheng-zhengxing/session_06",
-"sourceDigest": "sha256:e32afc56e3722a1256c40b30aebdc7385bb60c2d11a28f18bbe21a966c61e8c5",
+"sourceDigest": "sha256:0962d88598becbf4d515c3d0c4a2acc13b91783bfd26d0cfa250caf980aa4076",
 "generatedBy": "eNeural-DeepSeek-V4.1-Flash-1017",
 "generatedAt": "2026-12-03 09:10",
 "attemptCount": 1,
