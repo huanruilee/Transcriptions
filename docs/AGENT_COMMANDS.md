@@ -23,7 +23,6 @@
    - 重度排查、跨檔比對或反覆除錯可用 Subagent 隔離執行；主對話收精煉結論及證據路徑。GX10 算力併發仍遵守正式流程限制。
    - 校對使用 `scripts/onepass_proofread.py`，**禁止自寫合句腳本取代標準流程**。閱讀器驗收必須使用真瀏覽器，文字／DOM 優先，必要時截圖；原生下載按鈕實際 capture 不可由模擬 TXT 或 HTTP 200 代替。
 5. **故障與通知**：依發布驗收專則區分 infrastructure／content／monitor；DNS／TLS 同症狀僅一次安全重試，不盲目重跑。stale、duplicate final／progress 僅 audit；final 後只有真正新 blocker 再通知。通知工具不強制全域去重，操作者仍須核對。
-6. **接續與送審**：依[階段門禁與接續契約](RELEASE_ACCEPTANCE.md#stage-checkpoints) 從最後已驗證的 checkpoint 開始，先驗原件能交付 reviewer，再動稿；送審前跑同 CI 的 staged 預檢。記住預覽、PR 與正式站是不同階段。
 
 ---
 

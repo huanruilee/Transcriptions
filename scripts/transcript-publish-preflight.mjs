@@ -14,6 +14,7 @@ const SPACE = /[\s\u200B\uFEFF]/gu;
 const HESITATION = /(?:^|[，、；：])([呃嗯欸喔哦]+)(?=[，、；：])/gu;
 const stateKeys = ['publicationState','transcriptPublicationState','readerNotice','qualityReview'];
 const length = text => [...text.replace(SPACE,'')].length;
+const stableId = id => typeof id==='string'&&id.length>0;
 const git = (...args) => execFileSync('git',args,{encoding:'utf8',maxBuffer:40*1024*1024,stdio:['ignore','pipe','pipe']});
 
 function commit(ref) {
@@ -86,14 +87,16 @@ function scan(doc) {
     if(!s.length)continue;
     const chars=s.reduce((n,row)=>n+length(typeof row?.text==='string'?row.text:''),0);
     const anchor=JSON.stringify([s[0]?.id??i,s.at(-1)?.id??i]);
-    if(chars>LIMIT)issues.push({code:'PARAGRAPH_TOO_LONG',anchor,paragraph:p.id??i+1,amount:chars,limit:LIMIT,ids:s.map(row=>row?.id)});
+    if(chars>LIMIT)issues.push({code:'PARAGRAPH_TOO_LONG',anchor,paragraph:p.id??i+1,amount:chars,limit:LIMIT,
+      ids:s.map(row=>row?.id),unchangedKey:JSON.stringify([stableId(p.id)?['id',p.id]:['position',i],s.map(row=>row?.text)])});
     widths.set(s.length,(widths.get(s.length)??0)+1);
   }
   for(const [i,row] of rows.entries()){
     if(typeof row?.text!=='string')continue;
     const clean=row.text.replace(SPACE,'');
     const matched=[...clean.matchAll(HESITATION)].map(m=>m[1]);
-    if(matched.length)issues.push({code:'CLEAR_INLINE_FILLER',anchor:JSON.stringify([row.id??i,clean]),sentence:row.id??i+1,amount:matched.length,tokens:matched});
+    if(matched.length)issues.push({code:'CLEAR_INLINE_FILLER',anchor:JSON.stringify(stableId(row.id)?['id',row.id]:['position',i]),
+      sentence:row.id??i+1,amount:matched.length,tokens:matched,unchangedKey:stableId(row.id)?null:clean});
   }
   const n=[...widths.values()].reduce((a,b)=>a+b,0);
   for(const width of [7,8]){
@@ -104,11 +107,22 @@ function scan(doc) {
 }
 
 function compare(before,after) {
-  return before.code===after.code&&after.amount<=before.amount&&(
-    after.code==='PARAGRAPH_TOO_LONG'
-      ? after.ids.every(id=>typeof id==='string'&&id.length>0)&&before.ids.some((_,i)=>after.ids.every((id,j)=>id===before.ids[i+j]))
-      : before.anchor===after.anchor
-  );
+  if(before.code!==after.code||after.amount>before.amount)return false;
+  if(after.code==='PARAGRAPH_TOO_LONG'){
+    if(!before.ids.every(stableId)||!after.ids.every(stableId))return after.unchangedKey===before.unchangedKey;
+    return before.ids.some((_,i)=>after.ids.every((id,j)=>id===before.ids[i+j]));
+  }
+  if(before.anchor!==after.anchor)return false;
+  if(after.code!=='CLEAR_INLINE_FILLER')return true;
+  if(after.unchangedKey!==before.unchangedKey)return false;
+  const available=new Map();
+  for(const token of before.tokens)available.set(token,(available.get(token)??0)+1);
+  return after.tokens.every(token=>{
+    const count=available.get(token)??0;
+    if(!count)return false;
+    available.set(token,count-1);
+    return true;
+  });
 }
 
 async function main() {
@@ -123,8 +137,10 @@ async function main() {
     const curr=scan(after.doc),blocking=[],legacy=[];
     if(before.invalidRebuild)prev.push({code:'INVALID_APPROVED_REBUILD',anchor:'reader',amount:1});
     if(after.invalidRebuild)curr.issues.push({code:'INVALID_APPROVED_REBUILD',anchor:'reader',amount:1});
-    for(const {ids,...finding} of curr.issues)
-      (prev.some(i=>compare(i,{ids,...finding}))?legacy:blocking).push(finding);
+    for(const issue of curr.issues){
+      const {ids,unchangedKey,...finding}=issue;
+      (prev.some(i=>compare(i,issue))?legacy:blocking).push(finding);
+    }
     return {...row,blocking,legacy,warnings:curr.warnings};
   }));
   const good=sessions.every(s=>!s.blocking.length);

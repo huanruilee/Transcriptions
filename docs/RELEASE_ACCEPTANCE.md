@@ -86,6 +86,7 @@ node scripts/transcript-publish-preflight.mjs --base "$COMPARISON_BASE_SHA" --he
 `COMPARISON_BASE_SHA` 必須取自已同步並確認的比較基準；預檢只讀該 commit 與 index，未 stage 內容不算。PR CI 比對事件指定的 base 與受測 merge checkout；main CI 比對 push 前後 SHA，取不到真正基準即失敗。預檢涵蓋被改動的標準 session JSON、具 `lecture_<講次>` 檔名的發布物及 `course.json` 中逐講 metadata／課程發布欄位，輸出 `blocking`、`legacy`、`warnings`。新出現或惡化的 >350 字段落（含標點、不計空白）與明顯發語詞阻擋；基準同位置未惡化的問題列為既有缺陷。固定七、八句模式是人工語意複核警訊，不是自動去詞或切段指令。150 字下限等自然段判斷仍由內容線依標準流程查核。未涵蓋的路徑或非標準 schema 仍須按交付範圍補驗。
 
 閱讀器啟用已核可重整版時，以與閱讀器相同的版本驗證與投影核對有效正文；新增無效投影也會阻擋。縮短既有超長段可保留 `legacy`，前提是超長部分只含舊段內連續的句 ID，且字數未增加；不是借用另一段的舊債。
+沒有句 ID 的舊長段，只在段落識別與逐句正文完全相同時保留 `legacy`。有穩定句 ID 的舊發語詞按同一句中的詞與次數比對；修正同句其他字詞不會把未增加的發語詞誤算成新缺陷。
 
 `tests.json` 格式如下（此為格式，不是真測試結果；必須用實際命令、exit code、完整非空 log 與真實 Git 值填寫，八個標籤各一筆）：
 

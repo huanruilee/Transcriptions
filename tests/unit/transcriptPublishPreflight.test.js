@@ -73,6 +73,29 @@ test('paragraph boundary edits may shrink legacy debt without inheriting unrelat
   assert.equal(run(base,moved).body.sessions[0].blocking[0].code,'PARAGRAPH_TOO_LONG');
 });
 
+test('legacy paragraph without sentence IDs survives a metadata edit but not changed paragraph text',t=>{
+  const {put,commit,run}=fixture(t);
+  const original={title:'舊標題',paragraphs:[{id:'p-legacy',sentences:[{text:'字'.repeat(360)}]}]};
+  put(input,original);const base=commit();
+  put(input,{...original,title:'新標題'});const metadata=commit();
+  const unchanged=run(base,metadata);
+  assert.equal(unchanged.status,0);assert.equal(unchanged.body.sessions[0].legacy[0].amount,360);
+  original.paragraphs[0].sentences[0].text='甲'+'字'.repeat(359);
+  put(input,original);const changed=commit();
+  assert.equal(run(base,changed).body.sessions[0].blocking[0].code,'PARAGRAPH_TOO_LONG');
+});
+
+test('legacy filler follows stable sentence ID across typo fixes but new filler tokens block',t=>{
+  const {put,commit,run}=fixture(t);
+  put(input,doc('我們，嗯，要先觀查。'));const base=commit();
+  put(input,doc('我們，嗯，要先觀察。'));const corrected=commit();
+  const r=run(base,corrected);assert.equal(r.status,0);assert.equal(r.body.sessions[0].legacy[0].code,'CLEAR_INLINE_FILLER');
+  put(input,doc('我們，嗯，要先，嗯，觀察。'));const extra=commit();
+  assert.equal(run(corrected,extra).body.sessions[0].blocking[0].code,'CLEAR_INLINE_FILLER');
+  put(input,doc('我們，呃，要先觀察。'));const different=commit();
+  assert.equal(run(corrected,different).body.sessions[0].blocking[0].code,'CLEAR_INLINE_FILLER');
+});
+
 test('the gate checks reader-projected approved text and flags a newly invalid rebuild',t=>{
   const {put,commit,run}=fixture(t);
   const rebuildPath=page.replace('_quality_review.html','_verbatim_rebuild.json');
