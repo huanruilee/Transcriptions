@@ -51,6 +51,22 @@ jobs:
       - name: Verify transcript overview evidence and source digests
         run: npm run summaries:audit
 
+      - name: Preflight reading quality for changed lectures
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$BASE_SHA" =~ ^[0-9a-f]{40}$ || "$BASE_SHA" =~ ^0+$ ]]; then
+            echo 'Missing exact comparison baseline; cannot verify reading quality.' >&2
+            exit 2
+          fi
+          test "$(git rev-parse HEAD)" = "$TARGET_SHA"
+          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          fi
+          node scripts/transcript-publish-preflight.mjs --base "$BASE_SHA" --head "$TARGET_SHA"
+
       - name: Enforce strict quality flags on PR-modified sessions
         if: github.event_name == 'pull_request'
         run: |
