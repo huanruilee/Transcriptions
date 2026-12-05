@@ -118,6 +118,25 @@ python3 scripts/transcription-release-workflow.py check-packet \
 
 分片檢查重讀原件、完整 diff、context、canonical manifest 與每片原始位元組。請獨占工作樹與證據目錄；若失敗，使用新 attempt。即使檢查成功也只回傳 `prepared_not_reviewed`；不得提交、上傳、當成 receipt 或替代正式 Codex／讀者驗收。未實作分片正式終審，不改任何發布條件。
 
+**分片包後續：離線 review plan（仍未審查）**。使用 [plan helper](../scripts/transcription-review-plan.py) 重新驗證至少兩片的 `--sharded` packet；需要支援 `git --attr-source` 的 Git。`obligations.json` 和新的 `review-plan` 目錄須與 packet 的 attempt 目錄同層，並遵守其私有檔案規則。由獨立審查方先定義所需原件、核對並另行保存 obligations 原始檔的 SHA256；重驗不得從待驗 plan 反推這個值。`prepare` 及 `check` 使用相同輸入和上限：
+
+```sh
+python3 scripts/transcription-review-plan.py prepare \
+  --packet "$EVIDENCE/attempt-01/packet.json" --plan-dir "$EVIDENCE/review-plan" \
+  --obligations "$EVIDENCE/obligations.json" --obligations-sha256 "$EXPECTED_OBLIGATIONS_SHA256"
+python3 scripts/transcription-review-plan.py check \
+  --packet "$EVIDENCE/attempt-01/packet.json" --plan-dir "$EVIDENCE/review-plan" \
+  --obligations "$EVIDENCE/obligations.json" --obligations-sha256 "$EXPECTED_OBLIGATIONS_SHA256"
+```
+
+Obligations v1 頂層只允許 `version: 1`、`files`、`dependencies`、`unresolved`。尚有未知語意依賴或取不到必需原件時，記入 `unresolved` 並停止；非空會阻擋。
+
+- `files` 每筆為 `{path, role, ranges}`，必須包含 packet 的 session（`session`）、同課 `course.json`（`publication`）與契約逐檔註冊的 derivatives（獨立指定 `evidence`、`publication` 或 `support`，即使未變更也要列）。`ranges` 每筆為 `{first_line, last_line, batches}`，行與批次均從 1 起，行範圍含首尾；依行序完整覆蓋原檔，不得有缺口或重疊。每個收到該檔 patch 的批次至少收到一個該檔 range；同一 range 可送給遞增列舉的多批次。
+- `dependencies` 每筆為 `{id, spans}`，`id` 唯一且只用小寫英數及連字號。每個 span 為 `{source, path, batch, first_line, last_line}`；`source: "index"` 表示原檔行（必須已排給該批次），`source: "patch"` 表示該路徑的 patch 行（`diff --git` 為第 1 行，原件須在該批次 shard 內）。組內按 `(batch, source, path, first_line)` 排序且不可重疊，必須跨至少兩批。每個跨批 patch 切點、分派到不相交批次的相鄰原檔區間，須在同一組中附上切點兩側所需原件；session 與 `course.json` 若無同批，須有一組連結兩者的原檔節錄。其餘跨檔語意須由獨立審查方明列，不能從路徑或雜湊推論。
+- `plan.json` 綁定 packet、HEAD／index tree、完整 diff、shard manifest、context、obligations，列出有效改動路徑、各批 patch 區間與原檔區間。每個 `batch-*.payload` 附完整 shard、packet context、已提供的 source context 原件及該批原檔區間；`cross-batch.payload` 附有序批次雜湊、context 及每組需要的原始位元組。`.payload` 第一行是 JSON，`reads[].payload_offset` 從其後的原始資料起算；`offset` 從原檔或完整 diff 起算。切行只認 LF，不改寫 CRLF 或末行。`check` 從同一份 packet、Git 快照及獨立 obligations 重建並逐檔比對內容、順序、長度及 SHA256，拒絕多檔、缺件、移位或篡改。
+
+每份 `.payload` 含標頭預設且最多 **192000 bytes**，可用 `--max-payload-bytes` 調低；建立 packet 時應預留 context／原件空間，超限一律阻擋、不截短。只匯出已註冊的普通 UTF-8 檔案；不讀取工作樹中的原檔，也不提供任意檔案查詢。若 canonical diff 依賴未 stage 的 Git attributes、涉及刪除／改名／非普通檔案，或必要原音／外部原件無法用這個契約交付，須停下安排等價審查，不得用說明或 checksum 冒充。計畫只證明已知範圍的原件可重建，**不證明語意涵蓋、授權、人工核閱、provider 收件或完整 prompt 大小**；不呼叫 Codex，也不產生正式 receipt 或發布結論。
+
 **本機分片預檢（僅驗位元組，不是發布核准）**：獨立的 `scripts/transcription-review-shard-preflight.py` 可先確認超限 staged diff 是否能完整分割、逐片對帳並依順序還原。指定工作樹外、已存在的私有父目錄下的新 bundle；兩次使用相同的位元組上限：
 
 ```sh

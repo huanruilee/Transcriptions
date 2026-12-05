@@ -478,7 +478,7 @@ def private_dir(path):
     return path
 
 
-def private_bytes(root, path, *, artifact=False):
+def private_bytes(root, path, *, artifact=False, limit=None):
     path = Path(path).absolute()
     if not path.is_relative_to(root) or path.resolve(strict=True) != path:
         raise ValueError('input must stay inside the private evidence directory without symlinks')
@@ -488,7 +488,14 @@ def private_bytes(root, path, *, artifact=False):
         if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != os.geteuid()
                 or info.st_mode & (0o077 if artifact else 0o022)):
             raise ValueError('expected a protected, owned regular file without hardlinks')
-        return stream.read()
+        if limit is None:
+            return stream.read()
+        if info.st_size > limit:
+            raise ValueError('private input exceeds byte cap')
+        raw = stream.read(limit + 1)
+        if len(raw) > limit:
+            raise ValueError('private input exceeds byte cap')
+        return raw
 
 
 def sharded_material(shard, repo, attempt, contract_path, tests, source_context, cap, created_at=None):
@@ -560,6 +567,10 @@ def pack_sharded(repo, contract_path, tests, out_dir, source_context=None, cap=D
 
 
 def validate_sharded_packet(path):
+    return validated_sharded_material(path)[0]
+
+
+def validated_sharded_material(path, *, index_attributes=False):
     shard = shard_preflight()
     path = Path(path).absolute()
     if path.name != 'packet.json':
@@ -570,6 +581,14 @@ def validate_sharded_packet(path):
     if (type(p.get('version')) is not int or p['version'] != SHARDED_VERSION
             or p.get('type') != SHARDED_TYPE or p.get('status') != 'prepared_not_reviewed'):
         raise ValueError('invalid sharded packet')
+    if index_attributes:
+        tree = p['state']['tree']
+        if not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', tree):
+            raise ValueError('invalid index tree')
+        git = shard.git
+        # Refuse a legacy packet whose canonical patch relied on unstaged
+        # attributes. The legacy validator itself keeps its original behavior.
+        setattr(shard, 'git', lambda repo, *args: git(repo, '--attr-source=' + tree, *args))
     repo = Path(p['repo'])
     expected, context, diff, manifest, canonical, inputs = sharded_material(
         shard, repo, attempt, p['contract']['path'], p['tests_manifest']['path'],
@@ -584,7 +603,7 @@ def validate_sharded_packet(path):
             or private_bytes(attempt, path, artifact=True) != raw):
         raise ValueError('changed context or packet')
     shard.assert_snapshot(repo, shard.manifest_pins(manifest), diff)
-    return p
+    return p, context, diff, manifest, canonical, inputs, shard
 
 
 def verify_native_body(text, summary):

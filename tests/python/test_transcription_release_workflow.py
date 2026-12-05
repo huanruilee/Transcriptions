@@ -1,4 +1,5 @@
 """Synthetic local repositories only; no provider/browser/publication calls."""
+from bisect import bisect_right
 import copy
 import hashlib
 import importlib.util
@@ -13,6 +14,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / 'scripts/transcription-release-workflow.py'
+REVIEW_PLAN = ROOT / 'scripts/transcription-review-plan.py'
 spec = importlib.util.spec_from_file_location('release_workflow', SCRIPT)
 assert spec is not None and spec.loader is not None
 w = importlib.util.module_from_spec(spec)
@@ -281,6 +283,191 @@ class WorkflowTests(unittest.TestCase):
 
     def pack_sharded_direct(self):
         return w.pack_sharded(self.repo, self.cp, self.mp, self.out, self.context)
+
+    def local_review_fixture(self):
+        self.sharded_fixture()
+        evidence = self.course + '/synthetic-derivative.txt'
+        raw = b'FIRST\r\n' + '原始 evidence with no final newline'.encode()
+        (self.repo / evidence).write_bytes(raw)
+        self.git('add', evidence)
+        session = json.dumps(self.source, indent=2).encode() + b'\n'
+        self.src.write_bytes(session)
+        self.git('add', self.relative)
+        diff = self.pin_sharded_evidence()
+        # Use the exact course section size to put course and session in separate
+        # batches, with the short evidence file in the last batch.
+        start = diff.index(b'diff --git a/courses/synthetic/sessions/')
+        last = diff.index(b'diff --git a/courses/synthetic/synthetic-derivative.txt')
+        self.assertLessEqual(len(diff) - last, start)
+        self.assertEqual(self.shard_cli('pack', '--sharded', '--max-shard-bytes', str(start)).returncode, 0)
+        shards = w.load(self.out / 'shards/manifest.json')['shards']
+        lines = lambda chunk: chunk.count(b'\n') + int(not chunk.endswith(b'\n'))
+        obligations = {'version': 1, 'unresolved': [], 'files': [], 'dependencies': []}
+        course = self.course + '/course.json'
+        for name, role, count, lo, hi in ((course, 'publication', 1, 0, start),
+                                          (self.relative, 'session', lines(session), start, last),
+                                          (evidence, 'evidence', 2, last, len(diff))):
+            spans = []
+            for i, s in enumerate(shards, 1):
+                a, b = max(lo, s['offset']), min(hi, s['offset'] + s['bytes'])
+                if a < b:
+                    spans.append({'source': 'patch', 'path': name, 'batch': i,
+                                  'first_line': diff[lo:a].count(b'\n') + 1,
+                                  'last_line': lines(diff[lo:b])})
+            if len(spans) > 1:
+                obligations['dependencies'].append({'id': role + '-join', 'spans': spans})
+            obligations['files'].append({'path': name, 'role': role,
+                'ranges': [{'first_line': 1, 'last_line': count, 'batches': [s['batch'] for s in spans]}]})
+        self.assertEqual(obligations['dependencies'][0]['id'], 'session-join')
+        obligations['dependencies'].append({'id': 'publication-disclosure', 'spans': [
+            {'source': 'index', 'path': course, 'batch': 1, 'first_line': 1, 'last_line': 1},
+            {'source': 'index', 'path': self.relative, 'batch': 2, 'first_line': 1, 'last_line': lines(session)},
+        ]})
+        self.obligations = self.out.parent / 'obligations.json'
+        self.review_dir = self.out.parent / 'local-review'
+        w.save(self.obligations, obligations)
+        # Tampered unstaged sources (even symlinks) must not affect exports.
+        self.src.unlink()
+        self.src.symlink_to('/never-read-this')
+        (self.repo / evidence).write_bytes(b'UNSTAGED')
+        (self.repo / '.gitattributes').write_text('*.txt -diff\n')
+        return obligations, diff, raw
+
+    def review_cli(self, action, *args):
+        return subprocess.run([sys.executable, REVIEW_PLAN, action, '--packet', self.out / 'packet.json',
+                               '--obligations', self.obligations, '--obligations-sha256',
+                               hashlib.sha256(self.obligations.read_bytes()).hexdigest(),
+                               '--plan-dir', self.review_dir, *args], capture_output=True, text=True)
+
+    def test_local_review_plan_exact_reconstruction_and_proof(self):
+        _, diff, evidence = self.local_review_fixture()
+        build = self.review_cli('prepare')
+        self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
+        plan = w.load(self.review_dir / 'plan.json')
+        self.assertEqual(plan['status'], 'prepared_not_reviewed')
+        self.assertNotIn('UNSTAGED', build.stdout)
+        patches = []
+        for artifact in plan['batches'] + [plan['cross_batch']]:
+            payload = (self.review_dir / artifact['file']).read_bytes()
+            self.assertEqual(hashlib.sha256(payload).hexdigest(), artifact['sha256'])
+            header, body = payload.split(b'\n', 1)
+            cursor = 0
+            for ref in json.loads(header)['reads']:
+                self.assertEqual(ref['payload_offset'], cursor)
+                cursor += ref['bytes']
+                raw = body[ref['payload_offset']:ref['payload_offset'] + ref['bytes']]
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), ref['sha256'])
+                if ref['source'] == 'patch':
+                    self.assertEqual(raw, diff[ref['offset']:ref['offset'] + ref['bytes']])
+                    if artifact is not plan['cross_batch']:
+                        patches.append(raw)
+                if ref['source'] == 'index':
+                    blob = self.git('cat-file', 'blob', ref['git_blob'])
+                    self.assertEqual(raw, blob[ref['offset']:ref['offset'] + ref['bytes']])
+                    if ref['path'].endswith('derivative.txt'):
+                        self.assertEqual(raw, evidence)
+                if ref['source'] == 'source_context':
+                    self.assertEqual(raw, self.context.read_bytes())
+            self.assertEqual(cursor, len(body))
+        self.assertEqual(b''.join(patches), diff)
+        checked = self.review_cli('check')
+        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+        original = {p.name: p.read_bytes() for p in self.review_dir.iterdir()}
+        self.review_dir = self.out.parent / 'rebuild'
+        self.assertEqual(self.review_cli('prepare').returncode, 0)
+        self.assertEqual({p.name: p.read_bytes() for p in self.review_dir.iterdir()}, original)
+
+    def test_local_review_plan_missing_ranges_reorder_tamper_and_cap(self):
+        spec, _, _ = self.local_review_fixture()
+        changes = (
+            lambda x: x['files'].pop(),
+            lambda x: x['files'][-1]['ranges'][0].update(last_line=1),
+            lambda x: x['files'][-1]['ranges'][0].update(last_line=3),
+            lambda x: x['files'][-1].update(path=self.course + '/unregistered.txt'),
+            lambda x: x['files'][-1].update(role='unknown'),
+            lambda x: x['dependencies'].clear(),
+            lambda x: x['dependencies'][0]['spans'].reverse(),
+            lambda x: x['dependencies'].pop(),  # missing separate publication originals
+            lambda x: x['unresolved'].append('unknown source dependency'),
+        )
+        for change in changes:
+            mutated = copy.deepcopy(spec)
+            change(mutated)
+            w.save(self.obligations, mutated)
+            self.assertEqual(self.review_cli('prepare').returncode, 2, mutated)
+            self.assertFalse(self.review_dir.exists())
+        w.save(self.obligations, spec)
+        self.assertEqual(self.review_cli('prepare', '--obligations-sha256', '0' * 64).returncode, 2)
+        self.assertEqual(self.review_cli('prepare', '--max-payload-bytes', '1000').returncode, 2)
+        self.assertEqual(self.review_cli('prepare').returncode, 0)
+        proof = self.review_dir / 'cross-batch.payload'
+        original = proof.read_bytes()
+        proof.write_bytes(original[:-1])
+        self.assertEqual(self.review_cli('check').returncode, 2)
+        proof.write_bytes(original)
+        plan = w.load(self.review_dir / 'plan.json')
+        plan['batches'].reverse()
+        w.save(self.review_dir / 'plan.json', plan)
+        self.assertEqual(self.review_cli('check').returncode, 2)
+
+    def test_local_review_plan_above_legacy_cap_with_split_source_and_quoted_path(self):
+        self.sharded_fixture()
+        previous = self.course + '/synthetic-derivative.txt'
+        evidence = self.course + '/合成 "source".txt'
+        (self.repo / previous).rename(self.repo / evidence)
+        self.git('add', '-A')
+        self.plan(allow_path=[evidence])
+        diff = self.pin_sharded_evidence()
+        self.assertGreater(len(diff), 256000)
+        self.assertEqual(self.shard_cli('pack', '--sharded', '--max-shard-bytes', '72000').returncode, 0)
+        shards = w.load(self.out / 'shards/manifest.json')['shards']
+        offsets = [s['offset'] for s in shards]
+        start = diff.rfind(b'diff --git ', 0, diff.index(b'+000000 generated row'))
+        cursor = start
+        patch_lines, index_lines = {}, {}
+        for i, line in enumerate(diff[start:].splitlines(keepends=True), 1):
+            batch = bisect_right(offsets, cursor)
+            cursor += len(line)
+            patch_lines.setdefault(batch, []).append(i)
+            if line.startswith(b'+') and not line.startswith(b'+++'):
+                index_lines.setdefault(batch, []).append(int(line[1:7]) + 1)
+        self.assertEqual(cursor, len(diff))
+        ranges = [{'first_line': a[0], 'last_line': a[-1], 'batches': [b]} for b, a in index_lines.items()]
+        files = [{'path': path, 'role': role, 'ranges': [{'first_line': 1, 'last_line': 1, 'batches': [1]}]}
+                 for path, role in ((self.course + '/course.json', 'publication'), (self.relative, 'session'))]
+        files.append({'path': evidence, 'role': 'evidence', 'ranges': ranges})
+        dependencies: list[dict] = []
+        for source, lines in (('index', index_lines), ('patch', patch_lines)):
+            for left, right in zip(lines, list(lines)[1:]):
+                dependencies.append({'id': f'{source}-{left}', 'spans': [
+                    {'source': source, 'path': evidence, 'batch': batch, 'first_line': line, 'last_line': line}
+                    for batch, line in ((left, lines[left][-1]), (right, lines[right][0]))]})
+        spec = dict(version=1, files=files, dependencies=dependencies, unresolved=[])
+        self.obligations, self.review_dir = self.out.parent / 'obligations.json', self.out.parent / 'local-review'
+        w.save(self.obligations, dict(spec, dependencies=[d for d in dependencies if not d['id'].startswith('index')]))
+        blocked = self.review_cli('prepare')
+        self.assertEqual(blocked.returncode, 2)
+        self.assertIn('split source', blocked.stdout)
+        oversize = copy.deepcopy(spec)
+        for group in oversize['dependencies']:
+            for span in group['spans']:
+                if span['source'] == 'patch':
+                    chunk = patch_lines[span['batch']]
+                    span.update(first_line=chunk[0], last_line=chunk[-1])
+        w.save(self.obligations, oversize)
+        blocked = self.review_cli('prepare')
+        self.assertEqual(blocked.returncode, 2)
+        self.assertIn('payload exceeds cap', blocked.stdout)
+        self.assertFalse(self.review_dir.exists())
+        w.save(self.obligations, spec)
+        prepared = self.review_cli('prepare')
+        self.assertEqual(prepared.returncode, 0, prepared.stdout + prepared.stderr)
+        plan = w.load(self.review_dir / 'plan.json')
+        self.assertEqual(sum(p['bytes'] for entry in plan['changed_paths'] for p in entry['pieces']), len(diff))
+        self.assertEqual([e['path'] for e in plan['changed_paths']], [f['path'] for f in files])
+        self.assertEqual(self.review_cli('check').returncode, 0)
+        self.stage_extra(evidence, 'changed staged evidence')
+        self.assertEqual(self.review_cli('check').returncode, 2)
 
     def test_sharded_packet_scans_tail_and_rejects_binary(self):
         self.sharded_fixture()
