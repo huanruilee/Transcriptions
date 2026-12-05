@@ -43,6 +43,7 @@ class BatchSmokeTest(unittest.TestCase):
                     self.assertEqual(bindings['plan_sha256'], sha((root / 'records/plan.json').read_bytes()))
                     self.assertEqual(metadata['context'].encode(), (root / 'context.txt').read_bytes())
                     raw_shards = [(bundle / s['file']).read_bytes() for s in manifest['shards']]
+                    self.assertTrue(all('驗證繁體中文' in shard.decode('utf-8') for shard in raw_shards))
                     staged = b''.join(raw_shards)
                     self.assertEqual(sha(staged), bindings['diff_sha256'])
                     if cwd.name.startswith('batch-'):

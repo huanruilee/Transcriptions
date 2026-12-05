@@ -27,6 +27,7 @@ EDGE = rb'^\+EDGE (?:BEGIN|END) [0-9a-f]{12}$'
 JOIN = rb'^\+JOIN SYNTH-PART-42 seal=[0-9a-f]{12}$'
 INTRO = (b'SYNTHETIC-ONLY SMOKE. No release verdict. Do not use tools or files. '
          b'Use only the supplied literal data; return schema JSON only.\n')
+FILL_UTF8 = '虛構零件資料不含真實課程只用於驗證繁體中文字樣! '
 
 
 def require(condition, message):
@@ -53,7 +54,7 @@ def generated_rows(batch, count, mismatch):
         return sha(f'synthetic-ledger/{label}'.encode())[:12]
 
     return [f'EDGE BEGIN {token(f"{batch}/first")}',
-            *(f'FILL {batch}:{i:04d} ' + 'synthetic-padding-' * 4 for i in range(count)),
+            *(f'FILL {batch}:{i:04d} ' + FILL_UTF8 for i in range(count)),
             f'JOIN SYNTH-PART-42 seal={token("different" if batch == 2 and mismatch else "shared")}',
             f'EDGE END {token(f"{batch}/last")}']
 
@@ -81,7 +82,7 @@ def fixture(root, small, mismatch):
     for i in (1, 2):
         name = f'synthetic-ledger-{i}.txt'
         rows = generated_rows(i, (3 if small else 2180) - i, mismatch)
-        raw = ('\n'.join(rows) + '\n').encode('ascii')
+        raw = ('\n'.join(rows) + '\n').encode('utf-8')
         (repo / name).write_bytes(raw)
         names.append(name)
         expected.append(raw)
