@@ -9,6 +9,7 @@
    - 課程層：操作任一課程前，必須讀取 `courses/<課程名>/grounding.json`；若該目錄存在 `courses/<課程名>/COURSE_GUIDE.md`，在不牴觸全域紅線前提下優先遵守。
 3. **保護工作區與分支紀律**：保留無關 dirty 檔；不得直接改 `main`；程式行為變更須先有能重現問題的測試；文件修改須檢查規範與連結。
 4. **逐字稿接手／發布**：先依[階段門禁與接續契約](docs/RELEASE_ACCEPTANCE.md#stage-checkpoints) 讀取並核對上一個 checkpoint；先確認原件可供授權審查，再編修。送審前對 staged 版本執行與 CI 同一支閱讀預檢；不得把預覽、PR 綠燈或本機重建當作正式站驗收。
+   - 角色、疑點帳與回合停損遵循[正式流程 §9.1](docs/TRANSCRIPTION_WORKFLOW.md#bounded-workflow)，不在卡片或 skill 裡複製另一份規範。
 
 ## 不可逾越的最高紅線
 - **前置實體奠基（Step 0）**：未完成聯網檢索與 `grounding.json` 不得開工；所有專名校對須溯源查證，嚴禁憑空腦補。

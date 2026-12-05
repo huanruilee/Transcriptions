@@ -1,6 +1,6 @@
 # 逐字稿標準流程
 
-版本：1.15。更新：2026-12-01（Asia/Taipei）。適用：所有課程及所有 Agent。
+版本：1.16。更新：2026-12-06（Asia/Taipei）。適用：所有課程及所有 Agent。
 本文件合併至 `main` 後生效；後續一律讀取 [main 最新版](https://github.com/huanruilee/Transcriptions/blob/main/docs/TRANSCRIPTION_WORKFLOW.md)，並與 [逐字稿排版與編輯標準化計劃](EDITORIAL_FORMATTING_PLAN.md) 及 [Agent 交接與全流程執行手冊](AGENT_HANDOFF_PLAYBOOK.md) 保持一致，不要複製一份自行維護。
 
 ## 1. 權威與適用順序
@@ -276,6 +276,16 @@ gh pr merge PR_NUMBER --merge
 
 ## 9. 交接與版本維護
 
+<a id="bounded-workflow"></a>
+
+### 9.1 分工、疑點帳與停損
+
+1. **先預檢，再派校稿。** 啟動每講前固定原音／底本 digest、目標範圍、基準 revision、候選輸出位置、必要證據與可用審查通道，按[驗收專則開工關](RELEASE_ACCEPTANCE.md#stage-checkpoints)實測容量。先核對時間軸，對每個來源註明 `absolute` 或 `clip-relative`；後者才加一次切窗起點，原時間基準與原值需留存。輸出統一為原音絕對時間；檢查起迄、音檔界線、兩端錨點，以及異常倒退、重疊與缺口。來源／時間不可信時不得據此改文字、話者或時間碼；尚未有機械檢查器的項目，以可重現檢查記錄，不宣稱已自動強制。
+2. **固定三種角色，共用一份疑點帳。** 每一工作樹由唯一修稿者寫入；獨立驗收者從固定快照唯讀核對，不改稿、不自核；owner 管交接、資源、正式送審與發布。疑點帳綁來源及候選 digest，逐項列句 ID（若無則列時間窗）、原件位置、問題類別、裁決與證據、讀者揭露及是否阻擋發布；新發現不得省略。可對應句子的未決都計入本任務的待核比例，不把說明欄當成豁免；無對應正文的連續缺文另列時間與話者不確定，不虛構句子、不改分母來過門檻。是否可揭露為 candidate 限制，須依 §6 與驗收專則判定，不能只看比例或程式綠燈。
+3. **先留下能接手的證據，超時不從頭跑。** 首個可接續 checkpoint 於 5 分鐘內寫入持久任務目錄，含固定快照、已完成項、下一步及不重做項。每個有界工作項預算 15–20 分鐘；同一快照通常只安排一輪修稿交付與一輪獨立驗收，超時交回 checkpoint 與未解清單。若沒有新可驗證證據、修正後的新版本或明確的新缺失，標記 `BLOCKED` 或排程等待明確條件，不自動重試同一工件、不拆出重複卡。下一輪只做發生變動且受影響的驗證；內容／證據變更一律重新綁定驗收。
+4. **同一缺口不連續重轉。** 最多兩次有明確差異的定點比對，合計以 10 分鐘為上限；若沒有新增足以改變判斷的證據，停止並記錄未決、不猜補。只有新獨立聲源或可重現的轉碼／時間基準錯誤才重新開啟該窗；原音或必要證據不可用時，仍依 candidate／strict 規範決定是否阻擋。沒有實際人工聽核，不宣稱已做，也不額外把人工聽核列為所有 candidate 的必經關卡。
+5. **並行只做不互相污染的工作。** 多講可先各自固定版本，離線整理不依賴修正時軸的名相證據、來源及容量；時間軸共用前置未驗證，不併行套用時間修正。發布仍依相依順序走獨立終審、exact-head CI、同一 main SHA 的部署、原公開入口與原生下載驗收。
+
 交接最少記錄：Task／講次、分支／commit、來源與成果 digest、已過 gate 及證據路徑、待閱校與待回聽範圍、執行中工作、下一條命令、禁止覆寫檔案與授權界線。不要在交接文件保存 token／憑證。
 
 發布交接與通知另依 [發布驗收專則](RELEASE_ACCEPTANCE.md)：附契約／授權引用、三線證據、mode-bound Codex receipt、exact PR head／main SHA、原始 URL／原生下載與未解缺口。stale／重複 final／progress 通知只作 audit，不重新開工或重送 final；final 後真正新 blocker 才通知。owner 持續推進已授權工作直到新的明確 gate，不因監控訊息、交接或通知腳本取代履責；全域通知去重與人工證據仍須操作者實際核對。
@@ -286,6 +296,7 @@ gh pr merge PR_NUMBER --merge
 
 | 版本 | 日期 | 變更 |
 | --- | --- | --- |
+| 1.16 | 2026-12-06 | 容量與時間軸前移；固定修稿／驗收／owner，採版本綁定疑點帳與五分鐘 checkpoint；定點缺口與重試停損，並行前置不提前放行 |
 | 1.15 | 2026-12-01 | 納入六項發布教訓：開工契約與 candidate 常設授權／confirmed 範圍分離、早期瀏覽器與 Codex disclosure 檢查、content／evidence／reader 三線、mode-bound exact-hash Codex 終審、故障分類與一次安全重試、通知／owner 接續紀律；以 RELEASE_ACCEPTANCE 專則統一 exact-head CI、同 SHA Pages 與原始入口／原生 TXT 真驗收，取消 AGY 唯一 gatekeeper 與 HTTP 200 完成捷徑 |
 | 1.13 | 2026-11-26 | 依第 49 講實戰覆盤新增 GX10 單一 Agent 串行紀律、批次腳本 `max_workers <= 2` 與 15～20 句分批規範、進度回報與 `PROGRESS.md` 解耦、強化 `scripts/check_session.mjs`（`qualityFlags` 檢查空段／`id`／`reviewNeeded`／繁簡混用／講者清單），並要求提交前必跑全套 `npm test` 且排除 `correction-dates.html` |
 | 1.12 | 2026-11-25 | 依 PR #498 實戰覆盤補強 §2.1：明訂「先合句與校字，再補標點」（禁止以零改字守衛對碎行硬塞句號）、區分導讀重算與重寫（舊 `mainPoints` 漏段時須重生）、新增批次腳本導向 `auto-fast` 分流原則，並於《2025 釋量論大組共學》`COURSE_GUIDE.md` 頂端補齊快速開工與關聯檔清單 |
