@@ -132,12 +132,15 @@ def fake_runner(prompt, _cwd):
 def ask(root, label, task, runner, quotes, verdict, live_cap):
     cwd = root / label
     cwd.mkdir(mode=0o700)
+    execution = None
     if live_cap is None:
         prompt, _, _ = TRANSPORT.prepare(**task)
         value, trace = runner(prompt, cwd)
         trace.update(prompt_bytes=len(prompt), prompt_sha256=sha(prompt))
     else:
-        evidence = TRANSPORT.execute(cwd, include_quotes=True, cap=live_cap, **task).as_dict()
+        task = dict(task, cap=live_cap)
+        execution = TRANSPORT.execute(cwd, include_quotes=True, **task)
+        evidence = execution.as_dict()
         value = {key: evidence[key] for key in ('result', 'quotes')}
         trace = {'exit': evidence['codex_exit'], 'execution_evidence': evidence}
     require(trace['exit'] == 0, f'{label}: reviewer did not complete')
@@ -156,8 +159,14 @@ def ask(root, label, task, runner, quotes, verdict, live_cap):
                 all(isinstance(x, str) and x.strip() for x in items) and
                 (not expected or any(reference in x for x in items)),
                 f'{label}: reviewer did not identify the required synthetic finding/gap')
+    now = int(time.time())
+    reviewed_at = now if execution is None else trace['execution_evidence']['completed_at']
+    record = wire(dict(task['binding'], result=result, codex_exit=trace['exit'], reviewed_at=reviewed_at))
+    if execution is not None:
+        trace['execution_binding'] = TRANSPORT.bind_execution_record(
+            execution, record, now=now, include_quotes=True, **task)
     emit(step=label, **value, **trace)
-    return result, trace['exit']
+    return record
 
 
 def exercise(root, runner, *, small, mismatch, live_cap=None):
@@ -209,10 +218,10 @@ def exercise(root, runner, *, small, mismatch, live_cap=None):
             b'For a complete batch return PASS, coverage_complete=true, and empty arrays in result. '
             b'In quotes return exactly the two literal +EDGE lines, BEGIN then END, without LF.',
             originals=[dict(batch=name, offset=shard['offset'], bytes=len(raw), sha256=shard['sha256'])])
-        result, code = ask(root, name, task, runner, edges, 'PASS', live_cap)
-        receipt = dict(envelope, result=result, codex_exit=code, reviewed_at=int(time.time()))
+        receipt = ask(root, name, task, runner, edges, 'PASS', live_cap)
         receipts.append(receipt)
-        hashes.append(put(records / f'{name}.json', receipt))
+        CONTRACT.PREFLIGHT.private_write(records / f'{name}.json', receipt)
+        hashes.append(sha(receipt))
     require((excerpts[0][1] != excerpts[1][1]) == mismatch, 'unexpected fixture join values')
 
     def final(label, supplied, verdict):
@@ -227,12 +236,13 @@ def exercise(root, runner, *, small, mismatch, live_cap=None):
             b'coverage_complete=false, and identify the missing batch by its exact label in evidence_missing. '
             b'Otherwise coverage_complete=true; return PASS for equal seals, or CHANGES_REQUESTED and '
             b'a finding naming SYNTH-PART-42 for different seals. Leave all other result arrays empty.',
-            originals=[loc for _, _, loc in excerpts], batch_records=[wire(receipt) for receipt in receipts],
+            originals=[loc for _, _, loc in excerpts], batch_records=receipts,
             missing=[name for name, _, _ in excerpts if name not in {item[0] for item in supplied}])
-        result, code = ask(root, label, task, runner, [raw[:-1] for _, raw, _ in supplied], verdict, live_cap)
+        record = ask(root, label, task, runner, [raw[:-1] for _, raw, _ in supplied], verdict, live_cap)
         # Independently check original availability before accepting a positive result.
         require(verdict != 'PASS' or len(supplied) == len(excerpts), 'required original absent')
-        final_sha = put(final_path, dict(envelope, result=result, codex_exit=code, reviewed_at=int(time.time())))
+        CONTRACT.PREFLIGHT.private_write(final_path, record)
+        final_sha = sha(record)
         run = cli(VERIFY, '--records', records, '--context', context, '--review-mode', 'strict',
                   '--attempt-id', attempt)
         if verdict == 'PASS':

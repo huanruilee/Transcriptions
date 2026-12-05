@@ -4,7 +4,7 @@ The trusted caller must authorize disclosure, pin the live snapshot and choose a
 semantically required excerpts. Evidence describes local stdin/stdout, not a
 provider signature, authenticated account, or proof of model-side coverage.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import hashlib
 import json
 import os
@@ -33,8 +33,21 @@ _run = subprocess.run
 
 
 @dataclass(frozen=True, slots=True)
+class _Capture:
+    argv: tuple[str, ...]
+    executable_sha256: str
+    codex_exit: int
+    completed_at: int
+    stdin: bytes
+    stdout: bytes
+    stderr: bytes
+    response: bytes
+
+
+@dataclass(frozen=True, slots=True)
 class ExecutionEvidence:
     canonical_json: bytes
+    _capture: _Capture = field(repr=False)
 
     def as_dict(self):
         return json.loads(self.canonical_json)
@@ -242,12 +255,79 @@ def _executable_digest(path):
         return hashlib.file_digest(cli, 'sha256').hexdigest()
 
 
+def _schema(include_quotes):
+    return _REVIEW.SCHEMA if not include_quotes else {'type': 'object', 'properties': {
+        'result': _REVIEW.SCHEMA, 'quotes': {'type': 'array', 'items': {'type': 'string'}},
+    }, 'required': ['result', 'quotes'], 'additionalProperties': False}
+
+
+def _execution_envelope(capture, prompt, binding, refs, schema, include_quotes):
+    model_args = [arg for flag, arg in zip(capture.argv, capture.argv[1:]) if flag == '-m']
+    _require(type(capture.codex_exit) is int and capture.codex_exit == 0 and
+             model_args == [MODEL], 'unexpected captured exit or model')
+    _require(prompt == capture.stdin, 'reconstructed prompt does not match captured stdin')
+    thread, usage, message, event_hashes = _events(capture.stdout)
+    _require(0 < len(capture.response) <= _RESPONSE_CAP, 'invalid captured response size')
+    value = _json(capture.response)
+    _validate(value, schema)
+    _require(_wire(value) == _wire(_json(message)), 'Codex final event and response file disagree')
+    result = value['result'] if include_quotes else value
+    if any(ref['prompt_offset'] is None for ref in refs):
+        _require(result['verdict'] == 'BLOCKED' and not result['coverage_complete'] and result['evidence_missing'],
+                 'missing original requires an incomplete BLOCKED result')
+    evidence = dict(version=1, kind='local_codex_execution', binding=binding, originals=refs,
+                    prompt_bytes=len(prompt), prompt_sha256=_DIGEST(prompt), model=MODEL, argv=list(capture.argv),
+                    executable_sha256=capture.executable_sha256, schema_sha256=_DIGEST(_wire(schema)),
+                    codex_exit=capture.codex_exit, completed_at=capture.completed_at, thread_id=thread, usage=usage,
+                    result=result, normalized_result_sha256=_DIGEST(_wire(result)),
+                    response_sha256=_DIGEST(capture.response), stdout_sha256=_DIGEST(capture.stdout),
+                    stderr_sha256=_DIGEST(capture.stderr), event_line_sha256s=event_hashes)
+    if include_quotes:
+        evidence['quotes'] = value['quotes']
+    return evidence
+
+
+def bind_execution_record(execution, record_bytes, *, now, include_quotes=False, **task):
+    """Link exact record bytes to a local sharded execution, or raise ValueError.
+
+    Supply the in-memory execute() result and independently pinned prepare() inputs
+    (including the attempt, instruction and required originals). For a final call,
+    batch_records must be the ordered, already-bound record bytes. `now` is the
+    caller's verification time. This checks provenance, not a review verdict.
+    Neither the returned digests nor the capture authenticate a provider or protect
+    against rewriting all inputs; a standalone execution JSON is not sufficient.
+    """
+    _require(type(execution) is ExecutionEvidence and type(record_bytes) is bytes and
+             0 < len(record_bytes) <= _CONTRACT.RECORD_LIMIT and type(now) is int,
+             'execution capture, record bytes and verification time are required')
+    capture = execution._capture
+    completed = capture.completed_at
+    _require(type(completed) is int and now - _CONTRACT.MAX_AGE <= completed <= now,
+             'execution timestamp is invalid, expired or in the future')
+    prompt, binding, refs = prepare(**task)
+    expected = _execution_envelope(capture, prompt, binding, refs, _schema(include_quotes), include_quotes)
+    _require(execution.canonical_json == _wire(expected), 'execution envelope does not match task and capture')
+    expected_record = dict(binding, result=expected['result'], codex_exit=expected['codex_exit'], reviewed_at=completed)
+    _require(_wire(_json(record_bytes)) == _wire(expected_record), 'record does not match execution envelope')
+    if binding['kind'] == 'cross_batch':
+        shared = {k: v for k, v in binding.items() if k != 'batch_receipt_sha256s'}
+        shards = _json(task['manifest'])['shards']
+        for i, (raw, shard) in enumerate(zip(task['batch_records'], shards, strict=True), 1):
+            batch = _json(raw)
+            reviewed_at = batch.pop('reviewed_at', None)
+            _require(type(reviewed_at) is int and now - _CONTRACT.MAX_AGE <= reviewed_at <= completed,
+                     'execution predates a bound batch or a bound batch is stale')
+            _require('result' in batch, 'bound batch is missing its result')
+            del batch['result']  # The earlier per-batch call checked the actual response.
+            expected_batch = dict(shared, kind='batch', batch_index=i, shard_sha256=shard['sha256'], codex_exit=0)
+            _require(_wire(batch) == _wire(expected_batch), 'bound batch identity or order does not match')
+    return dict(record_sha256=_DIGEST(record_bytes), execution_evidence_sha256=_DIGEST(execution.canonical_json))
+
+
 def execute(scratch, *, include_quotes=False, **task):
     """Execute one bound task in fresh private scratch. Never retries or falls back."""
     prompt, binding, refs = prepare(**task)
-    schema = _REVIEW.SCHEMA if not include_quotes else {'type': 'object', 'properties': {
-        'result': _REVIEW.SCHEMA, 'quotes': {'type': 'array', 'items': {'type': 'string'}},
-    }, 'required': ['result', 'quotes'], 'additionalProperties': False}
+    schema = _schema(include_quotes)
     schema_bytes = _wire(schema)
     scratch = Path(scratch).resolve(strict=True)
     info = scratch.stat()
@@ -274,22 +354,8 @@ def execute(scratch, *, include_quotes=False, **task):
             raise ValueError('Codex CLI did not complete; no fallback') from None
         _require(run.returncode == 0, 'Codex CLI failed; no fallback')
         _require(executable_sha == _executable_digest(executable), 'Codex executable changed during execution')
-        thread, usage, message, event_hashes = _events(run.stdout)
         raw = _CONTRACT.read_limited(output, _RESPONSE_CAP)
-        value = _json(raw)
-        _validate(value, schema)
-        _require(_wire(value) == _wire(_json(message)), 'Codex final event and response file disagree')
-        result = value['result'] if include_quotes else value
-        if any(ref['prompt_offset'] is None for ref in refs):
-            _require(result['verdict'] == 'BLOCKED' and not result['coverage_complete'] and result['evidence_missing'],
-                     'missing original requires an incomplete BLOCKED result')
-        evidence = dict(version=1, kind='local_codex_execution', binding=binding, originals=refs,
-                        prompt_bytes=len(prompt), prompt_sha256=_DIGEST(prompt), model=MODEL, argv=argv,
-                        executable_sha256=executable_sha, schema_sha256=_DIGEST(schema_bytes),
-                        codex_exit=run.returncode, completed_at=int(time.time()), thread_id=thread, usage=usage,
-                        result=result, normalized_result_sha256=_DIGEST(_wire(result)),
-                        response_sha256=_DIGEST(raw), stdout_sha256=_DIGEST(run.stdout),
-                        stderr_sha256=_DIGEST(run.stderr), event_line_sha256s=event_hashes)
-        if include_quotes:
-            evidence['quotes'] = value['quotes']
-        return ExecutionEvidence(_wire(evidence))
+        capture = _Capture(tuple(argv), executable_sha, run.returncode, int(time.time()),
+                           prompt, run.stdout, run.stderr, raw)
+        evidence = _execution_envelope(capture, prompt, binding, refs, schema, include_quotes)
+        return ExecutionEvidence(_wire(evidence), capture)

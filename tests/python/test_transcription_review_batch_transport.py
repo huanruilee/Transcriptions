@@ -1,4 +1,5 @@
 """Local-only transport tests; no Codex account or network is used."""
+from dataclasses import replace
 import hashlib
 import json
 import os
@@ -24,6 +25,12 @@ def wire(value):
     return (json.dumps(value, sort_keys=True, indent=2) + '\n').encode('ascii')
 
 
+def record_for(execution):
+    evidence = execution.as_dict()
+    return wire(dict(evidence['binding'], result=evidence['result'], codex_exit=evidence['codex_exit'],
+                     reviewed_at=evidence['completed_at']))
+
+
 class TransportTest(unittest.TestCase):
     def setUp(self):
         root = tempfile.TemporaryDirectory()
@@ -42,8 +49,8 @@ class TransportTest(unittest.TestCase):
         plan = wire(dict(common, kind='plan', **{k: layout[k] for k in ('max_shard_bytes', 'diff_bytes', 'shards')}))
         self.binding: dict[str, Any] = dict(common, kind='batch', plan_sha256=sha(plan), batch_index=1,
                                             shard_sha256=FIRST['sha256'])
-        self.task = dict(binding=self.binding, instruction=b'Check the ledger.', context=CONTEXT,
-                         diff=DIFF, manifest=manifest, plan=plan, originals=[FIRST])
+        self.task: dict[str, Any] = dict(binding=self.binding, instruction=b'Check the ledger.', context=CONTEXT,
+                                         diff=DIFF, manifest=manifest, plan=plan, originals=[FIRST])
 
     def fake(self, *, alter=lambda events: None, result=None, file_raw=None, code=0):
         if result is None:
@@ -136,6 +143,78 @@ class TransportTest(unittest.TestCase):
         extra = {'cache_write_input_tokens': 1, 'reasoning_output_tokens': 1}
         evidence = self.run_task(self.fake(alter=lambda e: e[-1]['usage'].update(extra))).as_dict()
         self.assertEqual({key: evidence['usage'][key] for key in extra}, extra)
+
+    def test_bind_execution_rejects_tampered_envelope_and_record(self):
+        execution = self.run_task()
+        envelope = execution.as_dict()
+        record = record_for(execution)
+        bind = T['bind_execution_record']
+        now = envelope['completed_at']
+        self.assertEqual(bind(execution, record, now=now, **self.task),
+                         dict(record_sha256=sha(record), execution_evidence_sha256=sha(execution.canonical_json)))
+        for key, value in dict(
+            binding=self.binding | {'attempt_id': '6' * 32}, model='other', prompt_sha256='1' * 64,
+            prompt_bytes=envelope['prompt_bytes'] + 1, originals=[], response_sha256='2' * 64,
+            stdout_sha256='3' * 64, stderr_sha256='4' * 64, normalized_result_sha256='5' * 64,
+            event_line_sha256s=envelope['event_line_sha256s'][::-1], completed_at=now - 1,
+        ).items():
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'envelope does not match'):
+                bind(replace(execution, canonical_json=wire(envelope | {key: value})), record, now=now, **self.task)
+        for changes in (dict(instruction=b'Other instruction.'), dict(context=b'Other context.'),
+                        dict(diff=DIFF + b'!'), dict(plan=b'{}'), dict(manifest=b'{}')):
+            with self.subTest(task=changes.keys()), self.assertRaises(ValueError):
+                bind(execution, record, now=now, **(self.task | changes))
+        for changes in (dict(result=RESULT | {'coverage_complete': 1}), dict(reviewed_at=now - 1),
+                        dict(batch_index=True), dict(codex_exit=False)):
+            with self.subTest(record=changes.keys()), self.assertRaisesRegex(ValueError, 'record does not match'):
+                bind(execution, wire(json.loads(record) | changes), now=now, **self.task)
+        for invalid_now in (now - 1, now + T['_CONTRACT'].MAX_AGE + 1):
+            with self.assertRaisesRegex(ValueError, 'execution timestamp'):
+                bind(execution, record, now=invalid_now, **self.task)
+        with self.assertRaises(ValueError):
+            bind(envelope, record, now=now, **self.task)
+        other_attempt = {'attempt_id': '6' * 32}
+        other_plan = wire(json.loads(self.task['plan']) | other_attempt)
+        other_task = self.task | dict(plan=other_plan, binding=self.binding | other_attempt |
+                                     {'plan_sha256': sha(other_plan)})
+        other = self.run_task(**other_task)
+        with self.assertRaisesRegex(ValueError, 'captured stdin'):
+            bind(execution, record_for(other), now=other.as_dict()['completed_at'], **other_task)
+
+    def test_bind_final_uses_ordered_batch_records_and_rejects_swaps(self):
+        second_task = self.task | dict(binding=self.binding | dict(batch_index=2, shard_sha256=SECOND['sha256']),
+                                       originals=[SECOND])
+        now = 1_800_000_000
+        with patch.object(T['time'], 'time', return_value=now):
+            first = self.run_task()
+            second = self.run_task(**second_task)
+        records = [record_for(first), record_for(second)]
+        final_binding = {k: v for k, v in self.binding.items() if k not in ('batch_index', 'shard_sha256')}
+        final_binding.update(kind='cross_batch', batch_receipt_sha256s=[sha(raw) for raw in records])
+        final_task = self.task | dict(binding=final_binding, originals=[FIRST, SECOND], batch_records=records)
+        with patch.object(T['time'], 'time', return_value=now):
+            final = self.run_task(**final_task)
+        record = record_for(final)
+
+        bind = T['bind_execution_record']
+        for execution, raw, task in ((first, records[0], self.task), (second, records[1], second_task),
+                                     (final, record, final_task)):
+            self.assertEqual(bind(execution, raw, now=now, **task)['record_sha256'], sha(raw))
+        for swapped, raw, task in ((second, records[0], self.task), (first, record, final_task)):
+            with self.assertRaisesRegex(ValueError, 'captured stdin'):
+                bind(swapped, raw, now=now, **task)
+        with self.assertRaisesRegex(ValueError, 'record bytes or order'):
+            bind(final, record, now=now, **(final_task | {'batch_records': records[::-1]}))
+        reversed_task = final_task | dict(batch_records=records[::-1], binding=final_binding |
+                                          {'batch_receipt_sha256s': [sha(raw) for raw in reversed(records)]})
+        with patch.object(T['time'], 'time', return_value=now):
+            reversed_final = self.run_task(**reversed_task)
+        with self.assertRaisesRegex(ValueError, 'batch identity or order'):
+            bind(reversed_final, record_for(reversed_final), now=now, **reversed_task)
+        with patch.object(T['time'], 'time', return_value=now - 1):
+            early = self.run_task(**final_task)
+        with self.assertRaisesRegex(ValueError, 'predates a bound batch'):
+            bind(early, record_for(early), now=now, **final_task)
 
     def test_non_success_and_unexpected_events_fail_closed(self):
         cases = {

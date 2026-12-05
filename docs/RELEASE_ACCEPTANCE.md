@@ -174,6 +174,8 @@ stdout 為帶 `synthetic_only: true` 的 JSONL，可重導向到 profile scratch
 
 兩種選用雲端模式共用 [Codex 傳輸模組](../scripts/transcription_review_batch_transport.py)，不新增可送任意資料的命令列入口。若 `PATH` 上的 `codex` 是 shell/npm 啟動器，須由操作者以 `TRANSCRIPTION_CODEX_EXECUTABLE` 指向可信原生 CLI 的絕對路徑；模組不繼承 proxy 或 provider 環境覆寫，也不改用其他執行器或模型。`execution_evidence` 記錄任務綁定、實際 stdin 雜湊、原始 diff 與 prompt 的 byte 位置、執行檔／命令識別、正規化結果及 CLI 事件雜湊。這是本機執行證據，不能認證 Codex 帳號、服務端收件或審查涵蓋率；必要跨批原件由上層判定，尚未接入正式核准。
 
+使用傳輸模組的合成煙霧測試會在寫入每批與跨批紀錄前呼叫 `bind_execution_record`：以獨立指定的 attempt、快照、plan、指令及原件位置逐位元組重建 stdin，並用同次執行保留在記憶體的原始輸出核對事件順序、雜湊、正規化回應與完成時間。跨批紀錄另核對已綁定的批次紀錄位元組、序號與時間。成功的 `execution_binding` 只配對紀錄與執行封套的 SHA-256；原始捕捉不隨封套輸出，單獨一份封套 JSON 無法重做這項驗證。這些非金鑰雜湊不是簽章，不能排除整組資料遭重寫。預設離線假 reviewer 不產生此配對；舊結構驗證器及正式發布 gate 均未改動。
+
 ## 4. 預覽與上線的讀者驗收
 
 真瀏覽器文字／DOM 優先。每次實測記錄 phase、URL、時間、受測 revision、DOM、原生下載及 SHA256；不能用自行組裝的 HTML／TXT 假裝捕捉證據。
