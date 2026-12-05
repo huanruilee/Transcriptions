@@ -309,6 +309,26 @@ def _execution_envelope(capture, prompt, binding, refs, schema, include_quotes):
     return evidence
 
 
+def _bind_simulated_plan_capture(execution, record_bytes, request):
+    """Compare a fixture capture to a trusted review-plan `_request` and simulated record.
+
+    The caller must reconstruct the request from the independently checked plan,
+    including the ordered, already-checked batch records for a cross-batch request.
+    This is a local byte check, not a release receipt or provider authentication.
+    """
+    _require(type(execution) is ExecutionEvidence and type(record_bytes) is bytes,
+             'execution capture and canonical simulated record bytes are required')
+    prompt, binding, refs = request
+    capture = execution._capture
+    expected = _execution_envelope(capture, prompt, binding, refs, _schema(False), False)
+    _require(execution.canonical_json == _wire(expected), 'execution envelope does not match plan request and capture')
+    record = dict(version=1, kind='injected_reviewer_execution',
+                  **_prompt_evidence(prompt, binding, refs, expected['result'], capture.response))
+    _require(record_bytes == _wire(record), 'simulated record does not match plan request and capture')
+    return dict(simulated_only=True, record_sha256=_DIGEST(record_bytes),
+                execution_evidence_sha256=_DIGEST(execution.canonical_json))
+
+
 def bind_execution_record(execution, record_bytes, *, now, include_quotes=False, **task):
     """Link exact record bytes to a local sharded execution, or raise ValueError.
 
@@ -348,7 +368,13 @@ def bind_execution_record(execution, record_bytes, *, now, include_quotes=False,
 
 def execute(scratch, *, include_quotes=False, **task):
     """Execute one bound task in fresh private scratch. Never retries or falls back."""
-    prompt, binding, refs = prepare(**task)
+    return _execute_prepared(scratch, *prepare(**task), cap=task.get('cap', PROMPT_CAP),
+                             include_quotes=include_quotes)
+
+
+def _execute_prepared(scratch, prompt, binding, refs, *, cap, include_quotes=False):
+    """Native CLI plumbing; callers must already verify binding, refs and framing."""
+    check_prompt(prompt, cap)
     schema = _schema(include_quotes)
     schema_bytes = _wire(schema)
     scratch = Path(scratch).resolve(strict=True)

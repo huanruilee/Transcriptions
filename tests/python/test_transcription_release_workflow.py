@@ -1,6 +1,7 @@
 """Synthetic local repositories only; no provider/browser/publication calls."""
 from bisect import bisect_right
 import copy
+from dataclasses import replace
 import hashlib
 import importlib.util
 import json
@@ -10,6 +11,7 @@ import runpy
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -513,6 +515,241 @@ class WorkflowTests(unittest.TestCase):
         blocked, calls = exercise()
         self.assertEqual((blocked['status'], calls), ('BLOCKED', []), blocked)
         self.assertEqual(self.review_cli('execute').returncode, 2)
+
+    def test_bind_synthetic_native_capture_to_checked_review_plan(self):
+        self.local_review_fixture()
+        for action in ('prepare', 'check'):
+            checked = self.review_cli(action)
+            self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+        runner = runpy.run_path(str(REVIEW_PLAN))
+        t = SimpleNamespace(**runpy.run_path(str(ROOT / 'scripts/transcription_review_batch_transport.py')))
+        sha = lambda raw: hashlib.sha256(raw).hexdigest()
+        plan_raw = (self.review_dir / 'plan.json').read_bytes()
+        plan = json.loads(plan_raw)
+        task = dict(packet=self.out / 'packet.json', obligations=self.obligations,
+                    obligations_sha256=sha(self.obligations.read_bytes()), plan_dir=self.review_dir,
+                    plan_sha256=sha(plan_raw))
+        answer = t._wire(dict(verdict='PASS', coverage_complete=True, findings=[], uncertainties=[],
+                              accepted_limitations=[], evidence_missing=[]))
+        prompts = []
+
+        def reviewer(prompt):
+            prompts.append(prompt)
+            return answer
+
+        simulation = runner['execute_plan'](**task, reviewer=reviewer)
+        self.assertEqual(simulation['status'], 'SIMULATED_REVIEW_COMPLETE', simulation)
+        self.assertIs(simulation['simulated_only'], True)
+        batches = simulation['batch_records']
+        self.assertGreaterEqual(len(batches), 2)
+
+        def request(artifact, **kwargs):
+            return runner['_request'](t, plan, task['plan_sha256'], artifact,
+                                      (self.review_dir / artifact['file']).read_bytes(), t.PROMPT_CAP, **kwargs)
+
+        events = b''.join(json.dumps(event).encode('ascii') + b'\n' for event in (
+            dict(type='thread.started', thread_id='fixture-thread'), dict(type='turn.started'),
+            dict(type='item.completed', item=dict(id='answer', type='agent_message', text=answer.decode())),
+            dict(type='turn.completed', usage=dict(input_tokens=22, cached_input_tokens=0, output_tokens=9)),
+        ))
+        executable = self.root / 'fixture-codex'
+        executable.write_bytes(b'fixture only; never executed')
+        cross = plan['cross_batch']
+        bind = t._bind_simulated_plan_capture
+
+        def verify(artifact, expected, prompt, record):
+            def fake_cli(argv, **kwargs):
+                self.assertEqual(kwargs['input'], prompt)
+                Path(argv[argv.index('--output-last-message') + 1]).write_bytes(answer)
+                return subprocess.CompletedProcess(argv, 0, events, b'')
+
+            # Replace only the unrelated legacy preparation step and native CLI boundary.
+            with patch.dict(t.execute.__globals__, prepare=lambda: (prompt, record['binding'], record['originals']),
+                            _codex_path=lambda: executable, _run=fake_cli):
+                execution = t.execute(self.root)
+            raw_record = t._wire(record)
+            bound = bind(execution, raw_record, expected)
+            self.assertEqual(bound, dict(simulated_only=True, record_sha256=sha(raw_record),
+                                         execution_evidence_sha256=sha(execution.canonical_json)))
+            evidence = execution.as_dict()
+            self.assertEqual(evidence['prompt_sha256'], sha(prompt))
+            self.assertEqual(evidence['stdout_sha256'], sha(events))
+            payload_at = prompt.index(b'<PLAN_PAYLOAD>\n') + len(b'<PLAN_PAYLOAD>\n')
+            self.assertEqual(prompt[payload_at:payload_at + artifact['bytes']],
+                             (self.review_dir / artifact['file']).read_bytes())
+            body_at = prompt.index(b'\n', payload_at) + 1
+            for ref in evidence['originals']:
+                start = ref['prompt_offset']
+                self.assertEqual(start, body_at + ref['payload_offset'])
+                self.assertEqual(sha(prompt[start:start + ref['bytes']]), ref['sha256'])
+            return execution, raw_record, evidence
+
+        for i, (artifact, prompt, record) in enumerate(zip(plan['batches'], prompts[:-1], batches, strict=True), 1):
+            verify(artifact, request(artifact, batch=i), prompt, record)
+        expected = request(cross, batch_records=batches)
+        prompt, record = prompts[-1], simulation['cross_batch_record']
+        execution, raw_record, evidence = verify(cross, expected, prompt, record)
+        self.assertEqual(evidence['binding']['batch_record_sha256s'], [sha(t._wire(r)) for r in batches])
+        metadata = json.loads(prompt.split(b'<REVIEW_REQUEST>\n', 1)[1].split(b'<PLAN_PAYLOAD>\n', 1)[0])
+        self.assertEqual(metadata['batch_records'], batches)
+        self.assertEqual(metadata['binding'], evidence['binding'])
+        with self.assertRaisesRegex(ValueError, 'captured stdin'):
+            bind(replace(execution, _capture=replace(execution._capture, stdin=b'!' + prompt[1:])),
+                 raw_record, expected)
+        for change in (dict(binding=evidence['binding'] | {'plan_sha256': '0' * 64}),
+                       dict(originals=[evidence['originals'][0] | {'prompt_offset': 0}, *evidence['originals'][1:]])):
+            with self.subTest(evidence=change.keys()), self.assertRaisesRegex(ValueError, 'envelope does not match'):
+                bind(replace(execution, canonical_json=t._wire(evidence | change)), raw_record, expected)
+        for altered in (raw_record + b'\n', t._wire(record | {'response_sha256': '0' * 64})):
+            with self.assertRaisesRegex(ValueError, 'record does not match'):
+                bind(execution, altered, expected)
+        for altered in (batches[::-1], [batches[0] | {'response_sha256': '0' * 64}, *batches[1:]]):
+            with self.assertRaisesRegex(ValueError, 'captured stdin'):
+                bind(execution, raw_record, request(cross, batch_records=altered))
+
+    def native_plan_fixture(self):
+        self.local_review_fixture()
+        prepared = self.review_cli('prepare')
+        self.assertEqual(prepared.returncode, 0, prepared.stdout + prepared.stderr)
+        runner = runpy.run_path(str(REVIEW_PLAN))
+        self.native_plan_path = self.review_dir / 'plan.json'
+        self.native_plan = json.loads(self.native_plan_path.read_bytes())
+        task = dict(packet=self.out / 'packet.json', obligations=self.obligations,
+                    obligations_sha256=w.gate.digest(self.obligations.read_bytes()), plan_dir=self.review_dir,
+                    plan_sha256=w.gate.digest(self.native_plan_path.read_bytes()))
+        executable = self.root / 'fixture-codex'
+        executable.write_bytes(b'\x7fELF synthetic sentinel; never execute')
+        executable.chmod(0o700)
+        self.native_good = dict(verdict='PASS', coverage_complete=True, findings=[], uncertainties=[],
+                                accepted_limitations=[], evidence_missing=[])
+        real_run = subprocess.run
+
+        def exercise(*, replies=None, mutate=lambda _: None, corrupt=False, cli_exit=0, **override):
+            calls, unexpected = [], []
+
+            def intercept(argv, **kwargs):
+                if argv[:2] == ['git', '-C'] and Path(argv[2]) == self.repo:
+                    return real_run(argv, **kwargs)
+                if argv[0] != str(executable):
+                    unexpected.append(argv[0])
+                    raise AssertionError('unexpected subprocess')
+                i = len(calls)
+                calls.append((argv, kwargs['input']))
+                reply = self.native_good if replies is None else replies(i)
+                message = json.dumps(reply)
+                output = dict(reply, verdict='CHANGES_REQUESTED', findings=['Different synthetic record.']) if corrupt else reply
+                Path(argv[argv.index('--output-last-message') + 1]).write_bytes(json.dumps(output).encode())
+                events = (dict(type='thread.started', thread_id=f'fixture-{i}'), dict(type='turn.started'),
+                          dict(type='item.completed', item=dict(id='answer', type='agent_message', text=message)),
+                          dict(type='turn.completed', usage=dict(input_tokens=22, cached_input_tokens=0,
+                                                                output_tokens=9)))
+                mutate(i)
+                return subprocess.CompletedProcess(argv, cli_exit, b''.join(json.dumps(e).encode() + b'\n' for e in events), b'')
+
+            args = dict(task, scratch=self.root, review_mode='candidate') | override
+            with patch.dict(os.environ, TRANSCRIPTION_CODEX_EXECUTABLE=str(executable)), patch.object(
+                    subprocess, 'run', side_effect=intercept):
+                result = runner['execute_native_plan'](**args)
+            self.assertEqual(unexpected, [])
+            return result, calls
+
+        return runner, task, exercise
+
+    def test_native_plan_opt_in_exact_stdin_and_ordered_capture(self):
+        runner, task, exercise = self.native_plan_fixture()
+        invalid: tuple[dict, ...] = ({}, {'authorize_native': 1}, {'authorize_native': 'yes'},
+                                     {'authorize_native': True, 'review_mode': 'strict'},
+                                     {'authorize_native': True, 'plan_sha256': '0' * 64},
+                                     {'authorize_native': True, 'scratch': None})
+        for overrides in invalid:
+            out, calls = exercise(**overrides)
+            self.assertEqual((out['status'], calls), ('BLOCKED', []), out)
+        # Simulation without a callback cannot request a subprocess or use native mode.
+        with patch.object(subprocess, 'run', side_effect=AssertionError('unexpected subprocess')) as run:
+            self.assertEqual(runner['execute_plan'](**task, reviewer=None)['status'], 'BLOCKED')
+            with self.assertRaises(TypeError):
+                runner['execute_plan'](**task, reviewer=None, authorize_native=True)
+            run.assert_not_called()
+
+        out, calls = exercise(authorize_native=True)
+        self.assertEqual(out['status'], 'NATIVE_REVIEW_CANDIDATE', out)
+        self.assertIs(out['release_eligible'], False)
+        self.assertIs(out['simulated_only'], False)
+        transport = SimpleNamespace(**runpy.run_path(str(ROOT / 'scripts/transcription_review_batch_transport.py')))
+        artifacts = [*self.native_plan['batches'], self.native_plan['cross_batch']]
+        records = [*out['batch_records'], out['cross_batch_record']]
+        sha = w.gate.digest
+        last = len(artifacts) - 1
+        for i, ((argv, prompt), record, artifact, execution) in enumerate(
+                zip(calls, records, artifacts, out['executions'], strict=True)):
+            self.assertEqual(argv[1:11], ['--no-daemon', '-a', 'never', 'exec', '--ignore-user-config',
+                                         '--ignore-rules', '--ephemeral', '--sandbox', 'read-only', '--skip-git-repo-check'])
+            self.assertEqual(argv[argv.index('-m') + 1], 'gpt-6.1-sol')
+            self.assertIn('model_provider="openai"', argv)
+            raw_payload = (self.review_dir / artifact['file']).read_bytes()
+            request_args = dict(batch=i + 1) if i < last else dict(batch_records=out['batch_records'])
+            request = runner['_request'](transport, self.native_plan, task['plan_sha256'], artifact,
+                                         raw_payload, transport.PROMPT_CAP, native=True, **request_args)
+            self.assertEqual(prompt, request[0])
+            self.assertEqual(record['kind'], 'native_plan_execution')
+            self.assertEqual(record['binding']['mode'], 'candidate')
+            self.assertEqual(record['prompt_sha256'], sha(prompt))
+            self.assertEqual(record['execution_evidence_sha256'], sha(execution.canonical_json))
+            self.assertNotIn(b'UNSTAGED', prompt)
+            meta, payload = prompt.split(b'<PLAN_PAYLOAD>\n', 1)
+            self.assertEqual(payload, raw_payload + b'\n</PLAN_PAYLOAD>\n')
+            metadata = json.loads(meta.split(b'<REVIEW_REQUEST>\n', 1)[1])
+            self.assertEqual(metadata['binding'], record['binding'])
+            for ref in record['originals']:
+                start = ref['prompt_offset']
+                self.assertEqual(sha(prompt[start:start + ref['bytes']]), ref['sha256'])
+            if i == last:
+                self.assertEqual(metadata['batch_records'], records[:-1])
+                self.assertEqual(metadata['binding']['batch_record_sha256s'], [sha(transport._wire(r)) for r in records[:-1]])
+                for altered in (records[:-1][::-1], [records[0] | {'response_sha256': '0' * 64}, *records[1:-1]]):
+                    changed = runner['_request'](transport, self.native_plan, task['plan_sha256'], artifact,
+                                                 raw_payload, transport.PROMPT_CAP, native=True, batch_records=altered)
+                    with self.assertRaisesRegex(ValueError, 'captured stdin'):
+                        runner['_native_plan_record'](transport, execution, changed)
+        minimum = max(len(prompt) for _, prompt in calls)
+        blocked, calls = exercise(authorize_native=True, max_prompt_bytes=minimum - 1)
+        self.assertEqual((blocked['status'], calls), ('BLOCKED', []), blocked)
+        for finding in ('expanded finding ' * 1000, 'misframed <PLAN_PAYLOAD>'):
+            reply = dict(self.native_good, verdict='CHANGES_REQUESTED', findings=[finding])
+            blocked, calls = exercise(authorize_native=True, max_prompt_bytes=minimum, replies=lambda _: reply)
+            self.assertEqual((blocked['status'], len(calls)), ('BLOCKED', 1), blocked)
+
+    def test_native_plan_blocks_missing_conflicts_and_live_mutations(self):
+        _, task, exercise = self.native_plan_fixture()
+        good = self.native_good
+        changes = dict(good, verdict='CHANGES_REQUESTED', findings=['Synthetic sides disagree.'])
+        missing = dict(good, verdict='BLOCKED', coverage_complete=False, evidence_missing=['Missing synthetic original.'])
+        limited = dict(good, accepted_limitations=[dict(source_gap='synthetic gap', public_disclosure='synthetic notice')])
+        last = len(self.native_plan['batches'])
+        for batch, cross, status, count in ((missing, good, 'BLOCKED', 1), (changes, good, 'BLOCKED', last + 1),
+                                            (good, changes, 'CHANGES_REQUESTED', last + 1),
+                                            (good, missing, 'BLOCKED', last + 1), (limited, good, 'BLOCKED', last + 1),
+                                            (limited, limited, 'NATIVE_REVIEW_CANDIDATE', last + 1)):
+            with self.subTest(batch=batch, cross=cross):
+                out, calls = exercise(authorize_native=True, replies=lambda i: batch if i == 0 else cross if i == last else good)
+                self.assertEqual((out['status'], len(calls)), (status, count), out)
+        for corrupt, cli_exit in ((True, 0), (False, 1)):
+            out, calls = exercise(authorize_native=True, corrupt=corrupt, cli_exit=cli_exit)
+            self.assertEqual((out['status'], len(calls), out['batch_records']), ('BLOCKED', 1, []), out)
+        withheld = self.context.rename(self.context.with_suffix('.withheld'))
+        out, calls = exercise(authorize_native=True)
+        self.assertEqual((out['status'], calls), ('BLOCKED', []), out)
+        withheld.rename(self.context)
+        for path in (task['packet'], self.native_plan_path):
+            original = path.read_bytes()
+            changed = original.replace(b'"candidate"', b'"strict"')
+            self.assertNotEqual(original, changed)
+            for at in (0, last):
+                out, calls = exercise(authorize_native=True, mutate=lambda i: path.write_bytes(changed) if i == at else None)
+                self.assertEqual((out['status'], len(calls)), ('BLOCKED', at + 1), out)
+                path.write_bytes(original)
+        out, calls = exercise(authorize_native=True, mutate=lambda _: self.git('update-index', '--force-remove', self.relative))
+        self.assertEqual((out['status'], len(calls)), ('BLOCKED', 1), out)
 
     def test_local_review_plan_above_legacy_cap_with_split_source_and_quoted_path(self):
         self.sharded_fixture()

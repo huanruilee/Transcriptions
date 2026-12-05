@@ -141,6 +141,8 @@ Obligations v1 頂層只允許 `version: 1`、`files`、`dependencies`、`unreso
 
 `max_prompt_bytes` 另計 **完整 UTF-8 prompt**（含指令、框架及跨批紀錄，最多 192000 bytes，不是 provider token 保證）：首次呼叫前，任何批次或最短可能跨批 prompt 超限即 `BLOCKED`；取得實際批次結果後重新計量，不截短。`SIMULATED_REVIEW_COMPLETE` 只表示合成執行完成；發現問題回 `CHANGES_REQUESTED`，缺件、快照改變、畸形回應或跨批 PASS 否定先前 findings 均回 `BLOCKED`。CLI 仍只有 `prepare/check`。對真實資料開啟線上審查前，需確認接收方與資料傳送授權、獨立確認全部語意義務及必要原件可供審查，並驗證真實傳輸與收件／執行證據契約、確立正式 gate 的驗收規則；不得以模擬紀錄替代 §5 receipt。
 
+**實驗性原生執行（Python API，非發布門禁）**：plan helper 另有 `execute_native_plan`，不從模擬 API 自動轉入、無 CLI 入口、無重試或 fallback。除相同的 plan／obligations SHA256 與上限外，須另行指定預期 `review_mode`（`candidate` 或 `strict`）、工作樹外的傳輸 `scratch`，並在取得整份原件及衍生批次紀錄的傳送授權後，才可明示 `authorize_native=True`；這個參數不驗證授權。它用既有原生 Codex 傳輸（`gpt-6.1-sol`、唯讀、忽略使用者 config）送出精確重建的 plan prompt，每次呼叫前後重驗快照與原件；跨批次請求綁定已核過的有序原生紀錄。`NATIVE_REVIEW_CANDIDATE` 只表示執行及本機檢查完成，`release_eligible` 一律為 `false`。原始 capture 僅留在回傳物件的記憶體中，可能含私有資料；不會產生可供獨立重驗的封存或正式 `--check` 收據，也不認證遠端收件、實際覆蓋或公開揭露。這條 plan 路徑本輪只用離線合成替身驗證，不送真實原件，也不改 §5。
+
 **本機分片預檢（僅驗位元組，不是發布核准）**：獨立的 `scripts/transcription-review-shard-preflight.py` 可先確認超限 staged diff 是否能完整分割、逐片對帳並依順序還原。指定工作樹外、已存在的私有父目錄下的新 bundle；兩次使用相同的位元組上限：
 
 ```sh

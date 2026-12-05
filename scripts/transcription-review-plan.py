@@ -8,6 +8,7 @@ import runpy
 import shutil
 import subprocess
 from types import SimpleNamespace
+from typing import Any
 
 
 WORKFLOW = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name('transcription-release-workflow.py'))))
@@ -334,9 +335,13 @@ candidate mode permits only already publicly disclosed gaps, identifying source_
 and public_disclosure in each accepted_limitations entry. Otherwise request changes
 with specific findings or block on unresolved evidence.
 '''
+_NATIVE_INSTRUCTIONS = _INSTRUCTIONS.replace(
+    b'This is a simulated transcription review, not release approval.\n',
+    b'This is an experimental Codex transcription review, not release approval.\n', 1) + (
+    b'A cross_batch PASS must retain every accepted_limitations entry from the batch records verbatim.\n')
 
 
-def _request(transport, plan, plan_sha256, artifact, raw, cap, *, batch=None, batch_records=()):
+def _request(transport, plan, plan_sha256, artifact, raw, cap, *, batch=None, batch_records=(), native=False):
     require(len(raw) == artifact['bytes'] and DIGEST(raw) == artifact['sha256'], 'payload binding mismatch')
     binding = {key: plan[key] for key in ('state', 'mode', 'packet_sha256', 'manifest_sha256',
                                          'context_sha256', 'obligations_sha256')}
@@ -349,7 +354,7 @@ def _request(transport, plan, plan_sha256, artifact, raw, cap, *, batch=None, ba
     metadata = transport._wire(dict(binding=binding, batch_records=batch_records))
     require(not any(marker in data for marker in (b'<REVIEW_REQUEST>', b'<PLAN_PAYLOAD>', b'</PLAN_PAYLOAD>')
                     for data in (metadata, raw)), 'ambiguous prompt framing')
-    head = _INSTRUCTIONS + _REQUEST + metadata + _PAYLOAD
+    head = (_NATIVE_INSTRUCTIONS if native else _INSTRUCTIONS) + _REQUEST + metadata + _PAYLOAD
     require(len(head) + len(raw) + len(_END) <= cap, 'exact framed prompt exceeds byte cap; no truncation')
     header = json.loads(raw.split(b'\n', 1)[0])
     body_start = len(head) + raw.index(b'\n') + 1
@@ -365,17 +370,58 @@ def execute_plan(*, packet, obligations, obligations_sha256, plan_dir, plan_sha2
     an existing plan pass. No subprocess reviewer, transport fallback, artifact
     writes or release receipt. Returned records may contain private findings.
     """
+    return _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha256,
+                            max_payload_bytes, max_prompt_bytes, reviewer=reviewer)
+
+
+def execute_native_plan(*, packet, obligations, obligations_sha256, plan_dir, plan_sha256, scratch,
+                        review_mode, authorize_native=False, max_payload_bytes=LIMIT, max_prompt_bytes=LIMIT):
+    """Experimental native candidate only, never a release receipt or fallback.
+
+    Set authorize_native=True only with authorization to send all plan originals
+    and derived batch records to Codex. Independently pin review_mode and both
+    digests. Returned in-memory execution captures may contain private bytes.
+    """
+    return _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha256,
+                            max_payload_bytes, max_prompt_bytes, native=True, scratch=scratch,
+                            review_mode=review_mode, authorize_native=authorize_native)
+
+
+def _native_plan_record(transport, execution, request) -> dict[str, Any]:
+    """Derive a compact cross-batch record from an exact request and local capture."""
+    prompt, binding, refs = request
+    capture = execution._capture
+    evidence = transport._execution_envelope(capture, prompt, binding, refs, transport._schema(False), False)
+    require(transport._wire(evidence) == execution.canonical_json, 'native execution capture does not match request')
+    return dict(version=1, kind='native_plan_execution', execution_evidence_sha256=DIGEST(execution.canonical_json),
+                **transport._prompt_evidence(prompt, binding, refs, evidence['result'], capture.response))
+
+
+def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha256,
+                     max_payload_bytes, max_prompt_bytes, *, reviewer=None, native=False, scratch=None,
+                     review_mode=None, authorize_native=False):
     records: list[dict] = []
-    result = dict(status='BLOCKED', simulated_only=True, batch_records=records, cross_batch_record=None)
+    executions = []
+    result: dict[str, Any] = dict(status='BLOCKED', simulated_only=not native, batch_records=records,
+                                  cross_batch_record=None)
+    if native:
+        result.update(release_eligible=False, executions=executions)
     phase = 'plan validation'
     try:
-        require(callable(reviewer), 'trusted local reviewer callback is required')
+        if native:
+            require(authorize_native is True, 'explicit native transport authorization is required')
+            require(scratch is not None, 'native transport scratch directory is required')
+            require(review_mode in WORKFLOW.gate.REVIEW_MODES, 'independently supplied review mode is required')
+        else:
+            require(callable(reviewer), 'trusted local reviewer callback is required')
         transport = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name('transcription_review_batch_transport.py'))))
         require(type(max_prompt_bytes) is int and 1 <= max_prompt_bytes <= transport.PROMPT_CAP,
                 'invalid prompt byte cap')
         plan, payloads, check_files, recheck_inputs, _ = _material(
             packet, obligations, obligations_sha256, plan_dir, max_payload_bytes)
         require(DIGEST(payloads[PLAN]) == plan_sha256, 'independently supplied plan digest mismatch')
+        if native:
+            require(plan['mode'] == review_mode, 'plan differs from independently supplied review mode')
         result['plan_sha256'] = plan_sha256
 
         def verify_snapshot():
@@ -387,29 +433,40 @@ def execute_plan(*, packet, obligations, obligations_sha256, plan_dir, plan_sha2
 
         verify_snapshot()
         phase = 'prompt preflight'
-        requests = [_request(transport, plan, plan_sha256, a, payloads[a['file']], max_prompt_bytes, batch=i)
+        requests = [_request(transport, plan, plan_sha256, a, payloads[a['file']], max_prompt_bytes,
+                             batch=i, native=native)
                     for i, a in enumerate(plan['batches'], 1)]
 
         def cross_request(batch_records):
             a = plan['cross_batch']
             return _request(transport, plan, plan_sha256, a, payloads[a['file']], max_prompt_bytes,
-                            batch_records=batch_records)
+                            batch_records=batch_records, native=native)
 
         # Shortest schema-valid result: all lists empty, PASS/true. All digest
         # slots have fixed width and other record fields are already known, so
         # this is an exact lower bound on the full cross prompt, not an estimate.
         minimum = dict(verdict='PASS', coverage_complete=True, findings=[], uncertainties=[],
                        accepted_limitations=[], evidence_missing=[])
-        placeholders = [dict(version=1, kind='injected_reviewer_execution',
-                             **transport._prompt_evidence(*request, minimum, b'')) for request in requests]
+        record_fields = (dict(kind='native_plan_execution', execution_evidence_sha256='0' * 64) if native
+                         else dict(kind='injected_reviewer_execution'))
+        placeholders = [dict(version=1, **record_fields, **transport._prompt_evidence(*request, minimum, b''))
+                        for request in requests]
         cross = cross_request(placeholders)
 
         def invoke(request):
             verify_snapshot()
+            if native:
+                execution = transport._execute_prepared(scratch, *request, cap=max_prompt_bytes)
+                verify_snapshot()
+                record = _native_plan_record(transport, execution, request)
+                executions.append(execution)
+                return record
             return transport.execute_injected(*request, reviewer=reviewer, cap=max_prompt_bytes)
 
         def classify(record):
             review = record['result']
+            if native and plan['mode'] == 'strict':
+                require(not review['accepted_limitations'], 'strict mode forbids accepted limitations')
             if WORKFLOW.gate.approved(review, plan['mode']):
                 return 'clean'
             if review['verdict'] == 'CHANGES_REQUESTED' and review['findings'] and not review['evidence_missing']:
@@ -428,11 +485,17 @@ def execute_plan(*, packet, obligations, obligations_sha256, plan_dir, plan_sha2
             cross = cross_request(records + placeholders[i:])
 
         phase = 'cross-batch review'
-        result['cross_batch_record'] = invoke(cross)
+        cross_record = invoke(cross)
+        result['cross_batch_record'] = cross_record
         verify_snapshot()
-        outcome = classify(result['cross_batch_record'])
+        outcome = classify(cross_record)
         require(not ('changes' in outcomes and outcome == 'clean'), 'cross reviewer disagrees with batch findings')
-        result['status'] = 'CHANGES_REQUESTED' if outcome == 'changes' else 'SIMULATED_REVIEW_COMPLETE'
+        if native and outcome == 'clean':
+            limitations = cross_record['result']['accepted_limitations']
+            require(all(item in limitations for record in records for item in record['result']['accepted_limitations']),
+                    'cross reviewer omitted disclosed batch limitations')
+        complete = 'NATIVE_REVIEW_CANDIDATE' if native else 'SIMULATED_REVIEW_COMPLETE'
+        result['status'] = 'CHANGES_REQUESTED' if outcome == 'changes' else complete
     except Blocked as exc:
         result['reason'] = f'{phase}: {exc}'
     except Exception as exc:
