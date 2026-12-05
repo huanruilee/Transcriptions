@@ -113,7 +113,94 @@ python3 scripts/transcription-release-workflow.py check-packet \
 
 每輪用新 attempt 目錄。context 從 index 真實 course／session 建立，包含 publicationState、讀者提醒、待核、完整缺文範圍與測試 log hash。`prepared_not_reviewed` 不等於 Codex PASS。必要原音／來源／引用的可追溯核驗放入 source-evidence；未供應或未核驗就誠實揭露，不能刪去唯一證據來湊大小。
 
-**完整 diff 上限 256000 bytes、context 上限 64000 bytes**；超限就有意義地拆分審核範圍，不截斷 diff 或必要來源，不提高上限。只有明示為摘要的 test log 節錄可縮短，完整 log hash 與原檔須保留。
+**正式單包完整 diff 上限 256000 bytes、context 上限 64000 bytes**；正式送審超限就有意義地拆分審核範圍，不截斷 diff 或必要來源，不提高上限。只有明示為摘要的 test log 節錄可縮短，完整 log hash 與原檔須保留。
+
+**選用本機分片準備 v1（不是正式送審）**：在上例 `pack` 與 `check-packet` 都加 `--sharded`。`pack` 可加 `--max-shard-bytes`（預設 192000，最多 256000）；完整 context 仍限 64000 bytes。`--out-dir` 必須是工作樹及 Git 管理目錄之外、本人持有的私有目錄（例如 `0700`）下的新子目錄；契約、測試 manifest、log 與選用來源都放在同一私有父目錄下，使用無連結且不可供群組或他人寫入的本人檔案。測試 manifest 仍使用當下 HEAD／index tree 與上文完整 Git diff 命令所得 SHA256，不用單包 `state()` 跨過上限。
+
+分片檢查重讀原件、完整 diff、context、canonical manifest 與每片原始位元組。請獨占工作樹與證據目錄；若失敗，使用新 attempt。即使檢查成功也只回傳 `prepared_not_reviewed`；不得提交、上傳、當成 receipt 或替代正式 Codex／讀者驗收。未實作分片正式終審，不改任何發布條件。
+
+**分片包後續：離線 review plan（仍未審查）**。使用 [plan helper](../scripts/transcription-review-plan.py) 重新驗證至少兩片的 `--sharded` packet；需要支援 `git --attr-source` 的 Git。`obligations.json` 和新的 `review-plan` 目錄須與 packet 的 attempt 目錄同層，並遵守其私有檔案規則。由獨立審查方先定義所需原件、核對並另行保存 obligations 原始檔的 SHA256；重驗不得從待驗 plan 反推這個值。`prepare` 及 `check` 使用相同輸入和上限：
+
+```sh
+python3 scripts/transcription-review-plan.py prepare \
+  --packet "$EVIDENCE/attempt-01/packet.json" --plan-dir "$EVIDENCE/review-plan" \
+  --obligations "$EVIDENCE/obligations.json" --obligations-sha256 "$EXPECTED_OBLIGATIONS_SHA256"
+python3 scripts/transcription-review-plan.py check \
+  --packet "$EVIDENCE/attempt-01/packet.json" --plan-dir "$EVIDENCE/review-plan" \
+  --obligations "$EVIDENCE/obligations.json" --obligations-sha256 "$EXPECTED_OBLIGATIONS_SHA256"
+```
+
+Obligations v1 頂層只允許 `version: 1`、`files`、`dependencies`、`unresolved`。尚有未知語意依賴或取不到必需原件時，記入 `unresolved` 並停止；非空會阻擋。
+
+- `files` 每筆為 `{path, role, ranges}`，必須包含 packet 的 session（`session`）、同課 `course.json`（`publication`）與契約逐檔註冊的 derivatives（獨立指定 `evidence`、`publication` 或 `support`，即使未變更也要列）。`ranges` 每筆為 `{first_line, last_line, batches}`，行與批次均從 1 起，行範圍含首尾；依行序完整覆蓋原檔，不得有缺口或重疊。每個收到該檔 patch 的批次至少收到一個該檔 range；同一 range 可送給遞增列舉的多批次。
+- `dependencies` 每筆為 `{id, spans}`，`id` 唯一且只用小寫英數及連字號。每個 span 為 `{source, path, batch, first_line, last_line}`；`source: "index"` 表示原檔行（必須已排給該批次），`source: "patch"` 表示該路徑的 patch 行（`diff --git` 為第 1 行，原件須在該批次 shard 內）。組內按 `(batch, source, path, first_line)` 排序且不可重疊，必須跨至少兩批。每個跨批 patch 切點、分派到不相交批次的相鄰原檔區間，須在同一組中附上切點兩側所需原件；session 與 `course.json` 若無同批，須有一組連結兩者的原檔節錄。其餘跨檔語意須由獨立審查方明列，不能從路徑或雜湊推論。
+- `plan.json` 綁定 packet、HEAD／index tree、完整 diff、shard manifest、context、obligations，列出有效改動路徑、各批 patch 區間與原檔區間。每個 `batch-*.payload` 附完整 shard、packet context、已提供的 source context 原件及該批原檔區間；`cross-batch.payload` 附有序批次雜湊、context 及每組需要的原始位元組。`.payload` 第一行是 JSON，`reads[].payload_offset` 從其後的原始資料起算；`offset` 從原檔或完整 diff 起算。切行只認 LF，不改寫 CRLF 或末行。`check` 從同一份 packet、Git 快照及獨立 obligations 重建並逐檔比對內容、順序、長度及 SHA256，拒絕多檔、缺件、移位或篡改。
+
+每份 `.payload` 含標頭預設且最多 **192000 bytes**，可用 `--max-payload-bytes` 調低；建立 packet 時應預留 context／原件空間，超限一律阻擋、不截短。只匯出已註冊的普通 UTF-8 檔案；不讀取工作樹中的原檔，也不提供任意檔案查詢。若 canonical diff 依賴未 stage 的 Git attributes、涉及刪除／改名／非普通檔案，或必要原音／外部原件無法用這個契約交付，須停下安排等價審查，不得用說明或 checksum 冒充。計畫只證明已知範圍的原件可重建，**不證明語意涵蓋、授權、人工核閱、provider 收件或完整 prompt 大小**；不呼叫 Codex，也不產生正式 receipt 或發布結論。
+
+**同快照模擬執行（Python API，僅合成資料）**：`runpy.run_path('scripts/transcription-review-plan.py')['execute_plan']` 接受 `packet`、`obligations`、獨立保留的 `obligations_sha256`、`plan_dir`、`prepare/check` 輸出的 `plan_sha256`，以及可信的本機 `reviewer(prompt: bytes) -> bytes`（回傳 reviewer schema 的 JSON）。若準備時調過 `max_payload_bytes`，執行時須用相同值。runner 會重建並核對 plan／payload，於每次呼叫前重新核對快照及輸入，最後再核對一次。跨批請求同時帶有原始依賴節錄、依序排列的批次結果與紀錄 SHA256；所回傳的本機紀錄含完整 prompt、原始回應與正規化結果的雜湊，不是 Codex 執行證據。紀錄可能含私有 findings，不宜公開。
+
+`max_prompt_bytes` 另計 **完整 UTF-8 prompt**（含指令、框架及跨批紀錄，最多 192000 bytes，不是 provider token 保證）：首次呼叫前，任何批次或最短可能跨批 prompt 超限即 `BLOCKED`；取得實際批次結果後重新計量，不截短。`SIMULATED_REVIEW_COMPLETE` 只表示合成執行完成；發現問題回 `CHANGES_REQUESTED`，缺件、快照改變、畸形回應或跨批 PASS 否定先前 findings 均回 `BLOCKED`。CLI 仍只有 `prepare/check`。對真實資料開啟線上審查前，需確認接收方與資料傳送授權、獨立確認全部語意義務及必要原件可供審查，並驗證真實傳輸與收件／執行證據契約、確立正式 gate 的驗收規則；不得以模擬紀錄替代 §5 receipt。
+
+**實驗性原生執行（Python API，非發布門禁）**：plan helper 另有 `execute_native_plan`，不從模擬 API 自動轉入、無 CLI 入口、無重試或 fallback。除相同的 plan／obligations SHA256 與上限外，須另行指定預期 `review_mode`（`candidate` 或 `strict`）、工作樹外的傳輸 `scratch`，並在取得整份原件及衍生批次紀錄的傳送授權後，才可明示 `authorize_native=True`；這個參數不驗證授權。它用既有原生 Codex 傳輸（`gpt-6.1-sol`、唯讀、忽略使用者 config）送出精確重建的 plan prompt，每次呼叫前後重驗快照與原件；跨批次請求綁定已核過的有序原生紀錄。`NATIVE_REVIEW_CANDIDATE` 只表示執行及本機檢查完成，`release_eligible` 一律為 `false`。原始 capture 僅留在回傳物件的記憶體中，可能含私有資料；不會產生可供獨立重驗的封存或正式 `--check` 收據，也不認證遠端收件、實際覆蓋或公開揭露。這條 plan 路徑本輪只用離線合成替身驗證，不送真實原件，也不改 §5。
+
+**本機分片預檢（僅驗位元組，不是發布核准）**：獨立的 `scripts/transcription-review-shard-preflight.py` 可先確認超限 staged diff 是否能完整分割、逐片對帳並依順序還原。指定工作樹外、已存在的私有父目錄下的新 bundle；兩次使用相同的位元組上限：
+
+```sh
+python3 scripts/transcription-review-shard-preflight.py plan \
+  --repo "$REPO" --bundle "$EVIDENCE/shard-preflight-01" --max-shard-bytes 192000
+python3 scripts/transcription-review-shard-preflight.py verify \
+  --repo "$REPO" --bundle "$EVIDENCE/shard-preflight-01" --max-shard-bytes 192000
+```
+
+每片預設至多 256000 bytes，只在 LF 後切分；單一 diff 行超限即阻擋，不截斷、不解碼。片段是原始位元組，可能跨檔或拆開 hunk，也可能包含二進位 patch，不能視為各自可審核的 patch。manifest 只記錄 HEAD、index tree、完整 diff SHA256、片段順序／範圍／雜湊等中繼資料；`.diff` 才含原始內容，僅留本機、不可提交或上傳。預檢期間請獨占工作樹與 bundle；驗證比對當下的 Git 快照，既非簽章也不能替代來源／權限檢查。降低上限只預留空間，不驗 context 或 prompt。工具不呼叫 provider、不產生或核准 receipt、不授權發布；**不相容於正式 reviewer 輸入，亦不改變正式 gate 的上限及要求**。
+
+### 3.1 實驗性多批次契約：本機結構驗證
+
+[結構驗證器](../scripts/transcription-review-batch-verify.py) 只讀取現有輸入，不建立計畫／收據、不啟動 Codex。使用工作樹外的私有 bundle、契約紀錄目錄及全域 context 檔，驗證期間維持輸入與工作樹不變。預期模式、位元組上限及每輪獨立記錄的新 attempt ID（32 個小寫十六進位字元）須從呼叫端提供，不能從待驗的紀錄反推。全域 context 不可空白且至多 64000 bytes；bundle 至少有兩片。
+
+```sh
+python3 scripts/transcription-review-batch-verify.py \
+  --repo "$REPO" --bundle "$EVIDENCE/shard-preflight-01" \
+  --records "$EVIDENCE/batch-contract-01" --context "$EVIDENCE/context.md" \
+  --review-mode "$EXPECTED_REVIEW_MODE" --attempt-id "$EXPECTED_ATTEMPT_ID" \
+  --max-shard-bytes 192000
+```
+
+契約 v1 的紀錄目錄只能有下列 UTF-8 JSON（每檔至多 16 MiB，拒絕重複鍵或額外欄位）：
+
+| 檔案 | 共用欄位以外的必要欄位 |
+| --- | --- |
+| `plan.json` | `kind: "plan"`、`max_shard_bytes`、`diff_bytes`、`shards`；後三者須完全符合從當下 Git 快照重建並驗過實際片段的 preflight manifest。 |
+| `batch-000001.json` 等 | `kind: "batch"`、`plan_sha256`、`batch_index`、`shard_sha256`、`reviewed_at`、`codex_exit`、`result`。依 manifest 順序從 1 起每片恰一筆；兩片內容相同仍須有各自的索引及紀錄。 |
+| `final.json` | `kind: "cross_batch"`、`plan_sha256`、`batch_receipt_sha256s`、`reviewed_at`、`codex_exit`、`result`。清單須依批次索引逐一對上所有收據，不能改序、重複或遺漏。 |
+
+共用欄位為 `version: 1`、`head`、`tree`、`diff_sha256`、`bundle_sha256`、`context_sha256`、`attempt_id`、`review_mode`、`model`、`policy_version`。`head`／`tree`／`diff_sha256` 分別綁定 HEAD、index tree 與完整 staged diff；`bundle_sha256` 是已驗證的原始 `manifest.json` 位元組 SHA256，即 bundle 的內容識別，不綁目錄名。context、plan 及各批收據均以原始位元組計算 SHA256，不重新序列化。`model`／`policy_version` 必須等於現行 reviewer 常數，但這兩欄不是執行證明。
+
+批次與跨批次紀錄都要求整數 `codex_exit: 0`、最近 24 小時內且非未來的 Unix 秒數 `reviewed_at`，最終紀錄不得早於任一批。`result` 沿用現行 reviewer 的結果格式：`verdict: "PASS"`、`coverage_complete: true`、`findings`／`uncertainties`／`evidence_missing` 皆為空陣列；strict 的 `accepted_limitations` 也須為空，candidate 則允許同時有非空 `source_gap` 與 `public_disclosure` 的條目，最終紀錄不得省略批次已列的條目。這只驗欄位，不驗揭露是否真的公開。
+
+成功僅輸出 `STRUCTURALLY_VALID`（exit 0）；不符則 `BLOCKED`（exit 2）。雜湊能辨識與已綁定輸入不符的變更，但不是簽章，不能排除整組紀錄遭重寫。結果不能證明 provider 實際執行、原件已送達或已核閱、逐字稿正確或已獲發布核准，不得用於 §5 正式終審。下一道門檻是先用非敏感合成資料驗證分批輸入與跨批次審查能確實交付全部必要原件、保留可查證的執行來源與順序，並能阻擋缺件；在獨立驗收前不接正式 gate。
+
+### 3.2 僅限合成資料的多批次煙霧測試
+
+[煙霧測試腳本](../scripts/transcription-review-batch-smoke.py) **不可用於逐字稿、原音、真實審核或發布**，也不接受 `--repo`、輸入檔或自訂 prompt。先將 `TMPDIR` 指向自己 profile 專用、非群組／全域可寫且位於 Git 工作樹外的 scratch 目錄。腳本建立並清除自己的私有臨時目錄，不讀取呼叫端工作樹的 staged 內容；只有要送出的原始位元組與自產 Git fixture 完全相符時才走審查。
+
+```sh
+# 預設離線：真 Git、真 preflight plan/verify、真 batch verifier，僅 reviewer 是程式化替身。
+python3 scripts/transcription-review-batch-smoke.py
+# 選用：明確同意將小型合成資料送至 Codex，需已登入且能存取 gpt-6.1-sol。
+python3 scripts/transcription-review-batch-smoke.py --codex-smoke
+# 選用：以相同流程送出兩個接近 192000-byte 請求上限的自產合成 shard（4 次呼叫）。
+python3 scripts/transcription-review-batch-smoke.py --codex-capacity-smoke
+```
+
+離線跑兩個各超過 256000 bytes、各含兩個邏輯批次的 staged diff。`--codex-smoke` 用同一管線跑兩個小 fixture，共七次 Codex 呼叫；`--codex-capacity-smoke` 只跑一個大型 fixture 的跨批矛盾及缺件測試，共四次 Codex 呼叫。兩種雲端模式皆不接受外部資料、不 fallback。每批直接收到完整原始 shard，且須逐字回傳僅存在於該片的起訖 `+EDGE` 行。跨批次 reviewer 收到帶 byte 位置、長度、SHA256 的原始 `+JOIN` 行、批次紀錄及有序雜湊；收到雜湊與紀錄不能取代原件。相同 seal 應得到合成 `PASS` 並由結構驗證器回傳 `STRUCTURALLY_VALID`（0）；不同 seal 應索引並引述雙方原件、得到 `CHANGES_REQUESTED`；扣留第二批節錄（保留其位置、雜湊和批次紀錄）應得到 `BLOCKED` 並點名缺件。兩種拒絕均須由結構驗證器在最終紀錄階段回傳 2。若 reviewer 誤判、亂引或執行失敗，煙霧測試本身失敗。
+
+stdout 為帶 `synthetic_only: true` 的 JSONL，可重導向到 profile scratch 留下輸入／紀錄雜湊、回引、驗證器結果及 Codex 執行識別；臨時 Git fixture、prompt 相關工作檔及契約紀錄不保留，勿提交或發布煙霧測試產物。`SYNTHETIC_SMOKE_OK` 只表示所選合成案例的結果符合預期；沒有驗真模型對整片的理解，沒有驗證真實來源／音訊，也不是簽章或 §5 正式 receipt，不改變正式上限或授權。
+
+兩種選用雲端模式共用 [Codex 傳輸模組](../scripts/transcription_review_batch_transport.py)，不新增可送任意資料的命令列入口。若 `PATH` 上的 `codex` 是 shell/npm 啟動器，須由操作者以 `TRANSCRIPTION_CODEX_EXECUTABLE` 指向可信原生 CLI 的絕對路徑；模組不繼承 proxy 或 provider 環境覆寫，也不改用其他執行器或模型。`execution_evidence` 記錄任務綁定、實際 stdin 雜湊、原始 diff 與 prompt 的 byte 位置、執行檔／命令識別、正規化結果及 CLI 事件雜湊。這是本機執行證據，不能認證 Codex 帳號、服務端收件或審查涵蓋率；必要跨批原件由上層判定，尚未接入正式核准。
+
+使用傳輸模組的合成煙霧測試會在寫入每批與跨批紀錄前呼叫 `bind_execution_record`：以獨立指定的 attempt、快照、plan、指令及原件位置逐位元組重建 stdin，並用同次執行保留在記憶體的原始輸出核對事件順序、雜湊、正規化回應與完成時間。跨批紀錄另核對已綁定的批次紀錄位元組、序號與時間。成功的 `execution_binding` 只配對紀錄與執行封套的 SHA-256；原始捕捉不隨封套輸出，單獨一份封套 JSON 無法重做這項驗證。這些非金鑰雜湊不是簽章，不能排除整組資料遭重寫。預設離線假 reviewer 不產生此配對；舊結構驗證器及正式發布 gate 均未改動。
 
 ## 4. 預覽與上線的讀者驗收
 
