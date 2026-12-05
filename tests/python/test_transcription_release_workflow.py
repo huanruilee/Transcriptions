@@ -1,5 +1,6 @@
 """Synthetic local repositories only; no provider/browser/publication calls."""
 import copy
+import hashlib
 import importlib.util
 import json
 import os
@@ -159,6 +160,140 @@ class WorkflowTests(unittest.TestCase):
         path.write_text(text)
         self.git('add', name)
         return path
+
+    def sharded_fixture(self):
+        name = self.course + '/synthetic-derivative.txt'
+        # Generated, line-delimited data; drive a real ~570 KB Git diff.
+        self.stage_extra(name, ''.join(f'{i:06d} generated row ' + 'x' * 390 + '\n'
+                                       for i in range(1375)))
+        private = self.root / 'private'
+        private.mkdir(mode=0o700)
+        self.cp, self.mp, self.out = (private / name for name in ('contract.json', 'tests.json', 'attempt'))
+        self.plan(allow_path=[name])
+        tests = w.load(self.root / 'tests.json')
+        for entry in tests['tests']:
+            log = Path(entry['log'])
+            log.chmod(0o600)
+            log.rename(private / log.name)
+            entry['log'] = log.name
+        w.save(self.mp, tests)
+        self.context = private / 'source.md'
+        self.context.write_text('Complete generated source context.\n')
+        self.context.chmod(0o600)
+        diff = self.pin_sharded_evidence()
+        self.assertGreater(len(diff), 565000)
+        self.assertLess(len(diff), 575000)
+        return diff
+
+    def pin_sharded_evidence(self):
+        diff = self.git('diff', '--cached', '--binary', '--no-ext-diff', '--no-textconv', '--full-index')
+        tests = w.load(self.mp)
+        tests.update(head=self.git('rev-parse', 'HEAD').decode().strip(),
+                     tree=self.git('write-tree').decode().strip(), diff_sha256=hashlib.sha256(diff).hexdigest())
+        w.save(self.mp, tests)
+        return diff
+
+    def shard_cli(self, action, *args):
+        if action == 'pack':
+            args = ('--repo', self.repo, '--contract', self.cp, '--tests', self.mp,
+                    '--source-context', self.context, '--out-dir', self.out, *args)
+        else:
+            args = ('--packet', self.out / 'packet.json', *args)
+        return subprocess.run([sys.executable, SCRIPT, action, *args], capture_output=True, text=True)
+
+    def test_sharded_packet_cli_roundtrip_never_approves(self):
+        diff = self.sharded_fixture()
+        self.assertEqual(self.shard_cli('pack').returncode, 2)  # legacy cap
+        packed = self.shard_cli('pack', '--sharded', '--max-shard-bytes', '192000')
+        self.assertEqual(packed.returncode, 0, packed.stdout + packed.stderr)
+        packet_path = self.out / 'packet.json'
+        packet = w.load(packet_path, True)
+        self.assertEqual((packet['version'], packet['type'], packet['status']),
+                         (1, 'sharded_release_packet', 'prepared_not_reviewed'))
+        self.assertNotIn('approved', packet)
+        self.assertEqual(set(p.name for p in self.out.iterdir()), {'packet.json', 'context.md', 'shards'})
+        self.assertEqual(self.out.stat().st_mode & 0o777, 0o700)
+        bundle = self.out / 'shards'
+        manifest = w.load(bundle / 'manifest.json')
+        self.assertEqual(packet['state'], {k: manifest[k] for k in ('head', 'tree', 'diff_sha256')})
+        self.assertEqual(len(manifest['shards']), 3)
+        self.assertEqual(b''.join((bundle / s['file']).read_bytes() for s in manifest['shards']), diff)
+        self.assertEqual(self.shard_cli('check-packet').returncode, 2)
+        checked = self.shard_cli('check-packet', '--sharded')
+        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+        self.assertEqual(json.loads(checked.stdout)['status'], 'prepared_not_reviewed')
+        self.assertIn(self.context.read_bytes(), (self.out / 'context.md').read_bytes())
+        with self.assertRaisesRegex(ValueError, 'invalid packet'):
+            w.validate_packet(packet_path)  # also the verify-reader input gate
+        with self.assertRaisesRegex(ValueError, 'oversize'):
+            w.gate.check(self.repo, self.out / 'context.md', packet_path, review_mode='candidate')
+
+    def test_sharded_packet_rejects_exact_byte_tamper_missing_bundle_and_stale_index(self):
+        self.sharded_fixture()
+        self.assertEqual(self.shard_cli('pack', '--sharded').returncode, 0)
+        bundle = self.out / 'shards'
+        for path in (bundle / 'shard-000002.diff', bundle / 'manifest.json',
+                     self.out / 'context.md', self.context, self.mp.parent / 'golden.log'):
+            with self.subTest(path=path.name):
+                original = path.read_bytes()
+                path.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+                self.assertEqual(self.shard_cli('check-packet', '--sharded').returncode, 2)
+                path.write_bytes(original)
+        bundle.rename(bundle.with_name('withheld'))
+        self.assertEqual(self.shard_cli('check-packet', '--sharded').returncode, 2)
+        bundle.with_name('withheld').rename(bundle)
+        self.assertEqual(self.shard_cli('check-packet', '--sharded').returncode, 0)
+        packet = self.out / 'packet.json'
+        original = packet.read_bytes()
+        changed = w.load(packet, True)
+        changed['approved'] = True
+        w.save(packet, w.seal({k: v for k, v in changed.items() if k != 'integrity_sha256'}))
+        self.assertEqual(self.shard_cli('check-packet', '--sharded').returncode, 2)
+        packet.write_bytes(original)
+        self.source['lastUpdated'] = '2026-12-01 12:00'
+        self.stage_source()
+        self.assertEqual(self.shard_cli('check-packet', '--sharded').returncode, 2)
+
+    def test_sharded_packet_checks_scope_safety_and_private_paths_before_writing(self):
+        self.sharded_fixture()
+        original = self.context.read_bytes()
+        self.context.write_bytes(original + b'sk-' + b'x' * 20)
+        self.assertEqual(self.shard_cli('pack', '--sharded').returncode, 2)
+        self.assertFalse(self.out.exists())
+        self.context.write_bytes(original)
+        self.context.chmod(0o666)
+        self.assertEqual(self.shard_cli('pack', '--sharded').returncode, 2)
+        self.context.chmod(0o600)
+        linked = self.context.with_name('linked.md')
+        self.context.rename(linked)
+        self.context.symlink_to(linked)
+        self.assertEqual(self.shard_cli('pack', '--sharded').returncode, 2)
+        self.context.unlink()
+        linked.rename(self.context)
+        self.out.parent.chmod(0o755)
+        self.assertEqual(self.shard_cli('pack', '--sharded').returncode, 2)
+        self.out.parent.chmod(0o700)
+        self.stage_extra(self.course + '/not-authorized.txt')
+        self.pin_sharded_evidence()
+        with self.assertRaisesRegex(ValueError, 'staged paths exceed'):
+            self.pack_sharded_direct()
+        self.assertFalse(self.out.exists())
+
+    def pack_sharded_direct(self):
+        return w.pack_sharded(self.repo, self.cp, self.mp, self.out, self.context)
+
+    def test_sharded_packet_scans_tail_and_rejects_binary(self):
+        self.sharded_fixture()
+        path = self.repo / self.course / 'synthetic-derivative.txt'
+        original = path.read_bytes()
+        for payload, diagnostic in ((b'sk-' + b'x' * 20, 'possible secret'), (b'\0', 'text diff')):
+            with self.subTest(diagnostic=diagnostic):
+                path.write_bytes(original + payload + b'\n')
+                self.git('add', str(path))
+                self.pin_sharded_evidence()
+                with self.assertRaisesRegex(ValueError, diagnostic):
+                    self.pack_sharded_direct()
+                self.assertFalse(self.out.exists())
 
     def test_exact_regression_exception_requires_explicit_authorization(self):
         name = 'tests/unit/chaoshengCandidateNotice.test.js'

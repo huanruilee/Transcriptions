@@ -112,7 +112,11 @@ python3 scripts/transcription-release-workflow.py check-packet \
 
 每輪用新 attempt 目錄。context 從 index 真實 course／session 建立，包含 publicationState、讀者提醒、待核、完整缺文範圍與測試 log hash。`prepared_not_reviewed` 不等於 Codex PASS。必要原音／來源／引用的可追溯核驗放入 source-evidence；未供應或未核驗就誠實揭露，不能刪去唯一證據來湊大小。
 
-**完整 diff 上限 256000 bytes、context 上限 64000 bytes**；超限就有意義地拆分審核範圍，不截斷 diff 或必要來源，不提高上限。只有明示為摘要的 test log 節錄可縮短，完整 log hash 與原檔須保留。
+**正式單包完整 diff 上限 256000 bytes、context 上限 64000 bytes**；正式送審超限就有意義地拆分審核範圍，不截斷 diff 或必要來源，不提高上限。只有明示為摘要的 test log 節錄可縮短，完整 log hash 與原檔須保留。
+
+**選用本機分片準備 v1（不是正式送審）**：在上例 `pack` 與 `check-packet` 都加 `--sharded`。`pack` 可加 `--max-shard-bytes`（預設 192000，最多 256000）；完整 context 仍限 64000 bytes。`--out-dir` 必須是工作樹及 Git 管理目錄之外、本人持有的私有目錄（例如 `0700`）下的新子目錄；契約、測試 manifest、log 與選用來源都放在同一私有父目錄下，使用無連結且不可供群組或他人寫入的本人檔案。測試 manifest 仍使用當下 HEAD／index tree 與上文完整 Git diff 命令所得 SHA256，不用單包 `state()` 跨過上限。
+
+分片檢查重讀原件、完整 diff、context、canonical manifest 與每片原始位元組。請獨占工作樹與證據目錄；若失敗，使用新 attempt。即使檢查成功也只回傳 `prepared_not_reviewed`；不得提交、上傳、當成 receipt 或替代正式 Codex／讀者驗收。未實作分片正式終審，不改任何發布條件。
 
 **本機分片預檢（僅驗位元組，不是發布核准）**：獨立的 `scripts/transcription-review-shard-preflight.py` 可先確認超限 staged diff 是否能完整分割、逐片對帳並依順序還原。指定工作樹外、已存在的私有父目錄下的新 bundle；兩次使用相同的位元組上限：
 
