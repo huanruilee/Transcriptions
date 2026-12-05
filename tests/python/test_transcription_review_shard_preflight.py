@@ -3,10 +3,12 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/transcription-review-shard-preflight.py'
 DIFF_ARGS = ('diff', '--cached', '--binary', '--no-ext-diff', '--no-textconv', '--full-index')
@@ -52,6 +54,23 @@ class ShardPreflightTest(unittest.TestCase):
     def write_manifest(self, value):
         (self.bundle / 'manifest.json').write_bytes(
             (json.dumps(value, indent=2, sort_keys=True) + '\n').encode('ascii'))
+
+    def test_plan_and_verify_refuse_changed_diff_even_when_pins_match(self):
+        self.stage('fixture.txt', b'synthetic fixture\n')
+        namespace = runpy.run_path(str(SCRIPT))
+        plan, verify = namespace['plan'], namespace['verify']
+        pins = namespace['pins'](self.repo)
+        diff = namespace['staged_diff'](self.repo)
+        manifest, canonical = namespace['describe'](pins, diff, 256000)
+        with patch.dict(plan.__globals__, {'staged_diff': lambda repo: diff + b'changed\n'}):
+            with self.assertRaisesRegex(ValueError, 'full staged diff changed'):
+                plan(self.repo, self.bundle, diff, manifest, canonical)
+        self.assertFalse(self.bundle.exists())
+        self.cli('plan')
+        with patch.dict(verify.__globals__, {'staged_diff': lambda repo: diff + b'changed\n'}):
+            with self.assertRaisesRegex(ValueError, 'full staged diff changed'):
+                verify(self.repo, self.bundle, diff, manifest, canonical)
+        self.assertEqual(namespace['pins'](self.repo), pins)
 
     def test_large_raw_diff_roundtrips_and_is_deterministic(self):
         # Include non-UTF8 names/content, CRLF, Git binary patch and no final LF.

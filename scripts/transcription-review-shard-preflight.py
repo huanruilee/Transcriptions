@@ -20,7 +20,7 @@ DIFF_ARGS = ('diff', '--cached', '--binary', '--no-ext-diff', '--no-textconv', '
 def git(repo, *args):
     # Do not let a partial clone fetch missing objects, even on older Git
     # versions that do not honor GIT_NO_LAZY_FETCH.
-    env = dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_ALLOW_PROTOCOL='')
+    env = dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_ALLOW_PROTOCOL='', GIT_NO_REPLACE_OBJECTS='1')
     return subprocess.check_output(
         ['git', '-C', repo, '-c', 'core.fsmonitor=false', *args],
         env=env, stderr=subprocess.PIPE,
@@ -38,6 +38,13 @@ def pins(repo):
 def assert_pins(repo, before):
     if pins(repo) != before:
         raise ValueError('HEAD or index tree changed; discard the attempt and retry')
+
+
+def assert_snapshot(repo, before, diff):
+    assert_pins(repo, before)
+    if staged_diff(repo) != diff:
+        raise ValueError('full staged diff changed; discard the attempt and retry')
+    assert_pins(repo, before)
 
 
 def staged_diff(repo):
@@ -108,7 +115,7 @@ def plan(repo, bundle, diff, manifest, canonical):
         for shard in manifest['shards']:
             start = shard['offset']
             private_write(bundle / shard['file'], diff[start:start + shard['bytes']])
-        assert_pins(repo, manifest_pins(manifest))
+        assert_snapshot(repo, manifest_pins(manifest), diff)
         private_write(bundle / MANIFEST, canonical)
     except BaseException:
         shutil.rmtree(bundle)
@@ -162,7 +169,7 @@ def verify(repo, bundle, diff, manifest, canonical):
             offset = end
         if offset != manifest['diff_bytes'] or assembled.hexdigest() != manifest['diff_sha256']:
             raise ValueError('reassembled byte count or full diff hash mismatch')
-    assert_pins(repo, manifest_pins(manifest))
+    assert_snapshot(repo, manifest_pins(manifest), diff)
 
 
 def main():
