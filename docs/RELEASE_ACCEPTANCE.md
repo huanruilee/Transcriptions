@@ -1,6 +1,6 @@
 # 逐字稿發布驗收專則（所有 Agent 共用）
 
-Task: T-20261201-AGENT-RELEASE。2026-12-01。本文是 [正式流程 v1.15](TRANSCRIPTION_WORKFLOW.md) §2／§6／§8／§9 的操作專則，不另立衝突權威。適用所有 Agent、課程與既有講次翻修；不得依賴特定 profile、GX10 本機 skill 或某位 Agent 的口頭交接。
+Task: T-20261201-AGENT-RELEASE。2026-12-06。本文是 [正式流程](TRANSCRIPTION_WORKFLOW.md) §2／§6／§8／§9 的操作專則，不另立衝突權威。適用所有 Agent、課程與既有講次翻修；不得依賴特定 profile、GX10 本機 skill 或某位 Agent 的口頭交接。
 
 ## 0. 完成的定義與授權
 
@@ -26,7 +26,8 @@ Task: T-20261201-AGENT-RELEASE。2026-12-01。本文是 [正式流程 v1.15](TRA
 
 ### 1.1 階段門禁與接續契約
 
-- **開工（改正文之前）**：列出 reviewer 需要直接看的原始 ASR／音訊／底本，記錄檔案大小、來源 revision/digest、允許存取的角色與 provider、唯讀存取方式。以實際可用的審查通道核對所需證據能否全部交付，包含 §3 單包限制。若只能提交摘要或 checksum、而 reviewer 需要原件，記為 `BLOCKED_SOURCE_ACCESS`，停在此關；除非已有獨立驗收通過的分段方式，不截斷必要證據，也不重送原包。本機成功重建、reviewer 實際核對原件、人工聽核須分別記錄。
+- **開工（改正文之前）**：列出 reviewer 需要直接看的原始 ASR／音訊／底本，記錄檔案大小、來源 revision/digest、允許存取的角色與 provider、唯讀存取方式。以實際可用的審查通道量必要原件與預計 diff／context；能產生 staged 快照時以正式命令重測。若只能提交摘要或 checksum、而 reviewer 需要原件，記為 `BLOCKED_SOURCE_ACCESS`；確定超出現行審查容量則停在送審前，記錄實測與不可刪的證據，不截斷、拆成互不相認的綠燈或重送原包。可先做不依賴終審通道的唯讀準備，不開發布 PR。本機成功重建、reviewer 核對原件、人工聽核須分別記錄。分工與停損依[正式流程](TRANSCRIPTION_WORKFLOW.md#bounded-workflow)。
+- **容量超限時的單次決策**：owner 給最小正式路徑一次 60–90 分鐘的 go/no-go 上限；驗證固定快照的原件、授權通道、跨批依賴，以及同 tree／mode 的正式 `--check`。以合成資料作測試，必驗缺件、跨批矛盾和快照改動會拒絕。若仍無 repo 接受的路徑，或必須先變更驗收規則，記 `BLOCKED`、交最小可重現證據給 owner 決定；在門禁正式採用前，不得以草稿、合成結果或分片預檢取代正式 Codex 憑證。本段不啟用新的分片通道或改變目前的容量限制。
 - **`precommit`**：同一 staged tree 的來源／測試、三線驗收、真瀏覽器預覽和原生下載、mode-bound 終審 receipt；沒有正式部署證據是此階段的正常狀態，俱全才可提交。不用未部署阻擋這一關，也不得把預覽標為 `deployed`。
 - **`pr`**：exact PR head 的必要 CI、獨立工程 review、未解 findings 與 merge 授權；可驗 PR 產物，不可據此聲稱公開入口已更新。
 - **`postdeploy`**：回讀 merge 結果與同一 main SHA 的驗收及 Pages，驗原公開入口、正文版本與實際原生下載；沒有公開站證據就不是發布完成。

@@ -1,6 +1,6 @@
 # START HERE — Transcriptions Project Agent Entrance, GGF & QMS Governance Guide
 
-> 逐字稿、校字、導讀、講記、科判與發布任務，先完整閱讀 [最新版逐字稿流程](docs/TRANSCRIPTION_WORKFLOW.md)、[發布驗收專則](docs/RELEASE_ACCEPTANCE.md) 與 [Agent 交接與全流程執行手冊](docs/AGENT_HANDOFF_PLAYBOOK.md)。正式流程 v1.15 與發布專則優先於本頁舊操作敘述；執行任何批次腳本前必查 [鎖定講次清冊](config/locked-sessions.json)。
+> 逐字稿、校字、導讀、講記、科判與發布任務，先完整閱讀 [最新版逐字稿流程](docs/TRANSCRIPTION_WORKFLOW.md)、[發布驗收專則](docs/RELEASE_ACCEPTANCE.md) 與 [Agent 交接與全流程執行手冊](docs/AGENT_HANDOFF_PLAYBOOK.md)。正式流程與發布專則優先於本頁舊操作敘述；派工與接續依[分工、疑點帳與停損](docs/TRANSCRIPTION_WORKFLOW.md#bounded-workflow)。執行任何批次腳本前必查 [鎖定講次清冊](config/locked-sessions.json)。
 
 > 開始轉寫／校稿前，完成 [參考資料預檢與 Benchmark 分流](docs/REFERENCE_EVIDENCE_PROTOCOL.md)，留下已找到／查無來源、版本與使用範圍；不得把整編文字一致性宣稱成錄音忠實度。
 
