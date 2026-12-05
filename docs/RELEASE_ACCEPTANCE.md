@@ -114,6 +114,60 @@ python3 scripts/transcription-release-workflow.py check-packet \
 
 **完整 diff 上限 256000 bytes、context 上限 64000 bytes**；超限就有意義地拆分審核範圍，不截斷 diff 或必要來源，不提高上限。只有明示為摘要的 test log 節錄可縮短，完整 log hash 與原檔須保留。
 
+**本機分片預檢（僅驗位元組，不是發布核准）**：獨立的 `scripts/transcription-review-shard-preflight.py` 可先確認超限 staged diff 是否能完整分割、逐片對帳並依順序還原。指定工作樹外、已存在的私有父目錄下的新 bundle；兩次使用相同的位元組上限：
+
+```sh
+python3 scripts/transcription-review-shard-preflight.py plan \
+  --repo "$REPO" --bundle "$EVIDENCE/shard-preflight-01" --max-shard-bytes 192000
+python3 scripts/transcription-review-shard-preflight.py verify \
+  --repo "$REPO" --bundle "$EVIDENCE/shard-preflight-01" --max-shard-bytes 192000
+```
+
+每片預設至多 256000 bytes，只在 LF 後切分；單一 diff 行超限即阻擋，不截斷、不解碼。片段是原始位元組，可能跨檔或拆開 hunk，也可能包含二進位 patch，不能視為各自可審核的 patch。manifest 只記錄 HEAD、index tree、完整 diff SHA256、片段順序／範圍／雜湊等中繼資料；`.diff` 才含原始內容，僅留本機、不可提交或上傳。預檢期間請獨占工作樹與 bundle；驗證比對當下的 Git 快照，既非簽章也不能替代來源／權限檢查。降低上限只預留空間，不驗 context 或 prompt。工具不呼叫 provider、不產生或核准 receipt、不授權發布；**不相容於正式 reviewer 輸入，亦不改變正式 gate 的上限及要求**。
+
+### 3.1 實驗性多批次契約：本機結構驗證
+
+[結構驗證器](../scripts/transcription-review-batch-verify.py) 只讀取現有輸入，不建立計畫／收據、不啟動 Codex。使用工作樹外的私有 bundle、契約紀錄目錄及全域 context 檔，驗證期間維持輸入與工作樹不變。預期模式、位元組上限及每輪獨立記錄的新 attempt ID（32 個小寫十六進位字元）須從呼叫端提供，不能從待驗的紀錄反推。全域 context 不可空白且至多 64000 bytes；bundle 至少有兩片。
+
+```sh
+python3 scripts/transcription-review-batch-verify.py \
+  --repo "$REPO" --bundle "$EVIDENCE/shard-preflight-01" \
+  --records "$EVIDENCE/batch-contract-01" --context "$EVIDENCE/context.md" \
+  --review-mode "$EXPECTED_REVIEW_MODE" --attempt-id "$EXPECTED_ATTEMPT_ID" \
+  --max-shard-bytes 192000
+```
+
+契約 v1 的紀錄目錄只能有下列 UTF-8 JSON（每檔至多 16 MiB，拒絕重複鍵或額外欄位）：
+
+| 檔案 | 共用欄位以外的必要欄位 |
+| --- | --- |
+| `plan.json` | `kind: "plan"`、`max_shard_bytes`、`diff_bytes`、`shards`；後三者須完全符合從當下 Git 快照重建並驗過實際片段的 preflight manifest。 |
+| `batch-000001.json` 等 | `kind: "batch"`、`plan_sha256`、`batch_index`、`shard_sha256`、`reviewed_at`、`codex_exit`、`result`。依 manifest 順序從 1 起每片恰一筆；兩片內容相同仍須有各自的索引及紀錄。 |
+| `final.json` | `kind: "cross_batch"`、`plan_sha256`、`batch_receipt_sha256s`、`reviewed_at`、`codex_exit`、`result`。清單須依批次索引逐一對上所有收據，不能改序、重複或遺漏。 |
+
+共用欄位為 `version: 1`、`head`、`tree`、`diff_sha256`、`bundle_sha256`、`context_sha256`、`attempt_id`、`review_mode`、`model`、`policy_version`。`head`／`tree`／`diff_sha256` 分別綁定 HEAD、index tree 與完整 staged diff；`bundle_sha256` 是已驗證的原始 `manifest.json` 位元組 SHA256，即 bundle 的內容識別，不綁目錄名。context、plan 及各批收據均以原始位元組計算 SHA256，不重新序列化。`model`／`policy_version` 必須等於現行 reviewer 常數，但這兩欄不是執行證明。
+
+批次與跨批次紀錄都要求整數 `codex_exit: 0`、最近 24 小時內且非未來的 Unix 秒數 `reviewed_at`，最終紀錄不得早於任一批。`result` 沿用現行 reviewer 的結果格式：`verdict: "PASS"`、`coverage_complete: true`、`findings`／`uncertainties`／`evidence_missing` 皆為空陣列；strict 的 `accepted_limitations` 也須為空，candidate 則允許同時有非空 `source_gap` 與 `public_disclosure` 的條目，最終紀錄不得省略批次已列的條目。這只驗欄位，不驗揭露是否真的公開。
+
+成功僅輸出 `STRUCTURALLY_VALID`（exit 0）；不符則 `BLOCKED`（exit 2）。雜湊能辨識與已綁定輸入不符的變更，但不是簽章，不能排除整組紀錄遭重寫。結果不能證明 provider 實際執行、原件已送達或已核閱、逐字稿正確或已獲發布核准，不得用於 §5 正式終審。下一道門檻是先用非敏感合成資料驗證分批輸入與跨批次審查能確實交付全部必要原件、保留可查證的執行來源與順序，並能阻擋缺件；在獨立驗收前不接正式 gate。
+
+### 3.2 僅限合成資料的多批次煙霧測試
+
+[煙霧測試腳本](../scripts/transcription-review-batch-smoke.py) **不可用於逐字稿、原音、真實審核或發布**，也不接受 `--repo`、輸入檔或自訂 prompt。先將 `TMPDIR` 指向自己 profile 專用、非群組／全域可寫且位於 Git 工作樹外的 scratch 目錄。腳本建立並清除自己的私有臨時目錄，不讀取呼叫端工作樹的 staged 內容；只有要送出的原始位元組與自產 Git fixture 完全相符時才走審查。
+
+```sh
+# 預設離線：真 Git、真 preflight plan/verify、真 batch verifier，僅 reviewer 是程式化替身。
+python3 scripts/transcription-review-batch-smoke.py
+# 選用：明確同意將小型合成資料送至 Codex，需已登入且能存取 gpt-6.1-sol。
+python3 scripts/transcription-review-batch-smoke.py --codex-smoke
+# 選用：以相同流程送出兩個接近 192000-byte 請求上限的自產合成 shard（4 次呼叫）。
+python3 scripts/transcription-review-batch-smoke.py --codex-capacity-smoke
+```
+
+離線跑兩個各超過 256000 bytes、各含兩個邏輯批次的 staged diff。`--codex-smoke` 用同一管線跑兩個小 fixture，共七次 Codex 呼叫；`--codex-capacity-smoke` 只跑一個大型 fixture 的跨批矛盾及缺件測試，共四次 Codex 呼叫。兩種雲端模式皆不接受外部資料、不 fallback。每批直接收到完整原始 shard，且須逐字回傳僅存在於該片的起訖 `+EDGE` 行。跨批次 reviewer 收到帶 byte 位置、長度、SHA256 的原始 `+JOIN` 行、批次紀錄及有序雜湊；收到雜湊與紀錄不能取代原件。相同 seal 應得到合成 `PASS` 並由結構驗證器回傳 `STRUCTURALLY_VALID`（0）；不同 seal 應索引並引述雙方原件、得到 `CHANGES_REQUESTED`；扣留第二批節錄（保留其位置、雜湊和批次紀錄）應得到 `BLOCKED` 並點名缺件。兩種拒絕均須由結構驗證器在最終紀錄階段回傳 2。若 reviewer 誤判、亂引或執行失敗，煙霧測試本身失敗。
+
+stdout 為帶 `synthetic_only: true` 的 JSONL，可重導向到 profile scratch 留下輸入／紀錄雜湊、回引、驗證器結果及 Codex 執行識別；臨時 Git fixture、prompt 相關工作檔及契約紀錄不保留，勿提交或發布煙霧測試產物。`SYNTHETIC_SMOKE_OK` 只表示所選合成案例的結果符合預期；沒有驗真模型對整片的理解，沒有驗證真實來源／音訊，也不是簽章或 §5 正式 receipt，不改變正式上限或授權。
+
 ## 4. 預覽與上線的讀者驗收
 
 真瀏覽器文字／DOM 優先。每次實測記錄 phase、URL、時間、受測 revision、DOM、原生下載及 SHA256；不能用自行組裝的 HTML／TXT 假裝捕捉證據。
