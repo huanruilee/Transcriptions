@@ -168,6 +168,8 @@ python3 scripts/transcription-review-batch-smoke.py --codex-capacity-smoke
 
 stdout 為帶 `synthetic_only: true` 的 JSONL，可重導向到 profile scratch 留下輸入／紀錄雜湊、回引、驗證器結果及 Codex 執行識別；臨時 Git fixture、prompt 相關工作檔及契約紀錄不保留，勿提交或發布煙霧測試產物。`SYNTHETIC_SMOKE_OK` 只表示所選合成案例的結果符合預期；沒有驗真模型對整片的理解，沒有驗證真實來源／音訊，也不是簽章或 §5 正式 receipt，不改變正式上限或授權。
 
+兩種選用雲端模式共用 [Codex 傳輸模組](../scripts/transcription_review_batch_transport.py)，不新增可送任意資料的命令列入口。若 `PATH` 上的 `codex` 是 shell/npm 啟動器，須由操作者以 `TRANSCRIPTION_CODEX_EXECUTABLE` 指向可信原生 CLI 的絕對路徑；模組不繼承 proxy 或 provider 環境覆寫，也不改用其他執行器或模型。`execution_evidence` 記錄任務綁定、實際 stdin 雜湊、原始 diff 與 prompt 的 byte 位置、執行檔／命令識別、正規化結果及 CLI 事件雜湊。這是本機執行證據，不能認證 Codex 帳號、服務端收件或審查涵蓋率；必要跨批原件由上層判定，尚未接入正式核准。
+
 ## 4. 預覽與上線的讀者驗收
 
 真瀏覽器文字／DOM 優先。每次實測記錄 phase、URL、時間、受測 revision、DOM、原生下載及 SHA256；不能用自行組裝的 HTML／TXT 假裝捕捉證據。

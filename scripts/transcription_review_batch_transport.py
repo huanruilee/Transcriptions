@@ -1,0 +1,295 @@
+"""Direct Codex batch transport; no CLI, approval predicate or release receipt.
+
+The trusted caller must authorize disclosure, pin the live snapshot and choose all
+semantically required excerpts. Evidence describes local stdin/stdout, not a
+provider signature, authenticated account, or proof of model-side coverage.
+"""
+from dataclasses import dataclass
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import runpy
+import shutil
+import subprocess
+import tempfile
+import time
+from types import SimpleNamespace
+
+_CONTRACT = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name('transcription-review-batch-verify.py'))))
+_REVIEW = _CONTRACT.REVIEW
+MODEL = _REVIEW.MODEL
+POLICY_VERSION = _REVIEW.POLICY_VERSION
+PROMPT_CAP = 192000
+_EVENT_CAP = 1024 * 1024
+_RESPONSE_CAP = 16000
+_TIMEOUT = 150
+_DIGEST = _CONTRACT.PREFLIGHT.digest
+_DISABLED = ('shell_tool', 'shell_snapshot', 'apps', 'plugins', 'hooks', 'skill_search',
+             'browser_use', 'computer_use', 'multi_agent', 'multi_agent_v2', 'goals',
+             'memories', 'image_generation', 'request_permissions_tool', 'step_model_switching')
+_run = subprocess.run
+
+
+@dataclass(frozen=True, slots=True)
+class ExecutionEvidence:
+    canonical_json: bytes
+
+    def as_dict(self):
+        return json.loads(self.canonical_json)
+
+
+def _require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def _wire(value):
+    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + '\n').encode('ascii')
+
+
+def _json(raw):
+    try:
+        value = json.loads(raw.decode('utf-8') if isinstance(raw, bytes) else raw,
+                           object_pairs_hook=_CONTRACT.unique_object,
+                           parse_float=_CONTRACT.invalid_number, parse_constant=_CONTRACT.invalid_number)
+        _require(isinstance(value, dict), 'expected object')
+        return value
+    except (ValueError, RecursionError):
+        raise ValueError('invalid transport JSON object') from None
+
+
+def _hex(value, pattern):
+    return isinstance(value, str) and re.fullmatch(pattern, value) is not None
+
+
+def _bind(binding, diff, context, manifest, plan):
+    common = {'version', 'kind', 'head', 'tree', 'diff_sha256', 'bundle_sha256', 'context_sha256',
+              'plan_sha256', 'attempt_id', 'review_mode', 'model', 'policy_version'}
+    kind = binding.get('kind')
+    extra = {'batch_index', 'shard_sha256'} if kind == 'batch' else {'batch_receipt_sha256s'}
+    _require(kind in ('batch', 'cross_batch') and set(binding) == common | extra and
+             type(binding['version']) is int and binding['version'] == 1 and
+             binding['model'] == MODEL and binding['policy_version'] == POLICY_VERSION and
+             binding['review_mode'] in _REVIEW.REVIEW_MODES and _hex(binding['attempt_id'], r'[0-9a-f]{32}') and
+             all(_hex(binding[k], r'(?:[0-9a-f]{40}|[0-9a-f]{64})') for k in ('head', 'tree')) and
+             all(_hex(binding[k], r'[0-9a-f]{64}') for k in ('bundle_sha256', 'plan_sha256')) and
+             _DIGEST(diff) == binding['diff_sha256'] and _DIGEST(context) == binding['context_sha256'] and
+             _DIGEST(manifest) == binding['bundle_sha256'] and _DIGEST(plan) == binding['plan_sha256'],
+             'invalid task binding or snapshot digests')
+    cap = _json(manifest).get('max_shard_bytes')
+    _require(type(cap) is int and 1 <= cap <= _CONTRACT.PREFLIGHT.LIMIT, 'invalid manifest byte cap')
+    expected, canonical = _CONTRACT.PREFLIGHT.describe({k: binding[k] for k in ('head', 'tree')}, diff, cap)
+    _require(manifest == canonical and len(expected['shards']) >= 2, 'manifest does not bind the exact multi-batch diff')
+    expected_plan = {k: binding[k] for k in common - {'kind', 'plan_sha256'}}
+    expected_plan.update(kind='plan', **{k: expected[k] for k in ('max_shard_bytes', 'diff_bytes', 'shards')})
+    _require(_wire(_json(plan)) == _wire(expected_plan), 'plan does not match the task and manifest')
+    return expected['shards']
+
+
+def prepare(*, binding, instruction, context, diff, manifest, plan, originals, missing=(), batch_records=(), cap=PROMPT_CAP):
+    """Assemble exact UTF-8 stdin and checked diff-relative/prompt-relative byte references.
+
+    `originals` lists required diff slices in batch order (including withheld ones).
+    `missing` names deliberately withheld batches; only cross-batch BLOCKED is then
+    accepted by execute. Batch records are raw bytes, not reserialized before hashing.
+    """
+    _require(type(cap) is int and 1 <= cap <= PROMPT_CAP and isinstance(instruction, bytes) and
+             0 < len(instruction) <= cap and isinstance(context, bytes) and 0 < len(context) <= 64000 and
+             context.strip() and isinstance(diff, bytes) and isinstance(manifest, bytes) and isinstance(plan, bytes),
+             'invalid prompt inputs or cap')
+    # Snapshot mutable caller structures before using them for both stdin and evidence.
+    binding = _json(_wire(binding))
+    shards = _bind(binding, diff, context, manifest, plan)
+    originals = [_json(_wire(ref)) for ref in originals]
+    missing = tuple(missing)
+    cross = binding['kind'] == 'cross_batch'
+    metadata = {'envelope': binding, 'context': context.decode('utf-8')}
+    if cross:
+        hashes = binding['batch_receipt_sha256s']
+        _require(isinstance(hashes, list) and len(hashes) == len(shards) == len(batch_records) and
+                 all(isinstance(raw, bytes) and _DIGEST(raw) == h for raw, h in zip(batch_records, hashes)),
+                 'batch record bytes or order do not match binding')
+        metadata.update(batch_receipts=[_json(raw) for raw in batch_records], required_originals=originals)
+    else:
+        _require(len(originals) == 1 and not missing and not batch_records and
+                 type(binding['batch_index']) is int and 1 <= binding['batch_index'] <= len(shards),
+                 'batch requires exactly one complete original')
+    prompt = bytearray(instruction + b'\n' + _wire(metadata))
+    _require(not _marker(prompt), 'ambiguous original delimiters')
+    checked = []
+    previous = (0, 0)
+    for ref in originals:
+        _require(set(ref) == {'batch', 'offset', 'bytes', 'sha256'} and
+                 _hex(ref['batch'], r'batch-[0-9]{6}') and type(ref['offset']) is int and
+                 type(ref['bytes']) is int and ref['bytes'] > 0, 'invalid original reference')
+        label, offset, size = ref['batch'], ref['offset'], ref['bytes']
+        index, end = int(label[6:]), offset + size
+        _require(1 <= index <= len(shards) and (index, offset) >= previous, 'unordered or overlapping originals')
+        shard = shards[index - 1]
+        _require(shard['offset'] <= offset < end <= shard['offset'] + shard['bytes'], 'reference outside named shard')
+        raw = diff[offset:end]
+        _require(_DIGEST(raw) == ref['sha256'], 'original byte digest mismatch')
+        _require(cross or (index == binding['batch_index'] and offset == shard['offset'] and
+                           size == shard['bytes'] and ref['sha256'] == binding['shard_sha256']),
+                 'original is not the bound complete batch')
+        _require(not _marker(raw), 'ambiguous original delimiters')
+        previous = (index, end)
+        position = None
+        if label not in missing:
+            marker = label.encode('ascii')
+            prompt.extend(b'<ORIGINAL ' + marker + b'>\n')
+            position = len(prompt)
+            prompt.extend(raw)
+            prompt.extend((b'' if raw.endswith(b'\n') else b'\n') + b'</ORIGINAL ' + marker + b'>\n')
+            _require(len(prompt) <= cap, 'exact prompt exceeds byte cap; no truncation')
+        checked.append(dict(ref, prompt_offset=position))
+    _require(checked and set(missing) <= {r['batch'] for r in checked}, 'missing or unknown original references')
+    prompt = bytes(prompt)
+    _require(len(prompt) <= cap and b'\x00' not in prompt, 'prompt exceeds byte cap or contains NUL')
+    prompt.decode('utf-8')  # Refuse lossy conversion before starting the CLI.
+    _REVIEW.assert_safe(prompt)
+    return prompt, binding, checked
+
+
+def _marker(raw):
+    return b'<ORIGINAL ' in raw or b'</ORIGINAL ' in raw
+
+
+def _validate(value, schema):
+    kind = schema['type']
+    if kind == 'object':
+        _require(type(value) is dict and set(value) == set(schema['required']), 'invalid result object')
+        for key, child in schema['properties'].items():
+            _validate(value[key], child)
+    elif kind == 'array':
+        _require(type(value) is list, 'invalid result array')
+        for item in value:
+            _validate(item, schema['items'])
+    elif kind == 'boolean':
+        _require(type(value) is bool, 'invalid result boolean')
+    else:
+        _require(kind == 'string' and isinstance(value, str) and value.strip() and
+                 ('enum' not in schema or value in schema['enum']), 'invalid result string')
+        value.encode('utf-8')  # Reject unpaired surrogates even if escaped in JSON.
+
+
+def _events(raw):
+    _require(0 < len(raw) <= _EVENT_CAP and raw.endswith(b'\n'), 'incomplete or oversize Codex events')
+    lines = raw.split(b'\n')[:-1]  # Digest each exact event excluding its LF separator.
+    _require(4 <= len(lines) <= 4096, 'invalid Codex event count')
+    events = [_json(line) for line in lines]
+    first, second, last = events[0], events[1], events[-1]
+    thread = first.get('thread_id')
+    _require(first.keys() == {'type', 'thread_id'} and first['type'] == 'thread.started' and
+             _hex(thread, r'[A-Za-z0-9_-]{1,128}') and second == {'type': 'turn.started'} and
+             last.keys() == {'type', 'usage'} and last['type'] == 'turn.completed', 'unexpected Codex turn lifecycle')
+    usage = last['usage']
+    basic = {'input_tokens', 'cached_input_tokens', 'output_tokens'}
+    extended = basic | {'cache_write_input_tokens', 'reasoning_output_tokens'}
+    _require(isinstance(usage, dict) and set(usage) in (basic, extended) and
+             all(type(v) is int and v >= 0 for v in usage.values()) and
+             usage['input_tokens'] > 0 and usage['output_tokens'] > 0 and
+             usage['cached_input_tokens'] <= usage['input_tokens'] and
+             usage.get('cache_write_input_tokens', 0) <= usage['input_tokens'] and
+             usage.get('reasoning_output_tokens', 0) <= usage['output_tokens'],
+             'missing or invalid Codex token usage')
+    active, finished, message = {}, set(), None
+    for event in events[2:-1]:
+        kind, item = event.get('type'), event.get('item')
+        _require(message is None and event.keys() == {'type', 'item'} and
+                 kind in ('item.started', 'item.updated', 'item.completed') and isinstance(item, dict) and
+                 item.keys() == {'id', 'type', 'text'} and item['type'] in ('reasoning', 'agent_message') and
+                 _hex(item['id'], r'[A-Za-z0-9_-]{1,128}') and isinstance(item['text'], str),
+                 'unexpected Codex event or attempted tool use')
+        key, item_type = item['id'], item['type']
+        _require(key not in finished and active.get(key, item_type) == item_type, 'invalid Codex item lifecycle')
+        if kind == 'item.started':
+            _require(key not in active, 'duplicate Codex item start')
+            active[key] = item_type
+        elif kind == 'item.updated':
+            _require(key in active, 'Codex item update without start')
+        else:
+            active.pop(key, None)  # Codex may emit a completed item without a start.
+            finished.add(key)
+            if item_type == 'agent_message':
+                message = item['text']
+    _require(not active and message and len(message.encode('utf-8')) <= _RESPONSE_CAP,
+             'missing, incomplete or oversize Codex final message')
+    return thread, usage, message, [_DIGEST(line) for line in lines]
+
+
+def _codex_path():
+    # An explicit, operator-trusted native binary can bypass an npm/shell launcher.
+    # Do not silently route through a wrapper which may rewrite args or egress.
+    located = os.environ.get('TRANSCRIPTION_CODEX_EXECUTABLE') or shutil.which('codex')
+    if located is None:
+        raise ValueError('Codex CLI unavailable; no fallback')
+    path = Path(located)
+    _require(path.is_absolute(), 'Codex executable must be an absolute path')
+    path = path.resolve(strict=True)
+    _require(path.is_file() and os.access(path, os.X_OK), 'Codex executable is not an executable regular file')
+    with path.open('rb') as cli:
+        _require(cli.read(4) in (b'\x7fELF', b'\xcf\xfa\xed\xfe', b'\xfe\xed\xfa\xcf',
+                                b'\xca\xfe\xba\xbe', b'\xca\xfe\xba\xbf'),
+                 'Codex launchers are not accepted; select the trusted native CLI')
+    return path
+
+
+def _executable_digest(path):
+    with path.open('rb') as cli:
+        return hashlib.file_digest(cli, 'sha256').hexdigest()
+
+
+def execute(scratch, *, include_quotes=False, **task):
+    """Execute one bound task in fresh private scratch. Never retries or falls back."""
+    prompt, binding, refs = prepare(**task)
+    schema = _REVIEW.SCHEMA if not include_quotes else {'type': 'object', 'properties': {
+        'result': _REVIEW.SCHEMA, 'quotes': {'type': 'array', 'items': {'type': 'string'}},
+    }, 'required': ['result', 'quotes'], 'additionalProperties': False}
+    schema_bytes = _wire(schema)
+    scratch = Path(scratch).resolve(strict=True)
+    info = scratch.stat()
+    _require(scratch.is_dir() and info.st_uid == os.getuid() and not info.st_mode & 0o022 and
+             not any((p / '.git').exists() for p in (scratch, *scratch.parents)), 'unsafe transport scratch directory')
+    # Keep local Codex authentication, not inherited proxy/provider/loader overrides.
+    # An authorized, trusted installation and auth home are caller prerequisites.
+    env = {key: os.environ[key] for key in ('HOME', 'CODEX_HOME', 'PATH') if key in os.environ}
+    executable = _codex_path()
+    executable_sha = _executable_digest(executable)
+    with tempfile.TemporaryDirectory(prefix='codex-batch-', dir=scratch) as directory:
+        root = Path(directory)
+        schema_path, output = root / 'schema.json', root / 'result.json'
+        _CONTRACT.PREFLIGHT.private_write(schema_path, schema_bytes)
+        argv = [str(executable), '--no-daemon', '-a', 'never', 'exec', '--ignore-user-config', '--ignore-rules',
+                '--ephemeral', '--sandbox', 'read-only', '--skip-git-repo-check', '--json',
+                *[token for feature in _DISABLED for token in ('--disable', feature)],
+                '-c', 'model_provider="openai"', '-c', 'web_search="disabled"', '-c', 'mcp_servers={}',
+                '-c', 'project_doc_max_bytes=0', '-C', directory, '-m', MODEL,
+                '--output-schema', str(schema_path), '--output-last-message', str(output), '-']
+        try:
+            run = _run(argv, cwd=root, env=env, input=prompt, capture_output=True, timeout=_TIMEOUT)
+        except (OSError, subprocess.SubprocessError):
+            raise ValueError('Codex CLI did not complete; no fallback') from None
+        _require(run.returncode == 0, 'Codex CLI failed; no fallback')
+        _require(executable_sha == _executable_digest(executable), 'Codex executable changed during execution')
+        thread, usage, message, event_hashes = _events(run.stdout)
+        raw = _CONTRACT.read_limited(output, _RESPONSE_CAP)
+        value = _json(raw)
+        _validate(value, schema)
+        _require(_wire(value) == _wire(_json(message)), 'Codex final event and response file disagree')
+        result = value['result'] if include_quotes else value
+        if any(ref['prompt_offset'] is None for ref in refs):
+            _require(result['verdict'] == 'BLOCKED' and not result['coverage_complete'] and result['evidence_missing'],
+                     'missing original requires an incomplete BLOCKED result')
+        evidence = dict(version=1, kind='local_codex_execution', binding=binding, originals=refs,
+                        prompt_bytes=len(prompt), prompt_sha256=_DIGEST(prompt), model=MODEL, argv=argv,
+                        executable_sha256=executable_sha, schema_sha256=_DIGEST(schema_bytes),
+                        codex_exit=run.returncode, completed_at=int(time.time()), thread_id=thread, usage=usage,
+                        result=result, normalized_result_sha256=_DIGEST(_wire(result)),
+                        response_sha256=_DIGEST(raw), stdout_sha256=_DIGEST(run.stdout),
+                        stderr_sha256=_DIGEST(run.stderr), event_line_sha256s=event_hashes)
+        if include_quotes:
+            evidence['quotes'] = value['quotes']
+        return ExecutionEvidence(_wire(evidence))

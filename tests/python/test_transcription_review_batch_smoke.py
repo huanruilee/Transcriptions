@@ -95,6 +95,41 @@ class BatchSmokeTest(unittest.TestCase):
                 SMOKE['exercise'](root, bad_runner, small=True, mismatch=True)
             self.assertFalse((root / 'records/final.json').exists())
 
+    def test_live_capacity_path_uses_shared_transport_with_fake_subprocess(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as out:
+            scratch = Path(tmp)
+            executable = scratch / 'codex'
+            executable.write_bytes(b'\x7fELF fake native binary')
+            executable.chmod(0o700)
+            calls = []
+
+            def fake_subprocess(argv, *, cwd, input, **kwargs):
+                value, _ = SMOKE['fake_runner'](input, cwd)
+                raw = json.dumps(value).encode()
+                Path(argv[argv.index('--output-last-message') + 1]).write_bytes(raw)
+                events = [dict(type='thread.started', thread_id=f'fake-thread-{len(calls)}'),
+                          dict(type='turn.started'),
+                          dict(type='item.completed', item=dict(type='agent_message', id='msg', text=raw.decode())),
+                          dict(type='turn.completed', usage=dict(input_tokens=10, cached_input_tokens=0, output_tokens=5))]
+                stdout = b''.join(json.dumps(event).encode() + b'\n' for event in events)
+                calls.append((input, stdout))
+                return subprocess.CompletedProcess(argv, 0, stdout, b'')
+
+            transport = SMOKE['TRANSPORT']
+            with patch.dict(transport.execute.__globals__, _run=fake_subprocess), patch.dict(
+                    os.environ, TRANSCRIPTION_CODEX_EXECUTABLE=str(executable)):
+                SMOKE['exercise'](scratch / 'case', lambda *_: self.fail('used the offline reviewer path'),
+                                  small=False, mismatch=True, live_cap=transport.PROMPT_CAP)
+            observed = [e['execution_evidence'] for e in map(json.loads, out.getvalue().splitlines())
+                        if 'execution_evidence' in e]
+            self.assertEqual(len(calls), 4)
+            self.assertEqual([e['result']['verdict'] for e in observed], ['PASS', 'PASS', 'CHANGES_REQUESTED', 'BLOCKED'])
+            for e, (prompt, stdout) in zip(observed, calls, strict=True):
+                self.assertLessEqual(e['prompt_bytes'], transport.PROMPT_CAP)
+                self.assertEqual(e['prompt_sha256'], sha(prompt))
+                self.assertEqual(e['stdout_sha256'], sha(stdout))
+            self.assertIsNone(observed[-1]['originals'][-1]['prompt_offset'])
+
     def test_manifest_changed_after_preflight_cannot_reach_runner(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / 'case'

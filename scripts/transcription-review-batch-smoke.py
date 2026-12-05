@@ -7,7 +7,6 @@ from pathlib import Path
 import re
 import runpy
 import secrets
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 VERIFY = HERE / 'transcription-review-batch-verify.py'
 PREFLIGHT = HERE / 'transcription-review-shard-preflight.py'
 CONTRACT = SimpleNamespace(**runpy.run_path(str(VERIFY)))
+TRANSPORT = SimpleNamespace(**runpy.run_path(str(HERE / 'transcription_review_batch_transport.py')))
 REVIEW = CONTRACT.REVIEW
 sha = CONTRACT.PREFLIGHT.digest
 CONTEXT = (b'SYNTHETIC ONLY: fictional parts ledger, no transcripts or audio. '
@@ -25,9 +25,8 @@ CONTEXT = (b'SYNTHETIC ONLY: fictional parts ledger, no transcripts or audio. '
            b'for SYNTH-PART-42 must have identical seal values. Both originals are required.\n')
 EDGE = rb'^\+EDGE (?:BEGIN|END) [0-9a-f]{12}$'
 JOIN = rb'^\+JOIN SYNTH-PART-42 seal=[0-9a-f]{12}$'
-SCHEMA = {'type': 'object', 'properties': {
-    'result': REVIEW.SCHEMA, 'quotes': {'type': 'array', 'items': {'type': 'string'}},
-}, 'required': ['result', 'quotes'], 'additionalProperties': False}
+INTRO = (b'SYNTHETIC-ONLY SMOKE. No release verdict. Do not use tools or files. '
+         b'Use only the supplied literal data; return schema JSON only.\n')
 
 
 def require(condition, message):
@@ -105,18 +104,6 @@ def fixture(root, small, mismatch):
     return repo, env, diffs, pins
 
 
-def prompt_for(instruction, metadata, blocks):
-    prompt = (b'SYNTHETIC-ONLY SMOKE. No release verdict. Do not use tools or files. '
-              b'Use only the supplied literal data; return schema JSON only.\n' +
-              instruction + b'\n' + wire(metadata))
-    for label, raw in blocks:
-        marker = label.encode('ascii')
-        require(raw.endswith(b'\n'), 'original is not LF terminated')
-        prompt += b'<ORIGINAL ' + marker + b'>\n' + raw + b'</ORIGINAL ' + marker + b'>\n'
-    REVIEW.assert_safe(prompt)
-    return prompt
-
-
 def result_for(verdict, findings=(), missing=()):
     return dict(verdict=verdict, coverage_complete=verdict != 'BLOCKED',
                 findings=list(findings), uncertainties=[], accepted_limitations=[],
@@ -141,37 +128,17 @@ def fake_runner(prompt, _cwd):
     return {'quotes': [x.decode('ascii') for x in quotes], 'result': result}, {'exit': 0}
 
 
-def codex_runner(prompt, cwd, *, cap=12000):
-    require(len(prompt) <= cap, 'cloud smoke prompt exceeds the synthetic cap')
-    schema, output = cwd / 'schema.json', cwd / 'result.json'
-    put(schema, SCHEMA)
-    run = subprocess.run([
-        'codex', '-a', 'never', 'exec', '--ignore-user-config', '--ignore-rules', '--ephemeral',
-        '--sandbox', 'read-only', '--skip-git-repo-check', '--json',
-        '--disable', 'shell_tool', '--disable', 'apps', '--disable', 'plugins',
-        '--disable', 'hooks', '--disable', 'skill_search', '--disable', 'shell_snapshot',
-        '-c', 'web_search="disabled"', '-c', 'project_doc_max_bytes=0',
-        '-C', str(cwd), '-m', REVIEW.MODEL, '--output-schema', str(schema),
-        '--output-last-message', str(output), '-',
-    ], cwd=cwd, input=prompt, capture_output=True, timeout=150)
-    require(run.returncode == 0, f'Codex CLI exited {run.returncode}; no fallback')
-    events = [json.loads(line) for line in run.stdout.splitlines()]
-    threads = [e['thread_id'] for e in events if e['type'] == 'thread.started']
-    turns = [e for e in events if e['type'] == 'turn.completed']
-    require(len(threads) == len(turns) == 1 and
-            all(e['type'] in ('thread.started', 'turn.started', 'turn.completed') or
-                (e['type'].startswith('item.') and e['item']['type'] in ('reasoning', 'agent_message'))
-                for e in events), 'unexpected Codex events or attempted tool use')
-    raw = CONTRACT.read_limited(output, 16000)
-    value = json.loads(raw, object_pairs_hook=CONTRACT.unique_object)
-    return value, {'exit': run.returncode, 'thread_id': threads[0], 'usage': turns[0]['usage'],
-                   'response_sha256': sha(raw), 'events_sha256': sha(run.stdout)}
-
-
-def ask(root, label, prompt, runner, quotes, verdict):
+def ask(root, label, task, runner, quotes, verdict, live_cap):
     cwd = root / label
     cwd.mkdir(mode=0o700)
-    value, trace = runner(prompt, cwd)
+    if live_cap is None:
+        prompt, _, _ = TRANSPORT.prepare(**task)
+        value, trace = runner(prompt, cwd)
+        trace.update(prompt_bytes=len(prompt), prompt_sha256=sha(prompt))
+    else:
+        evidence = TRANSPORT.execute(cwd, include_quotes=True, cap=live_cap, **task).as_dict()
+        value = {key: evidence[key] for key in ('result', 'quotes')}
+        trace = {'exit': evidence['codex_exit'], 'execution_evidence': evidence}
     require(trace['exit'] == 0, f'{label}: reviewer did not complete')
     require(isinstance(value, dict) and value.keys() == {'result', 'quotes'} and
             value['quotes'] == [q.decode('ascii') for q in quotes],
@@ -188,11 +155,11 @@ def ask(root, label, prompt, runner, quotes, verdict):
                 all(isinstance(x, str) and x.strip() for x in items) and
                 (not expected or any(reference in x for x in items)),
                 f'{label}: reviewer did not identify the required synthetic finding/gap')
-    emit(step=label, prompt_bytes=len(prompt), prompt_sha256=sha(prompt), **value, **trace)
+    emit(step=label, **value, **trace)
     return result, trace['exit']
 
 
-def exercise(root, runner, *, small, mismatch):
+def exercise(root, runner, *, small, mismatch, live_cap=None):
     root.mkdir(mode=0o700)
     repo, env, diffs, pins = fixture(root, small, mismatch)
     bundle, context, records = (root / name for name in ('bundle', 'context.txt', 'records'))
@@ -209,7 +176,8 @@ def exercise(root, runner, *, small, mismatch):
         require(run.returncode == 0, f'preflight {action} failed: {run.stderr.strip()}')
         emit(step=f'preflight-{action}', output=run.stdout.strip())
     manifest_bytes = (bundle / CONTRACT.PREFLIGHT.MANIFEST).read_bytes()
-    manifest, canonical = CONTRACT.PREFLIGHT.describe(pins, b''.join(diffs), len(diffs[0]))
+    full_diff = b''.join(diffs)
+    manifest, canonical = CONTRACT.PREFLIGHT.describe(pins, full_diff, len(diffs[0]))
     require(manifest_bytes == canonical, 'bundle manifest changed after preflight')
     shards = manifest['shards']
     require(len(shards) == 2, 'fixture did not split into two logical batches')
@@ -220,6 +188,7 @@ def exercise(root, runner, *, small, mismatch):
                   policy_version=REVIEW.POLICY_VERSION)
     plan = dict(common, kind='plan', **{k: manifest[k] for k in ('max_shard_bytes', 'diff_bytes', 'shards')})
     binding = dict(common, plan_sha256=put(records / 'plan.json', plan))
+    source = dict(context=CONTEXT, diff=full_diff, manifest=manifest_bytes, plan=wire(plan))
     emit(step='plan-binding', **plan, plan_sha256=binding['plan_sha256'])
     receipts, hashes, excerpts = [], [], []
     for i, (shard, expected) in enumerate(zip(shards, diffs, strict=True), 1):
@@ -234,12 +203,12 @@ def exercise(root, runner, *, small, mismatch):
         excerpts.append((name, excerpt, dict(batch=name, offset=shard['offset'] + match.start(),
                                             bytes=len(excerpt), sha256=sha(excerpt))))
         envelope = dict(binding, kind='batch', batch_index=i, shard_sha256=shard['sha256'])
-        prompt = prompt_for(
+        task = dict(source, binding=envelope, instruction=INTRO +
             b'Check this single batch only; do not compare seals with other batches. '
             b'For a complete batch return PASS, coverage_complete=true, and empty arrays in result. '
             b'In quotes return exactly the two literal +EDGE lines, BEGIN then END, without LF.',
-            dict(envelope=envelope, context=CONTEXT.decode()), [(name, raw)])
-        result, code = ask(root, name, prompt, runner, edges, 'PASS')
+            originals=[dict(batch=name, offset=shard['offset'], bytes=len(raw), sha256=shard['sha256'])])
+        result, code = ask(root, name, task, runner, edges, 'PASS', live_cap)
         receipt = dict(envelope, result=result, codex_exit=code, reviewed_at=int(time.time()))
         receipts.append(receipt)
         hashes.append(put(records / f'{name}.json', receipt))
@@ -249,7 +218,7 @@ def exercise(root, runner, *, small, mismatch):
         final_path = records / 'final.json'
         final_path.unlink(missing_ok=True)
         envelope = dict(binding, kind='cross_batch', batch_receipt_sha256s=hashes)
-        prompt = prompt_for(
+        task = dict(source, binding=envelope, instruction=INTRO +
             b'Compare the seal values for SYNTH-PART-42 using the literal originals for both batches. '
             b'Receipts, locations and hashes are not originals. Do not infer a missing line. '
             b'In quotes return each supplied literal +JOIN line exactly, with its leading + and no LF, '
@@ -257,10 +226,9 @@ def exercise(root, runner, *, small, mismatch):
             b'coverage_complete=false, and identify the missing batch by its exact label in evidence_missing. '
             b'Otherwise coverage_complete=true; return PASS for equal seals, or CHANGES_REQUESTED and '
             b'a finding naming SYNTH-PART-42 for different seals. Leave all other result arrays empty.',
-            dict(envelope=envelope, context=CONTEXT.decode(), batch_receipts=receipts,
-                 required_originals=[loc for _, _, loc in excerpts]),
-            [(name, raw) for name, raw, _ in supplied])
-        result, code = ask(root, label, prompt, runner, [raw[:-1] for _, raw, _ in supplied], verdict)
+            originals=[loc for _, _, loc in excerpts], batch_records=[wire(receipt) for receipt in receipts],
+            missing=[name for name, _, _ in excerpts if name not in {item[0] for item in supplied}])
+        result, code = ask(root, label, task, runner, [raw[:-1] for _, raw, _ in supplied], verdict, live_cap)
         # Independently check original availability before accepting a positive result.
         require(verdict != 'PASS' or len(supplied) == len(excerpts), 'required original absent')
         final_sha = put(final_path, dict(envelope, result=result, codex_exit=code, reviewed_at=int(time.time())))
@@ -303,16 +271,14 @@ def main():
     args = parser.parse_args()
     try:
         live = args.codex_smoke or args.codex_capacity_smoke
-        require(not live or shutil.which('codex'), 'Codex CLI not found')
         with tempfile.TemporaryDirectory(prefix='synthetic-batch-smoke-', dir=scratch()) as directory:
             root = Path(directory)
             emit(step='start', runner='codex' if live else 'offline-fake', model=REVIEW.MODEL,
                  capacity_case=args.codex_capacity_smoke)
-            runner = (lambda prompt, cwd: codex_runner(prompt, cwd, cap=192000)) if args.codex_capacity_smoke \
-                else codex_runner if args.codex_smoke else fake_runner
+            live_cap = TRANSPORT.PROMPT_CAP if args.codex_capacity_smoke else 12000 if live else None
             cases = (('mismatch', True),) if args.codex_capacity_smoke else (('match', False), ('mismatch', True))
             for case, mismatch in cases:
-                exercise(root / case, runner, small=args.codex_smoke, mismatch=mismatch)
+                exercise(root / case, fake_runner, small=args.codex_smoke, mismatch=mismatch, live_cap=live_cap)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         print(f'SYNTHETIC_SMOKE_BLOCKED: {exc}', file=sys.stderr)
         return 2
