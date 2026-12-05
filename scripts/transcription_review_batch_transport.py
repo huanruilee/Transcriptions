@@ -159,11 +159,16 @@ def prepare(*, binding, instruction, context, diff, manifest, plan, originals, m
             _require(len(prompt) <= cap, 'exact prompt exceeds byte cap; no truncation')
         checked.append(dict(ref, prompt_offset=position))
     _require(checked and set(missing) <= {r['batch'] for r in checked}, 'missing or unknown original references')
-    prompt = bytes(prompt)
-    _require(len(prompt) <= cap and b'\x00' not in prompt, 'prompt exceeds byte cap or contains NUL')
+    return check_prompt(bytes(prompt), cap), binding, checked
+
+
+def check_prompt(prompt, cap):
+    """Validate the exact full UTF-8 stdin, including all framing and metadata."""
+    _require(type(cap) is int and 1 <= cap <= PROMPT_CAP and type(prompt) is bytes and
+             0 < len(prompt) <= cap and b'\x00' not in prompt, 'prompt exceeds byte cap or contains NUL')
     prompt.decode('utf-8')  # Refuse lossy conversion before starting the CLI.
     _REVIEW.assert_safe(prompt)
-    return prompt, binding, checked
+    return prompt
 
 
 def _marker(raw):
@@ -261,27 +266,44 @@ def _schema(include_quotes):
     }, 'required': ['result', 'quotes'], 'additionalProperties': False}
 
 
+def _normalize_response(raw, schema):
+    _require(type(raw) is bytes and 0 < len(raw) <= _RESPONSE_CAP, 'invalid captured response size')
+    value = _json(raw)
+    _validate(value, schema)
+    return value
+
+
+def _prompt_evidence(prompt, binding, refs, result, response):
+    return dict(binding=binding, originals=refs, prompt_bytes=len(prompt), prompt_sha256=_DIGEST(prompt),
+                result=result, normalized_result_sha256=_DIGEST(_wire(result)), response_sha256=_DIGEST(response))
+
+
+def execute_injected(prompt, binding, refs, *, reviewer, cap):
+    """Run a trusted local test callback; deliberately cannot emit Codex evidence."""
+    check_prompt(prompt, cap)
+    raw = reviewer(prompt)
+    result = _normalize_response(raw, _schema(False))
+    return dict(version=1, kind='injected_reviewer_execution', **_prompt_evidence(prompt, binding, refs, result, raw))
+
+
 def _execution_envelope(capture, prompt, binding, refs, schema, include_quotes):
     model_args = [arg for flag, arg in zip(capture.argv, capture.argv[1:]) if flag == '-m']
     _require(type(capture.codex_exit) is int and capture.codex_exit == 0 and
              model_args == [MODEL], 'unexpected captured exit or model')
     _require(prompt == capture.stdin, 'reconstructed prompt does not match captured stdin')
     thread, usage, message, event_hashes = _events(capture.stdout)
-    _require(0 < len(capture.response) <= _RESPONSE_CAP, 'invalid captured response size')
-    value = _json(capture.response)
-    _validate(value, schema)
+    value = _normalize_response(capture.response, schema)
     _require(_wire(value) == _wire(_json(message)), 'Codex final event and response file disagree')
     result = value['result'] if include_quotes else value
     if any(ref['prompt_offset'] is None for ref in refs):
         _require(result['verdict'] == 'BLOCKED' and not result['coverage_complete'] and result['evidence_missing'],
                  'missing original requires an incomplete BLOCKED result')
-    evidence = dict(version=1, kind='local_codex_execution', binding=binding, originals=refs,
-                    prompt_bytes=len(prompt), prompt_sha256=_DIGEST(prompt), model=MODEL, argv=list(capture.argv),
+    evidence = dict(version=1, kind='local_codex_execution', model=MODEL, argv=list(capture.argv),
                     executable_sha256=capture.executable_sha256, schema_sha256=_DIGEST(_wire(schema)),
                     codex_exit=capture.codex_exit, completed_at=capture.completed_at, thread_id=thread, usage=usage,
-                    result=result, normalized_result_sha256=_DIGEST(_wire(result)),
-                    response_sha256=_DIGEST(capture.response), stdout_sha256=_DIGEST(capture.stdout),
-                    stderr_sha256=_DIGEST(capture.stderr), event_line_sha256s=event_hashes)
+                    stdout_sha256=_DIGEST(capture.stdout), stderr_sha256=_DIGEST(capture.stderr),
+                    event_line_sha256s=event_hashes,
+                    **_prompt_evidence(prompt, binding, refs, result, capture.response))
     if include_quotes:
         evidence['quotes'] = value['quotes']
     return evidence

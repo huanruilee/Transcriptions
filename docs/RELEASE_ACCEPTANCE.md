@@ -137,6 +137,10 @@ Obligations v1 頂層只允許 `version: 1`、`files`、`dependencies`、`unreso
 
 每份 `.payload` 含標頭預設且最多 **192000 bytes**，可用 `--max-payload-bytes` 調低；建立 packet 時應預留 context／原件空間，超限一律阻擋、不截短。只匯出已註冊的普通 UTF-8 檔案；不讀取工作樹中的原檔，也不提供任意檔案查詢。若 canonical diff 依賴未 stage 的 Git attributes、涉及刪除／改名／非普通檔案，或必要原音／外部原件無法用這個契約交付，須停下安排等價審查，不得用說明或 checksum 冒充。計畫只證明已知範圍的原件可重建，**不證明語意涵蓋、授權、人工核閱、provider 收件或完整 prompt 大小**；不呼叫 Codex，也不產生正式 receipt 或發布結論。
 
+**同快照模擬執行（Python API，僅合成資料）**：`runpy.run_path('scripts/transcription-review-plan.py')['execute_plan']` 接受 `packet`、`obligations`、獨立保留的 `obligations_sha256`、`plan_dir`、`prepare/check` 輸出的 `plan_sha256`，以及可信的本機 `reviewer(prompt: bytes) -> bytes`（回傳 reviewer schema 的 JSON）。若準備時調過 `max_payload_bytes`，執行時須用相同值。runner 會重建並核對 plan／payload，於每次呼叫前重新核對快照及輸入，最後再核對一次。跨批請求同時帶有原始依賴節錄、依序排列的批次結果與紀錄 SHA256；所回傳的本機紀錄含完整 prompt、原始回應與正規化結果的雜湊，不是 Codex 執行證據。紀錄可能含私有 findings，不宜公開。
+
+`max_prompt_bytes` 另計 **完整 UTF-8 prompt**（含指令、框架及跨批紀錄，最多 192000 bytes，不是 provider token 保證）：首次呼叫前，任何批次或最短可能跨批 prompt 超限即 `BLOCKED`；取得實際批次結果後重新計量，不截短。`SIMULATED_REVIEW_COMPLETE` 只表示合成執行完成；發現問題回 `CHANGES_REQUESTED`，缺件、快照改變、畸形回應或跨批 PASS 否定先前 findings 均回 `BLOCKED`。CLI 仍只有 `prepare/check`。對真實資料開啟線上審查前，需確認接收方與資料傳送授權、獨立確認全部語意義務及必要原件可供審查，並驗證真實傳輸與收件／執行證據契約、確立正式 gate 的驗收規則；不得以模擬紀錄替代 §5 receipt。
+
 **本機分片預檢（僅驗位元組，不是發布核准）**：獨立的 `scripts/transcription-review-shard-preflight.py` 可先確認超限 staged diff 是否能完整分割、逐片對帳並依順序還原。指定工作樹外、已存在的私有父目錄下的新 bundle；兩次使用相同的位元組上限：
 
 ```sh

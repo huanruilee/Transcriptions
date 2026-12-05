@@ -6,6 +6,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -409,6 +410,109 @@ class WorkflowTests(unittest.TestCase):
         plan['batches'].reverse()
         w.save(self.review_dir / 'plan.json', plan)
         self.assertEqual(self.review_cli('check').returncode, 2)
+
+    def test_execute_checked_review_plan_offline(self):
+        spec, _, _ = self.local_review_fixture()
+        self.assertEqual(self.review_cli('prepare').returncode, 0)
+        execute = runpy.run_path(str(REVIEW_PLAN))['execute_plan']
+        plan_raw = (self.review_dir / 'plan.json').read_bytes()
+        plan = json.loads(plan_raw)
+        artifacts = plan['batches'] + [plan['cross_batch']]
+        sha = lambda raw: hashlib.sha256(raw).hexdigest()
+        task = dict(packet=self.out / 'packet.json', obligations=self.obligations,
+                    obligations_sha256=sha(self.obligations.read_bytes()), plan_dir=self.review_dir,
+                    plan_sha256=sha(plan_raw))
+        good = dict(verdict='PASS', coverage_complete=True, findings=[], uncertainties=[],
+                    accepted_limitations=[], evidence_missing=[])
+        changes = dict(good, verdict='CHANGES_REQUESTED', findings=['Synthetic originals disagree.'])
+        missing = dict(good, verdict='BLOCKED', coverage_complete=False, evidence_missing=['Missing source.'])
+        wire = lambda obj: (json.dumps(obj, sort_keys=True, indent=2) + '\n').encode('ascii')
+
+        def exercise(batch=good, cross=good, mutate=lambda: None, mutate_cross=lambda: None, **kwargs):
+            prompts = []
+
+            def reviewer(prompt):
+                i = len(prompts)
+                prompts.append(prompt)
+                prefix, payload = prompt.split(b'<PLAN_PAYLOAD>\n', 1)
+                metadata = json.loads(prefix.split(b'<REVIEW_REQUEST>\n', 1)[1])
+                artifact = artifacts[i]
+                self.assertEqual(payload[:artifact['bytes']], (self.review_dir / artifact['file']).read_bytes())
+                self.assertEqual(metadata['binding']['payload_sha256'], artifact['sha256'])
+                self.assertEqual(metadata['binding']['plan_sha256'], task['plan_sha256'])
+                self.assertNotIn(b'UNSTAGED', prompt)
+                if i == len(plan['batches']):
+                    records = metadata['batch_records']
+                    self.assertEqual([r['binding']['batch'] for r in records], list(range(1, i + 1)))
+                    self.assertEqual(metadata['binding']['batch_record_sha256s'], [sha(wire(r)) for r in records])
+                    self.assertEqual(records[0]['result'], batch)
+                    header, body = payload[:artifact['bytes']].split(b'\n', 1)
+                    dependency_ids = {r['dependency'] for r in json.loads(header)['reads'] if 'dependency' in r}
+                    self.assertEqual(dependency_ids, {d['id'] for d in spec['dependencies']})
+                    self.assertIn(self.context.read_bytes(), body)
+                    mutate_cross()
+                    return wire(cross)
+                if i == 0:
+                    mutate()
+                    return wire(batch)
+                return wire(good)
+
+            return execute(**(task | kwargs), reviewer=reviewer), prompts
+
+        result, prompts = exercise()
+        self.assertEqual(result['status'], 'SIMULATED_REVIEW_COMPLETE', result)
+        self.assertEqual(len(prompts), len(artifacts))
+        self.assertEqual(exercise()[1], prompts)  # deterministic stdin for identical inputs and replies
+        for record, prompt in zip(result['batch_records'] + [result['cross_batch_record']], prompts, strict=True):
+            self.assertEqual(record['prompt_sha256'], sha(prompt))
+            self.assertEqual(record['prompt_bytes'], len(prompt))
+            self.assertEqual(record['normalized_result_sha256'], sha(wire(good)))
+            self.assertEqual(record['response_sha256'], sha(wire(good)))
+            self.assertEqual(record['kind'], 'injected_reviewer_execution')
+            for ref in record['originals']:
+                start = ref['prompt_offset']
+                self.assertEqual(sha(prompt[start:start + ref['bytes']]), ref['sha256'])
+        self.assertEqual(exercise(max_prompt_bytes=max(map(len, prompts)))[0]['status'], 'SIMULATED_REVIEW_COMPLETE')
+        over, calls = exercise(max_prompt_bytes=max(map(len, prompts)) - 1)
+        self.assertEqual((over['status'], calls), ('BLOCKED', []), over)
+        over, calls = exercise(batch=changes, cross=changes, max_prompt_bytes=max(map(len, prompts)))
+        self.assertEqual((over['status'], len(calls)), ('BLOCKED', 1), over)
+
+        for batch, cross, status in ((good, changes, 'CHANGES_REQUESTED'), (changes, changes, 'CHANGES_REQUESTED'),
+                                     (changes, good, 'BLOCKED'), (good, missing, 'BLOCKED')):
+            with self.subTest(batch=batch['verdict'], cross=cross['verdict']):
+                rejected, calls = exercise(batch=batch, cross=cross)
+                self.assertEqual(rejected['status'], status, rejected)
+                self.assertEqual(len(calls), len(artifacts))
+        malformed, calls = exercise(batch={'verdict': 'PASS'})
+        self.assertEqual((malformed['status'], len(calls)), ('BLOCKED', 1), malformed)
+        self.assertEqual(exercise(plan_sha256='0' * 64)[1], [])
+        self.assertEqual(exercise(obligations_sha256='0' * 64)[1], [])
+
+        cross_path = self.review_dir / plan['cross_batch']['file']
+        original = cross_path.read_bytes()
+        cross_path.write_bytes(original[:-1])
+        blocked, calls = exercise()
+        self.assertEqual((blocked['status'], calls), ('BLOCKED', []), blocked)
+        cross_path.write_bytes(original)
+
+        withheld_source = self.context.rename(self.context.with_suffix('.withheld'))
+        blocked, calls = exercise()
+        self.assertEqual((blocked['status'], calls), ('BLOCKED', []), blocked)
+        withheld_source.rename(self.context)
+
+        blocked, calls = exercise(mutate_cross=lambda: cross_path.write_bytes(original[:-1]))
+        self.assertEqual((blocked['status'], len(calls)), ('BLOCKED', len(artifacts)), blocked)
+        cross_path.write_bytes(original)
+
+        def change_tree():
+            self.git('update-index', '--force-remove', self.relative)
+
+        blocked, calls = exercise(mutate=change_tree)
+        self.assertEqual((blocked['status'], len(calls)), ('BLOCKED', 1), blocked)
+        blocked, calls = exercise()
+        self.assertEqual((blocked['status'], calls), ('BLOCKED', []), blocked)
+        self.assertEqual(self.review_cli('execute').returncode, 2)
 
     def test_local_review_plan_above_legacy_cap_with_split_source_and_quoted_path(self):
         self.sharded_fixture()
