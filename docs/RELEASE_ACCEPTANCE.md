@@ -160,7 +160,7 @@ Obligations v1 頂層只允許 `version: 1`、`files`、`dependencies`、`unreso
 
 <a id="formal-batch-opt-in"></a>
 
-**FORMAL 分批驗證（選用工具，尚未正式採用）**。預設仍走 §5 單包；工具已入庫、合成測試、結構預檢和實驗性封存都不能取代它。須經獨立工程 review、exact-head CI、正常合併，並由 repo 正式採用此選用路徑後，才可對獲准任務使用；不授權課程改動或資料傳送，也不省略三線、實頁或部署驗收。
+**FORMAL 分批驗證（僅核准第 08 講待閱校版）**。預設仍走 §5 單包；此處限《朝聖正行開示》`20261129-chaosheng-zhengxing`／`sessions/session_08.json`／`candidate`，依 owner 的明確許可採用經獨立工程 review、exact-head CI、正常合併的工具（#566、#570）。不擴及其他講次、strict 或 confirmed。合成測試、結構預檢或 generate 封存都不能取代最終 `check` 的 `PASS`。採用本路徑不等於資料傳送授權，也不省略三線、實頁或部署驗收；本講只允許送審稿件與必要文字證據，未授權傳送原音檔，若完成審查必須傳送原音檔，應停止。
 
 - 由獨立審查方核准 obligations、所需原件、跨批語意依賴和授權。FORMAL 必須提供非空 `--source-context` 原件及至少一組原始跨批 dependency spans；其餘必要原件仍須列齊。若純文字契約無法提供必需音訊／外部原件，或完整 prompt 含原件、指令與跨批紀錄超過 192000 bytes（或選用更低上限），記 `BLOCKED`，不截短、不 fallback。
 - FORMAL 同組所指的同一原檔／patch 區間不得重複或重疊，換批號不會使位元組變成另一份原件；不同有效組可重用共同上下文。`index` span 必須是完整已分派 range，`patch` span 必須由完整的 hunk 與 shard 交集組成（第一個 hunk 包含檔頭）。不能用切點旁任意一行頂替兩側所需原件。結構檢查不代替獨立判斷 range 是否包含完整語意。
@@ -266,7 +266,7 @@ python3 scripts/transcription-release-workflow.py verify-reader \
 
 ## 5. 真正 Codex 終審與發布
 
-下列是預設單包門禁。[FORMAL 分批工具](#formal-batch-opt-in) 不會自動啟用；在正式採用前不得替代此收據。
+下列是預設單包門禁。[FORMAL 分批工具](#formal-batch-opt-in) 不會自動啟用；僅前節核准的講次／模式可用同一快照的正式分批 `check` 成功結果作為此門禁憑據。
 
 ```sh
 python3 scripts/transcription-codex-review.py --repo "$REPO" \
