@@ -99,7 +99,7 @@ def patch_sections(shard, repo, manifest, diff):
     return sections
 
 
-def build(packet, context, diff, manifest, inputs, obligations, obligations_sha, cap, shard):
+def build(packet, context, diff, manifest, inputs, obligations, obligations_sha, cap, shard, *, formal=False):
     fields(obligations, 'version', 'files', 'dependencies', 'unresolved')
     require(type(obligations['version']) is int and obligations['version'] == 1
             and obligations['unresolved'] == [] and isinstance(obligations['files'], list)
@@ -115,9 +115,15 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
     require(sections.keys() <= required_files, 'unregistered changed path')
     patch_map = []
     patch_batches = {}
+    patch_hunks = {}
     split_boundaries = set()
     shard_index = 1
     for path, (start, end, _) in sections.items():
+        if formal:
+            # Keep the file header with the first hunk. A selector may include
+            # several complete hunk/shard intersections, not just a boundary line.
+            hunks = [start + m.start() for m in re.finditer(rb'^@@ ', diff[start:end], re.MULTILINE)]
+            patch_hunks[path] = hunks[1:]
         pieces = []
         while start < end:
             s = shards[shard_index - 1]
@@ -192,6 +198,7 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
         previous = None
         endpoints = set()
         participants = set()
+        originals = {}
         source_starts, source_ends, primary_refs = set(), set(), {}
         for selector in spans:
             fields(selector, 'source', 'path', 'batch', 'first_line', 'last_line')
@@ -206,6 +213,10 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
                 s = shards[batch - 1]
                 require(s['offset'] <= start < end <= s['offset'] + s['bytes'],
                         'dependency patch span is outside its assigned shard')
+                if formal:
+                    lo, hi = max(origin, s['offset']), min(section_end, s['offset'] + s['bytes'])
+                    require((start == lo or start in patch_hunks[name]) and (end == hi or end in patch_hunks[name]),
+                            'formal patch dependency must contain complete hunk/shard spans')
                 if end < section_end:
                     endpoints.add((name, batch, end, 'left'))
                 if start > origin:
@@ -214,8 +225,10 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
             elif kind == 'index' and name in sources:
                 raw, boundaries, blob, exported = sources[name]
                 first, last, start, end = line_range(selector, boundaries)
-                require(any(batch in r['batches'] and r['first_line'] <= first <= last <= r['last_line']
-                            for r in exported), 'dependency source span is not exported to its batch')
+                require(any(batch in r['batches'] and
+                            ((first, last) == (r['first_line'], r['last_line']) if formal
+                             else r['first_line'] <= first <= last <= r['last_line']) for r in exported),
+                        'dependency source span is not exported to its batch as required')
                 extra['git_blob'] = blob
                 source_starts.add((name, batch, start))
                 source_ends.add((name, batch, end))
@@ -226,10 +239,16 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
             key = batch, kind, name
             require(previous is None or (key, start) >= previous, 'unordered or overlapping dependency spans')
             previous = key, end
+            if formal:
+                originals.setdefault((kind, name), []).append((start, end))
             participants.add(batch)
             proof.append(ref(kind, name, raw[start:end], start, batch=batch, dependency=label,
                              first_line=first, last_line=last, **extra))
         require(len(participants) >= 2, 'dependency must reference originals from multiple batches')
+        for intervals in originals.values():
+            ordered = sorted(intervals)
+            require(all(a[1] <= b[0] for a, b in zip(ordered, ordered[1:])),
+                    'formal dependency repeats or overlaps original bytes across batches')
         covered.update((name, batch, end) for name, batch, end, side in endpoints
                        if side == 'left' and (name, batch, end, 'right') in endpoints)
         source_covered.update((name, at) for (name, at), (left, right) in source_joins.items()
@@ -284,7 +303,15 @@ def _material(packet, obligations, obligations_sha256, plan_dir, max_payload_byt
         require(p['source_context'] is not None, 'formal review requires original source context')
         require(spec.get('dependencies'), 'formal review requires original cross-batch dependency spans')
         require(len(manifest['shards']) + 1 <= ARCHIVE_MAX_CAPTURES, 'too many formal review captures')
-    plan, payloads = build(p, context, diff, manifest, inputs, spec, obligations_sha256, max_payload_bytes, shard)
+    plan, payloads = build(p, context, diff, manifest, inputs, spec, obligations_sha256, max_payload_bytes, shard,
+                           formal=formal is not None)
+    tests = None
+    if formal is not None:
+        contract = WORKFLOW.load(p['contract']['path'], True, read=lambda path: inputs[Path(path)])
+        try:
+            tests = WORKFLOW.formal_test_evidence(p, contract, inputs, shard.git, LIMIT)
+        except ValueError as exc:
+            raise Blocked(str(exc)) from None
 
     def check_files(expected):
         directory = WORKFLOW.private_dir(plan_dir)
@@ -301,11 +328,11 @@ def _material(packet, obligations, obligations_sha256, plan_dir, max_payload_byt
                 'packet or context changed during review-plan preparation/check')
         shard.verify(repo, WORKFLOW.private_dir(attempt / WORKFLOW.SHARD_DIR), diff, manifest, canonical)
 
-    return plan, payloads, check_files, recheck_inputs, shard
+    return plan, payloads, check_files, recheck_inputs, shard, tests
 
 
 def run(action, packet, obligations, obligations_sha256, plan_dir, max_payload_bytes):
-    plan, payloads, check_files, recheck_inputs, shard = _material(
+    plan, payloads, check_files, recheck_inputs, shard, _ = _material(
         packet, obligations, obligations_sha256, plan_dir, max_payload_bytes)
     plan_dir = Path(plan_dir).absolute()
     if action == 'prepare':
@@ -354,10 +381,12 @@ _NATIVE_INSTRUCTIONS = _INSTRUCTIONS.replace(
     b'This is a simulated transcription review, not release approval.\n',
     b'This is an experimental Codex transcription review, not release approval.\n', 1) + (
     b'A cross_batch PASS must retain every accepted_limitations entry from the batch records verbatim.\n')
-FORMAL_POLICY = 'formal-batch-v1:' + WORKFLOW.gate.POLICY_VERSION
+FORMAL_POLICY = 'formal-batch-v2:' + WORKFLOW.gate.POLICY_VERSION
 _FORMAL_INSTRUCTIONS = _NATIVE_INSTRUCTIONS.replace(
     b'This is an experimental Codex transcription review, not release approval.\n',
-    b'This is an independent FORMAL PRE-COMMIT transcription review for the bound scope.\n', 1) + b'''Check actual test evidence, including reading-quality results. Check Buddhist terms,
+    b'This is an independent FORMAL PRE-COMMIT transcription review for the bound scope.\n', 1) + b'''Use formal_test_evidence in the request: complete_log means exact log text;
+validated_log_totals means checked totals and warning lines bound to the full log digest.
+Do not use the legacy context excerpts as formal test evidence. Check Buddhist terms,
 negation, meaning, source/ASR fidelity, speaker and time boundaries, omissions, and
 public disclosure. Never accept hard reading-quality errors, false human verification,
 unmarked source disagreements, ambiguity about status, or absent required evidence.
@@ -374,22 +403,26 @@ reconcile all batch results and required original dependencies, not just take a 
 
 
 def _request(transport, plan, plan_sha256, artifact, raw, cap, *, batch=None, batch_records=(), native=False,
-             formal=False):
+             formal_tests=None):
     require(len(raw) == artifact['bytes'] and DIGEST(raw) == artifact['sha256'], 'payload binding mismatch')
     binding = {key: plan[key] for key in ('state', 'mode', 'packet_sha256', 'manifest_sha256',
                                          'context_sha256', 'obligations_sha256')}
     binding.update(version=1, kind='batch' if batch is not None else 'cross_batch',
                    plan_sha256=plan_sha256, payload_sha256=artifact['sha256'], payload_bytes=len(raw))
-    if formal:
+    if formal_tests is not None:
         binding['policy_version'] = FORMAL_POLICY
+        binding['formal_test_evidence_sha256'] = DIGEST(WIRE(formal_tests))
     if batch is not None:
         binding['batch'] = batch
     else:
         binding['batch_record_sha256s'] = [DIGEST(transport._wire(record)) for record in batch_records]
-    metadata = transport._wire(dict(binding=binding, batch_records=batch_records))
+    request = dict(binding=binding, batch_records=batch_records)
+    if formal_tests is not None:
+        request['formal_test_evidence'] = formal_tests
+    metadata = transport._wire(request)
     require(not any(marker in data for marker in (b'<REVIEW_REQUEST>', b'<PLAN_PAYLOAD>', b'</PLAN_PAYLOAD>')
                     for data in (metadata, raw)), 'ambiguous prompt framing')
-    instruction = _FORMAL_INSTRUCTIONS if formal else (_NATIVE_INSTRUCTIONS if native else _INSTRUCTIONS)
+    instruction = _FORMAL_INSTRUCTIONS if formal_tests is not None else (_NATIVE_INSTRUCTIONS if native else _INSTRUCTIONS)
     head = instruction + _REQUEST + metadata + _PAYLOAD
     require(len(head) + len(raw) + len(_END) <= cap, 'exact framed prompt exceeds byte cap; no truncation')
     header = json.loads(raw.split(b'\n', 1)[0])
@@ -600,7 +633,7 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
         transport = _transport()
         require(type(max_prompt_bytes) is int and 1 <= max_prompt_bytes <= transport.PROMPT_CAP,
                 'invalid prompt byte cap')
-        plan, payloads, check_files, recheck_inputs, _ = _material(
+        plan, payloads, check_files, recheck_inputs, _, formal_tests = _material(
             packet, obligations, obligations_sha256, plan_dir, max_payload_bytes, formal=formal)
         require(DIGEST(payloads[PLAN]) == plan_sha256, 'independently supplied plan digest mismatch')
         if native:
@@ -619,13 +652,13 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
         verify_snapshot()
         phase = 'prompt preflight'
         requests = [_request(transport, plan, plan_sha256, a, payloads[a['file']], max_prompt_bytes,
-                             batch=i, native=native, formal=formal is not None)
+                             batch=i, native=native, formal_tests=formal_tests)
                     for i, a in enumerate(plan['batches'], 1)]
 
         def cross_request(batch_records):
             a = plan['cross_batch']
             return _request(transport, plan, plan_sha256, a, payloads[a['file']], max_prompt_bytes,
-                            batch_records=batch_records, native=native, formal=formal is not None)
+                            batch_records=batch_records, native=native, formal_tests=formal_tests)
 
         # Shortest schema-valid result: all lists empty, PASS/true. All digest
         # slots have fixed width and other record fields are already known, so

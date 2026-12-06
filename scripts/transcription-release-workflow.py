@@ -349,6 +349,129 @@ def test_evidence(path, current, read=None):
     return result
 
 
+def formal_test_evidence(packet, contract, inputs, git, cap):
+    """Derive formal reviewer evidence from the already snapshot-checked logs.
+
+    This validates argv and result controls, not the origin of an operator log.
+    """
+    course = contract['course']
+    session = scope(course, contract['session'])
+    commands = {
+        'reading-quality': ['node', 'scripts/audit_reading_quality.mjs', course, '--json'],
+        'strict': ['node', 'scripts/check_session.mjs', '--file', session, '--strict'],
+        'summaries': ['npm', 'run', 'summaries:audit'],
+        'npm-test': ['npm', 'test'],
+        'v2': ['npm', 'run', 'test:v2'],
+        'golden': ['node', '--test', 'tests/acceptance/goldenStandard.test.js'],
+        'build': ['npm', 'run', 'build:v2'],
+        'human-review-package': ['python3', 'scripts/build_human_review_package.py', '--check'],
+    }
+
+    def checked(condition, name, detail='inconsistent or missing success output'):
+        if not condition:
+            raise ValueError(f'formal test {name}: {detail}')
+
+    def json_output(text, npm_header=None):
+        if npm_header and text.lstrip().startswith('>'):
+            text = re.sub(r'^\s*> [^\r\n]+\r?\n> ' + re.escape(npm_header) + r'\r?\n', '', text, count=1)
+        return load('', read=lambda _: text)
+
+    results = []
+    for entry in packet['test_evidence']:
+        name, bound = entry['name'], entry['log']
+        checked(entry['command'] == commands[name], name, 'argv does not match the required scoped command')
+        raw = inputs[Path(bound['path'])]
+        text = raw.decode('utf-8')
+        # Do not let the historical 700-character excerpt hide failure controls.
+        output = re.sub(r'\x1b\[[0-9;]*m', '', text)
+        checked(not re.search(r'\bHARD[\s_-]+RED\b|\[(?:RED|FAIL)\]|STRICT_CHECK_FAILED|'
+                              r'^\s*(?:npm (?:ERR!|error)\b|not ok\b|FAIL\s|Error:)',
+                              output, re.I | re.M), name)
+        evidence: dict = dict(name=name, command=entry['command'], exit_code=entry['exit_code'],
+                              log_sha256=bound['sha256'], log_bytes=len(raw))
+        if name == 'reading-quality':
+            report = json_output(text)
+            directory = report.get('courseDir')
+            sessions, sources = report.get('sessions'), report.get('sourceTexts')
+            if not (report.get('ok') is True and report.get('errors') == [] and
+                    isinstance(directory, str) and directory.endswith('/' + course) and
+                    isinstance(sessions, list) and sessions and isinstance(sources, list)):
+                raise ValueError('formal test reading-quality: missing or failed course report')
+            paths = git(Path(packet['repo']), 'ls-tree', '-r', '--name-only', '-z', packet['state']['tree'],
+                        course + '/sessions/', course + '/source_text/').decode().split('\0')
+            for reports, folder, pattern in ((sessions, 'sessions', r'session_.*\.json'),
+                                             (sources, 'source_text', r'.*\.txt')):
+                prefix = f'{course}/{folder}/'
+                expected = sorted(p[len(prefix):] for p in paths if p.startswith(prefix) and
+                                  '/' not in p[len(prefix):] and re.fullmatch(pattern, p[len(prefix):]))
+                checked(all(isinstance(r, dict) and r.get('ok') is True for r in reports) and
+                        [r.get('file') for r in reports] == expected, name, 'missing or failed course audit entries')
+                if folder == 'sessions':
+                    checked(Path(session).name in expected, name, 'selected session was not audited')
+            for item in sessions:
+                metrics, warnings, cards = (item.get(k) for k in ('metrics', 'warnings', 'radarCards'))
+                if not (item.get('violations') == [] and isinstance(cards, list) and
+                        isinstance(metrics, dict) and isinstance(warnings, list) and
+                        type(metrics.get('warningCount')) is int and metrics['warningCount'] == len(warnings)):
+                    raise ValueError('formal test reading-quality: incomplete or failed session report')
+                checked(all(isinstance(w, dict) and all(isinstance(w.get(k), str) and w[k] for k in
+                            ('code', 'sentenceId', 'message')) for w in warnings) and
+                        all(isinstance(c, dict) and all(isinstance(c.get(k), str) and c[k] for k in
+                            ('id', 'ruleCode', 'hint')) for c in cards), name)
+                checked({(w['sentenceId'], w['code']) for w in warnings} ==
+                        {(c['id'], code) for c in cards for code in c['ruleCode'].split('+')},
+                        name, 'incomplete warning/radar evidence')
+            checked(all(type(r.get('nonNfkcCount')) is int and r['nonNfkcCount'] == 0 and
+                        r.get('samples') == [] for r in sources), name)
+        elif name == 'strict':
+            report = json_output(text)
+            checked(report.get('sessionFile') == session, name)
+            for key, limit in (('noEndPunctPct', 5), ('shortFragmentPct', 2), ('maxParaOver35', 1)):
+                value = report.get(key)
+                checked(isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value < limit, name)
+            flags = report.get('qualityFlags')
+            checked(isinstance(flags, dict) and all(type(flags.get(key)) is int and flags[key] == 0 for key in
+                    ('emptyParas', 'missingParaIds', 'missingReviewNeeded', 'simplifiedChars', 'curlyQuotes',
+                     'possibleNameLeaks')), name)
+        elif name == 'summaries':
+            report = json_output(text, 'node scripts/content_overview_pipeline.mjs --audit')
+            checked(report.get('complete') is True and type(report.get('total')) is int and report['total'] > 0 and
+                    type(report.get('valid')) is int and report['valid'] == report['total'] and
+                    all(type(report.get(k)) is int and report[k] == 0 for k in ('missing', 'needsReview', 'invalid')), name)
+        elif name == 'build':
+            checked(len(re.findall(r'^✓ built in (?:\d+m )?\d+(?:\.\d+)?m?s\s*$', output, re.M)) == 1 and
+                    not re.search(r'\bbuild failed\b|\berror during build\b', output, re.I), name)
+        elif name == 'human-review-package':
+            checked(output.rstrip().split('\n')[-1] == 'verified committed human-review semantics and HTML manifest', name)
+        elif name in ('npm-test', 'golden'):
+            counts = re.findall(r'^# (tests|pass|fail|cancelled|skipped|todo) (\d+)\s*$', output, re.M)
+            totals = {k: int(v) for k, v in counts}
+            checked(len(re.findall(r'^TAP version 13\r?$', output, re.M)) == 1 and
+                    len(counts) == 6 and len(totals) == 6 and totals['pass'] > 0 and
+                    totals['fail'] == totals['cancelled'] == 0 and
+                    totals['tests'] == totals['pass'] + totals['skipped'] + totals['todo'], name)
+            evidence.update(kind='validated_log_totals', totals=totals)
+        else:  # Vitest's two final summary lines, not individual file results.
+            checked(not re.search(r'^\s*Errors +\d+ errors?\b|\bUnhandled Errors?\b', output, re.M), name)
+            for key, label in (('test_files', 'Test Files'), ('tests', 'Tests')):
+                lines = re.findall(r'^\s*' + label + r' +([^\r\n]+)$', output, re.M)
+                match = re.fullmatch(r'(\d+) passed(?: \| (\d+) skipped)? \((\d+)\)', lines[0].strip()) if len(lines) == 1 else None
+                if match is None:
+                    raise ValueError('formal test v2: inconsistent or missing success output')
+                passed, skipped, total = (int(n or 0) for n in match.groups())
+                checked(passed > 0 and passed + skipped == total, name)
+                evidence[key] = dict(passed=passed, skipped=skipped, total=total)
+            evidence['kind'] = 'validated_log_totals'
+        if evidence.get('kind') == 'validated_log_totals':
+            evidence['warning_lines'] = [line for line in text.splitlines()
+                                         if re.search(r'\bwarn(?:ing)?s?\b', line, re.I)]
+        else:
+            evidence.update(kind='complete_log', text=text)
+        results.append(evidence)
+        checked(len(encoded(results)) <= cap, name, 'required evidence exceeds the prompt byte cap; no truncation')
+    return results
+
+
 def assert_staged_scope(repo, c, git=gate.git):
     changed = git(repo, 'diff', '--cached', '--no-renames', '--name-only', '-z').decode().split('\0')
     allowed = set(allowed_files(repo, c.get('allowed_derivatives', []), git))

@@ -289,7 +289,7 @@ class WorkflowTests(unittest.TestCase):
     def pack_sharded_direct(self):
         return w.pack_sharded(self.repo, self.cp, self.mp, self.out, self.context)
 
-    def local_review_fixture(self):
+    def local_review_fixture(self, *, formal=False):
         self.sharded_fixture()
         evidence = self.course + '/synthetic-derivative.txt'
         raw = b'FIRST\r\n' + '原始 evidence with no final newline'.encode()
@@ -299,6 +299,8 @@ class WorkflowTests(unittest.TestCase):
         self.src.write_bytes(session)
         self.git('add', self.relative)
         diff = self.pin_sharded_evidence()
+        if formal:
+            self.formal_test_logs()
         # Use the exact course section size to put course and session in separate
         # batches, with the short evidence file in the last batch.
         start = diff.index(b'diff --git a/courses/synthetic/sessions/')
@@ -328,6 +330,11 @@ class WorkflowTests(unittest.TestCase):
             {'source': 'index', 'path': course, 'batch': 1, 'first_line': 1, 'last_line': 1},
             {'source': 'index', 'path': self.relative, 'batch': 2, 'first_line': 1, 'last_line': lines(session)},
         ]})
+        if formal:
+            shared = obligations['dependencies'][-1]['spans'][0]
+            other = dict(source='index', path=evidence, batch=obligations['files'][-1]['ranges'][0]['batches'][-1],
+                         first_line=1, last_line=2)
+            obligations['dependencies'].append({'id': 'shared-publication-context', 'spans': [shared, other]})
         self.obligations = self.out.parent / 'obligations.json'
         self.review_dir = self.out.parent / 'local-review'
         w.save(self.obligations, obligations)
@@ -609,8 +616,92 @@ class WorkflowTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'captured stdin'):
                 bind(execution, raw_record, request(cross, batch_records=altered))
 
-    def native_plan_fixture(self):
-        self.local_review_fixture()
+    def formal_test_logs(self):
+        # Synthetic parser fixtures, not claims of test execution.
+        tap = 'TAP version 13\n1..1\n# tests 1\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n'
+        flags = dict.fromkeys(('emptyParas', 'missingParaIds', 'missingReviewNeeded', 'simplifiedChars',
+                              'curlyQuotes', 'possibleNameLeaks'), 0)
+        reading = dict(courseDir=str(self.repo / self.course), ok=True, errors=[], sourceTexts=[], sessions=[
+            dict(file='session_01.json', ok=True, metrics={'warningCount': 1},
+                 radarCards=[dict(id='s1', ruleCode='YELLOW_FIXTURE', hint='Synthetic hint')],
+                 warnings=[dict(code='YELLOW_FIXTURE', sentenceId='s1', message='字' * 750 + '完整語意提醒')],
+                 violations=[])])
+        data = {
+            'reading-quality': (['node', 'scripts/audit_reading_quality.mjs', self.course, '--json'], json.dumps(reading, ensure_ascii=False)),
+            'strict': (['node', 'scripts/check_session.mjs', '--file', self.relative, '--strict'],
+                       json.dumps(dict(sessionFile=self.relative, qualityFlags=flags, noEndPunctPct=0,
+                                       shortFragmentPct=0, maxParaOver35=0))),
+            'summaries': (['npm', 'run', 'summaries:audit'], '\n> app@1 summaries:audit\n> node scripts/content_overview_pipeline.mjs --audit\n\n' +
+                          json.dumps(dict(complete=True, total=1, valid=1, missing=0, needsReview=0, invalid=0))),
+            'npm-test': (['npm', 'test'], '# fixture diagnostics\n' * 50 + '# Warning: fixture stderr\n' + tap),
+            'v2': (['npm', 'run', 'test:v2'], ' Test Files  1 passed (1)\n      Tests  2 passed (2)\n'),
+            'golden': (['node', '--test', 'tests/acceptance/goldenStandard.test.js'], tap),
+            'build': (['npm', 'run', 'build:v2'], '✓ built in 1.02s\n'),
+            'human-review-package': (['python3', 'scripts/build_human_review_package.py', '--check'],
+                                     '[WARN] fixture\nverified committed human-review semantics and HTML manifest\n'),
+        }
+        tests = w.load(self.mp)
+        for entry in tests['tests']:
+            entry['command'], text = data[entry['name']]
+            (self.mp.parent / entry['log']).write_text(text)
+        w.save(self.mp, tests)
+
+    def test_formal_dependencies_reject_repeated_or_partial_originals(self):
+        spec, _, _ = self.local_review_fixture(formal=True)
+        runner = runpy.run_path(str(REVIEW_PLAN))
+        formal = dict(repo=str(self.repo), source=self.relative)
+        packet = self.out / 'packet.json'
+        publication = next(d['spans'] for d in spec['dependencies'] if d['id'] == 'publication-disclosure')
+        session = publication[1]
+        patch_span = spec['dependencies'][0]['spans'][0]
+        cases = (
+            ([session, dict(session, batch=3)], 'repeats or overlaps'),
+            ([dict(session, last_line=2), dict(session, batch=3, first_line=2)], 'not exported'),
+            ([publication[0], dict(session, last_line=1)], 'not exported'),
+            ([dict(patch_span, first_line=patch_span['last_line']), *spec['dependencies'][0]['spans'][1:]],
+             'complete hunk/shard spans'),
+        )
+        for spans, error in cases:
+            with self.subTest(error=error):
+                mutated = spec | {'dependencies': [*spec['dependencies'], {'id': 'invalid', 'spans': spans}]}
+                w.save(self.obligations, mutated)
+                pins = (w.gate.digest(self.obligations.read_bytes()), self.review_dir, runner['LIMIT'])
+                with self.assertRaisesRegex(ValueError, error):
+                    runner['_material'](packet, self.obligations, *pins, formal=formal)
+        self.assertEqual(self.review_cli('prepare').returncode, 0)  # Legacy patch subranges still work.
+
+    def test_formal_test_evidence_validates_full_logs_and_argv(self):
+        self.local_review_fixture(formal=True)
+        packet, _, _, _, _, inputs, shard = w.validated_sharded_material(self.out / 'packet.json', index_attributes=True)
+        contract = w.load(self.cp, True)
+        logs = {e['name']: Path(e['log']['path']) for e in packet['test_evidence']}
+        for name, command in (('reading-quality', ['true']),
+                              ('reading-quality', ['node', 'scripts/audit_reading_quality.mjs', 'courses/other', '--json']),
+                              ('strict', ['node', 'scripts/check_session.mjs', '--file', self.relative, '--strict', '--base-ref', 'HEAD'])):
+            mutated = copy.deepcopy(packet)
+            next(e for e in mutated['test_evidence'] if e['name'] == name)['command'] = command
+            with self.subTest(command=command), self.assertRaisesRegex(ValueError, 'argv'):
+                w.formal_test_evidence(mutated, contract, inputs, shard.git, 192000)
+        reading = json.loads(inputs[logs['reading-quality']])
+        reading['sessions'][0]['violations'].append({'code': 'LATE_FAILURE', 'message': 'late failure'})
+        late = json.dumps(reading, ensure_ascii=False).encode()
+        self.assertGreater(late.index(b'LATE_FAILURE'), 700)
+        for name, raw in (
+            ('reading-quality', inputs[logs['reading-quality']] + b'\nHARD RED\n'),
+            ('reading-quality', late),
+            ('reading-quality', inputs[logs['reading-quality']].replace(b'"warningCount": 1', b'"warningCount": 2')),
+            ('reading-quality', inputs[logs['reading-quality']].replace(b'session_01.json', b'session_02.json')),
+            ('npm-test', inputs[logs['npm-test']].replace(b'# fail 0', b'# fail 1')),
+            ('v2', b'Test Files  1 passed (1)\nTests  1 failed | 1 passed (2)\n'),
+            ('v2', inputs[logs['v2']] + b'Errors  1 error\n'),
+        ):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'formal test ' + name):
+                w.formal_test_evidence(packet, contract, inputs | {logs[name]: raw}, shard.git, 192000)
+        with self.assertRaisesRegex(ValueError, 'no truncation'):
+            w.formal_test_evidence(packet, contract, inputs, shard.git, 700)
+
+    def native_plan_fixture(self, *, formal=False):
+        self.local_review_fixture(formal=formal)
         prepared = self.review_cli('prepare')
         self.assertEqual(prepared.returncode, 0, prepared.stdout + prepared.stderr)
         runner = runpy.run_path(str(REVIEW_PLAN))
@@ -661,7 +752,7 @@ class WorkflowTests(unittest.TestCase):
     def test_formal_batch_gate_synthetic_subprocess_regression(self):
         # Tests only the local verification logic. The sentinel and mock subprocess
         # are NOT Codex, an authenticated provider, or production approval evidence.
-        runner, task, exercise = self.native_plan_fixture()
+        runner, task, exercise = self.native_plan_fixture(formal=True)
         formal = runpy.run_path(str(FORMAL_BATCH))
         archive = task['plan_dir'].parent / 'formal.jsonl'
         exe = self.root / 'fixture-codex'
@@ -708,6 +799,19 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(check(), len(calls) - 1)
         self.assertIn(b'FORMAL', calls[0][1])
         self.assertIn(self.context.read_bytes(), calls[-1][1])
+        for _, prompt in calls:
+            request = json.loads(prompt.split(b'<REVIEW_REQUEST>\n', 1)[1].split(b'<PLAN_PAYLOAD>\n', 1)[0])
+            tests = request['formal_test_evidence']
+            self.assertEqual(request['binding']['formal_test_evidence_sha256'], w.gate.digest(w.encoded(tests)))
+            self.assertEqual([e['name'] for e in tests], w.REQUIRED)
+            for evidence in tests:
+                raw_log = (self.mp.parent / (evidence['name'] + '.log')).read_bytes()
+                self.assertEqual(evidence['log_sha256'], w.gate.digest(raw_log))
+                if evidence['kind'] == 'complete_log':
+                    self.assertEqual(evidence['text'].encode(), raw_log)
+            self.assertIn('完整語意提醒', tests[0]['text'])
+            self.assertEqual(tests[3]['totals']['pass'], 1)
+            self.assertEqual(tests[3]['warning_lines'], ['# Warning: fixture stderr'])
         with self.assertRaisesRegex(ValueError, 'archive already exists'):
             generate()
         argv = [sys.executable, FORMAL_BATCH, 'check', *(
