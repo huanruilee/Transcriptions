@@ -160,10 +160,11 @@ Obligations v1 頂層只允許 `version: 1`、`files`、`dependencies`、`unreso
 
 <a id="formal-batch-opt-in"></a>
 
-**FORMAL 分批驗證（選用；草案工具不等於正式採用）**。預設仍走 §5 單包；PR #566 草案、合成測試、結構預檢和實驗性封存都不能取代它。須經獨立工程 review、exact-head CI、正常合併，並由 repo 正式採用此選用路徑後，才可對獲准任務使用；不授權課程改動或資料傳送，也不省略三線、實頁或部署驗收。
+**FORMAL 分批驗證（選用工具，尚未正式採用）**。預設仍走 §5 單包；工具已入庫、合成測試、結構預檢和實驗性封存都不能取代它。須經獨立工程 review、exact-head CI、正常合併，並由 repo 正式採用此選用路徑後，才可對獲准任務使用；不授權課程改動或資料傳送，也不省略三線、實頁或部署驗收。
 
 - 由獨立審查方核准 obligations、所需原件、跨批語意依賴和授權。FORMAL 必須提供非空 `--source-context` 原件及至少一組原始跨批 dependency spans；其餘必要原件仍須列齊。若純文字契約無法提供必需音訊／外部原件，或完整 prompt 含原件、指令與跨批紀錄超過 192000 bytes（或選用更低上限），記 `BLOCKED`，不截短、不 fallback。
 - FORMAL 同組所指的同一原檔／patch 區間不得重複或重疊，換批號不會使位元組變成另一份原件；不同有效組可重用共同上下文。`index` span 必須是完整已分派 range，`patch` span 必須由完整的 hunk 與 shard 交集組成（第一個 hunk 包含檔頭）。不能用切點旁任意一行頂替兩側所需原件。結構檢查不代替獨立判斷 range 是否包含完整語意。
+- 只有原生 FORMAL 最終 `cross_batch` prompt 將各批及 reconcile 紀錄表示為有序的 `{index, result}`，保留完整 `result`，不重送執行封套。`batch_record_sha256s`／`reconcile_record_sha256s` 仍按同一順序綁定完整本機紀錄，不是精簡項目的雜湊。原件 payload、reconcile 請求、完整本機封存及驗證要求不變；`check` 仍重建全紀錄並核對精確 stdin，舊格式最終 prompt 的 FORMAL 封存不能沿用。
 - FORMAL 另驗 §3 八個標籤的實際 argv，使用相同的課程／講次相對路徑；唯一命令差異是 `reading-quality` 必須用 `node scripts/audit_reading_quality.mjs "$COURSE" --json` 取得含每講 violations、warnings 和 radar cards 的完整報告。從 exact-tree 隔離 checkout 以非互動方式保留各命令的 UTF-8 完整輸出及真正 exit code；`npm test` 和 `golden` 使用 TAP、`v2` 使用預設 Vitest totals。審查請求帶入完整閱讀報告、strict、summaries、build、human-review-package 輸出；較長的測試框架輸出帶入經驗證的 totals 和含 `warn`／`warning` 的行，另綁定原 log 的長度及 SHA256。成功 exit code 與輸出矛盾、結果不完整或超限均阻擋，不把舊 context 的 700 字元摘錄當正式證據。工具不重跑或認證操作者提供的測試，也不能確認報告是否由可信環境產生。FORMAL v1 封存不適用於此政策，須重新產生。
 - 同單包收據一樣，須信任獨立審查方的本機執行環境與保管流程。由審查方從已核對來源的安裝取得 **原生 Codex 可執行檔的 canonical 絕對路徑與 SHA256**（不接受 npm／shell launcher），另行固定 repo／課程／講次、mode、obligations SHA256、已核對的 plan SHA256。用受信工具、經授權的 Codex 帳號／設定與私有目錄親自執行 `generate`；此命令不讀入事件檔、模擬 callback 或其他 provider。`--authorize-native` 是操作者確認，不驗真授權。`ARCHIVED` 不是 `PASS`；只將此次命令輸出的 archive SHA256 另存／經受信管道交給驗證方。**不可對收到的待驗檔自行算出預期 pin，或信任同一批不受信輸入給的「正確」值。** 自行編造 archive 及 pin 並不構成證據。
 - `check` 不呼叫 Codex。它重建目前 worktree 的 HEAD／index tree／完整 staged diff、packet、context、plan、原件及有序 request，核對整份封存 SHA256、每個 capture 的原生 argv（指定 `gpt-6.1-sol`／OpenAI）與獨立 executable pin，以及本機完成時間（每筆最多 24h、不可在未來、不得逆序）。只有各批和跨批都依現有正式結果判定通過、保留合法 candidate 揭露且完整覆蓋才回 `PASS`（0）；缺漏、變更、過期、`CHANGES_REQUESTED`（即使跨批宣稱 PASS）一律不放行。檢查不輸出正文或 findings，也不認證遠端 provider／伺服器側模型、實際人工聽核或義務清單的語意完整性。封存可能含私有資料，禁止上傳或提交。

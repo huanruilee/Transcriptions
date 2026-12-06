@@ -7,6 +7,7 @@ import runpy
 import subprocess
 import sys
 import unittest
+from dataclasses import replace
 from unittest.mock import patch
 
 import test_transcription_release_workflow as fixtures
@@ -461,8 +462,12 @@ class PlanCapacityTests(unittest.TestCase):
         pin = PLAN.WORKFLOW.gate.digest(executable.read_bytes())
         good = dict(verdict='PASS', coverage_complete=True, findings=[], uncertainties=[],
                     accepted_limitations=[], evidence_missing=[])
+        count = len(plan['batches']) + len(plan['reconciles'])
+        limits = [dict(source_gap=f'Synthetic gap {i}', public_disclosure=f'Fixture notice {i}')
+                  for i in range(count)]
         calls = []
         real_run = subprocess.run
+        omit_reconcile_limit = False
 
         def intercept(argv, **kwargs):
             if argv[0] == 'git':
@@ -470,7 +475,8 @@ class PlanCapacityTests(unittest.TestCase):
             self.assertEqual(argv[0], str(executable))
             index = len(calls)
             calls.append(kwargs['input'])
-            message = json.dumps(good)
+            final_limits = limits[:-1] if omit_reconcile_limit else limits
+            message = json.dumps(dict(good, accepted_limitations=final_limits if index == count else [limits[index]]))
             Path(argv[argv.index('--output-last-message') + 1]).write_bytes(message.encode())
             events = (dict(type='thread.started', thread_id=f'fixture-{index}'), dict(type='turn.started'),
                       dict(type='item.completed', item=dict(id='answer', type='agent_message', text=message)),
@@ -511,17 +517,51 @@ class PlanCapacityTests(unittest.TestCase):
             self.assertEqual(request['binding']['batch_record_sha256s'], batch_sha)
             self.assertNotIn('batch_records', request)
             self.assertEqual(request['binding']['reconcile_cut']['index'], request['binding']['reconcile'])
-        # The final cross request carries the batch records and the verified
-        # reconcile records, and still no original hunk.
+        # The final cross request carries every complete result in order, but
+        # only digests of the full records, which replay still reconstructs.
         final = request_of(calls[-1])
         self.assertEqual(final['binding']['kind'], 'cross_batch')
-        self.assertEqual([record['binding']['reconcile'] for record in final['reconcile_records']],
-                         [cut['index'] for cut in cuts])
-        self.assertEqual(final['binding']['reconcile_record_sha256s'],
-                         [PLAN.DIGEST(transport._wire(record)) for record in replay['reconcile_records']])
+        for kind in ('batch', 'reconcile'):
+            records = replay[f'{kind}_records']
+            self.assertEqual(final[f'{kind}_records'], [dict(index=record['binding'][kind], result=record['result'])
+                                                       for record in records])
+            self.assertEqual(final['binding'][f'{kind}_record_sha256s'],
+                             [PLAN.DIGEST(transport._wire(record)) for record in records])
+        self.assertEqual(calls[-1].split(b'<PLAN_PAYLOAD>\n', 1)[1],
+                         (plan_dir / plan['cross_batch']['file']).read_bytes() + b'\n</PLAN_PAYLOAD>\n')
         self.assertNotIn(hunk, calls[-1])
         check = dict(args, archive_sha256=archive_sha)
         self.assertEqual(self.gate['check'](**check), 3)
+
+        # Rewrite only a reconcile's archived stderr and its local envelope
+        # digest. The capture still validates on its own and its projected
+        # result is identical, but its full record no longer binds the final.
+        lines = archive.read_bytes().splitlines(keepends=True)
+        first_reconcile = 1 + len(plan['batches'])
+        record = replay['reconcile_records'][0]
+        request = calls[first_reconcile - 1], record['binding'], record['originals']
+        capture = transport._restore_archive_capture(json.loads(lines[first_reconcile]), request)._capture
+        capture = replace(capture, stderr=b'changed fixture diagnostics')
+        envelope = transport._execution_envelope(capture, *request, transport._schema(False), False)
+        execution = transport.ExecutionEvidence(transport._wire(envelope), capture)
+        updated = PLAN._native_plan_record(transport, execution, request)
+        self.assertEqual(updated['result'], record['result'])
+        self.assertNotEqual(updated['execution_evidence_sha256'], record['execution_evidence_sha256'])
+        lines[first_reconcile] = PLAN._archive_line(transport._archive_capture(execution))
+        tampered = b''.join(lines)
+        archive.write_bytes(tampered)
+        with self.assertRaisesRegex(ValueError, 'cross-batch review failed'):
+            self.gate['check'](**(check | dict(archive_sha256=PLAN.DIGEST(tampered))))
+
+        # A clean final result cannot drop a limitation found at a source seam.
+        calls.clear()
+        omit_reconcile_limit = True
+        refused = archive.with_name('omitted-reconcile-limit.jsonl')
+        with patch.object(subprocess, 'run', side_effect=intercept):
+            with self.assertRaisesRegex(PLAN.Blocked, 'omitted disclosed reconcile limitations'):
+                self.gate['generate'](**(args | {'archive': refused}), scratch=f.root, authorize_native=True)
+        self.assertEqual(len(calls), count + 1)
+        self.assertFalse(refused.exists())
 
         # A reconcile reviewer that cannot judge its cut point blocks the whole
         # run; it is never integrated as an approval.

@@ -655,9 +655,9 @@ with specific findings or block on unresolved evidence.
 _NATIVE_INSTRUCTIONS = _INSTRUCTIONS.replace(
     b'This is a simulated transcription review, not release approval.\n',
     b'This is an experimental Codex transcription review, not release approval.\n', 1) + (
-    b'A cross_batch PASS must retain every accepted_limitations entry from the batch records verbatim.\n')
+    b'A cross_batch PASS must retain every accepted_limitations entry from batch and reconcile records verbatim.\n')
 FORMAL_POLICY = 'formal-batch-v2:' + WORKFLOW.gate.POLICY_VERSION
-_FORMAL_INSTRUCTIONS = _NATIVE_INSTRUCTIONS.replace(
+_FORMAL_COMMON = _NATIVE_INSTRUCTIONS.replace(
     b'This is an experimental Codex transcription review, not release approval.\n',
     b'This is an independent FORMAL PRE-COMMIT transcription review for the bound scope.\n', 1) + b'''Use formal_test_evidence in the request: complete_log means exact log text;
 validated_log_totals means checked totals and warning lines bound to the full log digest.
@@ -681,7 +681,8 @@ the seam where one batch's span of that original ends and the next batch's span
 begins; a batch seam is never left unpaired. That request carries both sides of the
 cut in full: complete original byte ranges bound by offset, length and SHA-256, plus
 the digests of the completed batch records. A slice that belongs to no cut point is
-delivered in its own complete reconcile request. Reconcile requests do not repeat the batch record bodies; the final
+delivered in its own complete reconcile request. '''
+_FORMAL_INSTRUCTIONS = _FORMAL_COMMON + b'''Reconcile requests do not repeat the batch record bodies; the final
 cross_batch request receives reconcile_records, the ordered dependency_slices
 manifest and the reconcile_cuts manifest. Integrate only reconciles that bind the
 exact slices, cut point and payload they reviewed and that returned complete
@@ -690,6 +691,16 @@ that no slice is missing. BLOCK if a reconcile is missing, altered, incomplete o
 contradictory, if a cut point was never adjudicated, or if a cross-slice meaning is
 unresolved. A digest is not the original: never claim to have inspected bytes that
 were not supplied.
+'''
+_FORMAL_FINAL_INSTRUCTIONS = _FORMAL_COMMON + b'''The final cross_batch request shows ordered
+batch_records and, when required, reconcile_records as {index, result} entries.
+Each result is complete. The one-based request index matches the same position in
+its binding.*_record_sha256s array; those digests bind the full local records, not
+these projections. The runner has verified the full records, original slices and
+cut-point coverage before integration. Use the supplied dependency originals or
+slice and cut manifests together with all results to judge cross-batch consistency.
+BLOCK on missing or incomplete evidence, contradictions or unresolved cross-slice
+meaning. A digest is not the original: never claim to inspect bytes not supplied.
 '''
 
 
@@ -896,13 +907,19 @@ def _frame_request(transport, plan, plan_sha256, artifact, raw, *, batch=None, b
         binding['reconcile_payload_sha256s'] = [entry['payload']['sha256'] for entry in plan['reconciles']]
         binding['reconcile_record_sha256s'] = [DIGEST(transport._wire(record)) for record in reconcile_records]
     request: dict[str, Any] = dict(binding=binding)
-    # A reconcile request binds the completed batch records by digest; their
-    # bodies are delivered only to the final cross-batch request, which is
-    # where the batch conclusions are reconciled.
-    if kind != 'reconcile':
+    compact_final = native and formal_tests is not None and kind == 'cross_batch'
+    # In the formal native final prompt, send every result but do not repeat the
+    # full local records. The ordered digests above still bind those full records.
+    if compact_final:
+        request['batch_records'] = [dict(index=record['binding']['batch'], result=record['result'])
+                                    for record in batch_records]
+        if plan['reconciles']:
+            request['reconcile_records'] = [dict(index=record['binding']['reconcile'], result=record['result'])
+                                            for record in reconcile_records]
+    elif kind != 'reconcile':
         request['batch_records'] = list(batch_records)
-    if plan['reconciles'] and reconcile is None:
-        request['reconcile_records'] = list(reconcile_records)
+        if plan['reconciles']:
+            request['reconcile_records'] = list(reconcile_records)
     if formal_tests is not None:
         if batch is not None:
             owner = batch
@@ -924,6 +941,8 @@ def _frame_request(transport, plan, plan_sha256, artifact, raw, *, batch=None, b
     require(not any(marker in data for marker in (b'<REVIEW_REQUEST>', b'<PLAN_PAYLOAD>', b'</PLAN_PAYLOAD>')
                     for data in (metadata, raw)), 'ambiguous prompt framing')
     instruction = _FORMAL_INSTRUCTIONS if formal_tests is not None else (_NATIVE_INSTRUCTIONS if native else _INSTRUCTIONS)
+    if compact_final:
+        instruction = _FORMAL_FINAL_INSTRUCTIONS
     if formal_tests is not None and any(e['kind'] == 'validated_vitest_report' for e in formal_tests):
         instruction += (b'validated_vitest_report means passing default/JSON reporter counts and a successful nested\n'
                         b'npm exit reconciled locally. The raw diagnostics and exact report are retained in the\n'
@@ -1354,6 +1373,9 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
             limitations = cross_record['result']['accepted_limitations']
             require(all(item in limitations for record in records for item in record['result']['accepted_limitations']),
                     'cross reviewer omitted disclosed batch limitations')
+            require(all(item in limitations for record in reconcile_records
+                        for item in record['result']['accepted_limitations']),
+                    'cross reviewer omitted disclosed reconcile limitations')
         if formal is not None:
             require(completed[-1] <= time.time() <= completed[0] + transport._CONTRACT.MAX_AGE,
                     'capture timestamp is expired or in the future at final verification')
