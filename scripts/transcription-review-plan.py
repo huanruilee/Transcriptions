@@ -872,6 +872,10 @@ def _frame_request(transport, plan, plan_sha256, artifact, raw, *, batch=None, b
     require(not any(marker in data for marker in (b'<REVIEW_REQUEST>', b'<PLAN_PAYLOAD>', b'</PLAN_PAYLOAD>')
                     for data in (metadata, raw)), 'ambiguous prompt framing')
     instruction = _FORMAL_INSTRUCTIONS if formal_tests is not None else (_NATIVE_INSTRUCTIONS if native else _INSTRUCTIONS)
+    if formal_tests is not None and any(e['kind'] == 'validated_vitest_report' for e in formal_tests):
+        instruction += (b'validated_vitest_report means passing default/JSON reporter counts and a successful nested\n'
+                        b'npm exit reconciled locally. The raw diagnostics and exact report are retained in the\n'
+                        b'snapshot-bound log; this request gives their byte counts and digests, not their text.\n')
     head = instruction + _REQUEST + metadata + _PAYLOAD
     header = json.loads(raw.split(b'\n', 1)[0])
     body_start = len(head) + raw.index(b'\n') + 1

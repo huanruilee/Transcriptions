@@ -71,7 +71,7 @@ portable helper 支援現行 course.json／sessions JSON 的候選公開欄位�
 - `strict`：`node scripts/check_session.mjs --file "$COURSE/$SESSION" --strict`
 - `summaries`：`npm run summaries:audit`
 - `npm-test`：`npm test`
-- `v2`：`npm run test:v2`
+- `v2`：`npm run test:v2`（純文字）或下方的結構化證據命令
 - `golden`：`node --test tests/acceptance/goldenStandard.test.js`
 - `build`：`npm run build:v2`
 - `human-review-package`：`python3 scripts/build_human_review_package.py --check`
@@ -101,6 +101,14 @@ node scripts/transcript-publish-preflight.mjs --base "$COMPARISON_BASE_SHA" --he
 ```
 
 可用 repo gate module 的 `state(Path(repo))` 取得完全一致的 head／tree／diff_sha256；它計算的是 `git diff --cached --binary --no-ext-diff --no-textconv --full-index` 的完整 bytes。不得用 pretty JSON、截斷輸出或另一組 Git diff 參數替代。測試 log 不得自行生成 PASS 字樣；這個準備器只檢查輸入，不認證 log 的執行來源。
+
+Vitest 若有瀏覽器診斷印出一般 `Error:`，可在受測的 exact checkout 根目錄選用結構化 `v2` 證據：
+
+```sh
+python3 scripts/transcription-vitest-evidence.py > "$EVIDENCE/v2.json"
+```
+
+manifest 的 `command` 必須是 `["python3", "scripts/transcription-vitest-evidence.py"]`，記錄實際外層 exit code，`log` 指向未改寫的 `v2.json`；不要把 wrapper 的 stderr 併入 JSON。此命令只跑一次未篩選的 `npm run test:v2`，同時啟用預設及 JSON reporters；同一封套保留完整 stdout/stderr、原始 JSON report 及內層 npm exit code。正式檢查同時核對兩個 reporters 的檔案和測試數、逐項狀態、未處理錯誤及兩層 exit code；skip、todo、失敗、缺件、矛盾或超限都不接受。送審請求只帶核驗總數、位元組數及 SHA-256；原始診斷與 report 留在原本綁定 exact snapshot 的封套。原有純文字模式的檢查不變。
 
 ```sh
 python3 scripts/transcription-release-workflow.py pack \

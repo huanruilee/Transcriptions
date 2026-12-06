@@ -20,6 +20,7 @@ import math
 import os
 from pathlib import Path, PurePosixPath
 import re
+import runpy
 import stat
 import subprocess
 import tempfile
@@ -30,6 +31,7 @@ _spec = importlib.util.spec_from_file_location('codex_gate', Path(__file__).with
 assert _spec is not None and _spec.loader is not None
 gate = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gate)
+VITEST = runpy.run_path(str(Path(__file__).with_name('transcription-vitest-evidence.py')))
 REQUIRED = ['reading-quality', 'strict', 'summaries', 'npm-test', 'v2', 'golden', 'build', 'human-review-package']
 VERSION = 1
 SHARDED_TYPE = 'sharded_release_packet'
@@ -483,20 +485,31 @@ def formal_test_evidence(packet, contract, inputs, git, cap):
         return load('', read=lambda _: text)
 
     results = []
+
+    def append_evidence(evidence):
+        results.append(evidence)
+        checked(len(encoded(results)) <= cap, evidence['name'],
+                'required evidence exceeds the prompt byte cap; no truncation')
+
     for entry in packet['test_evidence']:
         name, bound = entry['name'], entry['log']
-        checked(entry['command'] == commands[name], name, 'argv does not match the required scoped command')
+        structured_v2 = name == 'v2' and entry['command'] == VITEST['ARGV']
+        checked(structured_v2 or entry['command'] == commands[name], name, 'argv does not match the required scoped command')
         checked(type(entry.get('exit_code')) is int and entry['exit_code'] == 0,
                 name, 'missing or unsuccessful recorded exit code')
         raw = inputs[Path(bound['path'])]
         text = raw.decode('utf-8')
+        evidence: dict = dict(name=name, command=entry['command'], exit_code=entry['exit_code'],
+                              log_sha256=bound['sha256'], log_bytes=len(raw))
+        if structured_v2:
+            evidence.update(VITEST['validate'](text, len(raw)))
+            append_evidence(evidence)
+            continue
         # Do not let the historical 700-character excerpt hide failure controls.
         output = re.sub(r'\x1b\[[0-9;]*m', '', text)
         checked(not re.search(r'\bHARD[\s_-]+RED\b|\[(?:RED|FAIL)\]|STRICT_CHECK_FAILED|'
                               r'^\s*(?:npm (?:ERR!|error)\b|not ok\b|FAIL\s|Error:)',
                               output, re.I | re.M), name)
-        evidence: dict = dict(name=name, command=entry['command'], exit_code=entry['exit_code'],
-                              log_sha256=bound['sha256'], log_bytes=len(raw))
         if name == 'reading-quality':
             report = json_output(text)
             directory = report.get('courseDir')
@@ -569,8 +582,7 @@ def formal_test_evidence(packet, contract, inputs, git, cap):
                                          if re.search(r'\bwarn(?:ing)?s?\b', line, re.I)]
         else:
             evidence.update(kind='complete_log', text=text)
-        results.append(evidence)
-        checked(len(encoded(results)) <= cap, name, 'required evidence exceeds the prompt byte cap; no truncation')
+        append_evidence(evidence)
     return results
 
 

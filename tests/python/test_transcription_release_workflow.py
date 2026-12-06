@@ -708,6 +708,90 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'no truncation'):
             w.formal_test_evidence(packet, contract, inputs, shard.git, 700)
 
+    def test_formal_structured_vitest_evidence(self):
+        _, diff, _ = self.local_review_fixture(formal=True)
+        manifest = w.load(self.mp)
+        entry = next(e for e in manifest['tests'] if e['name'] == 'v2')
+        entry['command'] = w.VITEST['ARGV']
+        w.save(self.mp, manifest)
+        root = self.mp.parent / entry['log']
+        raw = 'browser diagnostic\r\nError: connection refused\r\n' + '診斷\n' * 400 + (
+            ' Test Files  1 passed (1)\n      Tests  2 passed (2)\n')
+        case = dict(status='passed', failureMessages=[], title='passes', ancestorTitles=['section'],
+                    fullName='section passes')
+        cases = [case, dict(case, title='other', fullName='section other')]
+        file_result = dict(name='/fixture.test.ts', status='passed', message='', assertionResults=cases)
+        report = dict(success=True, numTotalTestSuites=2, numPassedTestSuites=2, numFailedTestSuites=0,
+                      numPendingTestSuites=0, numTotalTests=2, numPassedTests=2, numFailedTests=0,
+                      numPendingTests=0, numTodoTests=0, snapshot=dict(failure=False, filesUnmatched=0, unmatched=0),
+                      testResults=[file_result])
+        envelope = dict(format=w.VITEST['FORMAT'], exit_code=0, raw_log=raw, report=json.dumps(report))
+        log = w.encoded(envelope)
+        root.write_bytes(log)
+        self.out = self.out.with_name('structured-v2-attempt')
+        (self.repo / '.gitattributes').unlink()  # Undo the fixture's deliberate binary-diff tamper before repack.
+        limit = diff.index(b'diff --git a/courses/synthetic/sessions/')
+        packed = self.shard_cli('pack', '--sharded', '--max-shard-bytes', str(limit))
+        self.assertEqual(packed.returncode, 0, packed.stdout + packed.stderr)
+        packet_path = self.out / 'packet.json'
+        packet, _, _, _, _, inputs, shard = w.validated_sharded_material(packet_path, index_attributes=True)
+        contract = w.load(self.cp, True)
+
+        def validate(overrides=None, data=log, cap=192000):
+            target = copy.deepcopy(packet)
+            next(e for e in target['test_evidence'] if e['name'] == 'v2').update(overrides or {})
+            return next(e for e in w.formal_test_evidence(target, contract, inputs | {root: data}, shard.git, cap)
+                        if e['name'] == 'v2')
+
+        evidence = validate()
+        self.assertEqual(evidence['kind'], 'validated_vitest_report')
+        self.assertEqual(evidence['tests'], dict(passed=2, skipped=0, total=2))
+        self.assertEqual(evidence['log_sha256'], w.gate.digest(log))
+        self.assertEqual(evidence['raw_log_sha256'], w.gate.digest(raw.encode()))
+        self.assertEqual(evidence['report_sha256'], w.gate.digest(envelope['report'].encode()))
+        self.assertEqual(json.loads(inputs[root])['raw_log'], raw)
+        self.assertNotIn('text', evidence)
+        runner = runpy.run_path(str(REVIEW_PLAN))
+        formal = dict(repo=str(self.repo), source=self.relative)
+        plan, payloads, _, _, _, formal_tests = runner['_material'](
+            packet_path, self.obligations, w.gate.digest(self.obligations.read_bytes()), self.review_dir,
+            runner['LIMIT'], formal=formal)
+        first = plan['batches'][0]
+        prompt, binding, _ = runner['_request'](runner['_transport'](), plan,
+            w.gate.digest(payloads[runner['PLAN']]), first, payloads[first['file']], runner['LIMIT'],
+            batch=1, formal_tests=formal_tests)
+        self.assertEqual(binding['formal_test_evidence_sha256'], w.gate.digest(runner['WIRE'](formal_tests)))
+        self.assertIn(b'validated_vitest_report means', prompt)
+        self.assertNotIn(b'Error: connection refused', prompt.split(b'<PLAN_PAYLOAD>\n', 1)[0])
+
+        skipped = dict(report, testResults=[dict(file_result, assertionResults=[dict(case, status='skipped'), cases[1]])])
+        for delta, error in (
+            (dict(exit_code=1), 'nested npm exit'), (dict(exit_code=False), 'nested npm exit'),
+            (dict(report=None), 'missing JSON'), (dict(report='{'), 'malformed JSON'),
+            (dict(report='{"success":false,' + envelope['report'][1:]), 'duplicate JSON key'),
+            (dict(report=json.dumps(skipped)), 'non-passing reporter assertion'),
+            (dict(report=json.dumps(dict(report, numPassedTests=3))), 'numPassedTests'),
+            (dict(report=json.dumps(dict(report, numTotalTestSuites=1, numPassedTestSuites=1))), 'numTotalTestSuites'),
+            (dict(report=json.dumps(dict(report, unhandledErrors=[{'message': 'late rejection'}]))), 'unhandledErrors'),
+            (dict(raw_log=raw + '\x1b[31m⎯⎯ Unhandled Errors ⎯⎯\x1b[0m\n'), 'unhandled error'),
+            (dict(raw_log=raw + 'Vitest caught 1 unhandled error during the test run.\n'), 'unhandled error'),
+            (dict(raw_log=raw + '    Errors  1 error\n'), 'unhandled error'),
+            (dict(raw_log=raw.replace('2 passed (2)', '1 passed (1)')), 'Tests summary'),
+            (dict(raw_log=raw.replace('1 passed (1)', '2 passed (2)')), 'Test Files summary'),
+            (dict(raw_log='x' * w.VITEST['LIMIT']), 'no truncation'),
+        ):
+            with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
+                validate(data=w.encoded(envelope | delta))
+        with self.assertRaisesRegex(ValueError, 'recorded exit code'):
+            validate(dict(exit_code=1))
+        with self.assertRaisesRegex(ValueError, 'argv'):
+            validate(dict(command=entry['command'] + ['--watch']))
+        with self.assertRaisesRegex(ValueError, 'formal test v2'):
+            validate(dict(command=['npm', 'run', 'test:v2']), data=raw.encode())
+        root.write_bytes(log + b'\n')
+        with self.assertRaises(ValueError):
+            w.validated_sharded_material(packet_path, index_attributes=True)
+
     def native_plan_fixture(self, *, formal=False):
         self.local_review_fixture(formal=formal)
         prepared = self.review_cli('prepare')
