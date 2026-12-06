@@ -32,13 +32,16 @@ class WorkflowTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(prefix='release-workflow-test-')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+        self.init_repo('courses/synthetic', 'session_01.json')
+
+    def init_repo(self, course, file):
         self.repo = self.root / 'repo'
         self.repo.mkdir()
         self.git('init', '-q')
         self.git('config', 'user.name', 'Synthetic Fixture')
         self.git('config', 'user.email', 'synthetic@example.invalid')
-        self.course = 'courses/synthetic'
-        self.relative = self.course + '/sessions/session_01.json'
+        self.course = course
+        self.relative = f'{course}/sessions/{file}'
         self.src = self.repo / self.relative
         self.src.parent.mkdir(parents=True)
         self.src.write_text('{}')
@@ -71,7 +74,7 @@ class WorkflowTests(unittest.TestCase):
         self.git('add', str(course))
 
     def plan(self, mode='candidate', allow_path=None):
-        return w.plan(self.repo, self.course, 'sessions/session_01.json', mode,
+        return w.plan(self.repo, self.course, self.relative.removeprefix(self.course + '/'), mode,
                       'synthetic-test-user-authorization-NOT-real', self.cp, allow_path=allow_path)
 
     def manifest(self):
@@ -304,8 +307,8 @@ class WorkflowTests(unittest.TestCase):
             self.formal_test_logs()
         # Use the exact course section size to put course and session in separate
         # batches, with the short evidence file in the last batch.
-        start = diff.index(b'diff --git a/courses/synthetic/sessions/')
-        last = diff.index(b'diff --git a/courses/synthetic/synthetic-derivative.txt')
+        start = diff.index(f'diff --git a/{self.course}/sessions/'.encode())
+        last = diff.index(f'diff --git a/{evidence}'.encode())
         self.assertLessEqual(len(diff) - last, start)
         self.assertEqual(self.shard_cli('pack', '--sharded', '--max-shard-bytes', str(start)).returncode, 0)
         shards = w.load(self.out / 'shards/manifest.json')['shards']
@@ -617,7 +620,7 @@ class WorkflowTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'captured stdin'):
                 bind(execution, raw_record, request(cross, batch_records=altered))
 
-    def formal_test_logs(self):
+    def formal_test_logs(self, reading_report=None):
         # Synthetic parser fixtures, not claims of test execution.
         tap = ('TAP version 13\n# Subtest: synthetic result\nok 1 - synthetic result\n'
                "  ---\n  duration_ms: 1\n  type: 'test'\n  ...\n"
@@ -631,7 +634,8 @@ class WorkflowTests(unittest.TestCase):
                  warnings=[dict(code='YELLOW_FIXTURE', sentenceId='s1', message='字' * 750 + '完整語意提醒')],
                  violations=[])])
         data = {
-            'reading-quality': (['node', 'scripts/audit_reading_quality.mjs', self.course, '--json'], json.dumps(reading, ensure_ascii=False)),
+            'reading-quality': (['node', 'scripts/audit_reading_quality.mjs', self.course, '--json'],
+                                json.dumps(reading if reading_report is None else reading_report, ensure_ascii=False)),
             'strict': (['node', 'scripts/check_session.mjs', '--file', self.relative, '--strict'],
                        json.dumps(dict(sessionFile=self.relative, qualityFlags=flags, noEndPunctPct=0,
                                        shortFragmentPct=0, maxParaOver35=0))),
@@ -840,6 +844,97 @@ class WorkflowTests(unittest.TestCase):
             return result, calls
 
         return runner, task, exercise
+
+    def test_lecture08_formal_transport_projects_only_target_reading_quality(self):
+        # The real path selector, but all files/logs/reviewer results are synthetic.
+        self.root /= 'lecture08'
+        self.root.mkdir(mode=0o700)
+        self.init_repo('courses/20261129-朝聖正行開示', 'session_08.json')
+        self.git('config', 'core.quotePath', 'false')
+        other = f'{self.course}/sessions/session_01.json'
+        source = f'{self.course}/source_text/SOURCE_FILE_SENTINEL.txt'
+        for path in (other, source):
+            (self.repo / path).parent.mkdir(exist_ok=True)
+            (self.repo / path).write_text('{}')
+        self.git('add', other, source)
+        self.git('commit', '-qm', 'unchanged synthetic inputs', '--only', other, source)
+
+        def report_session(file, message, hint):
+            return dict(file=file, sessionId=file.removesuffix('.json'), ok=True, metrics={'warningCount': 1},
+                        violations=[], warnings=[dict(code='YELLOW_FIXTURE', sentenceId='s1', message=message)],
+                        radarCards=[dict(id='s1', ruleCode='YELLOW_FIXTURE', hint=hint,
+                                         rawText=hint + ' raw', allowedActions=['keep'])])
+
+        sibling = report_session('session_01.json', 'SIBLING_WARNING_SENTINEL' + 'x' * 190000, 'SIBLING_RADAR_SENTINEL')
+        target = report_session('session_08.json', 'TARGET_WARNING_BEGIN' + '字' * 42000 + 'TARGET_WARNING_END',
+                                'TARGET_RADAR_SENTINEL')
+        sessions = [sibling, dict(target, narrative='EXTRA_TARGET_FIELD_SENTINEL')]
+        report = dict(courseDir='/CHECKOUT_PATH_SENTINEL/' + self.course, ok=True, errors=[], sessions=sessions,
+                      courseNarrative='COURSE_NARRATIVE_SENTINEL',
+                      sourceTexts=[dict(file=Path(source).name, ok=True, nonNfkcCount=0, samples=[])])
+        formal_logs = self.formal_test_logs
+        with patch.object(self, 'formal_test_logs', lambda: formal_logs(report)):
+            runner, task, exercise = self.native_plan_fixture(formal=True)
+        formal = runpy.run_path(str(FORMAL_BATCH))
+        log = self.mp.parent / 'reading-quality.log'
+        original = log.read_bytes()
+        archive = self.mp.parent / 'lecture08-formal.jsonl'
+        exe = self.root / 'fixture-codex'
+        args = dict(task, archive=archive, repo=self.repo, course=self.course, session='sessions/session_08.json',
+                    review_mode='candidate', codex_executable=exe, codex_sha256=w.gate.digest(exe.read_bytes()))
+        generate = lambda: formal['generate'](**args, scratch=self.root, authorize_native=True)
+        sha, calls = exercise(run_native=generate)
+        self.assertGreater(len(calls), 2)
+        self.assertEqual(formal['check'](**args, archive_sha256=sha), len(calls) - 1)
+        self.assertEqual(log.read_bytes(), original)
+        self.assertGreater(len(original), runner['LIMIT'])
+        packet = w.load(task['packet'], True)
+        self.assertIn('SIBLING_WARNING_SENTINEL', packet['test_evidence'][0]['summary_excerpt'])
+        for sentinel in (b'CHECKOUT_PATH_SENTINEL', b'SIBLING_WARNING_SENTINEL', b'SIBLING_RADAR_SENTINEL',
+                         b'SOURCE_FILE_SENTINEL', b'COURSE_NARRATIVE_SENTINEL', b'EXTRA_TARGET_FIELD_SENTINEL'):
+            self.assertIn(sentinel, original)
+            for _, prompt in calls:
+                self.assertNotIn(sentinel, prompt)
+        units, projection = [], w.encoded(target)
+        for _, prompt in calls:
+            self.assertNotIn(os.fsencode(log), prompt)
+            request = json.loads(prompt.split(b'<REVIEW_REQUEST>\n', 1)[1].split(b'<PLAN_PAYLOAD>\n', 1)[0])
+            evidence = request['formal_test_evidence'][0]
+            self.assertEqual(request['binding']['policy_version'], runner['LECTURE08_FORMAL_POLICY'])
+            self.assertEqual(evidence['kind'], 'target_session_reading_quality')
+            self.assertEqual((evidence['log_bytes'], evidence['log_sha256']), (len(original), w.gate.digest(original)))
+            self.assertEqual((evidence['projection_bytes'], evidence['projection_sha256']),
+                             (len(projection), w.gate.digest(projection)))
+            self.assertEqual(evidence['unit_manifest']['artifact_sha256'], w.gate.digest(projection))
+            self.assertNotIn('text', evidence)
+            units.extend(evidence['assigned_units'])
+        projected = runner['UNITS'].reassemble(sorted(units, key=lambda unit: unit['index']))
+        self.assertEqual(projected, projection)
+        archived = archive.read_bytes()
+        old_policy = archived.replace(runner['LECTURE08_FORMAL_POLICY'].encode(), runner['FORMAL_POLICY'].encode(), 1)
+        archive.write_bytes(old_policy)
+        with self.assertRaisesRegex(ValueError, 'archive header'):
+            formal['check'](**args, archive_sha256=w.gate.digest(old_policy))
+        archive.write_bytes(archived)
+
+        # Semantically identical bytes are still not the original pinned log.
+        log.write_bytes(original + b'\n')
+        with self.assertRaisesRegex(ValueError, 'plan validation failed'):
+            formal['check'](**args, archive_sha256=sha)
+        # A fresh packet binds the new bytes, but invalid evidence in a sibling
+        # entry must still block full-report validation before any reviewer call.
+        sessions[0] = dict(sibling, violations=[dict(code='SIBLING_HARD_FAILURE')])
+        log.write_bytes(w.encoded(report))
+        (self.repo / '.gitattributes').unlink()
+        self.out = self.out.with_name('invalid-reading-attempt')
+        limit = packet['sharding']['max_shard_bytes']
+        packed = self.shard_cli('pack', '--sharded', '--max-shard-bytes', str(limit))
+        self.assertEqual(packed.returncode, 0, packed.stderr)
+        result = formal['preflight'](**{k: v for k, v in args.items()
+                                       if k not in ('packet', 'archive', 'codex_executable', 'codex_sha256')},
+                                      packet=self.out / 'packet.json')
+        self.assertEqual(result['status'], 'BLOCKED')
+        self.assertIn('incomplete or failed session report', result['reason'])
 
     def test_formal_batch_gate_synthetic_subprocess_regression(self):
         # Tests only the local verification logic. The sentinel and mock subprocess

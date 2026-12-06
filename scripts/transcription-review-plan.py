@@ -657,6 +657,7 @@ _NATIVE_INSTRUCTIONS = _INSTRUCTIONS.replace(
     b'This is an experimental Codex transcription review, not release approval.\n', 1) + (
     b'A cross_batch PASS must retain every accepted_limitations entry from batch and reconcile records verbatim.\n')
 FORMAL_POLICY = 'formal-batch-v2:' + WORKFLOW.gate.POLICY_VERSION
+LECTURE08_FORMAL_POLICY = 'formal-batch-v2-lecture08-text:' + WORKFLOW.gate.POLICY_VERSION
 _FORMAL_COMMON = _NATIVE_INSTRUCTIONS.replace(
     b'This is an experimental Codex transcription review, not release approval.\n',
     b'This is an independent FORMAL PRE-COMMIT transcription review for the bound scope.\n', 1) + b'''Use formal_test_evidence in the request: complete_log means exact log text;
@@ -705,10 +706,11 @@ meaning. A digest is not the original: never claim to inspect bytes not supplied
 
 
 def _plan_evidence(tests, budgets):
-    """Split oversized complete logs into ordered bounded units.
+    """Split oversized reviewer evidence into ordered bounded units.
 
-    Each unit is an exact, contiguous byte slice of the original log. The
-    manifest binds the log identity (size and SHA-256) to the complete ordered
+    Each unit is an exact, contiguous byte slice of the original log, or of the
+    canonical lecture 08 projection when the original must stay local. The
+    manifest binds that artifact's size and SHA-256 to the complete ordered
     unit list, so coverage is verified mechanically rather than trusted. All
     logs draw from one shared per-request quota, so a second log can never
     reuse bytes already promised to the first. Every unit is assigned to
@@ -718,8 +720,10 @@ def _plan_evidence(tests, budgets):
     plan = {'units': {}, 'manifest': {}, 'owners': {}}
     materials = []
     for entry in tests or ():
-        if entry.get('kind') != 'complete_log':
+        kind = entry.get('kind')
+        if kind not in ('complete_log', WORKFLOW.TARGET_READING_QUALITY):
             continue
+        binding = 'log' if kind == 'complete_log' else 'projection'
         raw = entry['text'].encode('utf-8')
         if len(raw) <= EVIDENCE_INLINE_LIMIT:
             continue
@@ -727,10 +731,11 @@ def _plan_evidence(tests, budgets):
         manifest = UNITS.manifest(raw, [{k: u[k] for k in ('index', 'offset', 'bytes', 'sha256')} for u in units],
                                   artifact=entry['name'])
         UNITS.verify(raw, manifest)
-        require(manifest['artifact_sha256'] == entry['log_sha256'] and manifest['artifact_bytes'] == entry['log_bytes'],
-                f'evidence units for {entry["name"]} do not bind the exact original log')
+        require(manifest['artifact_sha256'] == entry[binding + '_sha256'] and
+                manifest['artifact_bytes'] == entry[binding + '_bytes'],
+                f'evidence units for {entry["name"]} do not bind the exact {binding} bytes')
         require(UNITS.reassemble(units) == raw,
-                f'evidence units for {entry["name"]} do not reassemble the original log bytes')
+                f'evidence units for {entry["name"]} do not reassemble the exact {binding} bytes')
         plan['units'][entry['name']] = units
         plan['manifest'][entry['name']] = manifest
         materials.append((entry['name'],
@@ -888,8 +893,9 @@ def _frame_request(transport, plan, plan_sha256, artifact, raw, *, batch=None, b
     kind = 'batch' if batch is not None else ('reconcile' if reconcile is not None else 'cross_batch')
     binding.update(version=1, kind=kind,
                    plan_sha256=plan_sha256, payload_sha256=artifact['sha256'], payload_bytes=len(raw))
+    target_reading_quality = any(e['kind'] == WORKFLOW.TARGET_READING_QUALITY for e in formal_tests or ())
     if formal_tests is not None:
-        binding['policy_version'] = FORMAL_POLICY
+        binding['policy_version'] = LECTURE08_FORMAL_POLICY if target_reading_quality else FORMAL_POLICY
         binding['formal_test_evidence_sha256'] = DIGEST(WIRE(formal_tests))
         if evidence and evidence['manifest']:
             binding['evidence_unit_manifest_sha256'] = DIGEST(WIRE(evidence['manifest']))
@@ -943,6 +949,11 @@ def _frame_request(transport, plan, plan_sha256, artifact, raw, *, batch=None, b
     instruction = _FORMAL_INSTRUCTIONS if formal_tests is not None else (_NATIVE_INSTRUCTIONS if native else _INSTRUCTIONS)
     if compact_final:
         instruction = _FORMAL_FINAL_INSTRUCTIONS
+    if target_reading_quality:
+        instruction += (b'target_session_reading_quality contains the complete selected session evidence only, as\n'
+                        b'canonical JSON text or ordered units of that projection. log_bytes and log_sha256 bind\n'
+                        b'the unchanged full course log validated locally, not delivered here. Use the projected\n'
+                        b'violations, warnings and radar cards; do not claim review of the rest of the course.\n')
     if formal_tests is not None and any(e['kind'] == 'validated_vitest_report' for e in formal_tests):
         instruction += (b'validated_vitest_report means passing default/JSON reporter counts and a successful nested\n'
                         b'npm exit reconciled locally. The raw diagnostics and exact report are retained in the\n'
@@ -1003,7 +1014,9 @@ def _archive_header(plan_sha256, obligations_sha256, review_mode, formal=None):
     if formal is not None:
         # Never reinterpret an experimental archive as formal evidence. Even a
         # rewritten header must match the distinct, policy-bound native stdin.
-        header.update(formal_scope=formal, policy_version=FORMAL_POLICY)
+        policy = (LECTURE08_FORMAL_POLICY if WORKFLOW.lecture08_candidate(formal['source'], review_mode)
+                  else FORMAL_POLICY)
+        header.update(formal_scope=formal, policy_version=policy)
     return _archive_line(header)
 
 
