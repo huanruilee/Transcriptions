@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 from types import SimpleNamespace
+from typing import Any
 import unittest
 from unittest.mock import patch
 
@@ -859,20 +860,30 @@ class WorkflowTests(unittest.TestCase):
         self.git('add', other, source)
         self.git('commit', '-qm', 'unchanged synthetic inputs', '--only', other, source)
 
-        def report_session(file, message, hint):
+        def report_session(file, message, hint) -> dict[str, Any]:
+            rule = 'Y2_SUSPECT_QUESTION_PERIOD'
             return dict(file=file, sessionId=file.removesuffix('.json'), ok=True,
                         metrics=dict.fromkeys(w.READING_METRICS, 0) | {'warningCount': 1},
-                        violations=[], warnings=[dict(code='YELLOW_FIXTURE', sentenceId='s1', message=message)],
-                        radarCards=[dict(id='s1', ruleCode='YELLOW_FIXTURE', hint=hint,
-                                         prev='', cur=hint + ' raw', next='', allowedActions=['KEEP'])])
+                        violations=[], warnings=[dict(code=rule, sentenceId='s1', message=message)],
+                        radarCards=[dict(id='s1', ruleCode=rule, hint=hint,
+                                         prev='', cur=hint + ' raw', next='', allowedActions=['FIX', 'KEEP'])])
 
         sibling = report_session('session_01.json', 'SIBLING_WARNING_SENTINEL' + 'x' * 190000, 'SIBLING_RADAR_SENTINEL')
         target = report_session('session_08.json', 'TARGET_WARNING_BEGIN' + '字' * 42000 + 'TARGET_WARNING_END',
                                 'TARGET_RADAR_SENTINEL')
+        card = target['radarCards'][0]
+        combined = dict(card, ruleCode=card['ruleCode'] + '+Y3_SUSPECT_HEADING_DRIFT',
+                        heading='target heading', paragraphId='p1', allowedActions=['FIX', 'KEEP', 'RELOCATE_HEADING'])
+        w.validate_target_reading_shape(dict(target, radarCards=[combined]), 'sessions/session_08.json')
         for bad in (dict(target, sessionId=None), dict(target, sessionId={'sessions': ['sibling']}),
                     dict(target, warnings=[dict(target['warnings'][0], sourceTexts=['sibling'])]),
-                    dict(target, radarCards=[dict(target['radarCards'][0], sessions=['sibling'])]),
-                    dict(target, radarCards=[{k: v for k, v in target['radarCards'][0].items() if k != 'prev'}])):
+                    dict(target, radarCards=[dict(card, sessions=['sibling'])]),
+                    dict(target, radarCards=[dict(card, heading='sibling narrative')]),
+                    dict(target, radarCards=[dict(card, paragraphId='unexpected paragraph')]),
+                    dict(target, radarCards=[dict(card, allowedActions=['FIX', 'KEEP', 'RELOCATE_HEADING'])]),
+                    dict(target, radarCards=[{k: v for k, v in combined.items() if k != 'heading'}]),
+                    dict(target, radarCards=[{k: v for k, v in combined.items() if k != 'paragraphId'}]),
+                    dict(target, radarCards=[{k: v for k, v in card.items() if k != 'prev'}])):
             with self.assertRaisesRegex(ValueError, 'invalid target producer schema'):
                 w.validate_target_reading_shape(bad, 'sessions/session_08.json')
         sessions = [sibling, dict(target, narrative='EXTRA_TARGET_FIELD_SENTINEL')]

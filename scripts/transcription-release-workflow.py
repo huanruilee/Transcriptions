@@ -467,6 +467,13 @@ READING_METRICS = frozenset('totalSentences emptySentences fillerOnlySentences m
                             'missingEndPunctRatio shortFragments shortFragmentRatio hallucinationMatches '
                             'trailingConnectiveMatches paragraphCount maxParagraphSentences correctionsPending '
                             'hallucinationSuspects discussionTopicCount warningCount'.split())
+READING_RADAR_RULES = {
+    'Y1_SUSPECT_CHOPPED_CLAUSE': (set(), {'FIX', 'MERGE_NEXT', 'KEEP'}),
+    'Y2_SUSPECT_QUESTION_PERIOD': (set(), {'FIX', 'KEEP'}),
+    'Y3_SUSPECT_HEADING_DRIFT': ({'heading', 'paragraphId'}, {'KEEP', 'RELOCATE_HEADING'}),
+    'Y4_SUSPECT_HOMOPHONE_TERM': (set(), {'FIX', 'KEEP'}),
+    'Y5_SUSPECT_SPEAKER_MIX': ({'paragraphId'}, {'KEEP', 'SPLIT_SPEAKER_PARAGRAPH'}),
+}
 
 
 def validate_target_reading_shape(target, session):
@@ -474,17 +481,31 @@ def validate_target_reading_shape(target, session):
     metrics = target['metrics']
     ratios = {'missingEndPunctRatio', 'shortFragmentRatio'}
     card_keys = {'id', 'ruleCode', 'prev', 'cur', 'next', 'hint', 'allowedActions'}
-    optional = {'heading', 'paragraphId'}
-    actions = {'FIX', 'KEEP', 'MERGE_NEXT', 'RELOCATE_HEADING', 'SPLIT_SPEAKER_PARAGRAPH'}
+
+    def valid_card(card):
+        rule_code = card.get('ruleCode')
+        if not isinstance(rule_code, str):
+            return False
+        rules = rule_code.split('+')
+        if len(set(rules)) != len(rules) or any(rule not in READING_RADAR_RULES for rule in rules):
+            return False
+        fields, actions = set(card_keys), set()
+        for rule in rules:
+            extra, allowed = READING_RADAR_RULES[rule]
+            fields.update(extra)
+            actions.update(allowed)
+        offered = card.get('allowedActions')
+        return (set(card) == fields and
+                all(isinstance(v, str) for k, v in card.items() if k != 'allowedActions') and
+                isinstance(offered, list) and all(isinstance(v, str) for v in offered) and
+                len(offered) == len(actions) and set(offered) == actions)
+
     valid = (target.get('sessionId') == Path(session).stem and set(metrics) == READING_METRICS and
              all((type(v) in (int, float) and 0 <= v <= 1) if k in ratios else
                  (type(v) is int and v >= 0) for k, v in metrics.items()) and
-             all(set(x) == {'code', 'sentenceId', 'message'} for x in target['warnings']) and
-             all(card_keys <= set(x) <= card_keys | optional and
-                 all(isinstance(v, str) for k, v in x.items() if k != 'allowedActions') and
-                 isinstance(x['allowedActions'], list) and bool(x['allowedActions']) and
-                 all(isinstance(v, str) and v in actions for v in x['allowedActions'])
-                 for x in target['radarCards']))
+             all(set(x) == {'code', 'sentenceId', 'message'} and x['code'] in READING_RADAR_RULES
+                 for x in target['warnings']) and
+             all(valid_card(x) for x in target['radarCards']))
     if not valid:
         raise ValueError('formal test reading-quality: invalid target producer schema')
 
