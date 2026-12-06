@@ -20,7 +20,7 @@ const fixture = t => {
   const put=(name,body)=>{mkdirSync(join(cwd,name.split('/').slice(0,-1).join('/')),{recursive:true});writeFileSync(join(cwd,name),typeof body==='string'?body:JSON.stringify(body));};
   const commit=()=>{git('add','.');git('commit','-qm','fixture');return git('rev-parse','HEAD');};
   const run=(base,head,...flags)=>{const r=spawnSync(process.execPath,[cli,'--base',base,'--head',head,...flags],{cwd,encoding:'utf8'}); return {status:r.status,body:r.status<2?JSON.parse(r.stdout):null,error:r.stderr};};
-  put('README.md','base');return {put,commit,run,git};
+  put('README.md','base');return {put,commit,run,git,cwd};
 };
 
 test('350 chars pass; a new 351-character paragraph fails; rawText is not scanned', t=>{
@@ -156,4 +156,17 @@ test('release preflight preserves the existing strict gate for noncanonical sess
   assert.deepEqual(result.body.sessions[0].blocking, [
     {code:'STRICT_SESSION_QUALITY',message:'missingReviewNeeded=1'},
   ]);
+});
+
+test('rawText metrics can use a pinned base without an origin/main ref', async t => {
+  const {put, commit, git, cwd} = fixture(t);
+  put(input, doc('原正文。'));
+  const base = commit();
+  put(input, doc('修訂正文。'));
+  const current = doc('修訂正文。');
+  assert.equal(git('branch', '-r'), '');
+  const {computeSessionMetrics} = await import('../../scripts/check_session.mjs');
+  assert.equal(computeSessionMetrics(current, cwd, input, base).rawTextDiffCount, 0);
+  current.paragraphs[0].sentences[0].rawText = '不應覆寫的證據';
+  assert.equal(computeSessionMetrics(current, cwd, input, base).rawTextDiffCount, 1);
 });
