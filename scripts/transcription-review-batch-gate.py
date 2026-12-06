@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Opt-in pre-commit batch gate: native generation or offline formal check.
+"""Opt-in pre-commit batch gate: no-send capacity preflight, generation or offline check.
 
 Use only the independent reviewer's pins from a trusted installation and run.
 This checks local execution evidence, not provider identity or release authorization.
 """
 import argparse
+import json
 import os
 from pathlib import Path
 import re
@@ -16,7 +17,7 @@ from types import SimpleNamespace
 PLAN = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name('transcription-review-plan.py'))))
 
 
-def _scope(repo, course, session, codex_executable, codex_sha256):
+def _target(repo, course, session):
     if any(k in os.environ for k in (
         'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_NAMESPACE',
         'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_REPLACE_REF_BASE',
@@ -29,12 +30,23 @@ def _scope(repo, course, session, codex_executable, codex_sha256):
     except (OSError, subprocess.CalledProcessError):
         raise PLAN.Blocked('--repo must identify an existing Git worktree root') from None
     PLAN.require(root == repo, '--repo must identify the current worktree root')
+    return dict(repo=str(repo), source=PLAN.WORKFLOW.scope(course, session))
+
+
+def _scope(repo, course, session, codex_executable, codex_sha256):
+    target = _target(repo, course, session)
     executable = Path(codex_executable)
     PLAN.require(executable.is_absolute() and '..' not in executable.parts
                  and isinstance(codex_sha256, str) and re.fullmatch(r'[0-9a-f]{64}', codex_sha256),
                  'an independent native Codex absolute path and SHA-256 pin are required')
-    return dict(repo=str(repo), source=PLAN.WORKFLOW.scope(course, session),
-                executable=str(executable), executable_sha256=codex_sha256)
+    return dict(target, executable=str(executable), executable_sha256=codex_sha256)
+
+
+def preflight(*, repo, course, session, **inputs):
+    """Verify the pinned plan and report local byte counts, not review approval."""
+    target = _target(repo, course, session)
+    PLAN._archive_header(inputs['plan_sha256'], inputs['obligations_sha256'], inputs['review_mode'])
+    return PLAN.preflight_formal_plan(formal=target, **inputs)
 
 
 def generate(*, repo, course, session, codex_executable, codex_sha256, packet, obligations,
@@ -77,24 +89,35 @@ def check(*, repo, course, session, codex_executable, codex_sha256, **inputs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     actions = parser.add_subparsers(dest='action', required=True)
-    for action in ('generate', 'check'):
-        p = actions.add_parser(action, allow_abbrev=False)
-        for flag in ('repo', 'packet', 'obligations', 'plan-dir', 'archive', 'codex-executable'):
+    for action in ('preflight', 'generate', 'check'):
+        p = actions.add_parser(action, allow_abbrev=False,
+                               description=('No send or archive; measures exact batch stdin and minimum cross-batch stdin. '
+                                            'Actual reviewer records can make the cross-batch request larger.'
+                                            if action == 'preflight' else None))
+        for flag in ('repo', 'packet', 'obligations', 'plan-dir'):
             p.add_argument('--' + flag, required=True, type=Path)
-        for flag in ('course', 'session', 'obligations-sha256', 'plan-sha256', 'codex-sha256'):
+        for flag in ('course', 'session', 'obligations-sha256', 'plan-sha256'):
             p.add_argument('--' + flag, required=True)
         p.add_argument('--review-mode', required=True, choices=PLAN.WORKFLOW.gate.REVIEW_MODES)
         for cap in ('max-payload-bytes', 'max-prompt-bytes'):
             p.add_argument('--' + cap, type=int, default=PLAN.LIMIT)
+        if action != 'preflight':
+            for flag in ('archive', 'codex-executable'):
+                p.add_argument('--' + flag, required=True, type=Path)
+            p.add_argument('--codex-sha256', required=True)
         if action == 'generate':
             p.add_argument('--scratch', required=True, type=Path)
             p.add_argument('--authorize-native', action='store_true', required=True)
-        else:
+        elif action == 'check':
             p.add_argument('--archive-sha256', required=True)
     args = vars(parser.parse_args())
     action = args.pop('action')
     try:
-        if action == 'generate':
+        if action == 'preflight':
+            result = preflight(**args)
+            print(json.dumps(result, sort_keys=True))
+            return 0 if result['status'] == 'CAPACITY_PREFLIGHT_OK' else 2
+        elif action == 'generate':
             sha = generate(**args)
             print(f'ARCHIVED: formal native capture; archive SHA256 {sha}; run check before commit')
         else:

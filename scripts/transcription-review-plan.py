@@ -17,6 +17,8 @@ from typing import Any
 
 WORKFLOW = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name('transcription-release-workflow.py'))))
 LIMIT = 192000  # Offline payload only; not a promise about future prompt overhead.
+FORMAL_LOCAL_LOG_LIMIT = 4 * 1024 * 1024  # Aggregate raw logs, never a transport allowance.
+FORMAL_LOCAL_EVIDENCE_LIMIT = 32 * 1024 * 1024  # Bounded local JSON expansion.
 OBLIGATIONS_LIMIT = 1024 * 1024
 ARCHIVE_LIMIT = 16 * 1024 * 1024  # Serialized file, including framing and base64.
 ARCHIVE_LINE_LIMIT = 2 * 1024 * 1024
@@ -265,13 +267,15 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
     payloads = {}
 
     def payload(name, ordered, **header):
-        refs, body = [], bytearray()
+        refs, body_bytes = [], 0
         for region, raw in ordered:
-            require(len(body) + len(raw) <= cap, 'original payload exceeds cap; no truncation')
-            refs.append(dict(region, payload_offset=len(body)))
-            body.extend(raw)
-        data = WIRE(dict(binding, **header, reads=refs)) + b'\n' + body
-        require(len(data) <= cap, 'framed payload exceeds cap; no truncation')
+            refs.append(dict(region, payload_offset=body_bytes))
+            body_bytes += len(raw)
+        prefix = WIRE(dict(binding, **header, reads=refs)) + b'\n'
+        size = len(prefix) + body_bytes
+        require(size <= cap, f'offline payload exceeds cap: {name} has {size} framed bytes '
+                             f'({body_bytes} original bytes), cap {cap}; no truncation')
+        data = prefix + b''.join(raw for _, raw in ordered)
         payloads[name] = data
         return {'file': name, 'bytes': len(data), 'sha256': DIGEST(data)}
 
@@ -309,7 +313,13 @@ def _material(packet, obligations, obligations_sha256, plan_dir, max_payload_byt
     if formal is not None:
         contract = WORKFLOW.load(p['contract']['path'], True, read=lambda path: inputs[Path(path)])
         try:
-            tests = WORKFLOW.formal_test_evidence(p, contract, inputs, shard.git, LIMIT)
+            # Use the exact snapshot bytes: the packet binds their digests, and
+            # recheck_inputs compares the private originals byte-for-byte before
+            # sending or replay. Do not confuse this local cap with a prompt cap.
+            raw_size = sum(len(inputs[Path(entry['log']['path'])]) for entry in p['test_evidence'])
+            require(raw_size <= FORMAL_LOCAL_LOG_LIMIT, f'formal local test logs: {raw_size} raw bytes '
+                    f'exceed local cap {FORMAL_LOCAL_LOG_LIMIT}; no truncation')
+            tests = WORKFLOW.formal_test_evidence(p, contract, inputs, shard.git, FORMAL_LOCAL_EVIDENCE_LIMIT)
         except ValueError as exc:
             raise Blocked(str(exc)) from None
 
@@ -402,8 +412,8 @@ reconcile all batch results and required original dependencies, not just take a 
 '''
 
 
-def _request(transport, plan, plan_sha256, artifact, raw, cap, *, batch=None, batch_records=(), native=False,
-             formal_tests=None):
+def _frame_request(transport, plan, plan_sha256, artifact, raw, *, batch=None, batch_records=(), native=False,
+                   formal_tests=None):
     require(len(raw) == artifact['bytes'] and DIGEST(raw) == artifact['sha256'], 'payload binding mismatch')
     binding = {key: plan[key] for key in ('state', 'mode', 'packet_sha256', 'manifest_sha256',
                                          'context_sha256', 'obligations_sha256')}
@@ -424,11 +434,21 @@ def _request(transport, plan, plan_sha256, artifact, raw, cap, *, batch=None, ba
                     for data in (metadata, raw)), 'ambiguous prompt framing')
     instruction = _FORMAL_INSTRUCTIONS if formal_tests is not None else (_NATIVE_INSTRUCTIONS if native else _INSTRUCTIONS)
     head = instruction + _REQUEST + metadata + _PAYLOAD
-    require(len(head) + len(raw) + len(_END) <= cap, 'exact framed prompt exceeds byte cap; no truncation')
     header = json.loads(raw.split(b'\n', 1)[0])
     body_start = len(head) + raw.index(b'\n') + 1
     refs = [dict(ref, prompt_offset=body_start + ref['payload_offset']) for ref in header['reads']]
-    return transport.check_prompt(head + raw + _END, cap), binding, refs
+    return (head + raw + _END, binding, refs), len(metadata)
+
+
+def _checked_request(transport, request, cap):
+    prompt, _, _ = request
+    require(len(prompt) <= cap, f'exact framed prompt: {len(prompt)} bytes exceed cap {cap}; no truncation')
+    return transport.check_prompt(prompt, cap), *request[1:]
+
+
+def _request(transport, plan, plan_sha256, artifact, raw, cap, **options):
+    request, _ = _frame_request(transport, plan, plan_sha256, artifact, raw, **options)
+    return _checked_request(transport, request, cap)
 
 
 def execute_plan(*, packet, obligations, obligations_sha256, plan_dir, plan_sha256, reviewer,
@@ -610,9 +630,20 @@ def _native_plan_record(transport, execution, request) -> dict[str, Any]:
                 **transport._prompt_evidence(prompt, binding, refs, evidence['result'], capture.response))
 
 
+def preflight_formal_plan(*, packet, obligations, obligations_sha256, plan_dir, plan_sha256,
+                          review_mode, formal, max_payload_bytes=LIMIT, max_prompt_bytes=LIMIT):
+    """Measure native stdin locally; never resolve or invoke a reviewer or write an archive."""
+    require(formal is not None, 'independent formal scope is required')
+    result = _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha256,
+                              max_payload_bytes, max_prompt_bytes, native=True, review_mode=review_mode,
+                              formal=formal, preflight_only=True)
+    return {k: result[k] for k in ('status', 'release_eligible', 'capacity', 'reason') if k in result}
+
+
 def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha256,
                      max_payload_bytes, max_prompt_bytes, *, reviewer=None, native=False, scratch=None,
-                     review_mode=None, authorize_native=False, archived_lines=None, formal=None):
+                     review_mode=None, authorize_native=False, archived_lines=None, formal=None,
+                     preflight_only=False):
     records: list[dict] = []
     executions = []
     completed = []
@@ -624,7 +655,7 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
     phase = 'plan validation'
     try:
         if native:
-            if archived_lines is None:
+            if archived_lines is None and not preflight_only:
                 require(authorize_native is True, 'explicit native transport authorization is required')
                 require(scratch is not None, 'native transport scratch directory is required')
             require(review_mode in WORKFLOW.gate.REVIEW_MODES, 'independently supplied review mode is required')
@@ -651,14 +682,39 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
 
         verify_snapshot()
         phase = 'prompt preflight'
-        requests = [_request(transport, plan, plan_sha256, a, payloads[a['file']], max_prompt_bytes,
-                             batch=i, native=native, formal_tests=formal_tests)
-                    for i, a in enumerate(plan['batches'], 1)]
+        sizes = []
+        if preflight_only:
+            if formal_tests is None:
+                raise Blocked('formal test evidence is required')
+            audit = next(t for t in formal_tests if t['name'] == 'reading-quality')
+            result['capacity'] = dict(payload_cap_bytes=max_payload_bytes, prompt_cap_bytes=max_prompt_bytes,
+                                      reading_quality_raw_log_bytes=audit['log_bytes'],
+                                      reading_quality_evidence_json_bytes=len(transport._wire(audit)),
+                                      formal_test_evidence_json_bytes=len(transport._wire(formal_tests)),
+                                      requests=sizes)
+
+        def frame(a, **options):
+            return _frame_request(transport, plan, plan_sha256, a, payloads[a['file']], native=native,
+                                  formal_tests=formal_tests, **options)
+
+        def measure(a, **options):
+            label = f"batch {options['batch']}" if 'batch' in options else 'minimum cross-batch'
+            try:
+                request, metadata_bytes = frame(a, **options)
+                size = len(request[0])
+                sizes.append(dict(request=label, prompt_bytes=size, payload_bytes=a['bytes'],
+                                  metadata_bytes=metadata_bytes, fits_byte_cap=size <= max_prompt_bytes))
+                if size <= max_prompt_bytes:
+                    return _checked_request(transport, request, max_prompt_bytes)
+                return request  # Local measurement only; the common cap check below prevents sending.
+            except Blocked as exc:
+                raise Blocked(f'{label}: {exc}') from None
+            except ValueError:
+                raise Blocked(f'{label}: invalid transport framing or unsafe prompt') from None
 
         def cross_request(batch_records):
-            a = plan['cross_batch']
-            return _request(transport, plan, plan_sha256, a, payloads[a['file']], max_prompt_bytes,
-                            batch_records=batch_records, native=native, formal_tests=formal_tests)
+            request, _ = frame(plan['cross_batch'], batch_records=batch_records)
+            return _checked_request(transport, request, max_prompt_bytes)
 
         # Shortest schema-valid result: all lists empty, PASS/true. All digest
         # slots have fixed width and other record fields are already known, so
@@ -667,9 +723,25 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
                        accepted_limitations=[], evidence_missing=[])
         record_fields = (dict(kind='native_plan_execution', execution_evidence_sha256='0' * 64) if native
                          else dict(kind='injected_reviewer_execution'))
-        placeholders = [dict(version=1, **record_fields, **transport._prompt_evidence(*request, minimum, b''))
-                        for request in requests]
-        cross = cross_request(placeholders)
+        def placeholder(request):
+            return dict(version=1, **record_fields, **transport._prompt_evidence(*request, minimum, b''))
+
+        requests, placeholders = [], []
+        for i, artifact in enumerate(plan['batches'], 1):
+            request = measure(artifact, batch=i)
+            placeholders.append(placeholder(request))
+            if sizes[-1]['fits_byte_cap']:
+                requests.append(request)
+            del request
+        cross = measure(plan['cross_batch'], batch_records=placeholders)
+        verify_snapshot()
+        oversize = next((s for s in sizes if not s['fits_byte_cap']), None)
+        if oversize:
+            raise Blocked(f"{oversize['request']}: exact framed prompt {oversize['prompt_bytes']} bytes "
+                          f'exceeds cap {max_prompt_bytes}; no truncation')
+        if preflight_only:
+            result['status'] = 'CAPACITY_PREFLIGHT_OK'
+            return result
 
         def invoke(request):
             verify_snapshot()

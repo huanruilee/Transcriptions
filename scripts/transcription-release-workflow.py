@@ -12,6 +12,7 @@ date, version, confirmed scope and remaining limitations for independent final r
 """
 import argparse
 import copy
+from dataclasses import dataclass
 from decimal import Decimal
 import importlib.util
 import json
@@ -349,6 +350,109 @@ def test_evidence(path, current, read=None):
     return result
 
 
+@dataclass
+class _TapScope:
+    rows: int = 0
+    pending: str | None = None
+    planned: bool = False
+
+
+def node_tap_totals(output, name):
+    """Validate the Node TAP reporter's successful-run format, not arbitrary TAP."""
+    keys = ('tests', 'suites', 'pass', 'fail', 'cancelled', 'skipped', 'todo')
+    duration = r'[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?'
+    # Node escapes literal hashes and backslashes in names and directive reasons.
+    atom = r'(?:\\.|[^\\#])'
+    row = re.compile(rf'ok ([1-9][0-9]*) - ({atom}+?)( # SKIP(?: {atom}*)?)?')
+    summary = re.compile(r'# (?:' + '|'.join((*keys, 'duration_ms')) + r')(?:\s|$)', re.I)
+    lines = [line for raw in output.split('\n') if (line := raw.removesuffix('\r')).strip(' \t')]
+
+    def invalid(detail):
+        return ValueError(f'formal test {name}: invalid Node TAP ({detail})')
+
+    def require(condition, detail):
+        if not condition:
+            raise invalid(detail)
+
+    def diagnostic(line):
+        return line.startswith('# ') and not line.startswith('# Subtest:') and not summary.match(line)
+
+    i = 0
+    if name == 'npm-test' and lines and lines[0].startswith('> '):
+        require(len(lines) >= 2 and re.fullmatch(r'> \S+ test', lines[0]) and
+                lines[1].startswith('> node '), 'invalid npm test preamble')
+        i = 2
+    while i < len(lines) and diagnostic(lines[i]):
+        i += 1
+    require(i < len(lines) and lines[i] == 'TAP version 13', 'missing TAP header')
+    i += 1
+
+    scopes = [_TapScope()]
+    totals = dict.fromkeys(keys, 0)
+    while i < len(lines) and not scopes[0].planned:
+        indent = len(lines[i]) - len(lines[i].lstrip(' '))
+        line = lines[i][indent:]
+        i += 1
+        if diagnostic(line):
+            # File stdout/stderr is reported as root comments even during a subtest.
+            continue
+        depth = len(scopes) - 1
+        level, extra = divmod(indent, 4)
+        require(not extra, 'invalid control indentation')
+        if level < depth:
+            require(level == depth - 1 and scopes[-1].planned and row.fullmatch(line),
+                    'nested scope must end with its own plan before the parent result')
+            scopes.pop()
+        elif level > depth:
+            require(level == depth + 1 and scopes[-1].pending is not None and
+                    not scopes[-1].planned and line.startswith('# Subtest: '), 'unexpected nested scope')
+            scopes.append(_TapScope())
+        current = scopes[-1]
+        require(not current.planned, 'control after scope plan')
+        if line.startswith('# Subtest: '):
+            require(current.pending is None and len(line) > len('# Subtest: '), 'unmatched subtest start')
+            current.pending = line.removeprefix('# Subtest: ')
+        elif line.startswith('1..'):
+            require(current.pending is None and current.rows > 0 and line == f'1..{current.rows}',
+                    'missing or inconsistent scope results/plan')
+            current.planned = True
+        else:
+            result = row.fullmatch(line)
+            if result is None:
+                raise invalid('failed result or unexpected control')
+            number, title, skipped = result.groups()
+            require(title == current.pending and number == str(current.rows + 1),
+                    'unmatched or out-of-sequence result')
+            current.pending = None
+            current.rows += 1
+
+            # Successful Node rows carry a diagnostic block identifying the result as
+            # a test (including parents with child tests) or a suite. Suite SKIP
+            # directives do not contribute to Node's skipped-test count.
+            pad = ' ' * (indent + 2)
+            require(i + 3 < len(lines) and lines[i] == pad + '---' and
+                    re.fullmatch(pad + r'duration_ms: ' + duration, lines[i + 1]) and
+                    lines[i + 2] in (pad + "type: 'suite'", pad + "type: 'test'") and
+                    lines[i + 3] == pad + '...', 'missing or invalid result details')
+            if lines[i + 2] == pad + "type: 'suite'":
+                totals['suites'] += 1
+            else:
+                totals['tests'] += 1
+                totals['skipped' if skipped else 'pass'] += 1
+            i += 4
+
+    require(scopes[0].planned and totals['pass'] > 0, 'missing final plan or passing test')
+    for key in keys:
+        require(i < len(lines) and lines[i] == f'# {key} {totals[key]}', f'inconsistent {key} summary')
+        i += 1
+    require(i < len(lines) and re.fullmatch(r'# duration_ms ' + duration, lines[i]), 'missing final duration')
+    i += 1
+    # Some local capture wrappers append a process status. If present, it must
+    # agree with the independently required manifest exit code, never replace it.
+    require(lines[i:] in ([], ['EXIT_CODE=0']), 'unexpected output or exit status after final summary')
+    return totals
+
+
 def formal_test_evidence(packet, contract, inputs, git, cap):
     """Derive formal reviewer evidence from the already snapshot-checked logs.
 
@@ -380,6 +484,8 @@ def formal_test_evidence(packet, contract, inputs, git, cap):
     for entry in packet['test_evidence']:
         name, bound = entry['name'], entry['log']
         checked(entry['command'] == commands[name], name, 'argv does not match the required scoped command')
+        checked(type(entry.get('exit_code')) is int and entry['exit_code'] == 0,
+                name, 'missing or unsuccessful recorded exit code')
         raw = inputs[Path(bound['path'])]
         text = raw.decode('utf-8')
         # Do not let the historical 700-character excerpt hide failure controls.
@@ -444,20 +550,7 @@ def formal_test_evidence(packet, contract, inputs, git, cap):
         elif name == 'human-review-package':
             checked(output.rstrip().split('\n')[-1] == 'verified committed human-review semantics and HTML manifest', name)
         elif name in ('npm-test', 'golden'):
-            counts = re.findall(r'^# (tests|suites|pass|fail|cancelled|skipped|todo) (\d+)\r?$', output, re.M)
-            totals = {k: int(v) for k, v in counts}
-            plans = re.findall(r'^1\.\.([1-9]\d*)\r?$', output, re.M)
-            rows = re.findall(r'^ok ([1-9]\d*)(?=[ \t\r]|$)', output, re.M)
-            all_rows = re.findall(r'^ *ok [1-9]\d*(?=[ \t\r]|$)', output, re.M)
-            checked(len(re.findall(r'^TAP version 13\r?$', output, re.M)) == 1 and
-                    not re.search(r'^\s*(?:Bail out!|not ok\b)', output, re.M | re.I) and
-                    len(counts) == 7 and len(totals) == 7 and totals['pass'] > 0 and
-                    totals['fail'] == totals['cancelled'] == totals['todo'] == 0 and
-                    totals['tests'] == totals['pass'] + totals['skipped'] and
-                    len(plans) == 1 and int(plans[0]) == len(rows) and
-                    all(int(row) == i for i, row in enumerate(rows, 1)) and
-                    len(all_rows) == totals['tests'] + totals['suites'], name)
-            evidence.update(kind='validated_log_totals', totals=totals)
+            evidence.update(kind='validated_log_totals', totals=node_tap_totals(output, name))
         else:  # Vitest's two final summary lines, not individual file results.
             checked(not re.search(r'^\s*Errors +\d+ errors?\b|\bUnhandled Errors?\b', output, re.M), name)
             for key, label in (('test_files', 'Test Files'), ('tests', 'Tests')):
