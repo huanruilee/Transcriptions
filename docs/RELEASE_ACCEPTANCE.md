@@ -26,15 +26,15 @@ Task: T-20261201-AGENT-RELEASE。2026-12-06。本文是 [正式流程](TRANSCRIP
 
 ### 1.1 階段門禁與接續契約
 
-- **開工（改正文之前）**：列出 reviewer 需要直接看的原始 ASR／音訊／底本，記錄檔案大小、來源 revision/digest、允許存取的角色與 provider、唯讀存取方式。以實際可用的審查通道量必要原件與預計 diff／context；能產生 staged 快照時以正式命令重測。若只能提交摘要或 checksum、而 reviewer 需要原件，記為 `BLOCKED_SOURCE_ACCESS`；確定超出現行審查容量則停在送審前，記錄實測與不可刪的證據，不截斷、拆成互不相認的綠燈或重送原包。可先做不依賴終審通道的唯讀準備，不開發布 PR。本機成功重建、reviewer 核對原件、人工聽核須分別記錄。分工與停損依[正式流程](TRANSCRIPTION_WORKFLOW.md#bounded-workflow)。
+- **開工（改正文之前）**：列出 reviewer 需要直接看的原始 ASR／音訊／底本，記錄檔案大小、來源 revision/digest、允許存取的角色與 provider、唯讀存取方式。以實際可用的審查通道量必要原件與預計 diff／context；能產生 staged 快照時以正式命令重測。若只能提交摘要或 checksum、而 reviewer 需要原件，記為 `BLOCKED_SOURCE_ACCESS`；確定超出現行審查容量則停在送審前，記錄實測與不可刪的證據，不截斷、拆成互不相認的綠燈或重送原包。可先做不依賴終審通道的唯讀準備，不開發布 PR。**惟該講為 `candidate` 且依 §5.1 走 postpublish 升級 gate 者，容量超限不構成停工理由**：可開 candidate 上線 PR，但須在 PR body 與終審追蹤 issue 記錄實測超限值與預計分批路徑；容量上限本身不變，不得截斷、不得拆成互不相認的綠燈來假裝合格。本機成功重建、reviewer 核對原件、人工聽核須分別記錄。分工與停損依[正式流程](TRANSCRIPTION_WORKFLOW.md#bounded-workflow)。
   ```sh
   python3 scripts/transcription-codex-review.py --repo . --measure-capacity --context "$PLANNED_CONTEXT"
   ```
 
   以可取得的完整預計 context 檔案量測 UTF-8 bytes。尚未備齊 context 時可省略參數，輸出會把該值列為 `null`。空 staged diff 代表尚無可量的差異。此指令只量目前 staged diff 與指定檔案，開工仍須核對原件的授權及可達性，正式 pack 前用完整快照與 context 重新量測。`BLOCKED_CAPACITY` 代表差異超限、包含二進位 patch 或指定的 context 超限。
 
-- **容量超限時的單次決策**：owner 給最小正式路徑一次 60–90 分鐘的 go/no-go 上限；驗證固定快照的原件、授權通道、跨批依賴，以及同 tree／mode 的正式 `--check`。以合成資料作測試，必驗缺件、跨批矛盾和快照改動會拒絕。若仍無 repo 接受的路徑，或必須先變更驗收規則，記 `BLOCKED`、交最小可重現證據給 owner 決定；在門禁正式採用前，不得以草稿、合成結果或分片預檢取代正式 Codex 憑證。本段不啟用新的分片通道或改變目前的容量限制。
-- **`precommit`**：同一 staged tree 的來源／測試、三線驗收、真瀏覽器預覽和原生下載、mode-bound 終審 receipt；沒有正式部署證據是此階段的正常狀態，俱全才可提交。不用未部署阻擋這一關，也不得把預覽標為 `deployed`。
+- **容量超限時的單次決策**：owner 給最小正式路徑一次 60–90 分鐘的 go/no-go 上限；驗證固定快照的原件、授權通道、跨批依賴，以及同 tree／mode 的正式 `--check`。以合成資料作測試，必驗缺件、跨批矛盾和快照改動會拒絕。若仍無 repo 接受的路徑，或必須先變更驗收規則，記 `BLOCKED`、交最小可重現證據給 owner 決定；在門禁正式採用前，不得以草稿、合成結果或分片預檢取代正式 Codex 憑證。本段不啟用新的分片通道或改變目前的容量限制。**`candidate` 依 §5.1 延後終審者，同一次 go/no-go 決策隨升級 gate 執行**：正式 `--check` 仍必須做，只是時點移到上線後的升級 gate；不得因此省略 `check`、降低證據要求或提高容量上限。
+- **`precommit`**：同一 staged tree 的來源／測試、三線驗收、真瀏覽器預覽和原生下載；`strict` 另需 mode-bound 終審 receipt。`candidate` 的終審 receipt 依 [§5.1](#candidate-review-timing) 延後至 postpublish 升級 gate，但須同時具備公開揭露（待聽核句數與比例、每個未驗證時間窗、無人工聽核）與 PR body 的終審狀態聲明。沒有正式部署證據是此階段的正常狀態，俱全才可提交。不用未部署阻擋這一關，也不得把預覽標為 `deployed`。
 - **`pr`**：exact PR head 的必要 CI、獨立工程 review、未解 findings 與 merge 授權；可驗 PR 產物，不可據此聲稱公開入口已更新。
 - **`postdeploy`**：回讀 merge 結果與同一 main SHA 的驗收及 Pages，驗原公開入口、正文版本與實際原生下載；沒有公開站證據就不是發布完成。
 - **交接**：留 `phase`、owner／下一手角色、任務／講次／模式／授權、base 與目前 HEAD/index tree 或 PR/main SHA、已過門禁及證據位置、未過門禁／缺件、持續執行中的 run、保護的 dirty 檔、下一條可執行 `next_action`。接手先核對實際版本，從未過門禁繼續；revision 改變才重跑受影響的證據，不重做已固定且仍適用的 ASR。這是操作契約；目前不宣稱 release packet 會自動驗真各階段。
@@ -70,7 +70,7 @@ portable helper 支援現行 course.json／sessions JSON 的候選公開欄位�
 
 ## 3. 真正測試與送審包
 
-固定修改範圍後，檢查 staged 清單，排除無關 dirty、音檔、dist、node_modules 與衍生 correction-dates.html。從 exact index tree 建立隔離測試 checkout，按同一 lockfile 安裝依賴，確認所測 tracked files 與該 tree 相同；不要在仍有 unstaged 內容的工作區測試卻把 index 說成受測版本。
+固定修改範圍後，檢查 staged 清單，排除無關 dirty、音檔、dist、node_modules。衍生 `correction-dates.html` 只在該課新增／變更講次而頁面必須重生時納入 staged 清單，且必須是正式產生器 `scripts/course_correction_dates.mjs` 的輸出（不得手改）；其他情況一律排除。從 exact index tree 建立隔離測試 checkout，按同一 lockfile 安裝依賴，確認所測 tracked files 與該 tree 相同；不要在仍有 unstaged 內容的工作區測試卻把 index 說成受測版本。
 
 八個必要 manifest 標籤及實際命令：
 - `reading-quality`：`npm run audit:reading-quality -- "$COURSE"`
@@ -184,7 +184,7 @@ formal_batch generate --scratch "$PRIVATE_SCRATCH" --authorize-native
 formal_batch check --archive-sha256 "$EXPECTED_ARCHIVE_SHA256"
 ```
 
-封存與 packet attempt 目錄同層，必須是新檔；不得覆寫。失敗或重送用新的 attempt／plan／封存及 pins，不沿用上一輪 PASS。在正式採用後，選用時仍須在 commit 前立即執行 `check`，並全程獨占工作樹與證據目錄。遇容量、證據、授權或執行來源無法驗證，則維持 `BLOCKED`。
+封存與 packet attempt 目錄同層，必須是新檔；不得覆寫。失敗或重送用新的 attempt／plan／封存及 pins，不沿用上一輪 PASS。在正式採用後，選用時仍須在 commit 前立即執行 `check`，並全程獨占工作樹與證據目錄；惟該講為 `candidate` 且依 §5.1 走 postpublish 升級 gate 者，`check` 改於上線後的升級 gate 執行，並依 §5.1「postpublish 終審如何對齊已合併 commit」重建等價 staged tree，不得因此省略 `check`。遇容量、證據、授權或執行來源無法驗證，則維持 `BLOCKED`。
 
 **本機分片預檢（僅驗位元組，不是發布核准）**：獨立的 `scripts/transcription-review-shard-preflight.py` 可先確認超限 staged diff 是否能完整分割、逐片對帳並依順序還原。指定工作樹外、已存在的私有父目錄下的新 bundle；兩次使用相同的位元組上限：
 
@@ -282,15 +282,45 @@ python3 scripts/transcription-codex-review.py --repo "$REPO" \
 
 strict 任務兩次都用 strict（亦為預設），不跨 mode 重用 receipt。固定真正 `gpt-6.1-sol`、read-only sandbox、ignore-user-config；AGY／其他模型不能冒充這道終審。candidate 的 accepted_limitations 只能對應實際公開揭露，不容許硬閱讀品質錯誤、虛假人工宣稱或缺必要證據。
 
-**終審必須在 commit 前；PR 的獨立 review 與 CI 在 commit 後。** writer 對必要 reviewer findings 真正修復並重綁版本，再回覆／resolve，不為了能 merge 直接關閉尚未解決的討論。
+**終審時點依模式分離**：`strict` 的終審必須在 commit 前；`candidate` 依 [§5.1](#candidate-review-timing) 可在上線後補，PR 的獨立 review 與 CI 仍在 commit 後。writer 對必要 reviewer findings 真正修復並重綁版本，再回覆／resolve，不為了能 merge 直接關閉尚未解決的討論。
 
-1. 開 PR：明列 base／head、任務、範圍、模式／授權、三線 evidence、真實測試與 Codex receipt。依 PR template 填寫。
+1. 開 PR：明列 base／head、任務、範圍、模式／授權、三線 evidence、真實測試與 Codex receipt（`candidate` 走 §5.1 時明列終審狀態 `deferred-to-postpublish` 與待核數量）。依 PR template 填寫。
 2. 查 required checks 與 repo browser gate；核對它們對應 exact PR head，不只看舊綠燈。review 完成後正常 `--merge`；禁止 squash、force、admin bypass。
 3. 回讀 PR merged 狀態、merge parents／tree；追蹤**同一 main SHA** 的 Completion Acceptance 與 Deploy to GitHub Pages。併發新 merge 造成版本前進時，先驗證受測版本可追溯及相關 assets 沒被覆蓋，不偷偷把別人的部署當自己的。
 4. 真正打開公開原 URL、公開 JSON／日期頁，核對 staged→commit→main→deployed 的內容 hash 與狀態，再完成第 4 節的實頁／原生下載驗收。
 5. 一次最終回報：直接 URL、PR／head／main／部署 run、模式、已過 gate、主要修訂、未解範圍及 OBSERVED／VERIFIED／NOT_RUN。候選上線不是人工已確認。
 
 文件／工具限定的維護 PR 可對課程轉寫 gate 標示 N/A **並說明未改任何 course/audio／渲染內容**，仍須實跑相關測試、全套 repo CI、獨立工程 review 與正常合併。不得把這個例外套用到講次內容或閱讀器行為修改。
+
+<a id="candidate-review-timing"></a>
+
+### 5.1 candidate 的終審時點
+
+**規則**：`candidate`（待閱校版）的 mode-bound Codex 終審 receipt 不再是 commit／merge／deploy 的前置條件，改列 **postpublish 升級 gate**；`strict` 不適用本節，終審仍在 commit 前。
+
+**理由**：終審通道本身是一條獨立工程鏈（容量、分批工具、送審包範圍、portable gate）。把它綁在 `precommit` 會讓「修終審工具」反覆成為「內容上線」的前置條件——工具每一次修正都產生新的獨立 review／CI／合併需求，內容即使已達候選揭露標準也無法上線。實際後果是本課程第 08 講在內容已備妥、機械門檻可過的情況下卡住數日，阻塞點全部落在工具鏈而非轉寫品質。候選揭露模式的目的正是讓已通過機械門檻並公開揭露限制的版本先供讀者使用，把終審移到升級時點才符合此模式的語意。
+
+**candidate 上線仍必須全部滿足（不可省略）**：
+
+1. 同一 staged tree 的八項標籤實測全綠（reading-quality／strict／summaries／npm-test／v2／golden／build／human-review-package），並保留機讀結果與 log 雜湊。
+2. 三線驗收（content／evidence／reader）各自的證據齊備；測試綠燈不代替任一線。
+3. 公開揭露讀者可見：待聽核句數與比例、每個未驗證時間窗、缺文起迄、無人工聽核、候選狀態；不得只藏在私有 metadata。
+4. 證據綁定一致：`_meta` 宣告的每個 digest 與 index 內實際檔案的 sha256 相符；音訊來源 digest 相符。
+5. exact-head CI 與獨立工程 review；PR body 明列 `review_mode: candidate`、**終審狀態 `deferred-to-postpublish`**、待核數量與未驗證時間窗。
+
+**postpublish 終審如何對齊已合併 commit**：merge 後 index 已清空，不得以「無 staged tree 可綁定」為由跳過。執行者須在隔離 worktree 重建等價 staged tree：`git checkout --detach <merge commit> && git reset --soft <base>`（HEAD 落在 `<base>`、index 停在 `<merge commit>`，`git diff --cached` 即等價於 merge 前的 staged tree；亦可用 `git checkout --detach <base> && git diff --binary <base> <merge commit> | git apply --cached`）。**不得**在已 `checkout <merge commit>` 的工作樹上直接對該正向 diff 執行 `git apply --cached`：index 已是 merge 後狀態，套用必然失敗。重建後以現行 portable gate 綁定該 index／context／test hashes 執行 `check`；重建後的 staged diff SHA256 必須等於 merge 前記錄值，不符即 `BLOCKED`，不得改綁部分範圍。若工具尚不支援，記 `BLOCKED` 並補工具，不得以說明文字代替 receipt。
+
+**升級 gate 的義務（postpublish，有到期日與逾期後果）**：
+
+- **起算點**：該 merge commit 的 Pages 部署成功時間（UTC）。**到期日**：起算點 + 14 天。
+- **強制追蹤**：**先**開立 GitHub issue（標題含講次與到期日），欄位至少含負責人、起算點、到期日、執行路徑（單包或該講核准的分批）、重建 staged tree 的 commit 範圍；PR body 必須引用該 issue 編號（先開 issue、後開 PR，順序不可顛倒）。沒有 issue 就不算完成上線交接。
+- **起算點回填**：部署成功後，以 Pages 部署成功時間（UTC）回填 issue 的起算點與到期日；回填前該欄位須標明「待部署成功後回填」，不得預填推測值當作已定案。
+- 14 天內完成 mode-bound 終審，結果寫入 repo 外證據目錄並回填該 issue 與原 PR。
+- 未完成前，`publicationState` 與 `transcriptPublicationState` 必須維持 `candidate-review-required`，不得標 `published`、`confirmed` 或「已確認版」。
+- 終審回 `BLOCKED` 或 `CHANGES_REQUESTED`：7 天內修訂重送，或將該講回退／下架；不得靜默留在線上假裝已驗。
+- **逾期（第 15 天起仍未完成終審）**：該課程凍結後續候選發布（不得再開新的 candidate 上線 PR），並在公開品質頁掛上「終審逾期未完成」警示。
+- **逾期滿 30 天**：將該講下架回 `candidate-hidden`，或由 owner 書面延長**一次**並記錄新到期日，單次延長上限 +14 天（不得以延長繞過下架）；不得無限期留在線上。
+- 本節不放寬任何資料傳送授權、provider 許可、揭露義務、隱私要求或三線驗收；也不授權把原音檔或未授權講次內容送交外部模型。
 
 ## 6. 交接、通知與可執行範圍
 
