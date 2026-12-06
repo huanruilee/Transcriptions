@@ -26,14 +26,14 @@ Task: T-20261201-AGENT-RELEASE。2026-12-06。本文是 [正式流程](TRANSCRIP
 
 ### 1.1 階段門禁與接續契約
 
-- **開工（改正文之前）**：列出 reviewer 需要直接看的原始 ASR／音訊／底本，記錄檔案大小、來源 revision/digest、允許存取的角色與 provider、唯讀存取方式。以實際可用的審查通道量必要原件與預計 diff／context；能產生 staged 快照時以正式命令重測。若只能提交摘要或 checksum、而 reviewer 需要原件，記為 `BLOCKED_SOURCE_ACCESS`；確定超出現行審查容量則停在送審前，記錄實測與不可刪的證據，不截斷、拆成互不相認的綠燈或重送原包。可先做不依賴終審通道的唯讀準備，不開發布 PR。本機成功重建、reviewer 核對原件、人工聽核須分別記錄。分工與停損依[正式流程](TRANSCRIPTION_WORKFLOW.md#bounded-workflow)。
+- **開工（改正文之前）**：列出 reviewer 需要直接看的原始 ASR／音訊／底本，記錄檔案大小、來源 revision/digest、允許存取的角色與 provider、唯讀存取方式。以實際可用的審查通道量必要原件與預計 diff／context；能產生 staged 快照時以正式命令重測。若只能提交摘要或 checksum、而 reviewer 需要原件，記為 `BLOCKED_SOURCE_ACCESS`；確定超出現行審查容量則停在送審前，記錄實測與不可刪的證據，不截斷、拆成互不相認的綠燈或重送原包。可先做不依賴終審通道的唯讀準備，不開發布 PR。**惟該講為 `candidate` 且依 §5.1 走 postpublish 升級 gate 者，容量超限不構成停工理由**：可開 candidate 上線 PR，但須在 PR body 與終審追蹤 issue 記錄實測超限值與預計分批路徑；容量上限本身不變，不得截斷、不得拆成互不相認的綠燈來假裝合格。本機成功重建、reviewer 核對原件、人工聽核須分別記錄。分工與停損依[正式流程](TRANSCRIPTION_WORKFLOW.md#bounded-workflow)。
   ```sh
   python3 scripts/transcription-codex-review.py --repo . --measure-capacity --context "$PLANNED_CONTEXT"
   ```
 
   以可取得的完整預計 context 檔案量測 UTF-8 bytes。尚未備齊 context 時可省略參數，輸出會把該值列為 `null`。空 staged diff 代表尚無可量的差異。此指令只量目前 staged diff 與指定檔案，開工仍須核對原件的授權及可達性，正式 pack 前用完整快照與 context 重新量測。`BLOCKED_CAPACITY` 代表差異超限、包含二進位 patch 或指定的 context 超限。
 
-- **容量超限時的單次決策**：owner 給最小正式路徑一次 60–90 分鐘的 go/no-go 上限；驗證固定快照的原件、授權通道、跨批依賴，以及同 tree／mode 的正式 `--check`。以合成資料作測試，必驗缺件、跨批矛盾和快照改動會拒絕。若仍無 repo 接受的路徑，或必須先變更驗收規則，記 `BLOCKED`、交最小可重現證據給 owner 決定；在門禁正式採用前，不得以草稿、合成結果或分片預檢取代正式 Codex 憑證。本段不啟用新的分片通道或改變目前的容量限制。
+- **容量超限時的單次決策**：owner 給最小正式路徑一次 60–90 分鐘的 go/no-go 上限；驗證固定快照的原件、授權通道、跨批依賴，以及同 tree／mode 的正式 `--check`。以合成資料作測試，必驗缺件、跨批矛盾和快照改動會拒絕。若仍無 repo 接受的路徑，或必須先變更驗收規則，記 `BLOCKED`、交最小可重現證據給 owner 決定；在門禁正式採用前，不得以草稿、合成結果或分片預檢取代正式 Codex 憑證。本段不啟用新的分片通道或改變目前的容量限制。**`candidate` 依 §5.1 延後終審者，同一次 go/no-go 決策隨升級 gate 執行**：正式 `--check` 仍必須做，只是時點移到上線後的升級 gate；不得因此省略 `check`、降低證據要求或提高容量上限。
 - **`precommit`**：同一 staged tree 的來源／測試、三線驗收、真瀏覽器預覽和原生下載；`strict` 另需 mode-bound 終審 receipt。`candidate` 的終審 receipt 依 [§5.1](#candidate-review-timing) 延後至 postpublish 升級 gate，但須同時具備公開揭露（待聽核句數與比例、每個未驗證時間窗、無人工聽核）與 PR body 的終審狀態聲明。沒有正式部署證據是此階段的正常狀態，俱全才可提交。不用未部署阻擋這一關，也不得把預覽標為 `deployed`。
 - **`pr`**：exact PR head 的必要 CI、獨立工程 review、未解 findings 與 merge 授權；可驗 PR 產物，不可據此聲稱公開入口已更新。
 - **`postdeploy`**：回讀 merge 結果與同一 main SHA 的驗收及 Pages，驗原公開入口、正文版本與實際原生下載；沒有公開站證據就不是發布完成。
