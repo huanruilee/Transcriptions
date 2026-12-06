@@ -1,6 +1,7 @@
 """Formal no-send framing regressions on private synthetic Git repositories."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
@@ -71,32 +72,61 @@ class PlanCapacityTests(unittest.TestCase):
                                      codex_executable=executable, codex_sha256=fixtures.w.gate.digest(executable.read_bytes()),
                                      scratch=f.root, authorize_native=True)
 
-    def test_real_size_audit_is_fully_validated_but_never_sent(self):
+    def test_real_size_audit_is_split_into_bounded_units_and_never_sent(self):
         self.prepare(large=True)
         before = set(self.fixture.root.rglob('*'))
         exit_code, report = self.cli()
-        self.assertEqual((exit_code, report['status'], report['release_eligible']), (2, 'BLOCKED', False))
+        self.assertEqual((exit_code, report['status'], report['release_eligible']),
+                         (0, 'CAPACITY_PREFLIGHT_OK', False))
         c = report['capacity']
         self.assertEqual((c['reading_quality_raw_log_bytes'], c['prompt_cap_bytes']), (255355, 192000))
         self.assertGreater(c['reading_quality_evidence_json_bytes'], 192000)
         self.assertEqual(len(c['requests']), len(self.fixture.native_plan['batches']) + 1)
         self.assertEqual(c['requests'][-1]['request'], 'minimum cross-batch')
+        # Every request now fits: the oversized audit is split into exact
+        # bounded units instead of being re-sent whole to each request.
         for item in c['requests']:
-            self.assertFalse(item['fits_byte_cap'])
-            self.assertGreater(item['prompt_bytes'], item['metadata_bytes'] + item['payload_bytes'])
-            self.assertGreater(item['metadata_bytes'], c['reading_quality_evidence_json_bytes'])
+            self.assertTrue(item['fits_byte_cap'], item)
+            self.assertLess(item['metadata_bytes'], c['reading_quality_evidence_json_bytes'])
         self.assertNotIn('Synthetic review warning', json.dumps(report))
         self.assertEqual(set(self.fixture.root.rglob('*')), before)
-        # Generation reaches precisely the same block, before even trying to
-        # resolve or use a native reviewer. No replacement evidence is sent.
-        plan_globals = self.gate['PLAN']._execute_checked.__globals__
-        transport = plan_globals['_transport']()
-        with patch.dict(plan_globals, _transport=lambda: transport), patch.object(transport, '_execute_prepared') as send:
-            with self.assertRaises(ValueError) as exc:
-                self.generate()
-            self.assertEqual(str(exc.exception), report['reason'])
-            send.assert_not_called()
-        self.assertFalse((Path(self.args['plan_dir']).parent / 'never.jsonl').exists())
+
+        # The units mechanically cover the original log: ordered, contiguous,
+        # digest-bound, and each assigned to exactly one request.
+        PLAN = self.gate['PLAN']
+        plan, payloads, check_files, recheck_inputs, shard, tests = PLAN._material(
+            self.args['packet'], self.args['obligations'], self.args['obligations_sha256'],
+            self.args['plan_dir'], 192000, formal=self.gate['_target'](
+                self.args['repo'], self.args['course'], self.args['session']))
+        reserve = len(PLAN._FORMAL_INSTRUCTIONS) + len(PLAN._REQUEST) + len(PLAN._PAYLOAD) + len(PLAN._END) + 8192
+        budgets = [max(0, 192000 - a['bytes'] - reserve) for a in [*plan['batches'], plan['cross_batch']]]
+        evidence = PLAN._plan_evidence(tests, budgets)
+        audit = next(t for t in tests if t['name'] == 'reading-quality')
+        units = evidence['units']['reading-quality']
+        manifest = evidence['manifest']['reading-quality']
+        self.assertEqual(manifest['artifact_sha256'], audit['log_sha256'])
+        self.assertEqual(manifest['artifact_bytes'], audit['log_bytes'])
+        PLAN.UNITS.verify(audit['text'].encode(), manifest)
+        self.assertEqual(''.join(u['text'] for u in units), audit['text'])
+        self.assertEqual([u['index'] for u in units], list(range(1, len(units) + 1)))
+        owners = evidence['owners']['reading-quality']
+        self.assertEqual(len(owners), len(units))
+        self.assertTrue(all(owners), owners)
+        # No single request carries the whole log back alone.
+        self.assertGreater(len(set(owners)), 1)
+        for group in range(1, len(budgets) + 1):
+            carried = sum(u['bytes'] for u, owner in zip(units, owners) if owner == group)
+            self.assertLess(carried, 192000)
+        self.assertEqual(sum(u['bytes'] for u in units), audit['log_bytes'])
+        self.assertTrue(all(u['bytes'] <= PLAN.EVIDENCE_UNIT_CAP for u in units))
+        self.assertGreater(len(units), 1)
+        # The cross-batch reviewer reads real evidence units too, and every
+        # assigned unit's final text re-encodes to its original bytes.
+        self.assertIn(len(budgets), owners)
+        self.assertGreater(sum(u['bytes'] for u, o in zip(units, owners) if o == len(budgets)), 0)
+        for unit in units:
+            self.assertEqual(hashlib.sha256(unit['text'].encode('utf-8')).hexdigest(), unit['sha256'])
+        self.assertEqual(b''.join(u['text'].encode('utf-8') for u in units), audit['text'].encode('utf-8'))
 
     def test_late_violation_is_not_hidden_behind_capacity(self):
         self.prepare(large=True, late_violation=True)
@@ -105,21 +135,20 @@ class PlanCapacityTests(unittest.TestCase):
         self.assertIn('formal test reading-quality: incomplete or failed session report', report['reason'])
         self.assertNotIn('capacity', report)
 
-    def test_large_complete_cross_hunk_blocks_at_offline_payload_phase(self):
+    def cross_fixture(self, rows, shard_bytes):
         f = self.fixture
         f.sharded_fixture()
         derivative = f.course + '/synthetic-derivative.txt'
-        f.stage_extra(derivative, ''.join(f'{i:04d} synthetic old row ' + 'x' * 436 + '\n' for i in range(500)))
+        f.stage_extra(derivative, ''.join(f'{i:04d} synthetic old row ' + 'x' * 436 + '\n' for i in range(rows)))
         f.git('commit', '-qm', 'Synthetic derivative baseline', '--only', '--', derivative)
         f.stage_extra(derivative, 'Synthetic replacement.\n')
         diff = f.pin_sharded_evidence()
         f.formal_test_logs()
-        packed = f.shard_cli('pack', '--sharded', '--max-shard-bytes', '78000')
+        packed = f.shard_cli('pack', '--sharded', '--max-shard-bytes', str(shard_bytes))
         self.assertEqual(packed.returncode, 0, packed.stdout + packed.stderr)
         shards = json.loads((f.out / 'shards' / 'manifest.json').read_bytes())['shards']
         hunk_at = diff.index(f'diff --git a/{derivative} '.encode())
         hunk = diff[hunk_at:]
-        self.assertIn(len(hunk), range(229000, 231001))
         self.assertEqual(hunk.count(b'\n@@ '), 1)
         spans, first = [], 1
         for i, shard in enumerate(shards, 1):
@@ -138,17 +167,387 @@ class PlanCapacityTests(unittest.TestCase):
         fixtures.w.save(obligations, dict(version=1, files=files, unresolved=[],
                                            dependencies=[dict(id='full-hunk', spans=spans)]))
         plan_dir = f.out.parent / 'no-plan'
-        # No pin can be issued for an oversized offline artifact. Its phase
-        # must report the original byte capacity failure before pin comparison.
         self.args = dict(packet=f.out / 'packet.json', obligations=obligations, plan_dir=plan_dir,
                          obligations_sha256=hashlib.sha256(obligations.read_bytes()).hexdigest(), plan_sha256='0' * 64,
                          repo=f.repo, course=f.course, session='sessions/session_01.json', review_mode='candidate')
-        exit_code, report = self.cli()
-        self.assertEqual((exit_code, report['status']), (2, 'BLOCKED'))
-        originals = len(hunk) + len(f.context.read_bytes()) + len((f.out / 'context.md').read_bytes())
-        self.assertRegex(report['reason'], r'^plan validation: offline payload exceeds cap: cross-batch\.payload has '
-                         rf'\d+ framed bytes \({originals} original bytes\), cap 192000; no truncation$')
-        self.assertFalse(plan_dir.exists())
+        PLAN = self.gate['PLAN']
+        formal = self.gate['_target'](f.repo, f.course, 'sessions/session_01.json')
+        return f, PLAN, formal, obligations, plan_dir, diff, hunk_at, hunk
+
+    def test_oversized_cross_hunk_is_reviewed_in_ordered_complete_reconciles(self):
+            # 229390+ original bytes cannot be shown to the cross-batch reviewer in
+            # one 192000-byte request. A digest or an excerpt is not the original, so
+            # the originals are split into ordered complete slices and every cut
+            # point between two adjacent slices is adjudicated by one reconcile
+            # request that carries both sides in full. The final cross request
+            # integrates only those verified records.
+            f, PLAN, formal, obligations, plan_dir, diff, hunk_at, hunk = self.cross_fixture(500, 78000)
+            self.assertIn(len(hunk), range(229000, 231001))
+            sha = hashlib.sha256(obligations.read_bytes()).hexdigest()
+            packet = f.out / 'packet.json'
+            plan, plan_sha = PLAN.run('prepare', packet, obligations, sha, plan_dir, 192000)
+            cuts = plan['reconcile_cuts']
+            self.assertGreaterEqual(len(cuts), 2)
+            self.assertEqual([entry['cut'] for entry in plan['reconciles'] if entry['cut'] is not None],
+                             [cut['index'] for cut in cuts])
+            report = PLAN.preflight_formal_plan(packet=packet, obligations=obligations, obligations_sha256=sha,
+                                                plan_dir=plan_dir, plan_sha256=plan_sha,
+                                                review_mode='candidate', formal=formal)
+            self.assertEqual(report['status'], 'CAPACITY_PREFLIGHT_OK', report.get('reason'))
+            requests = report['capacity']['requests']
+            self.assertEqual(len(requests), len(plan['batches']) + len(plan['reconciles']) + 1)
+            self.assertEqual(requests[-1]['request'], 'minimum cross-batch')
+            self.assertTrue(all(item['fits_byte_cap'] for item in requests), requests)
+            # Each reconcile request carries its complete original slices verbatim,
+            # including both sides of the cut point it has to adjudicate.
+            for index, entry in enumerate(plan['reconciles'], 1):
+                self.assertEqual(requests[len(plan['batches']) + index - 1]['request'],
+                                 f'cross-batch reconcile {index}')
+                payload = (plan_dir / entry['payload']['file']).read_bytes()
+                self.assertLessEqual(len(payload), 192000)
+                meta, body = payload.split(b'\n', 1)
+                reads = json.loads(meta)['reads']
+                expected = [plan['dependency_slices'][i - 1] for i in entry['slices']]
+                self.assertEqual([{key: ref[key] for key in expected[0]} for ref in reads], expected)
+                for ref in reads:
+                    original = diff[ref['offset']:ref['offset'] + ref['bytes']]
+                    self.assertEqual(body[ref['payload_offset']:ref['payload_offset'] + ref['bytes']], original)
+                    self.assertEqual(hashlib.sha256(original).hexdigest(), ref['sha256'])
+                if entry['cut'] is not None:
+                    cut = cuts[entry['cut'] - 1]
+                    self.assertEqual(entry['slices'][:2], [cut['left'], cut['right']])
+                    joined = diff[cut['offset']:cut['offset'] + cut['bytes']]
+                    self.assertEqual(hashlib.sha256(joined).hexdigest(), cut['sha256'])
+                    self.assertEqual(body[reads[0]['payload_offset']:reads[1]['payload_offset'] + reads[1]['bytes']],
+                                     joined)
+            # The slice manifest tiles the hunk exactly: every byte once, in order.
+            tiled = sorted((item['offset'], item['offset'] + item['bytes']) for item in plan['dependency_slices'])
+            self.assertEqual(sum(end - start for start, end in tiled), len(hunk))
+            self.assertEqual((tiled[0][0], tiled[-1][1]), (hunk_at, hunk_at + len(hunk)))
+            self.assertTrue(all(a[1] == b[0] for a, b in zip(tiled, tiled[1:])))
+            self.assertEqual({index for entry in plan['reconciles'] for index in entry['slices']},
+                             set(range(1, len(plan['dependency_slices']) + 1)))
+            # The final cross request integrates records; it does not carry the hunk.
+            cross = (plan_dir / plan['cross_batch']['file']).read_bytes()
+            self.assertLess(len(cross), len(hunk))
+            self.assertNotIn(hunk, cross)
+            header = json.loads(cross.split(b'\n', 1)[0])
+            self.assertEqual(header['reconcile_payload_sha256s'],
+                             [entry['payload']['sha256'] for entry in plan['reconciles']])
+            self.assertEqual(header['dependency_slices'], plan['dependency_slices'])
+            self.assertEqual(header['reconcile_cuts'], plan['reconcile_cuts'])
+
+            # Reconcile records must bind the cut point, the exact slices, the
+            # completed batch records and the payload they reviewed.
+            transport = PLAN._transport()
+            minimum = dict(verdict='PASS', coverage_complete=True, findings=[], uncertainties=[],
+                           accepted_limitations=[], evidence_missing=[])
+
+            def record_for(artifact, **options):
+                request, _ = PLAN._frame_request(transport, plan, plan_sha, artifact,
+                                                 (plan_dir / artifact['file']).read_bytes(), **options)
+                return dict(version=1, kind='injected_reviewer_execution',
+                            **transport._prompt_evidence(*request, minimum, b''))
+
+            batch_records = [record_for(artifact, batch=i) for i, artifact in enumerate(plan['batches'], 1)]
+            reconcile_records = [record_for(entry['payload'], batch_records=batch_records, reconcile=entry['index'])
+                                 for entry in plan['reconciles']]
+            PLAN._verify_reconciles(plan, batch_records, reconcile_records, transport)
+            # A reconcile request binds the batch records that actually exist and
+            # never resends their bodies; the final request carries them.
+            request, _ = PLAN._frame_request(transport, plan, plan_sha, plan['reconciles'][0]['payload'],
+                                             (plan_dir / plan['reconciles'][0]['payload']['file']).read_bytes(),
+                                             batch_records=batch_records, reconcile=1)
+            self.assertEqual(request[1]['batch_record_sha256s'],
+                             [PLAN.DIGEST(transport._wire(record)) for record in batch_records])
+            framed = json.loads(request[0].split(b'<REVIEW_REQUEST>\n', 1)[1].split(b'<PLAN_PAYLOAD>\n', 1)[0])
+            self.assertNotIn('batch_records', framed)
+            self.assertEqual(framed['binding']['reconcile_cut']['index'], framed['binding']['reconcile'])
+
+            def rejected(reason, records=None, mutate=None):
+                saved = json.loads(json.dumps(plan))
+                try:
+                    if mutate:
+                        mutate(plan)
+                    with self.assertRaisesRegex(PLAN.Blocked, reason):
+                        PLAN._verify_reconciles(plan, batch_records,
+                                                reconcile_records if records is None else records, transport)
+                finally:
+                    plan.clear()
+                    plan.update(saved)
+
+            rejected('missing or extra cross-batch reconcile records', records=reconcile_records[:-1])
+            rejected('missing or extra cross-batch reconcile records', records=[*reconcile_records, reconcile_records[0]])
+
+            def drop_cut(mutated):
+                mutated['reconciles'][0]['cut'] = None
+
+            def duplicate_cut(mutated):
+                mutated['reconciles'][1]['cut'] = mutated['reconciles'][0]['cut']
+
+            def split_pair(mutated):
+                entry = mutated['reconciles'][0]
+                entry['slices'][:2] = list(reversed(entry['slices'][:2]))
+
+            def contradict_digest(mutated):
+                mutated['dependency_slices'][0]['sha256'] = '0' * 64
+
+            def overlap_ranges(mutated):
+                # Keep the manifest digest consistent so the range check itself fires.
+                mutated['dependency_slices'][1]['offset'] = mutated['dependency_slices'][0]['offset']
+                mutated['dependency_slice_manifest_sha256'] = PLAN.DIGEST(PLAN.WIRE(mutated['dependency_slices']))
+
+            rejected('do not adjudicate every cut point exactly once, in order', mutate=drop_cut)
+            rejected('do not adjudicate every cut point exactly once, in order', mutate=duplicate_cut)
+            rejected('does not carry both complete sides of its cut point', mutate=split_pair)
+            rejected('does not match its bound digest', mutate=contradict_digest)
+            rejected('overlap', mutate=overlap_ranges)
+
+            def tamper_record(records):
+                copy = json.loads(json.dumps(records))
+                copy[0]['originals'][0]['bytes'] += 1
+                return copy
+
+            def tamper_cut(records):
+                copy = json.loads(json.dumps(records))
+                copy[0]['binding']['reconcile_cut']['bytes'] += 1
+                return copy
+
+            def incomplete(records):
+                copy = json.loads(json.dumps(records))
+                copy[0]['result'] = dict(copy[0]['result'], coverage_complete=False)
+                return copy
+
+            rejected('does not bind the exact original slices it reviewed', records=tamper_record(reconcile_records))
+            rejected('does not bind the cut point it was asked to adjudicate', records=tamper_cut(reconcile_records))
+            rejected('did not adjudicate its complete original slices', records=incomplete(reconcile_records))
+
+            # Positive control: when the complete originals do fit one request they
+            # are still carried verbatim, middle included, with nothing elided.
+            self.fixture = fixtures.WorkflowTests()
+            self.addCleanup(self.fixture.doCleanups)
+            self.fixture.setUp()
+            f, PLAN, formal, obligations, plan_dir, diff, hunk_at, hunk = self.cross_fixture(120, 20000)
+            self.assertLess(len(hunk), 192000)
+            plan, payloads, *_ = PLAN._material(f.out / 'packet.json', obligations,
+                                                hashlib.sha256(obligations.read_bytes()).hexdigest(),
+                                                plan_dir, 192000, formal=formal)
+            self.assertEqual(plan['reconciles'], [])
+            self.assertEqual(plan['reconcile_cuts'], [])
+            cross = payloads['cross-batch.payload']
+            self.assertLessEqual(len(cross), 192000)
+            meta, body = cross.split(b'\n', 1)
+            reads = json.loads(meta)['reads']
+            self.assertEqual(sum(r['bytes'] for r in reads if r['source'] == 'patch'), len(hunk))
+            self.assertTrue(hunk in body)
+            self.assertIn(hunk[len(hunk) // 2:len(hunk) // 2 + 120], body)
+
+            # A missing, overlapping or contradictory span still fails closed.
+            def mutate(mutator):
+                mutated = json.loads(obligations.read_bytes())
+                mutator(mutated)
+                fixtures.w.save(obligations, mutated)
+                try:
+                    PLAN._material(f.out / 'packet.json', obligations,
+                                   hashlib.sha256(obligations.read_bytes()).hexdigest(), plan_dir, 192000, formal=formal)
+                except ValueError as exc:
+                    return str(exc)
+                self.fail('mutated obligations were accepted')
+
+            def drop_span(mutated):
+                mutated['dependencies'][0]['spans'].pop(1)
+
+            def overlap(mutated):
+                mutated['dependencies'][0]['spans'][1]['first_line'] -= 1
+
+            def contradict(mutated):
+                mutated['dependencies'][0]['spans'][0]['path'] = mutated['dependencies'][0]['spans'][0]['path'] + '-other'
+
+            self.assertTrue(mutate(drop_span))
+            self.assertTrue(mutate(overlap))
+            self.assertTrue(mutate(contradict))
+
+    def test_non_adjacent_dependency_spans_are_legal(self):
+        # A dependency may name two separate regions of one original: the bytes
+        # between them are not part of the obligation. Only a repeated or
+        # overlapping range contradicts the original.
+        PLAN = self.gate['PLAN']
+        raw = b''.join(b'row %04d\n' % index for index in range(100))
+        base = dict(source='index', path='synthetic.txt', dependency='gapped', git_blob='0' * 40)
+        first = dict(base, batch=1, first_line=1, last_line=2, offset=0, bytes=18,
+                     sha256=PLAN.DIGEST(raw[0:18]), raw=raw)
+        second = dict(base, batch=2, first_line=40, last_line=41, offset=360, bytes=18,
+                      sha256=PLAN.DIGEST(raw[360:378]), raw=raw)
+        units, refs = PLAN._cross_units([first, second])
+        self.assertEqual([region['offset'] for region, _ in refs], [0, 360])
+        slices = PLAN._dependency_slices([first, second], 9)
+        PLAN._verify_slices([first, second], slices)
+        cuts = PLAN._cut_points(slices)
+        # Every cut point stays inside one span: the legal gap is not a cut.
+        self.assertTrue(all(cut['offset'] + cut['bytes'] <= 18 or cut['offset'] >= 360 for cut in cuts))
+        overlapping = dict(second, offset=8, sha256=PLAN.DIGEST(raw[8:26]))
+        with self.assertRaisesRegex(PLAN.Blocked, 'overlap'):
+            PLAN._cross_units([first, overlapping])
+
+    def test_multi_reconcile_generate_and_replay_end_to_end(self):
+        # The real native path (fixture capture, never a provider) must run and
+        # replay for 3 batches + 2 reconcile requests + the final cross request.
+        # Reconcile requests are rebuilt from the batch records that actually
+        # came back, so no request binds a placeholder result.
+        f, PLAN, formal, obligations, plan_dir, diff, hunk_at, hunk = self.cross_fixture(500, 85000)
+        sha = hashlib.sha256(obligations.read_bytes()).hexdigest()
+        packet = f.out / 'packet.json'
+        plan, plan_sha = PLAN.run('prepare', packet, obligations, sha, plan_dir, 192000)
+        self.assertEqual(len(plan['batches']), 3)
+        self.assertEqual(len(plan['reconciles']), 2)
+        self.assertEqual([entry['cut'] for entry in plan['reconciles']], [1, 2])
+        archive = plan_dir.parent / 'formal.jsonl'
+        executable = f.root / 'fixture-codex'
+        executable.write_bytes(b'\x7fELF synthetic sentinel; never execute')
+        executable.chmod(0o700)
+        pin = PLAN.WORKFLOW.gate.digest(executable.read_bytes())
+        good = dict(verdict='PASS', coverage_complete=True, findings=[], uncertainties=[],
+                    accepted_limitations=[], evidence_missing=[])
+        calls = []
+        real_run = subprocess.run
+
+        def intercept(argv, **kwargs):
+            if argv[0] == 'git':
+                return real_run(argv, **kwargs)
+            self.assertEqual(argv[0], str(executable))
+            index = len(calls)
+            calls.append(kwargs['input'])
+            message = json.dumps(good)
+            Path(argv[argv.index('--output-last-message') + 1]).write_bytes(message.encode())
+            events = (dict(type='thread.started', thread_id=f'fixture-{index}'), dict(type='turn.started'),
+                      dict(type='item.completed', item=dict(id='answer', type='agent_message', text=message)),
+                      dict(type='turn.completed', usage=dict(input_tokens=22, cached_input_tokens=0,
+                                                            output_tokens=9)))
+            return subprocess.CompletedProcess(argv, 0, b''.join(json.dumps(e).encode() + b'\n' for e in events),
+                                               b'fixture diagnostics')
+
+        args = dict(repo=f.repo, course=f.course, session='sessions/session_01.json',
+                    codex_executable=executable, codex_sha256=pin, packet=packet, obligations=obligations,
+                    obligations_sha256=sha, plan_dir=plan_dir, plan_sha256=plan_sha, review_mode='candidate',
+                    archive=archive)
+        with patch.dict(os.environ, {'TRANSCRIPTION_CODEX_EXECUTABLE': str(executable)}), patch.object(
+                subprocess, 'run', side_effect=intercept):
+            archive_sha = self.gate['generate'](**args, scratch=f.root, authorize_native=True)
+        self.assertEqual(archive_sha, PLAN.WORKFLOW.gate.digest(archive.read_bytes()))
+        self.assertEqual(len(calls), len(plan['batches']) + len(plan['reconciles']) + 1)
+        self.assertEqual(len(archive.read_bytes().split(b'\n')), len(calls) + 2)
+
+        transport = PLAN._transport()
+        target = self.gate['_scope'](f.repo, f.course, 'sessions/session_01.json', executable, pin)
+        replay = PLAN._replay_native_archive(formal=target, packet=packet, obligations=obligations,
+                                             obligations_sha256=sha, plan_dir=plan_dir, plan_sha256=plan_sha,
+                                             review_mode='candidate', archive=archive, archive_sha256=archive_sha)
+        self.assertEqual(replay['status'], 'NATIVE_ARCHIVE_REPLAY_VERIFIED', replay.get('reason'))
+        self.assertEqual(len(replay['batch_records']), 3)
+        self.assertEqual(len(replay['reconcile_records']), 2)
+        self.assertTrue(replay['cross_batch_record'])
+        batch_sha = [PLAN.DIGEST(transport._wire(record)) for record in replay['batch_records']]
+
+        def request_of(prompt):
+            return json.loads(prompt.split(b'<REVIEW_REQUEST>\n', 1)[1].split(b'<PLAN_PAYLOAD>\n', 1)[0])
+
+        # Every reconcile request binds the batch records that really returned.
+        for prompt in calls[len(plan['batches']):len(plan['batches']) + len(plan['reconciles'])]:
+            request = request_of(prompt)
+            self.assertEqual(request['binding']['kind'], 'reconcile')
+            self.assertEqual(request['binding']['batch_record_sha256s'], batch_sha)
+            self.assertNotIn('batch_records', request)
+            self.assertEqual(request['binding']['reconcile_cut']['index'], request['binding']['reconcile'])
+        # The final cross request carries the batch records and the verified
+        # reconcile records, and still no original hunk.
+        final = request_of(calls[-1])
+        self.assertEqual(final['binding']['kind'], 'cross_batch')
+        self.assertEqual([record['binding']['reconcile'] for record in final['reconcile_records']], [1, 2])
+        self.assertEqual(final['binding']['reconcile_record_sha256s'],
+                         [PLAN.DIGEST(transport._wire(record)) for record in replay['reconcile_records']])
+        self.assertNotIn(hunk, calls[-1])
+        check = dict(args, archive_sha256=archive_sha)
+        self.assertEqual(self.gate['check'](**check), 3)
+
+        # A reconcile reviewer that cannot judge its cut point blocks the whole
+        # run; it is never integrated as an approval.
+        asked = []
+
+        def blocking(prompt):
+            asked.append(len(prompt))
+            if len(asked) == len(plan['batches']) + 1:
+                return json.dumps(dict(good, verdict='BLOCKED', coverage_complete=False,
+                                       evidence_missing=['synthetic unresolved cut point'])).encode()
+            return json.dumps(good).encode()
+
+        blocked = PLAN.execute_plan(packet=packet, obligations=obligations, obligations_sha256=sha,
+                                    plan_dir=plan_dir, plan_sha256=plan_sha, reviewer=blocking)
+        self.assertEqual(blocked['status'], 'BLOCKED')
+        self.assertIn('cross-batch reconcile 1', blocked['reason'])
+        self.assertEqual(len(asked), len(plan['batches']) + 1)
+
+    def test_session_08_size_hunk_is_split_into_bounded_paired_reconciles(self):
+        # The real session-08 packet format produces a single ~279.7 kB hunk.
+        # It must be reviewed as complete, ordered slices with every cut point
+        # shown to one request as a pair, never as a digest or an excerpt.
+        f, PLAN, formal, obligations, plan_dir, diff, hunk_at, hunk = self.cross_fixture(606, 78000)
+        self.assertGreaterEqual(len(hunk), 279000)
+        sha = hashlib.sha256(obligations.read_bytes()).hexdigest()
+        packet = f.out / 'packet.json'
+        plan, plan_sha = PLAN.run('prepare', packet, obligations, sha, plan_dir, 192000)
+        report = PLAN.preflight_formal_plan(packet=packet, obligations=obligations, obligations_sha256=sha,
+                                            plan_dir=plan_dir, plan_sha256=plan_sha,
+                                            review_mode='candidate', formal=formal)
+        self.assertEqual(report['status'], 'CAPACITY_PREFLIGHT_OK', report.get('reason'))
+        requests = report['capacity']['requests']
+        self.assertTrue(all(item['fits_byte_cap'] for item in requests), requests)
+        self.assertEqual(len(requests), len(plan['batches']) + len(plan['reconciles']) + 1)
+        # Every byte of the hunk is delivered once, in order, in complete slices.
+        covered = []
+        for entry in plan['reconciles']:
+            meta, body = (plan_dir / entry['payload']['file']).read_bytes().split(b'\n', 1)
+            for ref in json.loads(meta)['reads']:
+                original = diff[ref['offset']:ref['offset'] + ref['bytes']]
+                self.assertEqual(body[ref['payload_offset']:ref['payload_offset'] + ref['bytes']], original)
+                covered.append((ref['offset'], ref['offset'] + ref['bytes']))
+        tiled = sorted((item['offset'], item['offset'] + item['bytes']) for item in plan['dependency_slices'])
+        self.assertEqual(sum(end - start for start, end in tiled), len(hunk))
+        self.assertEqual((tiled[0][0], tiled[-1][1]), (hunk_at, hunk_at + len(hunk)))
+        self.assertTrue(all(a[1] == b[0] for a, b in zip(tiled, tiled[1:])))
+        self.assertEqual(sorted(set(covered)), tiled)
+        # Each cut point is inside one request, as a complete pair.
+        for cut in plan['reconcile_cuts']:
+            entry = next(item for item in plan['reconciles'] if item['cut'] == cut['index'])
+            self.assertEqual(entry['slices'][:2], [cut['left'], cut['right']])
+        cross = (plan_dir / plan['cross_batch']['file']).read_bytes()
+        self.assertNotIn(hunk, cross)
+        self.assertLess(len(cross), 192000)
+
+    def test_reconcile_requests_never_resend_cross_owned_evidence(self):
+        # Reading-audit units are split across the batch requests and the final
+        # cross request only; a reconcile request reviews dependency originals
+        # and must not be handed the same units again.
+        PLAN = self.gate['PLAN']
+        raw = ('synthetic audit line about adjacent boundaries\n' * 5000).encode()
+        tests = [dict(name='reading-quality', kind='complete_log', text=raw.decode('utf-8'),
+                      log_sha256=PLAN.DIGEST(raw), log_bytes=len(raw))]
+        batches, reconciles = 3, 2
+        budgets = [120000, 120000, 120000, 0, 0, 150000]
+        evidence = PLAN._plan_evidence(tests, budgets)
+        units = evidence['units']['reading-quality']
+        self.assertGreater(len(units), 1)
+        owners = evidence['owners']['reading-quality']
+        self.assertNotIn(batches + 1, owners)
+        self.assertNotIn(batches + reconciles, owners)
+        cross_owner = batches + reconciles + 1
+        self.assertIn(cross_owner, owners)
+        for owner in (batches + 1, batches + reconciles):
+            view = PLAN._evidence_view(tests, evidence, owner)
+            self.assertEqual([item['assigned_units'] for item in view], [[]])
+            self.assertEqual(view[0]['unit_manifest']['unit_count'], len(units))
+        view = PLAN._evidence_view(tests, evidence, cross_owner)
+        self.assertTrue(view[0]['assigned_units'])
+        self.assertLess(sum(unit['bytes'] for unit in view[0]['assigned_units']), len(raw))
 
     def test_exact_native_sizes_boundaries_and_pins(self):
         _, exercise = self.prepare()

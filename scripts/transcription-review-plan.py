@@ -16,7 +16,12 @@ from typing import Any
 
 
 WORKFLOW = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name('transcription-release-workflow.py'))))
+UNITS = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name('transcription_review_units.py'))))
 LIMIT = 192000  # Offline payload only; not a promise about future prompt overhead.
+EVIDENCE_UNIT_CAP = 16384  # One bounded evidence unit; never a truncation point.
+EVIDENCE_INLINE_LIMIT = 65536  # Complete logs at or below this stay inline unchanged.
+RECONCILE_SLICE_CAP = 65536  # One complete original slice carried by a reconcile request.
+RECONCILE_MARGIN = 4096  # Room for reconcile indices and batch records added when framing.
 FORMAL_LOCAL_LOG_LIMIT = 4 * 1024 * 1024  # Aggregate raw logs, never a transport allowance.
 FORMAL_LOCAL_EVIDENCE_LIMIT = 32 * 1024 * 1024  # Bounded local JSON expansion.
 OBLIGATIONS_LIMIT = 1024 * 1024
@@ -99,6 +104,168 @@ def patch_sections(shard, repo, manifest, diff):
         require(path is not None and path not in sections, 'unknown or duplicate patch path')
         sections[path] = (start, end, line_offsets(diff[start:end]))
     return sections
+
+
+def _cross_units(spans):
+    """Bind every dependency original as an exact, complete, ordered slice.
+
+    The cross-batch reviewer must be able to read the complete original bytes
+    its reconciliation depends on, so this returns the full refs plus an
+    ordered manifest binding each span identity (offset, bytes, SHA-256) and
+    the contiguous range union per original. A digest or a head/tail excerpt is
+    never substituted for the original: the caller fails closed when the
+    complete originals do not fit. A gap, an overlap or a digest contradiction
+    is rejected here.
+    """
+    refs, units, groups = [], [], {}
+    for span in spans:
+        raw, start, size = span['raw'], span['offset'], span['bytes']
+        end = start + size
+        require(0 <= start < end <= len(raw), 'dependency span exceeds the original bytes')
+        chunk = raw[start:end]
+        require(DIGEST(chunk) == span['sha256'], 'dependency span digest contradicts the original bytes')
+        extra = {'git_blob': span['git_blob']} if 'git_blob' in span else {}
+        refs.append(ref(span['source'], span['path'], chunk, start, batch=span['batch'],
+                        dependency=span['dependency'], first_line=span['first_line'],
+                        last_line=span['last_line'], **extra))
+        entry = {key: span[key] for key in ('dependency', 'source', 'path', 'batch', 'offset', 'bytes', 'sha256',
+                                            'first_line', 'last_line')}
+        entry.update(extra)
+        units.append(entry)
+        groups.setdefault((span['dependency'], span['source'], span['path']), []).append((start, end))
+    for intervals in groups.values():
+        # Separate, non-overlapping spans are legal: a dependency may name two
+        # distinct regions of one original and the bytes between them are not
+        # part of the review obligation. Only a repeated or overlapping range
+        # contradicts the original.
+        ordered = sorted(intervals)
+        require(all(a[1] <= b[0] for a, b in zip(ordered, ordered[1:])),
+                'dependency originals overlap in their ordered range union')
+    return units, refs
+
+
+def _dependency_slices(spans, cap=None):
+    """Turn dependency originals into ordered, complete, digest-bound slices.
+
+    With ``cap`` set, an original span larger than the cap is partitioned at
+    line boundaries into ordered slices. Every slice is the exact original
+    bytes for its range; no slice is ever a truncated excerpt.
+    """
+    slices = []
+    for position, span in enumerate(spans, 1):
+        raw, start, size = span['raw'], span['offset'], span['bytes']
+        require(0 <= start < start + size <= len(raw), 'dependency span exceeds the original bytes')
+        require(DIGEST(raw[start:start + size]) == span['sha256'],
+                'dependency span digest contradicts the original bytes')
+        pieces = (UNITS.slice_span(raw, start, size, cap) if cap
+                  else [{'offset': start, 'bytes': size, 'sha256': span['sha256']}])
+        for piece in pieces:
+            body = raw[piece['offset']:piece['offset'] + piece['bytes']]
+            require(len(body) == piece['bytes'] and DIGEST(body) == piece['sha256'],
+                    'dependency slice does not reproduce the original bytes')
+            lead = raw[start:piece['offset']]
+            first = span['first_line'] + lead.count(b'\n')
+            breaks = body.count(b'\n')
+            last = first + breaks - (1 if body.endswith(b'\n') else 0)
+            ref = {key: span[key] for key in ('dependency', 'source', 'path', 'batch')}
+            ref.update(index=len(slices) + 1, offset=piece['offset'], bytes=piece['bytes'],
+                       sha256=piece['sha256'], first_line=first, last_line=max(first, last))
+            slices.append({'index': len(slices) + 1, 'span': position, 'ref': ref, 'raw': body})
+    return slices
+
+
+def _verify_slices(spans, slices):
+    """Mechanically require the slices to tile the dependency originals exactly."""
+    require([entry['index'] for entry in slices] == list(range(1, len(slices) + 1)),
+            'dependency slices are missing or out of order')
+    expected, covered = {}, {}
+    for span in spans:
+        key = span['dependency'], span['source'], span['path']
+        expected.setdefault(key, []).append((span['offset'], span['offset'] + span['bytes']))
+    for entry in slices:
+        ref = entry['ref']
+        key = ref['dependency'], ref['source'], ref['path']
+        covered.setdefault(key, []).append((ref['offset'], ref['offset'] + ref['bytes']))
+    require(set(covered) == set(expected), 'dependency slices do not cover exactly the dependency originals')
+    for key, intervals in covered.items():
+        ordered = sorted(intervals)
+        # A gap between two separate spans of one original is legal; an
+        # overlap would deliver the same original bytes twice as different
+        # obligations and is rejected.
+        require(all(a[1] <= b[0] for a, b in zip(ordered, ordered[1:])),
+                'dependency slices overlap in their ordered range union')
+        want = sorted(expected[key])
+        require((want[0][0], want[-1][1]) == (ordered[0][0], ordered[-1][1]),
+                'dependency slices do not cover exactly the original dependency spans')
+
+
+def _cut_points(slices):
+    """Ordered cut points between two adjacent complete slices of one span.
+
+    A cut point is a place where one dependency original was divided into two
+    slices. Both sides are complete original byte ranges, so a reviewer can
+    only judge the meaning across the cut when it can see both of them at
+    once; every cut point therefore gets its own reconcile request.
+    """
+    cuts = []
+    for left, right in zip(slices, slices[1:]):
+        if left['span'] != right['span']:
+            continue
+        first, second = left['ref'], right['ref']
+        require(first['offset'] + first['bytes'] <= second['offset'],
+                'dependency slices overlap at a cut point')
+        if first['offset'] + first['bytes'] != second['offset']:
+            continue
+        joined = left['raw'] + right['raw']
+        cuts.append({'index': len(cuts) + 1, 'left': left['index'], 'right': right['index'],
+                     'dependency': first['dependency'], 'source': first['source'], 'path': first['path'],
+                     'offset': first['offset'], 'bytes': len(joined), 'sha256': DIGEST(joined),
+                     'left_sha256': first['sha256'], 'right_sha256': second['sha256'],
+                     'left_bytes': first['bytes'], 'right_bytes': second['bytes']})
+    return cuts
+
+
+def _reconcile_groups(slices, cuts, cap, framed, header):
+    """One complete reconcile request per cut point, carrying both sides.
+
+    Each cut point is shown to one reviewer together with both adjacent
+    complete slices, so the meaning across the cut can be judged from the
+    originals rather than from a digest. A slice that belongs to no cut point
+    (a dependency span that fits in one slice) is delivered in its own
+    complete request. A pair that cannot be framed within the cap fails
+    closed: splitting a cut point across requests would leave it unjudgeable.
+    """
+    margin = min(RECONCILE_MARGIN, max(0, cap // 8))
+    by_index = {entry['index']: entry for entry in slices}
+
+    def size_of(group):
+        return framed('reconcile-000000.payload',
+                      [(dict(entry['ref']), entry['raw']) for entry in group],
+                      reconcile=1, reconcile_count=99, **header)[1]
+
+    groups = [dict(cut=cut['index'], slices=[by_index[cut['left']], by_index[cut['right']]])
+              for cut in cuts]
+    judged = {index for cut in cuts for index in (cut['left'], cut['right'])}
+    for entry in slices:
+        if entry['index'] in judged:
+            continue
+        # A slice outside every cut point is appended to the group that ends
+        # just before it when the complete bytes still fit; otherwise it gets
+        # its own complete request. Either way it is delivered in full once.
+        for group in reversed(groups):
+            if group['slices'][-1]['index'] == entry['index'] - 1 and size_of([*group['slices'], entry]) <= cap - margin:
+                group['slices'].append(entry)
+                break
+        else:
+            groups.append(dict(cut=None, slices=[entry]))
+    groups.sort(key=lambda group: group['slices'][0]['index'])
+    for group in groups:
+        size = size_of(group['slices'])
+        require(size <= cap - margin,
+                'complete dependency slices for one cut point do not fit one reconcile request: '
+                f'{size} framed bytes, cap {cap}; a digest or an excerpt is not the original, '
+                'so a cut point is never split or truncated')
+    return groups
 
 
 def build(packet, context, diff, manifest, inputs, obligations, obligations_sha, cap, shard, *, formal=False):
@@ -187,6 +354,7 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
     require(sources.keys() == required_files, 'missing mandatory session, publication or registered source')
 
     proof = list(shared)
+    spans_out, spans_raw = [], []
     groups = set()
     covered, source_covered = set(), set()
     session, course = primary
@@ -244,8 +412,10 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
             if formal:
                 originals.setdefault((kind, name), []).append((start, end))
             participants.add(batch)
-            proof.append(ref(kind, name, raw[start:end], start, batch=batch, dependency=label,
-                             first_line=first, last_line=last, **extra))
+            span = dict(source=kind, path=name, batch=batch, offset=start, bytes=end - start,
+                        sha256=DIGEST(raw[start:end]), first_line=first, last_line=last,
+                        dependency=label, raw=raw, **extra)
+            spans_out.append(span)
         require(len(participants) >= 2, 'dependency must reference originals from multiple batches')
         for intervals in originals.values():
             ordered = sorted(intervals)
@@ -260,29 +430,96 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
     require(split_boundaries <= covered, 'split patch is missing paired original spans at a batch boundary')
     require(source_joins.keys() <= source_covered, 'split source is missing paired original spans at a batch boundary')
     require(publication_link, 'session and publication boundary lack a shared batch or original-span dependency')
+    dependency_units, cross_full = _cross_units(spans_out)
+    slices = _dependency_slices(spans_out)
+    _verify_slices(spans_out, slices)
+    slice_manifest = [{key: entry['ref'][key] for key in ('dependency', 'source', 'path', 'batch', 'offset',
+                                                          'bytes', 'sha256', 'first_line', 'last_line')}
+                      for entry in slices]
 
     binding = {'packet_sha256': DIGEST(WIRE(packet) + b'\n'), 'manifest_sha256': packet['sharding']['manifest_sha256'],
                'state': packet['state'], 'mode': packet['mode'], 'context_sha256': packet['context_sha256'],
-               'obligations_sha256': obligations_sha, 'max_payload_bytes': cap}
+               'obligations_sha256': obligations_sha, 'max_payload_bytes': cap,
+               'dependency_unit_manifest_sha256': DIGEST(WIRE(dependency_units)),
+               'dependency_slice_manifest_sha256': DIGEST(WIRE(slice_manifest)),
+               'reconcile_cut_manifest_sha256': DIGEST(WIRE([]))}
     payloads = {}
 
-    def payload(name, ordered, **header):
+    def framed(name, ordered, **header):
         refs, body_bytes = [], 0
         for region, raw in ordered:
             refs.append(dict(region, payload_offset=body_bytes))
             body_bytes += len(raw)
         prefix = WIRE(dict(binding, **header, reads=refs)) + b'\n'
-        size = len(prefix) + body_bytes
+        return prefix + b''.join(raw for _, raw in ordered), len(prefix) + body_bytes, body_bytes
+
+    def payload(name, ordered, **header):
+        data, size, body_bytes = framed(name, ordered, **header)
         require(size <= cap, f'offline payload exceeds cap: {name} has {size} framed bytes '
                              f'({body_bytes} original bytes), cap {cap}; no truncation')
-        data = prefix + b''.join(raw for _, raw in ordered)
         payloads[name] = data
         return {'file': name, 'bytes': len(data), 'sha256': DIGEST(data)}
 
+    # The cross request reconciles every dependency original. When the complete
+    # originals fit one request they are carried verbatim, as before. Otherwise
+    # the same originals are split into ordered, complete, digest-bound slices
+    # and every cut point between two adjacent slices is adjudicated by one
+    # reconcile request that carries both complete sides; the final cross
+    # request integrates only those verified reconcile records. A digest or an
+    # edge excerpt is never substituted for the original, and a cut point that
+    # cannot be shown whole fails closed.
+    header = dict(batch_sha256s=['0' * 64] * len(reads))
+    _, full_size, _ = framed('cross-batch.payload', [*proof, *cross_full], **header)
+    multi = full_size > cap
+    cuts = []
+    if multi:
+        slices = _dependency_slices(spans_out, RECONCILE_SLICE_CAP)
+        _verify_slices(spans_out, slices)
+        cuts = _cut_points(slices)
+        slice_manifest = [{key: entry['ref'][key] for key in ('index', 'dependency', 'source', 'path', 'batch',
+                                                              'offset', 'bytes', 'sha256', 'first_line', 'last_line')}
+                          for entry in slices]
+        cut_manifest = [{key: cut[key] for key in ('index', 'left', 'right', 'dependency', 'source', 'path',
+                                                   'offset', 'bytes', 'sha256', 'left_sha256', 'right_sha256',
+                                                   'left_bytes', 'right_bytes')}
+                        for cut in cuts]
+        binding['dependency_slice_manifest_sha256'] = DIGEST(WIRE(slice_manifest))
+        binding['reconcile_cut_manifest_sha256'] = DIGEST(WIRE(cut_manifest))
+    else:
+        cut_manifest = []
     batches = [payload(f'batch-{i:06d}.payload', reads[i], batch=i) for i in reads]
-    cross = payload('cross-batch.payload', proof, batch_sha256s=[b['sha256'] for b in batches])
+    header = dict(batch_sha256s=[b['sha256'] for b in batches])
+    full_proof = [*proof, *cross_full]
+    reconciles = []
+    if multi:
+        slice_sha = binding['dependency_slice_manifest_sha256']
+        reconcile_header = dict(header, dependency_slice_manifest_sha256=slice_sha,
+                                reconcile_cut_manifest_sha256=binding['reconcile_cut_manifest_sha256'])
+        groups = _reconcile_groups(slices, cuts, cap, framed, reconcile_header)
+        for index, group in enumerate(groups, 1):
+            name = f'reconcile-{index:06d}.payload'
+            data, size, body_bytes = framed(name, [(dict(entry['ref']), entry['raw']) for entry in group['slices']],
+                                            reconcile=index, reconcile_count=len(groups), **reconcile_header)
+            require(size <= cap, f'cross-batch reconcile {index} has {size} framed bytes '
+                                 f'({body_bytes} original bytes), cap {cap}; no truncation')
+            payloads[name] = data
+            reconciles.append({'index': index, 'cut': group['cut'],
+                               'payload': {'file': name, 'bytes': len(data), 'sha256': DIGEST(data)},
+                               'slices': [entry['index'] for entry in group['slices']]})
+        require(len(batches) + len(reconciles) + 1 <= ARCHIVE_MAX_CAPTURES, 'too many formal review captures')
+        _verify_manifest_coverage({'reconciles': reconciles, 'dependency_slices': slice_manifest,
+                                   'reconcile_cuts': cut_manifest,
+                                   'dependency_slice_manifest_sha256': slice_sha,
+                                   'reconcile_cut_manifest_sha256': binding['reconcile_cut_manifest_sha256']})
+        cross = payload('cross-batch.payload', proof, dependency_slices=slice_manifest,
+                        dependency_slice_manifest_sha256=slice_sha, reconcile_cuts=cut_manifest,
+                        reconcile_cut_manifest_sha256=binding['reconcile_cut_manifest_sha256'],
+                        reconcile_payload_sha256s=[entry['payload']['sha256'] for entry in reconciles], **header)
+    else:
+        cross = payload('cross-batch.payload', full_proof, **header)
     plan = dict(binding, type='offline_sharded_review_plan', version=1, status='prepared_not_reviewed',
-                changed_paths=patch_map, exports=exports, batches=batches, cross_batch=cross)
+                changed_paths=patch_map, exports=exports, batches=batches, reconciles=reconciles,
+                dependency_slices=slice_manifest, reconcile_cuts=cut_manifest, cross_batch=cross)
     payloads[PLAN] = WIRE(plan) + b'\n'
     return plan, payloads
 
@@ -409,27 +646,229 @@ For claimed-confirmed content require confirmer, date, version, confirmed scope 
 remaining limitations; reading confirmation is not full-audio listening. Do not
 invent human flags. Apply only to the assigned scope; the cross-batch reviewer must
 reconcile all batch results and required original dependencies, not just take a vote.
+When a plan is too large for one cross-batch request, the dependency originals are
+divided into ordered complete slices and each cut point between two adjacent slices
+of one original is reviewed by exactly one kind "reconcile" request. That request
+carries both sides of the cut in full: complete original byte ranges bound by
+offset, length and SHA-256, plus the digests of the completed batch records. A
+slice that belongs to no cut point is delivered in its own complete reconcile
+request. Reconcile requests do not repeat the batch record bodies; the final
+cross_batch request receives reconcile_records, the ordered dependency_slices
+manifest and the reconcile_cuts manifest. Integrate only reconciles that bind the
+exact slices, cut point and payload they reviewed and that returned complete
+coverage. Verify that every cut point is adjudicated exactly once, in order, and
+that no slice is missing. BLOCK if a reconcile is missing, altered, incomplete or
+contradictory, if a cut point was never adjudicated, or if a cross-slice meaning is
+unresolved. A digest is not the original: never claim to have inspected bytes that
+were not supplied.
 '''
 
 
+def _plan_evidence(tests, budgets):
+    """Split oversized complete logs into ordered bounded units.
+
+    Each unit is an exact, contiguous byte slice of the original log. The
+    manifest binds the log identity (size and SHA-256) to the complete ordered
+    unit list, so coverage is verified mechanically rather than trusted. All
+    logs draw from one shared per-request quota, so a second log can never
+    reuse bytes already promised to the first. Every unit is assigned to
+    exactly one request and no single request may carry a whole log alone; a
+    unit that cannot be assigned fails closed instead of being truncated.
+    """
+    plan = {'units': {}, 'manifest': {}, 'owners': {}}
+    materials = []
+    for entry in tests or ():
+        if entry.get('kind') != 'complete_log':
+            continue
+        raw = entry['text'].encode('utf-8')
+        if len(raw) <= EVIDENCE_INLINE_LIMIT:
+            continue
+        units = UNITS.split_text_units(entry['text'], EVIDENCE_UNIT_CAP)
+        manifest = UNITS.manifest(raw, [{k: u[k] for k in ('index', 'offset', 'bytes', 'sha256')} for u in units],
+                                  artifact=entry['name'])
+        UNITS.verify(raw, manifest)
+        require(manifest['artifact_sha256'] == entry['log_sha256'] and manifest['artifact_bytes'] == entry['log_bytes'],
+                f'evidence units for {entry["name"]} do not bind the exact original log')
+        require(UNITS.reassemble(units) == raw,
+                f'evidence units for {entry["name"]} do not reassemble the original log bytes')
+        plan['units'][entry['name']] = units
+        plan['manifest'][entry['name']] = manifest
+        materials.append((entry['name'],
+                          [{k: u[k] for k in ('index', 'offset', 'bytes', 'sha256')} for u in units]))
+    if not materials:
+        return plan
+    require(isinstance(budgets, list) and budgets and all(isinstance(b, int) and b >= 0 for b in budgets),
+            'evidence units require per-request byte budgets')
+    placed = UNITS.allocate_pool(materials, budgets)
+    owners = {name: [0] * len(plan['units'][name]) for name, _ in materials}
+    for index, group in enumerate(placed, 1):
+        for name, unit in group:
+            owners[name][unit['index'] - 1] = index
+    for name, owner in owners.items():
+        require(all(owner), f'evidence units for {name} cannot be assigned within the request budgets')
+        require(len(set(owner)) >= 2, f'evidence units for {name} would all land in one request')
+    plan['owners'] = owners
+    return plan
+
+
+def _evidence_view(tests, evidence, owner):
+    """Bounded per-request view of formal evidence: manifest plus owned units."""
+    if not evidence or not evidence['manifest']:
+        return tests
+    view = []
+    for entry in tests:
+        name = entry.get('name')
+        if name not in evidence['manifest']:
+            view.append(entry)
+            continue
+        units = evidence['units'][name]
+        owners = evidence['owners'][name]
+        owned = [u for u, assigned in zip(units, owners) if assigned == owner]
+        for unit in owned:
+            raw = unit['text'].encode('utf-8')
+            require(len(raw) == unit['bytes'] and UNITS.digest(raw) == unit['sha256'],
+                    'assigned evidence unit does not reproduce its original bytes')
+        item = {k: v for k, v in entry.items() if k != 'text'}
+        item['unit_manifest'] = evidence['manifest'][name]
+        item['assigned_units'] = owned
+        view.append(item)
+    return view
+
+
+def _verify_manifest_coverage(plan):
+    """Require every cut point to be adjudicated once, in order, by a request holding both sides."""
+    manifest = plan['dependency_slices']
+    cuts = plan['reconcile_cuts']
+    require(DIGEST(WIRE(manifest)) == plan['dependency_slice_manifest_sha256'],
+            'dependency slice manifest does not match its bound digest')
+    require(DIGEST(WIRE(cuts)) == plan['reconcile_cut_manifest_sha256'],
+            'reconcile cut manifest does not match its bound digest')
+    require([entry['index'] for entry in manifest] == list(range(1, len(manifest) + 1)),
+            'dependency slices are missing or out of order')
+    require([cut['index'] for cut in cuts] == list(range(1, len(cuts) + 1)),
+            'dependency cut points are missing or out of order')
+    groups = {}
+    for item in manifest:
+        groups.setdefault((item['dependency'], item['source'], item['path']), []).append(
+            (item['offset'], item['offset'] + item['bytes']))
+    for intervals in groups.values():
+        ordered = sorted(intervals)
+        require(all(a[1] <= b[0] for a, b in zip(ordered, ordered[1:])),
+                'dependency slices overlap in their ordered range union')
+    entries = plan['reconciles']
+    require([entry['index'] for entry in entries] == list(range(1, len(entries) + 1)),
+            'cross-batch reconcile requests are missing or out of order')
+    require([entry['cut'] for entry in entries if entry['cut'] is not None] == list(range(1, len(cuts) + 1)),
+            'cross-batch reconcile requests do not adjudicate every cut point exactly once, in order')
+    judged = set()
+    delivered = []
+    for entry in entries:
+        if entry['cut'] is None:
+            require(bool(entry['slices']),
+                    'a reconcile request must carry complete slices or one cut point')
+        else:
+            cut = cuts[entry['cut'] - 1]
+            # Paired visibility: the request carries both complete sides of its
+            # cut point, so the reviewer can judge the meaning across the cut
+            # itself.
+            require(entry['slices'][:2] == [cut['left'], cut['right']],
+                    'reconcile request does not carry both complete sides of its cut point')
+            judged.update(entry['slices'][:2])
+        delivered.extend(entry['slices'])
+    require(set(delivered) == set(range(1, len(manifest) + 1)),
+            'some dependency slices are never delivered to a reconcile request')
+    extras = [index for index in delivered if index not in judged]
+    require(sorted(extras) == sorted(set(extras)),
+            'a dependency slice outside every cut point is delivered more than once')
+
+
+def _cut_binding(cut):
+    return {key: cut[key] for key in ('index', 'left', 'right', 'dependency', 'source', 'path',
+                                      'offset', 'bytes', 'sha256')}
+
+
+def _verify_reconciles(plan, batch_records, reconcile_records, transport):
+    """Require each reconcile record to bind the cut point, slices, batches and payload it reviewed."""
+    require(bool(plan['reconciles']) and len(reconcile_records) == len(plan['reconciles']),
+            'missing or extra cross-batch reconcile records; no integration of unreviewed originals')
+    _verify_manifest_coverage(plan)
+    batch_sha = [DIGEST(transport._wire(record)) for record in batch_records]
+    manifest = plan['dependency_slices']
+    cuts = plan['reconcile_cuts']
+    for entry, record in zip(plan['reconciles'], reconcile_records):
+        binding = record.get('binding') if isinstance(record, dict) else None
+        require(isinstance(binding, dict) and binding.get('kind') == 'reconcile' and
+                binding.get('reconcile') == entry['index'] and
+                binding.get('payload_sha256') == entry['payload']['sha256'] and
+                binding.get('batch_record_sha256s') == batch_sha,
+                'reconcile record does not bind this plan, its batches and its payload')
+        if entry['cut'] is not None:
+            require(binding.get('reconcile_cut') == _cut_binding(cuts[entry['cut'] - 1]),
+                    'reconcile record does not bind the cut point it was asked to adjudicate')
+        refs = record.get('originals')
+        expected = [manifest[index - 1] for index in entry['slices']]
+        require(isinstance(refs, list) and len(refs) == len(expected) and
+                all(all(ref.get(key) == item[key] for key in item) for ref, item in zip(refs, expected)),
+                'reconcile record does not bind the exact original slices it reviewed')
+        result = record.get('result')
+        require(isinstance(result, dict) and result.get('coverage_complete') is True,
+                'reconcile record did not adjudicate its complete original slices')
+
+
 def _frame_request(transport, plan, plan_sha256, artifact, raw, *, batch=None, batch_records=(), native=False,
-                   formal_tests=None):
+                   formal_tests=None, evidence=None, reconcile=None, reconcile_records=()):
     require(len(raw) == artifact['bytes'] and DIGEST(raw) == artifact['sha256'], 'payload binding mismatch')
     binding = {key: plan[key] for key in ('state', 'mode', 'packet_sha256', 'manifest_sha256',
-                                         'context_sha256', 'obligations_sha256')}
-    binding.update(version=1, kind='batch' if batch is not None else 'cross_batch',
+                                         'context_sha256', 'obligations_sha256',
+                                         'dependency_unit_manifest_sha256', 'dependency_slice_manifest_sha256',
+                                         'reconcile_cut_manifest_sha256')}
+    kind = 'batch' if batch is not None else ('reconcile' if reconcile is not None else 'cross_batch')
+    binding.update(version=1, kind=kind,
                    plan_sha256=plan_sha256, payload_sha256=artifact['sha256'], payload_bytes=len(raw))
     if formal_tests is not None:
         binding['policy_version'] = FORMAL_POLICY
         binding['formal_test_evidence_sha256'] = DIGEST(WIRE(formal_tests))
+        if evidence and evidence['manifest']:
+            binding['evidence_unit_manifest_sha256'] = DIGEST(WIRE(evidence['manifest']))
     if batch is not None:
         binding['batch'] = batch
     else:
         binding['batch_record_sha256s'] = [DIGEST(transport._wire(record)) for record in batch_records]
-    request = dict(binding=binding, batch_records=batch_records)
+    if reconcile is not None:
+        binding['reconcile'] = reconcile
+        entry = next((item for item in plan['reconciles'] if item['index'] == reconcile), None)
+        require(entry is not None, 'reconcile request does not match a planned reconcile request')
+        if entry['cut'] is not None:
+            binding['reconcile_cut'] = _cut_binding(plan['reconcile_cuts'][entry['cut'] - 1])
+    elif plan['reconciles']:
+        binding['reconcile_payload_sha256s'] = [entry['payload']['sha256'] for entry in plan['reconciles']]
+        binding['reconcile_record_sha256s'] = [DIGEST(transport._wire(record)) for record in reconcile_records]
+    request: dict[str, Any] = dict(binding=binding)
+    # A reconcile request binds the completed batch records by digest; their
+    # bodies are delivered only to the final cross-batch request, which is
+    # where the batch conclusions are reconciled.
+    if kind != 'reconcile':
+        request['batch_records'] = list(batch_records)
+    if plan['reconciles'] and reconcile is None:
+        request['reconcile_records'] = list(reconcile_records)
     if formal_tests is not None:
-        request['formal_test_evidence'] = formal_tests
+        if batch is not None:
+            owner = batch
+        elif reconcile is not None:
+            owner = len(plan['batches']) + reconcile
+        else:
+            owner = len(plan['batches']) + len(plan['reconciles']) + 1
+        request['formal_test_evidence'] = _evidence_view(formal_tests, evidence, owner)
     metadata = transport._wire(request)
+    if formal_tests is not None:
+        # Verify each assigned unit against the exact text that reaches the
+        # reviewer, after serialization, not just against the in-memory slice.
+        echo = json.loads(metadata)
+        for item in echo.get('formal_test_evidence') or ():
+            for unit in item.get('assigned_units') or ():
+                raw_unit = unit['text'].encode('utf-8')
+                require(len(raw_unit) == unit['bytes'] and DIGEST(raw_unit) == unit['sha256'],
+                        'evidence unit digest does not match the final serialized text')
     require(not any(marker in data for marker in (b'<REVIEW_REQUEST>', b'<PLAN_PAYLOAD>', b'</PLAN_PAYLOAD>')
                     for data in (metadata, raw)), 'ambiguous prompt framing')
     instruction = _FORMAL_INSTRUCTIONS if formal_tests is not None else (_NATIVE_INSTRUCTIONS if native else _INSTRUCTIONS)
@@ -609,7 +1048,8 @@ def _replay_native_archive(*, packet, obligations, obligations_sha256, plan_dir,
             return dict(result, reason=checked['reason'])
         return dict(status='NATIVE_ARCHIVE_REPLAY_VERIFIED', release_eligible=False,
                     archive_sha256=archive_sha256, plan_sha256=plan_sha256, review_status=checked['status'],
-                    batch_records=checked['batch_records'], cross_batch_record=checked['cross_batch_record'])
+                    batch_records=checked['batch_records'], reconcile_records=checked.get('reconcile_records'),
+                    cross_batch_record=checked['cross_batch_record'])
     except Blocked as exc:
         return dict(result, reason=str(exc))
     except (OSError, ValueError, TypeError) as exc:
@@ -670,8 +1110,23 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
         if native:
             require(plan['mode'] == review_mode, 'plan differs from independently supplied review mode')
         if archived_lines is not None:
-            require(len(archived_lines) == len(plan['batches']) + 1, 'archive does not cover exactly the ordered plan')
+            require(len(archived_lines) == len(plan['batches']) + len(plan['reconciles']) + 1,
+                    'archive does not cover exactly the ordered plan')
         result['plan_sha256'] = plan_sha256
+        evidence = None
+        if formal_tests is not None:
+            reserve = len(_FORMAL_INSTRUCTIONS) + len(_REQUEST) + len(_PAYLOAD) + len(_END) + 8192
+            # One shared quota across every request, including the cross-batch
+            # reconciliation request, so no log reuses bytes promised elsewhere.
+            # Reconcile requests review dependency originals, not reading logs.
+            budgets = [max(0, max_prompt_bytes - artifact['bytes'] - reserve)
+                       for artifact in [*plan['batches'], plan['cross_batch']]]
+            budgets = [*budgets[:-1], *[0] * len(plan['reconciles']), budgets[-1]]
+            evidence = _plan_evidence(formal_tests, budgets)
+            if evidence['manifest']:
+                cross_owner = len(plan['batches']) + len(plan['reconciles']) + 1
+                require(any(cross_owner in owner for owner in evidence['owners'].values()),
+                        'cross-batch review cannot inspect any formal evidence unit; no truncation')
 
         def verify_snapshot():
             try:
@@ -695,10 +1150,15 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
 
         def frame(a, **options):
             return _frame_request(transport, plan, plan_sha256, a, payloads[a['file']], native=native,
-                                  formal_tests=formal_tests, **options)
+                                  formal_tests=formal_tests, evidence=evidence, **options)
 
         def measure(a, **options):
-            label = f"batch {options['batch']}" if 'batch' in options else 'minimum cross-batch'
+            if 'batch' in options:
+                label = f"batch {options['batch']}"
+            elif 'reconcile' in options:
+                label = f"cross-batch reconcile {options['reconcile']}"
+            else:
+                label = 'minimum cross-batch'
             try:
                 request, metadata_bytes = frame(a, **options)
                 size = len(request[0])
@@ -706,14 +1166,18 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
                                   metadata_bytes=metadata_bytes, fits_byte_cap=size <= max_prompt_bytes))
                 if size <= max_prompt_bytes:
                     return _checked_request(transport, request, max_prompt_bytes)
-                return request  # Local measurement only; the common cap check below prevents sending.
+                # Preflight reports the exact oversize measurement below; an
+                # actual send refuses here with the same numbers.
+                require(preflight_only, f'exact framed prompt: {size} bytes exceed cap '
+                                        f'{max_prompt_bytes}; no truncation')
+                return request
             except Blocked as exc:
                 raise Blocked(f'{label}: {exc}') from None
             except ValueError:
                 raise Blocked(f'{label}: invalid transport framing or unsafe prompt') from None
 
-        def cross_request(batch_records):
-            request, _ = frame(plan['cross_batch'], batch_records=batch_records)
+        def cross_request(batch_records, reconcile_records=()):
+            request, _ = frame(plan['cross_batch'], batch_records=batch_records, reconcile_records=reconcile_records)
             return _checked_request(transport, request, max_prompt_bytes)
 
         # Shortest schema-valid result: all lists empty, PASS/true. All digest
@@ -733,7 +1197,14 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
             if sizes[-1]['fits_byte_cap']:
                 requests.append(request)
             del request
-        cross = measure(plan['cross_batch'], batch_records=placeholders)
+        reconcile_placeholders = []
+        for entry in plan['reconciles']:
+            # Measurement only: the placeholder minimum bound. The request that
+            # is actually sent is rebuilt from the batch records that return.
+            request = measure(entry['payload'], batch_records=placeholders, reconcile=entry['index'])
+            reconcile_placeholders.append(placeholder(request))
+            del request
+        cross = measure(plan['cross_batch'], batch_records=placeholders, reconcile_records=reconcile_placeholders)
         verify_snapshot()
         oversize = next((s for s in sizes if not s['fits_byte_cap']), None)
         if oversize:
@@ -793,7 +1264,29 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
             # Stop before another call if actual findings already make cross
             # impossible, even with minimum-size results for remaining batches.
             phase = 'cross-batch prompt budget and framing'
-            cross = cross_request(records + placeholders[i:])
+            cross = cross_request(records + placeholders[i:], reconcile_placeholders)
+
+        reconcile_records = []
+        for entry in plan['reconciles']:
+            phase = f'cross-batch reconcile {entry["index"]}'
+            # Rebuild the request now that the batch records actually exist: a
+            # request framed with placeholder records would bind digests of
+            # results that never came back, and the final integration must
+            # reject it. Preflight measured the placeholder minimum only.
+            request = measure(entry['payload'], batch_records=records, reconcile=entry['index'])
+            record = invoke(request)
+            reconcile_records.append(record)
+            outcomes.append(classify(record))
+            phase = 'cross-batch prompt budget and framing'
+            cross = cross_request(records, [*reconcile_records, *reconcile_placeholders[len(reconcile_records):]])
+        if plan['reconciles']:
+            # The final request may only integrate reconciles whose records bind
+            # the exact slices, batches and payloads they reviewed.
+            phase = 'cross-batch reconcile binding'
+            _verify_reconciles(plan, records, reconcile_records, transport)
+            result['reconcile_records'] = reconcile_records
+            phase = 'cross-batch prompt budget and framing'
+            cross = cross_request(records, reconcile_records)
 
         phase = 'cross-batch review'
         cross_record = invoke(cross)

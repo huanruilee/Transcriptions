@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -1110,10 +1111,24 @@ class WorkflowTests(unittest.TestCase):
                     chunk = patch_lines[span['batch']]
                     span.update(first_line=chunk[0], last_line=chunk[-1])
         w.save(self.obligations, oversize)
-        blocked = self.review_cli('prepare')
-        self.assertEqual(blocked.returncode, 2)
-        self.assertIn('payload exceeds cap', blocked.stdout)
-        self.assertFalse(self.review_dir.exists())
+        # The complete-original cross payload exceeds one request, so the same
+        # originals are reviewed by ordered reconcile requests that each carry
+        # complete original slices; the final request integrates those records.
+        prepared = self.review_cli('prepare')
+        self.assertEqual(prepared.returncode, 0, prepared.stdout + prepared.stderr)
+        plan = w.load(self.review_dir / 'plan.json')
+        self.assertGreaterEqual(len(plan['reconciles']), 2)
+        self.assertTrue(all(entry['payload']['bytes'] <= 192000 for entry in plan['reconciles']))
+        self.assertTrue(all(item['bytes'] <= 192000 for item in plan['batches']))
+        covered = [item for item in plan['dependency_slices']]
+        # Every cut point between two adjacent complete slices is adjudicated by
+        # exactly one reconcile request that carries both sides; every slice is
+        # delivered in full to at least one of them.
+        self.assertEqual([cut['index'] for cut in plan['reconcile_cuts']],
+                         [entry['cut'] for entry in plan['reconciles'] if entry['cut'] is not None])
+        self.assertEqual({index for entry in plan['reconciles'] for index in entry['slices']},
+                         set(range(1, len(covered) + 1)))
+        shutil.rmtree(self.review_dir)
         w.save(self.obligations, spec)
         prepared = self.review_cli('prepare')
         self.assertEqual(prepared.returncode, 0, prepared.stdout + prepared.stderr)
