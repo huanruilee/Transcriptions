@@ -117,7 +117,7 @@ python3 scripts/transcription-release-workflow.py check-packet \
 
 **選用本機分片準備 v1（不是正式送審）**：在上例 `pack` 與 `check-packet` 都加 `--sharded`。`pack` 可加 `--max-shard-bytes`（預設 192000，最多 256000）；完整 context 仍限 64000 bytes。`--out-dir` 必須是工作樹及 Git 管理目錄之外、本人持有的私有目錄（例如 `0700`）下的新子目錄；契約、測試 manifest、log 與選用來源都放在同一私有父目錄下，使用無連結且不可供群組或他人寫入的本人檔案。測試 manifest 仍使用當下 HEAD／index tree 與上文完整 Git diff 命令所得 SHA256，不用單包 `state()` 跨過上限。
 
-分片檢查重讀原件、完整 diff、context、canonical manifest 與每片原始位元組。請獨占工作樹與證據目錄；若失敗，使用新 attempt。即使檢查成功也只回傳 `prepared_not_reviewed`；不得提交、上傳、當成 receipt 或替代正式 Codex／讀者驗收。未實作分片正式終審，不改任何發布條件。
+分片檢查重讀原件、完整 diff、context、canonical manifest 與每片原始位元組。請獨占工作樹與證據目錄；若失敗，使用新 attempt。即使檢查成功也只回傳 `prepared_not_reviewed`；不得提交、上傳、當成 receipt 或替代正式 Codex／讀者驗收。分片準備本身不改任何發布條件。
 
 **分片包後續：離線 review plan（仍未審查）**。使用 [plan helper](../scripts/transcription-review-plan.py) 重新驗證至少兩片的 `--sharded` packet；需要支援 `git --attr-source` 的 Git。`obligations.json` 和新的 `review-plan` 目錄須與 packet 的 attempt 目錄同層，並遵守其私有檔案規則。由獨立審查方先定義所需原件、核對並另行保存 obligations 原始檔的 SHA256；重驗不得從待驗 plan 反推這個值。`prepare` 及 `check` 使用相同輸入和上限：
 
@@ -142,7 +142,32 @@ Obligations v1 頂層只允許 `version: 1`、`files`、`dependencies`、`unreso
 
 `max_prompt_bytes` 另計 **完整 UTF-8 prompt**（含指令、框架及跨批紀錄，最多 192000 bytes，不是 provider token 保證）：首次呼叫前，任何批次或最短可能跨批 prompt 超限即 `BLOCKED`；取得實際批次結果後重新計量，不截短。`SIMULATED_REVIEW_COMPLETE` 只表示合成執行完成；發現問題回 `CHANGES_REQUESTED`，缺件、快照改變、畸形回應或跨批 PASS 否定先前 findings 均回 `BLOCKED`。CLI 仍只有 `prepare/check`。對真實資料開啟線上審查前，需確認接收方與資料傳送授權、獨立確認全部語意義務及必要原件可供審查，並驗證真實傳輸與收件／執行證據契約、確立正式 gate 的驗收規則；不得以模擬紀錄替代 §5 receipt。
 
-**實驗性原生執行（Python API，非發布門禁）**：plan helper 另有 `execute_native_plan`，不從模擬 API 自動轉入、無 CLI 入口、無重試或 fallback。除相同的 plan／obligations SHA256 與上限外，須另行指定預期 `review_mode`（`candidate` 或 `strict`）、工作樹外的傳輸 `scratch`，並在取得整份原件及衍生批次紀錄的傳送授權後，才可明示 `authorize_native=True`；這個參數不驗證授權。它用既有原生 Codex 傳輸（`gpt-6.1-sol`、唯讀、忽略使用者 config）送出精確重建的 plan prompt，每次呼叫前後重驗快照與原件；跨批次請求綁定已核過的有序原生紀錄。`NATIVE_REVIEW_CANDIDATE` 只表示執行及本機檢查完成，`release_eligible` 一律為 `false`。原始 capture 僅留在回傳物件的記憶體中，可能含私有資料；不會產生可供獨立重驗的封存或正式 `--check` 收據，也不認證遠端收件、實際覆蓋或公開揭露。這條 plan 路徑本輪只用離線合成替身驗證，不送真實原件，也不改 §5。
+**實驗性原生執行與封存（Python API，非發布門禁）**：`execute_native_plan` 不從模擬 API 自動轉入，無重試或 fallback。須另行指定預期 `review_mode`、工作樹外的傳輸 `scratch`，且取得所有原件及衍生批次紀錄的傳送授權後，才可明示 `authorize_native=True`。它使用既有原生 Codex 傳輸；`archive_native_plan` 可另存唯一次、私有的 capture 封存，`replay_native_archive` 可離線重建，但不做正式時效驗收。`NATIVE_REVIEW_CANDIDATE` 或完整性重播成功都不是正式終審。既有實驗封存不可改寫或升格為下方 FORMAL 封存。
+
+<a id="formal-batch-opt-in"></a>
+
+**FORMAL 分批驗證（選用；草案工具不等於正式採用）**。預設仍走 §5 單包；PR #566 草案、合成測試、結構預檢和實驗性封存都不能取代它。須經獨立工程 review、exact-head CI、正常合併，並由 repo 正式採用此選用路徑後，才可對獲准任務使用；不授權課程改動或資料傳送，也不省略三線、實頁或部署驗收。
+
+- 由獨立審查方核准 obligations、所需原件、跨批語意依賴和授權。FORMAL 必須提供非空 `--source-context` 原件及至少一組原始跨批 dependency spans；其餘必要原件仍須列齊。若純文字契約無法提供必需音訊／外部原件，或完整 prompt 含原件、指令與跨批紀錄超過 192000 bytes（或選用更低上限），記 `BLOCKED`，不截短、不 fallback。
+- 同單包收據一樣，須信任獨立審查方的本機執行環境與保管流程。由審查方從已核對來源的安裝取得 **原生 Codex 可執行檔的 canonical 絕對路徑與 SHA256**（不接受 npm／shell launcher），另行固定 repo／課程／講次、mode、obligations SHA256、已核對的 plan SHA256。用受信工具、經授權的 Codex 帳號／設定與私有目錄親自執行 `generate`；此命令不讀入事件檔、模擬 callback 或其他 provider。`--authorize-native` 是操作者確認，不驗真授權。`ARCHIVED` 不是 `PASS`；只將此次命令輸出的 archive SHA256 另存／經受信管道交給驗證方。**不可對收到的待驗檔自行算出預期 pin，或信任同一批不受信輸入給的「正確」值。** 自行編造 archive 及 pin 並不構成證據。
+- `check` 不呼叫 Codex。它重建目前 worktree 的 HEAD／index tree／完整 staged diff、packet、context、plan、原件及有序 request，核對整份封存 SHA256、每個 capture 的原生 argv（指定 `gpt-6.1-sol`／OpenAI）與獨立 executable pin，以及本機完成時間（每筆最多 24h、不可在未來、不得逆序）。只有各批和跨批都依現有正式結果判定通過、保留合法 candidate 揭露且完整覆蓋才回 `PASS`（0）；缺漏、變更、過期、`CHANGES_REQUESTED`（即使跨批宣稱 PASS）一律不放行。檢查不輸出正文或 findings，也不認證遠端 provider／伺服器側模型、實際人工聽核或義務清單的語意完整性。封存可能含私有資料，禁止上傳或提交。
+
+```sh
+# 在已完成 --sharded packet 與已核對的離線 plan 上，兩步沿用相同的 pins／上限。
+formal_batch() {
+  python3 scripts/transcription-review-batch-gate.py "$@" \
+    --repo "$REPO" --course "$COURSE" --session "$SESSION" --review-mode "$EXPECTED_REVIEW_MODE" \
+    --packet "$EVIDENCE/attempt-01/packet.json" --plan-dir "$EVIDENCE/review-plan" \
+    --obligations "$EVIDENCE/obligations.json" --obligations-sha256 "$EXPECTED_OBLIGATIONS_SHA256" \
+    --plan-sha256 "$EXPECTED_PLAN_SHA256" --archive "$EVIDENCE/formal-01.jsonl" \
+    --codex-executable "$TRUSTED_CODEX_EXECUTABLE" --codex-sha256 "$TRUSTED_CODEX_SHA256"
+}
+formal_batch generate --scratch "$PRIVATE_SCRATCH" --authorize-native
+# EXPECTED_ARCHIVE_SHA256 取自獨立審查方信任的此次 generate，不從待驗檔補算。
+formal_batch check --archive-sha256 "$EXPECTED_ARCHIVE_SHA256"
+```
+
+封存與 packet attempt 目錄同層，必須是新檔；不得覆寫。失敗或重送用新的 attempt／plan／封存及 pins，不沿用上一輪 PASS。在正式採用後，選用時仍須在 commit 前立即執行 `check`，並全程獨占工作樹與證據目錄。遇容量、證據、授權或執行來源無法驗證，則維持 `BLOCKED`。
 
 **本機分片預檢（僅驗位元組，不是發布核准）**：獨立的 `scripts/transcription-review-shard-preflight.py` 可先確認超限 staged diff 是否能完整分割、逐片對帳並依順序還原。指定工作樹外、已存在的私有父目錄下的新 bundle；兩次使用相同的位元組上限：
 
@@ -223,6 +248,8 @@ python3 scripts/transcription-release-workflow.py verify-reader \
 部署後重做捕捉，用公開原 URL 與 `--phase deployed` 再跑。此 checker 只驗提供的 artifact，不證明捕捉來源、不代查音訊／校注可用性、不代查 GitHub／部署。它綁 precommit index；commit 後保留原隔離 snapshot 供驗證，或建立與 committed revision 有明確證據鏈的獨立驗收包；不要在已空 index 的工作區重用 precommit packet。
 
 ## 5. 真正 Codex 終審與發布
+
+下列是預設單包門禁。[FORMAL 分批工具](#formal-batch-opt-in) 不會自動啟用；在正式採用前不得替代此收據。
 
 ```sh
 python3 scripts/transcription-codex-review.py --repo "$REPO" \

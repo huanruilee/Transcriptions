@@ -240,15 +240,16 @@ def _events(raw):
     return thread, usage, message, [_DIGEST(line) for line in lines]
 
 
-def _codex_path():
+def _codex_path(explicit=None):
     # An explicit, operator-trusted native binary can bypass an npm/shell launcher.
     # Do not silently route through a wrapper which may rewrite args or egress.
-    located = os.environ.get('TRANSCRIPTION_CODEX_EXECUTABLE') or shutil.which('codex')
+    located = explicit if explicit is not None else (os.environ.get('TRANSCRIPTION_CODEX_EXECUTABLE') or shutil.which('codex'))
     if located is None:
         raise ValueError('Codex CLI unavailable; no fallback')
     path = Path(located)
     _require(path.is_absolute(), 'Codex executable must be an absolute path')
     path = path.resolve(strict=True)
+    _require(explicit is None or path == Path(explicit), 'use the canonical path to the pinned native executable')
     _require(path.is_file() and os.access(path, os.X_OK), 'Codex executable is not an executable regular file')
     with path.open('rb') as cli:
         _require(cli.read(4) in (b'\x7fELF', b'\xcf\xfa\xed\xfe', b'\xfe\xed\xfa\xcf',
@@ -428,7 +429,7 @@ def _native_argv(executable, directory):
             '--output-schema', str(root / 'schema.json'), '--output-last-message', str(root / 'result.json'), '-']
 
 
-def _execute_prepared(scratch, prompt, binding, refs, *, cap, include_quotes=False):
+def _execute_prepared(scratch, prompt, binding, refs, *, cap, include_quotes=False, executable_pin=None):
     """Native CLI plumbing; callers must already verify binding, refs and framing."""
     check_prompt(prompt, cap)
     schema = _schema(include_quotes)
@@ -440,8 +441,10 @@ def _execute_prepared(scratch, prompt, binding, refs, *, cap, include_quotes=Fal
     # Keep local Codex authentication, not inherited proxy/provider/loader overrides.
     # An authorized, trusted installation and auth home are caller prerequisites.
     env = {key: os.environ[key] for key in ('HOME', 'CODEX_HOME', 'PATH') if key in os.environ}
-    executable = _codex_path()
+    executable = _codex_path() if executable_pin is None else _codex_path(executable_pin[0])
     executable_sha = _executable_digest(executable)
+    _require(executable_pin is None or executable_pin[1] == executable_sha,
+             'native executable does not match the trusted SHA-256 pin; no fallback')
     with tempfile.TemporaryDirectory(prefix='codex-batch-', dir=scratch) as directory:
         root = Path(directory)
         schema_path, output = root / 'schema.json', root / 'result.json'

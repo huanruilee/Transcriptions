@@ -37,6 +37,10 @@ SHARD_DIR = 'shards'
 DEFAULT_SHARD_BYTES = 192000
 
 
+class TargetMismatch(ValueError):
+    pass
+
+
 def encoded(obj):
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
 
@@ -570,7 +574,7 @@ def validate_sharded_packet(path):
     return validated_sharded_material(path)[0]
 
 
-def validated_sharded_material(path, *, index_attributes=False):
+def validated_sharded_material(path, *, index_attributes=False, expected_target=None):
     shard = shard_preflight()
     path = Path(path).absolute()
     if path.name != 'packet.json':
@@ -581,6 +585,10 @@ def validated_sharded_material(path, *, index_attributes=False):
     if (type(p.get('version')) is not int or p['version'] != SHARDED_VERSION
             or p.get('type') != SHARDED_TYPE or p.get('status') != 'prepared_not_reviewed'):
         raise ValueError('invalid sharded packet')
+    if expected_target is not None:
+        repo, source = expected_target
+        if p.get('repo') != repo or p['source']['path'] != source:
+            raise TargetMismatch('packet does not match independently supplied worktree or course/session')
     if index_attributes:
         tree = p['state']['tree']
         if not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', tree):

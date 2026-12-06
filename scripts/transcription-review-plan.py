@@ -10,6 +10,7 @@ import secrets
 import shutil
 import stat
 import subprocess
+import time
 from types import SimpleNamespace
 from typing import Any
 
@@ -263,11 +264,15 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
     return plan, payloads
 
 
-def _material(packet, obligations, obligations_sha256, plan_dir, max_payload_bytes):
+def _material(packet, obligations, obligations_sha256, plan_dir, max_payload_bytes, *, formal=None):
     require(type(max_payload_bytes) is int and 1 <= max_payload_bytes <= LIMIT, 'invalid offline payload cap')
     packet, obligations, plan_dir = (Path(p).absolute() for p in (packet, obligations, plan_dir))
-    p, context, diff, manifest, canonical, inputs, shard = WORKFLOW.validated_sharded_material(
-        packet, index_attributes=True)
+    expected_target = None if formal is None else (formal['repo'], formal['source'])
+    try:
+        p, context, diff, manifest, canonical, inputs, shard = WORKFLOW.validated_sharded_material(
+            packet, index_attributes=True, expected_target=expected_target)
+    except WORKFLOW.TargetMismatch as exc:
+        raise Blocked(str(exc)) from None
     root, repo = packet.parent.parent, Path(p['repo'])
     require(obligations.parent == root == plan_dir.parent, 'use private siblings of the packet attempt')
     shard.bundle_path(repo, plan_dir)
@@ -275,6 +280,10 @@ def _material(packet, obligations, obligations_sha256, plan_dir, max_payload_byt
     raw = WORKFLOW.private_bytes(root, obligations, limit=OBLIGATIONS_LIMIT)
     require(DIGEST(raw) == obligations_sha256, 'independently supplied obligations digest mismatch')
     spec = WORKFLOW.load(obligations, read=lambda _: raw)
+    if formal is not None:
+        require(p['source_context'] is not None, 'formal review requires original source context')
+        require(spec.get('dependencies'), 'formal review requires original cross-batch dependency spans')
+        require(len(manifest['shards']) + 1 <= ARCHIVE_MAX_CAPTURES, 'too many formal review captures')
     plan, payloads = build(p, context, diff, manifest, inputs, spec, obligations_sha256, max_payload_bytes, shard)
 
     def check_files(expected):
@@ -345,14 +354,34 @@ _NATIVE_INSTRUCTIONS = _INSTRUCTIONS.replace(
     b'This is a simulated transcription review, not release approval.\n',
     b'This is an experimental Codex transcription review, not release approval.\n', 1) + (
     b'A cross_batch PASS must retain every accepted_limitations entry from the batch records verbatim.\n')
+FORMAL_POLICY = 'formal-batch-v1:' + WORKFLOW.gate.POLICY_VERSION
+_FORMAL_INSTRUCTIONS = _NATIVE_INSTRUCTIONS.replace(
+    b'This is an experimental Codex transcription review, not release approval.\n',
+    b'This is an independent FORMAL PRE-COMMIT transcription review for the bound scope.\n', 1) + b'''Check actual test evidence, including reading-quality results. Check Buddhist terms,
+negation, meaning, source/ASR fidelity, speaker and time boundaries, omissions, and
+public disclosure. Never accept hard reading-quality errors, false human verification,
+unmarked source disagreements, ambiguity about status, or absent required evidence.
+Synthetic, mock or checksum-only evidence cannot replace required originals. If
+required audio, source or cross-batch evidence is not available to inspect, BLOCK.
+Candidate must publicly be awaiting review, not confirmed; candidate limitations
+may only be actual source gaps, located/quoted in the candidate body or readerNotice,
+never just private context. In strict mode unresolved gaps or uncertainties block.
+For claimed-confirmed content require confirmer, date, version, confirmed scope and
+remaining limitations; reading confirmation is not full-audio listening. Do not
+invent human flags. Apply only to the assigned scope; the cross-batch reviewer must
+reconcile all batch results and required original dependencies, not just take a vote.
+'''
 
 
-def _request(transport, plan, plan_sha256, artifact, raw, cap, *, batch=None, batch_records=(), native=False):
+def _request(transport, plan, plan_sha256, artifact, raw, cap, *, batch=None, batch_records=(), native=False,
+             formal=False):
     require(len(raw) == artifact['bytes'] and DIGEST(raw) == artifact['sha256'], 'payload binding mismatch')
     binding = {key: plan[key] for key in ('state', 'mode', 'packet_sha256', 'manifest_sha256',
                                          'context_sha256', 'obligations_sha256')}
     binding.update(version=1, kind='batch' if batch is not None else 'cross_batch',
                    plan_sha256=plan_sha256, payload_sha256=artifact['sha256'], payload_bytes=len(raw))
+    if formal:
+        binding['policy_version'] = FORMAL_POLICY
     if batch is not None:
         binding['batch'] = batch
     else:
@@ -360,7 +389,8 @@ def _request(transport, plan, plan_sha256, artifact, raw, cap, *, batch=None, ba
     metadata = transport._wire(dict(binding=binding, batch_records=batch_records))
     require(not any(marker in data for marker in (b'<REVIEW_REQUEST>', b'<PLAN_PAYLOAD>', b'</PLAN_PAYLOAD>')
                     for data in (metadata, raw)), 'ambiguous prompt framing')
-    head = (_NATIVE_INSTRUCTIONS if native else _INSTRUCTIONS) + _REQUEST + metadata + _PAYLOAD
+    instruction = _FORMAL_INSTRUCTIONS if formal else (_NATIVE_INSTRUCTIONS if native else _INSTRUCTIONS)
+    head = instruction + _REQUEST + metadata + _PAYLOAD
     require(len(head) + len(raw) + len(_END) <= cap, 'exact framed prompt exceeds byte cap; no truncation')
     header = json.loads(raw.split(b'\n', 1)[0])
     body_start = len(head) + raw.index(b'\n') + 1
@@ -397,13 +427,17 @@ def _archive_line(value):
     return (json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False) + '\n').encode('ascii')
 
 
-def _archive_header(plan_sha256, obligations_sha256, review_mode):
+def _archive_header(plan_sha256, obligations_sha256, review_mode, formal=None):
     require(all(isinstance(pin, str) and re.fullmatch(r'[0-9a-f]{64}', pin)
                 for pin in (plan_sha256, obligations_sha256)) and review_mode in WORKFLOW.gate.REVIEW_MODES,
             'independent plan, obligations and review mode pins are required')
-    return _archive_line(dict(version=1, kind='private_native_review_archive', release_eligible=False,
-                              plan_sha256=plan_sha256, obligations_sha256=obligations_sha256,
-                              review_mode=review_mode))
+    header = dict(version=1, kind='private_native_review_archive', release_eligible=False,
+                  plan_sha256=plan_sha256, obligations_sha256=obligations_sha256, review_mode=review_mode)
+    if formal is not None:
+        # Never reinterpret an experimental archive as formal evidence. Even a
+        # rewritten header must match the distinct, policy-bound native stdin.
+        header.update(formal_scope=formal, policy_version=FORMAL_POLICY)
+    return _archive_line(header)
 
 
 def _archive_path(packet, archive):
@@ -415,14 +449,14 @@ def _archive_path(packet, archive):
 
 
 def _archive_recheck(raw, header, packet, obligations, obligations_sha256, plan_dir, plan_sha256,
-                     review_mode, max_payload_bytes, max_prompt_bytes):
+                     review_mode, max_payload_bytes, max_prompt_bytes, formal=None):
     require(0 < len(raw) <= ARCHIVE_LIMIT and raw.endswith(b'\n'), 'incomplete or oversized archive')
     lines = raw.split(b'\n', ARCHIVE_MAX_CAPTURES + 2)
     require(5 <= len(lines) <= ARCHIVE_MAX_CAPTURES + 2 and lines[0] + b'\n' == header,
             'archive header, independent pins or capture count do not match')
     return _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha256,
                             max_payload_bytes, max_prompt_bytes, native=True, review_mode=review_mode,
-                            archived_lines=lines[1:-1])
+                            archived_lines=lines[1:-1], formal=formal)
 
 
 def _publish_archive(root, path, raw):
@@ -457,8 +491,17 @@ def archive_native_plan(*, packet, obligations, obligations_sha256, plan_dir, pl
     Blocked/partial runs are not archives. This is neither a receipt nor a
     provider attestation, and it cannot protect against rewriting all pins.
     """
+    return _archive_native_plan(packet=packet, obligations=obligations, obligations_sha256=obligations_sha256,
+                                plan_dir=plan_dir, plan_sha256=plan_sha256, review_mode=review_mode,
+                                archive=archive, execution=execution, max_payload_bytes=max_payload_bytes,
+                                max_prompt_bytes=max_prompt_bytes, formal=None)
+
+
+def _archive_native_plan(*, packet, obligations, obligations_sha256, plan_dir, plan_sha256,
+                         review_mode, archive, execution, max_payload_bytes=LIMIT, max_prompt_bytes=LIMIT,
+                         formal):
     root, path = _archive_path(packet, archive)
-    header = _archive_header(plan_sha256, obligations_sha256, review_mode)
+    header = _archive_header(plan_sha256, obligations_sha256, review_mode, formal)
     require(execution.get('status') in ('NATIVE_REVIEW_CANDIDATE', 'CHANGES_REQUESTED') and
             execution.get('simulated_only') is False and execution.get('release_eligible') is False and
             execution.get('plan_sha256') == plan_sha256, 'a complete native plan execution is required')
@@ -474,7 +517,7 @@ def archive_native_plan(*, packet, obligations, obligations_sha256, plan_dir, pl
         raw.extend(line)
     raw = bytes(raw)
     checked = _archive_recheck(raw, header, packet, obligations, obligations_sha256, plan_dir, plan_sha256,
-                               review_mode, max_payload_bytes, max_prompt_bytes)
+                               review_mode, max_payload_bytes, max_prompt_bytes, formal)
     if checked['status'] == 'BLOCKED':
         raise Blocked(checked['reason'])
     require(checked['status'] == execution['status'], 'live execution does not match offline archive replay')
@@ -490,16 +533,25 @@ def replay_native_archive(*, packet, obligations, obligations_sha256, plan_dir, 
     batch records. No subprocess reviewer, release receipt, freshness check or
     provider attestation. Returned records may contain private findings.
     """
+    return _replay_native_archive(packet=packet, obligations=obligations, obligations_sha256=obligations_sha256,
+                                  plan_dir=plan_dir, plan_sha256=plan_sha256, review_mode=review_mode,
+                                  archive=archive, archive_sha256=archive_sha256, max_payload_bytes=max_payload_bytes,
+                                  max_prompt_bytes=max_prompt_bytes, formal=None)
+
+
+def _replay_native_archive(*, packet, obligations, obligations_sha256, plan_dir, plan_sha256,
+                           review_mode, archive, archive_sha256, max_payload_bytes=LIMIT, max_prompt_bytes=LIMIT,
+                           formal):
     result = dict(status='BLOCKED', release_eligible=False)
     try:
         root, path = _archive_path(packet, archive)
-        header = _archive_header(plan_sha256, obligations_sha256, review_mode)
+        header = _archive_header(plan_sha256, obligations_sha256, review_mode, formal)
         require(isinstance(archive_sha256, str) and re.fullmatch(r'[0-9a-f]{64}', archive_sha256),
                 'independently supplied archive digest is required')
         raw = WORKFLOW.private_bytes(root, path, artifact=True, limit=ARCHIVE_LIMIT)
         require(DIGEST(raw) == archive_sha256, 'independently supplied archive digest mismatch')
         checked = _archive_recheck(raw, header, packet, obligations, obligations_sha256, plan_dir, plan_sha256,
-                                   review_mode, max_payload_bytes, max_prompt_bytes)
+                                   review_mode, max_payload_bytes, max_prompt_bytes, formal)
         if checked['status'] == 'BLOCKED':
             return dict(result, reason=checked['reason'])
         return dict(status='NATIVE_ARCHIVE_REPLAY_VERIFIED', release_eligible=False,
@@ -527,9 +579,10 @@ def _native_plan_record(transport, execution, request) -> dict[str, Any]:
 
 def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha256,
                      max_payload_bytes, max_prompt_bytes, *, reviewer=None, native=False, scratch=None,
-                     review_mode=None, authorize_native=False, archived_lines=None):
+                     review_mode=None, authorize_native=False, archived_lines=None, formal=None):
     records: list[dict] = []
     executions = []
+    completed = []
     result: dict[str, Any] = dict(status='BLOCKED', simulated_only=not native, batch_records=records,
                                   cross_batch_record=None)
     if native:
@@ -548,7 +601,7 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
         require(type(max_prompt_bytes) is int and 1 <= max_prompt_bytes <= transport.PROMPT_CAP,
                 'invalid prompt byte cap')
         plan, payloads, check_files, recheck_inputs, _ = _material(
-            packet, obligations, obligations_sha256, plan_dir, max_payload_bytes)
+            packet, obligations, obligations_sha256, plan_dir, max_payload_bytes, formal=formal)
         require(DIGEST(payloads[PLAN]) == plan_sha256, 'independently supplied plan digest mismatch')
         if native:
             require(plan['mode'] == review_mode, 'plan differs from independently supplied review mode')
@@ -566,13 +619,13 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
         verify_snapshot()
         phase = 'prompt preflight'
         requests = [_request(transport, plan, plan_sha256, a, payloads[a['file']], max_prompt_bytes,
-                             batch=i, native=native)
+                             batch=i, native=native, formal=formal is not None)
                     for i, a in enumerate(plan['batches'], 1)]
 
         def cross_request(batch_records):
             a = plan['cross_batch']
             return _request(transport, plan, plan_sha256, a, payloads[a['file']], max_prompt_bytes,
-                            batch_records=batch_records, native=native)
+                            batch_records=batch_records, native=native, formal=formal is not None)
 
         # Shortest schema-valid result: all lists empty, PASS/true. All digest
         # slots have fixed width and other record fields are already known, so
@@ -589,13 +642,26 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
             verify_snapshot()
             if native:
                 if archived is None:
-                    execution = transport._execute_prepared(scratch, *request, cap=max_prompt_bytes)
+                    options = {} if formal is None else {'executable_pin': (formal['executable'], formal['executable_sha256'])}
+                    execution = transport._execute_prepared(scratch, *request, cap=max_prompt_bytes, **options)
                 else:
                     line = next(archived)
                     require(len(line) < ARCHIVE_LINE_LIMIT, 'archived capture exceeds byte cap')
                     data = transport._json(line)
                     require(line + b'\n' == _archive_line(data), 'noncanonical archive capture')
                     execution = transport._restore_archive_capture(data, request)
+                if formal is not None:
+                    capture = execution._capture
+                    require(capture.argv[0] == formal['executable'] and
+                            capture.executable_sha256 == formal['executable_sha256'],
+                            'capture executable path or digest differs from the trusted pin')
+                    require(not re.search(rb'\bfall(?:ing[\s-]+back|[\s-]*back)\b', capture.stderr, re.IGNORECASE),
+                            'native CLI reported a fallback; no approval')
+                    when = capture.completed_at
+                    require(not completed or completed[-1] <= when, 'capture timestamps are not in execution order')
+                    require(0 <= time.time() - when <= transport._CONTRACT.MAX_AGE,
+                            'capture timestamp is expired or in the future')
+                    completed.append(when)
                 verify_snapshot()
                 record = _native_plan_record(transport, execution, request)
                 if archived is None:
@@ -634,6 +700,9 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
             limitations = cross_record['result']['accepted_limitations']
             require(all(item in limitations for record in records for item in record['result']['accepted_limitations']),
                     'cross reviewer omitted disclosed batch limitations')
+        if formal is not None:
+            require(completed[-1] <= time.time() <= completed[0] + transport._CONTRACT.MAX_AGE,
+                    'capture timestamp is expired or in the future at final verification')
         complete = 'NATIVE_REVIEW_CANDIDATE' if native else 'SIMULATED_REVIEW_COMPLETE'
         result['status'] = 'CHANGES_REQUESTED' if outcome == 'changes' else complete
     except Blocked as exc:

@@ -11,6 +11,7 @@ import runpy
 import subprocess
 import sys
 import tempfile
+import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -18,6 +19,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / 'scripts/transcription-release-workflow.py'
 REVIEW_PLAN = ROOT / 'scripts/transcription-review-plan.py'
+FORMAL_BATCH = ROOT / 'scripts/transcription-review-batch-gate.py'
 spec = importlib.util.spec_from_file_location('release_workflow', SCRIPT)
 assert spec is not None and spec.loader is not None
 w = importlib.util.module_from_spec(spec)
@@ -625,11 +627,11 @@ class WorkflowTests(unittest.TestCase):
         real_run = subprocess.run
 
         def exercise(*, replies=None, mutate=lambda _: None, corrupt=False, cli_exit=0,
-                     stderr=b'fixture diagnostics\r\n\xff', **override):
+                     stderr=b'fixture diagnostics\r\n\xff', run_native=None, **override):
             calls, unexpected = [], []
 
             def intercept(argv, **kwargs):
-                if argv[:2] == ['git', '-C'] and Path(argv[2]) == self.repo:
+                if argv[:2] == ['git', '-C'] and Path(argv[2]) in (self.repo, self.root):
                     return real_run(argv, **kwargs)
                 if argv[0] != str(executable):
                     unexpected.append(argv[0])
@@ -650,11 +652,101 @@ class WorkflowTests(unittest.TestCase):
             args = dict(task, scratch=self.root, review_mode='candidate') | override
             with patch.dict(os.environ, TRANSCRIPTION_CODEX_EXECUTABLE=str(executable)), patch.object(
                     subprocess, 'run', side_effect=intercept):
-                result = runner['execute_native_plan'](**args)
+                result = runner['execute_native_plan'](**args) if run_native is None else run_native()
             self.assertEqual(unexpected, [])
             return result, calls
 
         return runner, task, exercise
+
+    def test_formal_batch_gate_synthetic_subprocess_regression(self):
+        # Tests only the local verification logic. The sentinel and mock subprocess
+        # are NOT Codex, an authenticated provider, or production approval evidence.
+        runner, task, exercise = self.native_plan_fixture()
+        formal = runpy.run_path(str(FORMAL_BATCH))
+        archive = task['plan_dir'].parent / 'formal.jsonl'
+        exe = self.root / 'fixture-codex'
+        pin = w.gate.digest(exe.read_bytes())
+        args = dict(task, archive=archive, repo=self.repo, course=self.course,
+                    session=self.relative.removeprefix(self.course + '/'), review_mode='candidate',
+                    codex_executable=exe, codex_sha256=pin)
+        generate = lambda **kw: formal['generate'](**(args | kw), scratch=self.root, authorize_native=True)
+        good = self.native_good
+        changes = dict(good, verdict='CHANGES_REQUESTED', findings=['Synthetic correction.'])
+        incomplete = dict(good, coverage_complete=False)
+        for override in ({'repo': self.root}, {'session': 'sessions/wrong.json'}, {'review_mode': 'strict'},
+                         {'codex_sha256': '0' * 64}, {'max_prompt_bytes': 1}):
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                exercise(run_native=lambda: generate(**override))
+            self.assertFalse(archive.exists())
+        limited = dict(good, accepted_limitations=[dict(source_gap='fixture gap', public_disclosure='fixture notice')])
+        for reply, error in ((changes, 'disagrees with batch findings'), (incomplete, 'inconsistent verdict'),
+                             (limited, 'omitted disclosed batch limitations')):
+            with self.assertRaisesRegex(ValueError, error):
+                exercise(run_native=generate, replies=lambda i: reply if i == 0 else good)
+            self.assertFalse(archive.exists())
+        for reply, error in ((changes, 'CHANGES_REQUESTED'), (good, 'reported a fallback')):
+            with self.assertRaisesRegex(ValueError, error):
+                exercise(run_native=generate, replies=lambda i: good if i < len(self.native_plan['batches']) else reply,
+                         stderr=b'Falling back to another provider' if reply is good else b'')
+            self.assertFalse(archive.exists())
+        now = int(time.time())
+        clock = [now]
+        with patch.object(time, 'time', side_effect=lambda: clock[0]), self.assertRaisesRegex(ValueError, 'execution order'):
+            exercise(run_native=generate, mutate=lambda i: clock.__setitem__(0, now - i))
+        self.assertFalse(archive.exists())
+
+        legacy, _ = exercise(authorize_native=True)
+        legacy_path = archive.with_name('experimental.jsonl')
+        legacy_sha = runner['archive_native_plan'](**task, archive=legacy_path, review_mode='candidate', execution=legacy)
+        check = lambda **kw: formal['check'](**(args | {'archive_sha256': legacy_sha} | kw))
+        with self.assertRaisesRegex(ValueError, 'archive header'):
+            check(archive=legacy_path)
+
+        archive_sha, calls = exercise(run_native=generate)
+        check = lambda **kw: formal['check'](**(args | {'archive_sha256': archive_sha} | kw))
+        self.assertEqual(archive_sha, w.gate.digest(archive.read_bytes()))
+        self.assertEqual(check(), len(calls) - 1)
+        self.assertIn(b'FORMAL', calls[0][1])
+        self.assertIn(self.context.read_bytes(), calls[-1][1])
+        with self.assertRaisesRegex(ValueError, 'archive already exists'):
+            generate()
+        argv = [sys.executable, FORMAL_BATCH, 'check', *(
+            str(token) for key, value in (args | {'archive_sha256': archive_sha}).items()
+            for token in ('--' + key.replace('_', '-'), value))]
+        passed = subprocess.run(argv, capture_output=True, text=True)
+        self.assertEqual(passed.returncode, 0, passed.stderr)
+        self.assertEqual(passed.stdout, f'PASS: formal batch check ({len(calls) - 1} batches and cross-batch)\n')
+        for flag in ('repo', 'session', 'review-mode', 'plan-sha256', 'obligations-sha256', 'archive-sha256'):
+            start = argv.index('--' + flag)
+            missing = subprocess.run(argv[:start] + argv[start + 2:], capture_output=True, text=True)
+            self.assertEqual((missing.returncode, missing.stdout), (2, ''))
+
+        raw = archive.read_bytes()
+        header, first, second, *tail = raw.splitlines(keepends=True)
+        legacy_captures = legacy_path.read_bytes().split(b'\n', 1)[1]
+        for altered in (header + second + first + b''.join(tail), header + first + b''.join(tail),
+                        header + legacy_captures):
+            archive.write_bytes(altered)
+            with self.assertRaises(ValueError):
+                check(archive_sha256=w.gate.digest(altered))
+        archive.write_bytes(raw)
+        for override in ({'plan_sha256': '0' * 64}, {'obligations_sha256': '0' * 64},
+                         {'archive_sha256': '0' * 64}, {'codex_sha256': '0' * 64}):
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                check(**override)
+        first_completion = json.loads(first)['completed_at']
+        last_completion = json.loads(tail[-1])['completed_at']
+        for now in (last_completion - 1, first_completion + 86401):
+            with patch.object(time, 'time', return_value=now), self.assertRaisesRegex(ValueError, 'timestamp'):
+                check()
+        for path in (self.context, self.review_dir / 'cross-batch.payload'):
+            hidden = path.rename(path.with_suffix('.withheld'))
+            with self.assertRaises(ValueError):
+                check()
+            hidden.rename(path)
+        self.git('update-index', '--force-remove', self.relative)
+        rejected = subprocess.run(argv, capture_output=True, text=True)
+        self.assertEqual((rejected.returncode, rejected.stdout), (2, ''))
 
     def test_native_plan_opt_in_exact_stdin_and_ordered_capture(self):
         runner, task, exercise = self.native_plan_fixture()
