@@ -308,17 +308,18 @@ strict 任務兩次都用 strict（亦為預設），不跨 mode 重用 receipt�
 4. 證據綁定一致：`_meta` 宣告的每個 digest 與 index 內實際檔案的 sha256 相符；音訊來源 digest 相符。
 5. exact-head CI 與獨立工程 review；PR body 明列 `review_mode: candidate`、**終審狀態 `deferred-to-postpublish`**、待核數量與未驗證時間窗。
 
-**postpublish 終審如何對齊已合併 commit**：merge 後 index 已清空，不得以「無 staged tree 可綁定」為由跳過。執行者須在 merge commit 的隔離 worktree 以 `<base>..<merge commit>` 的完整 diff 重建等價 staged tree（`git checkout <merge commit>` 後 `git diff <base> <merge commit> | git apply --cached`），使 `git diff --cached` 與 merge 前一致，再以現行 portable gate 綁定該 index／context／test hashes 執行 `check`；重建後的 staged diff SHA256 必須等於 merge 前記錄值，不符即 `BLOCKED`，不得改綁部分範圍。若工具尚不支援，記 `BLOCKED` 並補工具，不得以說明文字代替 receipt。
+**postpublish 終審如何對齊已合併 commit**：merge 後 index 已清空，不得以「無 staged tree 可綁定」為由跳過。執行者須在隔離 worktree 重建等價 staged tree：`git checkout --detach <merge commit> && git reset --soft <base>`（HEAD 落在 `<base>`、index 停在 `<merge commit>`，`git diff --cached` 即等價於 merge 前的 staged tree；亦可用 `git checkout --detach <base> && git diff --binary <base> <merge commit> | git apply --cached`）。**不得**在已 `checkout <merge commit>` 的工作樹上直接對該正向 diff 執行 `git apply --cached`：index 已是 merge 後狀態，套用必然失敗。重建後以現行 portable gate 綁定該 index／context／test hashes 執行 `check`；重建後的 staged diff SHA256 必須等於 merge 前記錄值，不符即 `BLOCKED`，不得改綁部分範圍。若工具尚不支援，記 `BLOCKED` 並補工具，不得以說明文字代替 receipt。
 
 **升級 gate 的義務（postpublish，有到期日與逾期後果）**：
 
 - **起算點**：該 merge commit 的 Pages 部署成功時間（UTC）。**到期日**：起算點 + 14 天。
-- **強制追蹤**：上線當下必須開立 GitHub issue（標題含講次與到期日），欄位至少含負責人、起算點、到期日、執行路徑（單包或該講核准的分批）、重建 staged tree 的 commit 範圍；PR body 必須引用該 issue 編號。沒有 issue 就不算完成上線交接。
+- **強制追蹤**：**先**開立 GitHub issue（標題含講次與到期日），欄位至少含負責人、起算點、到期日、執行路徑（單包或該講核准的分批）、重建 staged tree 的 commit 範圍；PR body 必須引用該 issue 編號（先開 issue、後開 PR，順序不可顛倒）。沒有 issue 就不算完成上線交接。
+- **起算點回填**：部署成功後，以 Pages 部署成功時間（UTC）回填 issue 的起算點與到期日；回填前該欄位須標明「待部署成功後回填」，不得預填推測值當作已定案。
 - 14 天內完成 mode-bound 終審，結果寫入 repo 外證據目錄並回填該 issue 與原 PR。
 - 未完成前，`publicationState` 與 `transcriptPublicationState` 必須維持 `candidate-review-required`，不得標 `published`、`confirmed` 或「已確認版」。
 - 終審回 `BLOCKED` 或 `CHANGES_REQUESTED`：7 天內修訂重送，或將該講回退／下架；不得靜默留在線上假裝已驗。
 - **逾期（第 15 天起仍未完成終審）**：該課程凍結後續候選發布（不得再開新的 candidate 上線 PR），並在公開品質頁掛上「終審逾期未完成」警示。
-- **逾期滿 30 天**：將該講下架回 `candidate-hidden`，或由 owner 書面延長一次並記錄新到期日；不得無限期留在線上。
+- **逾期滿 30 天**：將該講下架回 `candidate-hidden`，或由 owner 書面延長**一次**並記錄新到期日，單次延長上限 +14 天（不得以延長繞過下架）；不得無限期留在線上。
 - 本節不放寬任何資料傳送授權、provider 許可、揭露義務、隱私要求或三線驗收；也不授權把原音檔或未授權講次內容送交外部模型。
 
 ## 6. 交接、通知與可執行範圍
