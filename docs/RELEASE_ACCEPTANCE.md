@@ -70,7 +70,7 @@ portable helper 支援現行 course.json／sessions JSON 的候選公開欄位�
 
 ## 3. 真正測試與送審包
 
-固定修改範圍後，檢查 staged 清單，排除無關 dirty、音檔、dist、node_modules 與衍生 correction-dates.html。從 exact index tree 建立隔離測試 checkout，按同一 lockfile 安裝依賴，確認所測 tracked files 與該 tree 相同；不要在仍有 unstaged 內容的工作區測試卻把 index 說成受測版本。
+固定修改範圍後，檢查 staged 清單，排除無關 dirty、音檔、dist、node_modules。衍生 `correction-dates.html` 只在該課新增／變更講次而頁面必須重生時納入 staged 清單，且必須是正式產生器 `scripts/course_correction_dates.mjs` 的輸出（不得手改）；其他情況一律排除。從 exact index tree 建立隔離測試 checkout，按同一 lockfile 安裝依賴，確認所測 tracked files 與該 tree 相同；不要在仍有 unstaged 內容的工作區測試卻把 index 說成受測版本。
 
 八個必要 manifest 標籤及實際命令：
 - `reading-quality`：`npm run audit:reading-quality -- "$COURSE"`
