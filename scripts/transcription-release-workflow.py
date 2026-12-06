@@ -444,12 +444,19 @@ def formal_test_evidence(packet, contract, inputs, git, cap):
         elif name == 'human-review-package':
             checked(output.rstrip().split('\n')[-1] == 'verified committed human-review semantics and HTML manifest', name)
         elif name in ('npm-test', 'golden'):
-            counts = re.findall(r'^# (tests|pass|fail|cancelled|skipped|todo) (\d+)\s*$', output, re.M)
+            counts = re.findall(r'^# (tests|suites|pass|fail|cancelled|skipped|todo) (\d+)\r?$', output, re.M)
             totals = {k: int(v) for k, v in counts}
+            plans = re.findall(r'^1\.\.([1-9]\d*)\r?$', output, re.M)
+            rows = re.findall(r'^ok ([1-9]\d*)(?=[ \t\r]|$)', output, re.M)
+            all_rows = re.findall(r'^ *ok [1-9]\d*(?=[ \t\r]|$)', output, re.M)
             checked(len(re.findall(r'^TAP version 13\r?$', output, re.M)) == 1 and
-                    len(counts) == 6 and len(totals) == 6 and totals['pass'] > 0 and
-                    totals['fail'] == totals['cancelled'] == 0 and
-                    totals['tests'] == totals['pass'] + totals['skipped'] + totals['todo'], name)
+                    not re.search(r'^\s*(?:Bail out!|not ok\b)', output, re.M | re.I) and
+                    len(counts) == 7 and len(totals) == 7 and totals['pass'] > 0 and
+                    totals['fail'] == totals['cancelled'] == totals['todo'] == 0 and
+                    totals['tests'] == totals['pass'] + totals['skipped'] and
+                    len(plans) == 1 and int(plans[0]) == len(rows) and
+                    all(int(row) == i for i, row in enumerate(rows, 1)) and
+                    len(all_rows) == totals['tests'] + totals['suites'], name)
             evidence.update(kind='validated_log_totals', totals=totals)
         else:  # Vitest's two final summary lines, not individual file results.
             checked(not re.search(r'^\s*Errors +\d+ errors?\b|\bUnhandled Errors?\b', output, re.M), name)

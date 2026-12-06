@@ -618,7 +618,8 @@ class WorkflowTests(unittest.TestCase):
 
     def formal_test_logs(self):
         # Synthetic parser fixtures, not claims of test execution.
-        tap = 'TAP version 13\n1..1\n# tests 1\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n'
+        tap = ('TAP version 13\nok 1 - synthetic result\n1..1\n# tests 1\n# suites 0\n'
+               '# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n')
         flags = dict.fromkeys(('emptyParas', 'missingParaIds', 'missingReviewNeeded', 'simplifiedChars',
                               'curlyQuotes', 'possibleNameLeaks'), 0)
         reading = dict(courseDir=str(self.repo / self.course), ok=True, errors=[], sourceTexts=[], sessions=[
@@ -692,6 +693,10 @@ class WorkflowTests(unittest.TestCase):
             ('reading-quality', inputs[logs['reading-quality']].replace(b'"warningCount": 1', b'"warningCount": 2')),
             ('reading-quality', inputs[logs['reading-quality']].replace(b'session_01.json', b'session_02.json')),
             ('npm-test', inputs[logs['npm-test']].replace(b'# fail 0', b'# fail 1')),
+            ('npm-test', inputs[logs['npm-test']].replace(b'ok 1 - synthetic result\n1..1\n', b'')),
+            ('npm-test', inputs[logs['npm-test']].replace(b'1..1\n', b'1..2\n')),
+            ('npm-test', inputs[logs['npm-test']].replace(b'# suites 0', b'# suites 1')),
+            ('golden', inputs[logs['golden']] + b'Bail out! synthetic failure\n'),
             ('v2', b'Test Files  1 passed (1)\nTests  1 failed | 1 passed (2)\n'),
             ('v2', inputs[logs['v2']] + b'Errors  1 error\n'),
         ):
