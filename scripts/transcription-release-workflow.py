@@ -463,6 +463,32 @@ def node_tap_totals(output, name):
     return totals
 
 
+READING_METRICS = frozenset('totalSentences emptySentences fillerOnlySentences missingEndPunct '
+                            'missingEndPunctRatio shortFragments shortFragmentRatio hallucinationMatches '
+                            'trailingConnectiveMatches paragraphCount maxParagraphSentences correctionsPending '
+                            'hallucinationSuspects discussionTopicCount warningCount'.split())
+
+
+def validate_target_reading_shape(target, session):
+    """Validate only producer-defined fields before serializing them to transport."""
+    metrics = target['metrics']
+    ratios = {'missingEndPunctRatio', 'shortFragmentRatio'}
+    card_keys = {'id', 'ruleCode', 'prev', 'cur', 'next', 'hint', 'allowedActions'}
+    optional = {'heading', 'paragraphId'}
+    actions = {'FIX', 'KEEP', 'MERGE_NEXT', 'RELOCATE_HEADING', 'SPLIT_SPEAKER_PARAGRAPH'}
+    valid = (target.get('sessionId') == Path(session).stem and set(metrics) == READING_METRICS and
+             all((type(v) in (int, float) and 0 <= v <= 1) if k in ratios else
+                 (type(v) is int and v >= 0) for k, v in metrics.items()) and
+             all(set(x) == {'code', 'sentenceId', 'message'} for x in target['warnings']) and
+             all(card_keys <= set(x) <= card_keys | optional and
+                 all(isinstance(v, str) for k, v in x.items() if k != 'allowedActions') and
+                 isinstance(x['allowedActions'], list) and bool(x['allowedActions']) and
+                 all(isinstance(v, str) and v in actions for v in x['allowedActions'])
+                 for x in target['radarCards']))
+    if not valid:
+        raise ValueError('formal test reading-quality: invalid target producer schema')
+
+
 def formal_test_evidence(packet, contract, inputs, git, cap):
     """Derive formal reviewer evidence from the already snapshot-checked logs.
 
@@ -556,11 +582,9 @@ def formal_test_evidence(packet, contract, inputs, git, cap):
                 # projection. Only the latter may be put into transport units.
                 checked(gate.digest(raw) == bound['sha256'], name, 'original log digest mismatch')
                 target = next(item for item in sessions if item['file'] == Path(session).name)
-                checked(all(type(v) in (int, float) for v in target['metrics'].values()),
-                        name, 'invalid target reading-quality metrics')
+                validate_target_reading_shape(target, session)
                 projection = encoded({k: target[k] for k in
-                                      ('file', 'sessionId', 'ok', 'metrics', 'violations', 'warnings', 'radarCards')
-                                      if k in target})
+                                      ('file', 'sessionId', 'ok', 'metrics', 'violations', 'warnings', 'radarCards')})
                 evidence.update(kind=TARGET_READING_QUALITY, text=projection.decode('utf-8'),
                                 projection_bytes=len(projection), projection_sha256=gate.digest(projection))
                 append_evidence(evidence)

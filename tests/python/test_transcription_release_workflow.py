@@ -860,14 +860,21 @@ class WorkflowTests(unittest.TestCase):
         self.git('commit', '-qm', 'unchanged synthetic inputs', '--only', other, source)
 
         def report_session(file, message, hint):
-            return dict(file=file, sessionId=file.removesuffix('.json'), ok=True, metrics={'warningCount': 1},
+            return dict(file=file, sessionId=file.removesuffix('.json'), ok=True,
+                        metrics=dict.fromkeys(w.READING_METRICS, 0) | {'warningCount': 1},
                         violations=[], warnings=[dict(code='YELLOW_FIXTURE', sentenceId='s1', message=message)],
                         radarCards=[dict(id='s1', ruleCode='YELLOW_FIXTURE', hint=hint,
-                                         rawText=hint + ' raw', allowedActions=['keep'])])
+                                         prev='', cur=hint + ' raw', next='', allowedActions=['KEEP'])])
 
         sibling = report_session('session_01.json', 'SIBLING_WARNING_SENTINEL' + 'x' * 190000, 'SIBLING_RADAR_SENTINEL')
         target = report_session('session_08.json', 'TARGET_WARNING_BEGIN' + '字' * 42000 + 'TARGET_WARNING_END',
                                 'TARGET_RADAR_SENTINEL')
+        for bad in (dict(target, sessionId=None), dict(target, sessionId={'sessions': ['sibling']}),
+                    dict(target, warnings=[dict(target['warnings'][0], sourceTexts=['sibling'])]),
+                    dict(target, radarCards=[dict(target['radarCards'][0], sessions=['sibling'])]),
+                    dict(target, radarCards=[{k: v for k, v in target['radarCards'][0].items() if k != 'prev'}])):
+            with self.assertRaisesRegex(ValueError, 'invalid target producer schema'):
+                w.validate_target_reading_shape(bad, 'sessions/session_08.json')
         sessions = [sibling, dict(target, narrative='EXTRA_TARGET_FIELD_SENTINEL')]
         report = dict(courseDir='/CHECKOUT_PATH_SENTINEL/' + self.course, ok=True, errors=[], sessions=sessions,
                       courseNarrative='COURSE_NARRATIVE_SENTINEL',
