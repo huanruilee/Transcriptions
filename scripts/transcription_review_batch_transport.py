@@ -4,6 +4,7 @@ The trusted caller must authorize disclosure, pin the live snapshot and choose a
 semantically required excerpts. Evidence describes local stdin/stdout, not a
 provider signature, authenticated account, or proof of model-side coverage.
 """
+import base64
 from dataclasses import dataclass, field
 import hashlib
 import json
@@ -23,6 +24,7 @@ MODEL = _REVIEW.MODEL
 POLICY_VERSION = _REVIEW.POLICY_VERSION
 PROMPT_CAP = 192000
 _EVENT_CAP = 1024 * 1024
+_ARCHIVE_STDERR_CAP = 65536
 _RESPONSE_CAP = 16000
 _TIMEOUT = 150
 _DIGEST = _CONTRACT.PREFLIGHT.digest
@@ -309,6 +311,50 @@ def _execution_envelope(capture, prompt, binding, refs, schema, include_quotes):
     return evidence
 
 
+def _archive_capture(execution):
+    """Keep exact output bytes; only the stdin digest survives serialization."""
+    capture = execution._capture
+    data = dict(argv=list(capture.argv), executable_sha256=capture.executable_sha256,
+                codex_exit=capture.codex_exit, completed_at=capture.completed_at,
+                stdin_sha256=_DIGEST(capture.stdin), evidence_sha256=_DIGEST(execution.canonical_json))
+    for key, limit in (('stdout', _EVENT_CAP), ('stderr', _ARCHIVE_STDERR_CAP), ('response', _RESPONSE_CAP)):
+        raw = getattr(capture, key)
+        _require(type(raw) is bytes and len(raw) <= limit, 'capture exceeds archive stream limit')
+        data[key] = base64.b64encode(raw).decode('ascii')
+    return data
+
+
+def _restore_archive_capture(data, request):
+    """Verify the captured native envelope against a trusted rebuilt request."""
+    streams = (('stdout', _EVENT_CAP), ('stderr', _ARCHIVE_STDERR_CAP), ('response', _RESPONSE_CAP))
+    _require(set(data) == {'argv', 'executable_sha256', 'codex_exit', 'completed_at', 'stdin_sha256',
+                           'evidence_sha256', *(key for key, _ in streams)}, 'invalid archive capture fields')
+    prompt, binding, refs = request
+    _require(_DIGEST(prompt) == data['stdin_sha256'], 'archived stdin does not match rebuilt request')
+    _require(type(data['completed_at']) is int and data['completed_at'] > 0 and
+             _hex(data['executable_sha256'], r'[0-9a-f]{64}'), 'invalid archived execution metadata')
+    argv = data['argv']
+    _require(type(argv) is list and 1 <= len(argv) <= 128 and
+             all(type(arg) is str and 0 < len(arg) <= 4096 and '\x00' not in arg for arg in argv) and
+             '-C' in argv and argv.index('-C') + 1 < len(argv), 'invalid archived argv')
+    executable, directory = str(argv[0]), str(argv[argv.index('-C') + 1])
+    _require(Path(executable).is_absolute() and Path(directory).is_absolute() and
+             argv == _native_argv(executable, directory), 'archived argv does not match native transport')
+    decoded = {}
+    for key, limit in streams:
+        text = data[key]
+        _require(type(text) is str and len(text) <= 4 * ((limit + 2) // 3), 'invalid archived stream size')
+        raw = base64.b64decode(text, validate=True)
+        _require(len(raw) <= limit and base64.b64encode(raw).decode('ascii') == text,
+                 'invalid archived stream encoding or size')
+        decoded[key] = raw
+    capture = _Capture(tuple(argv), data['executable_sha256'], data['codex_exit'], data['completed_at'],
+                       prompt, **decoded)
+    evidence = _wire(_execution_envelope(capture, prompt, binding, refs, _schema(False), False))
+    _require(_DIGEST(evidence) == data['evidence_sha256'], 'archived evidence digest does not match rebuilt envelope')
+    return ExecutionEvidence(evidence, capture)
+
+
 def _bind_simulated_plan_capture(execution, record_bytes, request):
     """Compare a fixture capture to a trusted review-plan `_request` and simulated record.
 
@@ -372,6 +418,16 @@ def execute(scratch, *, include_quotes=False, **task):
                              include_quotes=include_quotes)
 
 
+def _native_argv(executable, directory):
+    root = Path(directory)
+    return [str(executable), '--no-daemon', '-a', 'never', 'exec', '--ignore-user-config', '--ignore-rules',
+            '--ephemeral', '--sandbox', 'read-only', '--skip-git-repo-check', '--json',
+            *[token for feature in _DISABLED for token in ('--disable', feature)],
+            '-c', 'model_provider="openai"', '-c', 'web_search="disabled"', '-c', 'mcp_servers={}',
+            '-c', 'project_doc_max_bytes=0', '-C', str(directory), '-m', MODEL,
+            '--output-schema', str(root / 'schema.json'), '--output-last-message', str(root / 'result.json'), '-']
+
+
 def _execute_prepared(scratch, prompt, binding, refs, *, cap, include_quotes=False):
     """Native CLI plumbing; callers must already verify binding, refs and framing."""
     check_prompt(prompt, cap)
@@ -390,12 +446,7 @@ def _execute_prepared(scratch, prompt, binding, refs, *, cap, include_quotes=Fal
         root = Path(directory)
         schema_path, output = root / 'schema.json', root / 'result.json'
         _CONTRACT.PREFLIGHT.private_write(schema_path, schema_bytes)
-        argv = [str(executable), '--no-daemon', '-a', 'never', 'exec', '--ignore-user-config', '--ignore-rules',
-                '--ephemeral', '--sandbox', 'read-only', '--skip-git-repo-check', '--json',
-                *[token for feature in _DISABLED for token in ('--disable', feature)],
-                '-c', 'model_provider="openai"', '-c', 'web_search="disabled"', '-c', 'mcp_servers={}',
-                '-c', 'project_doc_max_bytes=0', '-C', directory, '-m', MODEL,
-                '--output-schema', str(schema_path), '--output-last-message', str(output), '-']
+        argv = _native_argv(executable, directory)
         try:
             run = _run(argv, cwd=root, env=env, input=prompt, capture_output=True, timeout=_TIMEOUT)
         except (OSError, subprocess.SubprocessError):

@@ -624,7 +624,8 @@ class WorkflowTests(unittest.TestCase):
                                 accepted_limitations=[], evidence_missing=[])
         real_run = subprocess.run
 
-        def exercise(*, replies=None, mutate=lambda _: None, corrupt=False, cli_exit=0, **override):
+        def exercise(*, replies=None, mutate=lambda _: None, corrupt=False, cli_exit=0,
+                     stderr=b'fixture diagnostics\r\n\xff', **override):
             calls, unexpected = [], []
 
             def intercept(argv, **kwargs):
@@ -644,7 +645,7 @@ class WorkflowTests(unittest.TestCase):
                           dict(type='turn.completed', usage=dict(input_tokens=22, cached_input_tokens=0,
                                                                 output_tokens=9)))
                 mutate(i)
-                return subprocess.CompletedProcess(argv, cli_exit, b''.join(json.dumps(e).encode() + b'\n' for e in events), b'')
+                return subprocess.CompletedProcess(argv, cli_exit, b''.join(json.dumps(e).encode() + b'\n' for e in events), stderr)
 
             args = dict(task, scratch=self.root, review_mode='candidate') | override
             with patch.dict(os.environ, TRANSCRIPTION_CODEX_EXECUTABLE=str(executable)), patch.object(
@@ -718,6 +719,116 @@ class WorkflowTests(unittest.TestCase):
             reply = dict(self.native_good, verdict='CHANGES_REQUESTED', findings=[finding])
             blocked, calls = exercise(authorize_native=True, max_prompt_bytes=minimum, replies=lambda _: reply)
             self.assertEqual((blocked['status'], len(calls)), ('BLOCKED', 1), blocked)
+
+    def test_native_archive_checkpoint_and_offline_replay(self):
+        import base64
+
+        runner, task, exercise = self.native_plan_fixture()
+        execution, calls = exercise(authorize_native=True)
+        changes = dict(self.native_good, verdict='CHANGES_REQUESTED', findings=['Synthetic correction.'])
+        alternate, _ = exercise(authorize_native=True,
+                                replies=lambda i: changes if i == len(calls) - 1 else self.native_good)
+        self.assertEqual(alternate['status'], 'CHANGES_REQUESTED', alternate)
+        archive = task['plan_dir'].parent / 'native-evidence.jsonl'
+        args = dict(task, archive=archive, review_mode='candidate')
+        save = runner['archive_native_plan']
+        replay = runpy.run_path(str(REVIEW_PLAN))['replay_native_archive']
+        real_run = subprocess.run
+
+        def only_fixture_git(argv, **kwargs):
+            self.assertEqual(argv[:2], ['git', '-C'])
+            self.assertEqual(Path(argv[2]), self.repo)
+            return real_run(argv, **kwargs)
+
+        with patch.object(subprocess, 'run', side_effect=only_fixture_git):
+            pin = save(**args, execution=execution)
+            raw = archive.read_bytes()
+            self.assertEqual(pin, w.gate.digest(raw))
+            self.assertEqual(archive.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(len(raw.splitlines()), len(calls) + 1)
+            self.assertNotIn(b'<PLAN_PAYLOAD>', raw)
+            for line, capture in zip(raw.splitlines()[1:], execution['executions'], strict=True):
+                entry = json.loads(line)
+                self.assertNotIn('stdin', entry)
+                self.assertEqual(entry['stdin_sha256'], w.gate.digest(capture._capture.stdin))
+                for field in ('stdout', 'stderr', 'response'):
+                    self.assertEqual(base64.b64decode(entry[field]), getattr(capture._capture, field))
+            kept = replay(**args, archive_sha256=pin)
+            self.assertEqual(kept['status'], 'NATIVE_ARCHIVE_REPLAY_VERIFIED', kept)
+            self.assertIs(kept['release_eligible'], False)
+            self.assertEqual(kept['review_status'], execution['status'])
+            self.assertEqual(kept['batch_records'], execution['batch_records'])
+            self.assertEqual(kept['cross_batch_record'], execution['cross_batch_record'])
+            self.assertNotIn('executions', kept)
+            with self.assertRaises(FileExistsError):
+                save(**args, execution=execution)
+            self.assertEqual(archive.read_bytes(), raw)
+
+            alternate_archive = archive.with_name('alternate.jsonl')
+            alternate_args = args | dict(archive=alternate_archive)
+            alternate_pin = save(**alternate_args, execution=alternate)
+            self.assertEqual(replay(**alternate_args, archive_sha256=alternate_pin)['review_status'], 'CHANGES_REQUESTED')
+            # Each cross capture was valid in its own run, but only for that run's ordered records.
+            alternate_cross = alternate_archive.read_bytes().splitlines(keepends=True)[-1]
+            spliced = b''.join(raw.splitlines(keepends=True)[:-1]) + alternate_cross
+            archive.write_bytes(spliced)
+            stopped = replay(**args, archive_sha256=w.gate.digest(spliced))
+            self.assertEqual(stopped['status'], 'BLOCKED', stopped)
+            self.assertIn('cross-batch review', stopped['reason'])
+            archive.write_bytes(raw)
+
+            for changed in (dict(review_mode='strict'), dict(plan_sha256='0' * 64),
+                            dict(obligations_sha256='0' * 64), dict(max_prompt_bytes=1)):
+                stopped = replay(**(args | changed), archive_sha256=pin)
+                self.assertEqual(stopped['status'], 'BLOCKED', stopped)
+                self.assertIs(stopped['release_eligible'], False)
+            plan_bytes = self.native_plan_path.read_bytes()
+            self.native_plan_path.write_bytes(plan_bytes + b' ')
+            self.assertEqual(replay(**args, archive_sha256=pin)['status'], 'BLOCKED')
+            self.native_plan_path.write_bytes(plan_bytes)
+
+            header, first, second, *tail = raw.splitlines(keepends=True)
+            for modified in (header + second + first + b''.join(tail),
+                             header + first + b''.join(tail), raw + first,
+                             raw[:-1]):
+                archive.write_bytes(modified)
+                for digest in (pin, w.gate.digest(modified)):
+                    stopped = replay(**args, archive_sha256=digest)
+                    self.assertEqual(stopped['status'], 'BLOCKED', stopped)
+                    self.assertNotIn('cross_batch_record', stopped)
+            for field in ('stdout', 'stderr', 'response', 'stdin_sha256', 'evidence_sha256'):
+                entry = json.loads(first)
+                entry[field] = 'AAAAAAAA' if field == 'stderr' else '0' * 64
+                modified = header + json.dumps(entry, sort_keys=True, separators=(',', ':')).encode() + b'\n' + second + b''.join(tail)
+                archive.write_bytes(modified)
+                stopped = replay(**args, archive_sha256=w.gate.digest(modified))
+                self.assertEqual(stopped['status'], 'BLOCKED', stopped)
+                self.assertIn('batch 1', stopped['reason'])
+
+            archive.write_bytes(raw)
+            archive.chmod(0o644)
+            self.assertEqual(replay(**args, archive_sha256=pin)['status'], 'BLOCKED')
+            archive.chmod(0o600)
+            linked = archive.with_name('linked.jsonl')
+            linked.symlink_to(archive)
+            self.assertEqual(replay(**(args | dict(archive=linked)), archive_sha256=pin)['status'], 'BLOCKED')
+            with patch.dict(replay.__globals__, ARCHIVE_LIMIT=len(raw) - 1):
+                self.assertEqual(replay(**args, archive_sha256=pin)['status'], 'BLOCKED')
+
+    def test_native_archive_refuses_partial_capture(self):
+        runner, task, exercise = self.native_plan_fixture()
+        blocked = dict(self.native_good, verdict='BLOCKED', coverage_complete=False, evidence_missing=['fixture'])
+        execution, calls = exercise(authorize_native=True, replies=lambda _: blocked)
+        self.assertEqual((execution['status'], len(calls)), ('BLOCKED', 1))
+        archive = task['plan_dir'].parent / 'partial.jsonl'
+        with self.assertRaises(ValueError):
+            runner['archive_native_plan'](**task, review_mode='candidate', archive=archive, execution=execution)
+        self.assertFalse(archive.exists())
+        complete, _ = exercise(authorize_native=True, stderr=b'x' * (65536 + 1))
+        self.assertEqual(complete['status'], 'NATIVE_REVIEW_CANDIDATE')
+        with self.assertRaisesRegex(ValueError, 'archive stream limit'):
+            runner['archive_native_plan'](**task, review_mode='candidate', archive=archive, execution=complete)
+        self.assertFalse(archive.exists())
 
     def test_native_plan_blocks_missing_conflicts_and_live_mutations(self):
         _, task, exercise = self.native_plan_fixture()
