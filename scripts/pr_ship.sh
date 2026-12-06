@@ -37,9 +37,8 @@ echo "MERGED SHA: $MERGE_SHA"
 echo "=== 3. Watch main Completion Acceptance ($MERGE_SHA) ==="
 ACCEPT_ID=""
 for _ in $(seq 1 24); do
-  ACCEPT_ID=$(gh run list --repo "$REPO" --branch main --limit 10 \
-    --json databaseId,workflowName,headSha \
-    -q ".[] | select(.workflowName==\"Completion Acceptance\" and .headSha==\"$MERGE_SHA\") | .databaseId" | head -n 1)
+  ACCEPT_ID=$(gh run list --repo "$REPO" --branch main --workflow acceptance.yml --commit "$MERGE_SHA" --event push --limit 10 \
+    --json databaseId -q ".[0].databaseId // empty" | head -n 1)
   if [ -n "$ACCEPT_ID" ]; then
     break
   fi
@@ -54,9 +53,8 @@ gh run watch "$ACCEPT_ID" --repo "$REPO" --exit-status
 echo "=== 4. Watch Deploy to GitHub Pages ($MERGE_SHA) ==="
 DEPLOY_ID=""
 for _ in $(seq 1 24); do
-  DEPLOY_ID=$(gh run list --repo "$REPO" --branch main --limit 10 \
-    --json databaseId,workflowName,headSha,conclusion \
-    -q ".[] | select(.workflowName==\"Deploy to GitHub Pages\" and .headSha==\"$MERGE_SHA\" and .conclusion!=\"skipped\") | .databaseId" | head -n 1)
+  DEPLOY_ID=$(gh run list --repo "$REPO" --branch main --workflow deploy.yml --commit "$MERGE_SHA" --event workflow_run --limit 10 \
+    --json databaseId,conclusion -q "first(.[] | select(.conclusion!=\"skipped\")) | .databaseId" | head -n 1)
   if [ -n "$DEPLOY_ID" ]; then
     break
   fi
@@ -68,9 +66,11 @@ if [ -z "$DEPLOY_ID" ]; then
 fi
 gh run watch "$DEPLOY_ID" --repo "$REPO" --exit-status
 
-echo "=== 5. Verify live GitHub Pages HTTP 200 ==="
+echo "=== 5. Check the public homepage response ==="
 HTTP_CODE=$(curl -sf -o /dev/null -w "%{http_code}" "$LIVE_URL")
 echo "LIVE_HTTP_CODE=$HTTP_CODE ($LIVE_URL)"
 if [ "$HTTP_CODE" != "200" ]; then
   exit 1
 fi
+
+echo "PAGES_DEPLOYED_SHA=$MERGE_SHA; verify the original lecture URL, version, and native download before reporting release complete."

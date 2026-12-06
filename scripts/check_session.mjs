@@ -29,7 +29,10 @@ export function isShortFragment(text) {
   return !STRONG_END_RE.test(txt);
 }
 
-export function computeSessionMetrics(session, rootDir = process.cwd(), relPath = '') {
+export function computeSessionMetrics(
+  session, rootDir = process.cwd(), relPath = '',
+  baseRef = process.env.TRANSCRIPT_BASE_SHA || 'origin/main',
+) {
   const paras = Array.isArray(session.paragraphs) ? session.paragraphs : [];
   const paraLens = paras.map(p => (Array.isArray(p.sentences) ? p.sentences.length : 0));
   const totalSentences = paraLens.reduce((a, b) => a + b, 0);
@@ -88,7 +91,7 @@ export function computeSessionMetrics(session, rootDir = process.cwd(), relPath 
   let rawTextDiffCount = null;
   if (relPath) {
     try {
-      const baseJson = execFileSync('git', ['show', `origin/main:${relPath}`], {
+      const baseJson = execFileSync('git', ['show', `${baseRef}:${relPath}`], {
         cwd: rootDir,
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore'],

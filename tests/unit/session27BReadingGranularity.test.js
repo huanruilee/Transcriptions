@@ -55,7 +55,7 @@ test('27下（session_27B）通過 strict gate：句尾標點、碎句比例、�
   assert.ok(summary.noEndPunctPct < 5, `noEndPunctPct=${summary.noEndPunctPct}`);
   assert.ok(summary.shortFragmentPct < 2, `shortFragmentPct=${summary.shortFragmentPct}`);
   assert.equal(summary.maxParaOver35, 0);
-  assert.equal(summary.rawTextDiffCount, 0, 'rawText 必須與 origin/main 逐句全等');
+  assert.equal(summary.rawTextDiffCount, 0, 'rawText 必須與 Git 比對基準逐句全等');
 });
 
 test('27下（session_27B）閱讀粒度：不得退回 ASR 碎句', () => {

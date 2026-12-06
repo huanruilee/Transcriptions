@@ -25,7 +25,7 @@ class GateTests(unittest.TestCase):
         self.prompt = ''
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name);self.repo=self.root/'repo';self.repo.mkdir()
+        self.root = Path(self.temp.name).resolve();self.repo=self.root/'repo';self.repo.mkdir()
         self.cmd('init','-q');self.cmd('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--allow-empty','-qm','synthetic baseline')
         (self.repo/'session.json').write_text('{"rawText":"你好","text":"你好"}')
         self.cmd('add','session.json')
@@ -126,6 +126,23 @@ class GateTests(unittest.TestCase):
         (self.repo/'session.json').write_text('A'*260000);self.cmd('add','session.json')
         with self.assertRaises(ValueError):g.state(self.repo)
 
+    def test_capacity_cli_reports_actual_bytes_and_blocks_oversize_without_review(self):
+        command = [sys.executable, str(SCRIPT), '--repo', str(self.repo), '--measure-capacity']
+        measured = subprocess.run(command, capture_output=True, text=True, check=True)
+        result = json.loads(measured.stdout)
+        self.assertEqual(result['staged_diff_bytes'], len(g.state(self.repo)[1]))
+        self.assertIsNone(result['context_bytes'])
+        self.context.write_text('字' * 22000, encoding='utf-8')
+        measured = subprocess.run(command + ['--context', str(self.context)], capture_output=True, text=True)
+        self.assertEqual(measured.returncode, 2)
+        self.assertEqual(json.loads(measured.stdout)['context_bytes'], 66000)
+        (self.repo/'session.json').write_text('A' * 260000)
+        self.cmd('add', 'session.json')
+        measured = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(measured.returncode, 2)
+        self.assertEqual(json.loads(measured.stdout)['status'], 'BLOCKED_CAPACITY')
+        self.assertFalse(self.report.exists())
+
     def test_invalid_schema_and_no_gate_commit_side_effect(self):
         head=self.cmd('rev-parse','HEAD')
         self.assertFalse(self.review(result={'verdict':'PASS'}))
@@ -194,7 +211,7 @@ class GateTests(unittest.TestCase):
                     (self.repo/'new.txt').write_text(target);self.cmd('add','new.txt')
                     if target == 'head':
                         self.cmd('-c','user.name=Fixture','-c','user.email=fixture@example.invalid',
-                                 'commit','--allow-empty','--only','-qm','new synthetic HEAD')
+                                 'commit','--only','-qm','new synthetic HEAD','--','new.txt')
                 self.assertFalse(g.check(self.repo,self.context,self.report,review_mode='candidate'))
 
     def test_candidate_change_during_review_invalidates(self):

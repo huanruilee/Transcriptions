@@ -16,6 +16,8 @@ import tempfile
 import time
 
 MODEL = 'gpt-6.1-sol'
+MAX_DIFF_BYTES = 256000
+MAX_CONTEXT_BYTES = 64000
 REVIEW_MODES = ('strict', 'candidate')
 POLICY_VERSION = 'candidate-disclosure-v1'
 SCHEMA = {'type': 'object', 'properties': {
@@ -41,6 +43,27 @@ def git(repo, *args):
     return subprocess.check_output(['git', '-C', str(repo), *args], stderr=subprocess.PIPE)
 
 
+def staged_diff(repo):
+    return git(repo, 'diff', '--cached', '--binary', '--no-ext-diff', '--no-textconv', '--full-index')
+
+
+def diff_exceeds_capacity(diff):
+    return len(diff) > MAX_DIFF_BYTES or bool(re.search(rb'^GIT binary patch$', diff, re.MULTILINE))
+
+
+def measure_capacity(repo, context=None):
+    diff = staged_diff(repo)
+    context_bytes = context.stat().st_size if context is not None else None
+    blocked = diff_exceeds_capacity(diff) or (context_bytes is not None and context_bytes > MAX_CONTEXT_BYTES)
+    return {
+        'status': 'BLOCKED_CAPACITY' if blocked else 'WITHIN_MEASURED_LIMITS',
+        'staged_diff_bytes': len(diff),
+        'staged_diff_limit': MAX_DIFF_BYTES,
+        'context_bytes': context_bytes,
+        'context_limit': MAX_CONTEXT_BYTES,
+    }
+
+
 def state(repo):
     if git(repo, 'diff', '--cached', '--name-only', '--diff-filter=U').strip():
         raise ValueError('unmerged index')
@@ -51,10 +74,10 @@ def state(repo):
         parts = Path(name).parts
         if any(p in ('.env', 'auth.json', 'credentials.json', 'id_rsa', 'id_ed25519') or p.endswith('.pem') or p.startswith('.env.') for p in parts):
             raise ValueError('sensitive filename; do not transmit')
-    diff = git(repo, 'diff', '--cached', '--binary', '--no-ext-diff', '--no-textconv', '--full-index')
+    diff = staged_diff(repo)
     if not diff:
         raise ValueError('empty index; explicitly stage only this task first')
-    if len(diff) > 256000 or re.search(rb'^GIT binary patch$', diff, re.MULTILINE):
+    if diff_exceeds_capacity(diff):
         raise ValueError('oversize/binary diff: split the review scope; never truncate')
     return {'head': git(repo, 'rev-parse', 'HEAD').decode().strip(),
             'tree': git(repo, 'write-tree').decode().strip(), 'diff_sha256': digest(diff)}, diff
@@ -98,7 +121,7 @@ def review(repo, context, report, runner=subprocess.run, review_mode='strict'):
         raise ValueError('invalid review mode')
     before, diff = state(repo)
     evidence = context.read_bytes()
-    if not evidence.strip() or len(evidence) > 64000:
+    if not evidence.strip() or len(evidence) > MAX_CONTEXT_BYTES:
         raise ValueError('missing/oversize context: provide source, scope, actual test evidence and unresolved items')
     assert_safe(diff+evidence)
     receipt = {'version': 2, 'review_mode': review_mode, 'policy_version': POLICY_VERSION,
@@ -186,11 +209,24 @@ def check(repo, context, report, review_mode='strict'):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--repo', required=True, type=Path)
-    p.add_argument('--context', required=True, type=Path)
-    p.add_argument('--report', required=True, type=Path)
-    p.add_argument('--check', action='store_true')
+    p.add_argument('--context', type=Path)
+    p.add_argument('--report', type=Path)
+    action = p.add_mutually_exclusive_group()
+    action.add_argument('--check', action='store_true')
+    action.add_argument('--measure-capacity', action='store_true')
     p.add_argument('--review-mode', choices=REVIEW_MODES, default='strict')
     args = p.parse_args()
+    if args.measure_capacity:
+        if args.report is not None:
+            p.error('--report is only used for formal review')
+        try:
+            result = measure_capacity(args.repo.resolve(), args.context)
+        except (OSError, subprocess.CalledProcessError):
+            raise SystemExit('Cannot measure review capacity; check repo and context paths.')
+        print(json.dumps(result))
+        raise SystemExit(2 if result['status'] == 'BLOCKED_CAPACITY' else 0)
+    if args.context is None or args.report is None:
+        p.error('--context and --report are required for formal review')
     repo, context, report = (x.resolve() for x in (args.repo, args.context, args.report))
     try:
         if report.is_relative_to(repo):
