@@ -12,6 +12,7 @@ date, version, confirmed scope and remaining limitations for independent final r
 """
 import argparse
 import copy
+from dataclasses import dataclass
 from decimal import Decimal
 import importlib.util
 import json
@@ -19,6 +20,8 @@ import math
 import os
 from pathlib import Path, PurePosixPath
 import re
+import runpy
+import stat
 import subprocess
 import tempfile
 import time
@@ -28,8 +31,17 @@ _spec = importlib.util.spec_from_file_location('codex_gate', Path(__file__).with
 assert _spec is not None and _spec.loader is not None
 gate = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gate)
+VITEST = runpy.run_path(str(Path(__file__).with_name('transcription-vitest-evidence.py')))
 REQUIRED = ['reading-quality', 'strict', 'summaries', 'npm-test', 'v2', 'golden', 'build', 'human-review-package']
 VERSION = 1
+SHARDED_TYPE = 'sharded_release_packet'
+SHARDED_VERSION = 1
+SHARD_DIR = 'shards'
+DEFAULT_SHARD_BYTES = 192000
+
+
+class TargetMismatch(ValueError):
+    pass
 
 
 def encoded(obj):
@@ -42,7 +54,7 @@ def seal(obj):
     return obj
 
 
-def load(path, sealed=False):
+def load(path, sealed=False, read=None):
     def pairs(items):
         result = {}
         for k, v in items:
@@ -50,7 +62,7 @@ def load(path, sealed=False):
                 raise ValueError('duplicate JSON key')
             result[k] = v
         return result
-    obj = json.loads(Path(path).read_bytes(), object_pairs_hook=pairs,
+    obj = json.loads(Path(path).read_bytes() if read is None else read(path), object_pairs_hook=pairs,
                      parse_constant=lambda _: (_ for _ in ()).throw(ValueError('nonfinite JSON')))
     if not isinstance(obj, dict):
         raise ValueError('expected JSON object')
@@ -109,10 +121,10 @@ def save(path, obj):
     atomic_bytes(path, encoded(obj) + b'\n')
 
 
-def binding(path):
-    path = Path(path).resolve()
+def binding(path, read=None):
+    path = Path(path).resolve() if read is None else Path(path).absolute()
     safe_path(path.name)
-    raw = path.read_bytes()
+    raw = path.read_bytes() if read is None else read(path)
     gate.assert_safe(raw)
     return {'path': str(path), 'sha256': gate.digest(raw)}
 
@@ -125,7 +137,7 @@ def repository(repo):
     return repo
 
 
-def allowed_files(repo, values):
+def allowed_files(repo, values, git=gate.git):
     """Finite exact indexed file exceptions, under the contract's authorization ref."""
     if not isinstance(values, list):
         raise ValueError('allowed_derivatives must be a list')
@@ -135,7 +147,7 @@ def allowed_files(repo, values):
         if any(c in value for c in '*?[]') or value in seen:
             raise ValueError('duplicate or wildcard allowed path')
         seen.add(value)
-        entries = gate.git(repo, 'ls-files', '--stage', '-z', '--', value).decode().split('\0')
+        entries = git(repo, 'ls-files', '--stage', '-z', '--', value).decode().split('\0')
         entries = list(filter(None, entries))
         if len(entries) != 1:
             raise ValueError('allowed path must be an exact indexed file')
@@ -165,18 +177,18 @@ def plan(repo, course, session, mode, authorization_ref, out, allow_path=None):
     return obj
 
 
-def contract(path, repo):
-    obj = load(path, True)
+def contract(path, repo, read=None, git=gate.git):
+    obj = load(path, True, read)
     if obj.get('version') != VERSION or obj.get('type') != 'release_contract' or obj.get('repo') != str(repo) or obj.get('required_tests') != REQUIRED or obj.get('mode') not in ('candidate', 'strict') or not obj.get('authorization_ref', '').strip() or obj.get('authorization_verified') is not False:
         raise ValueError('invalid contract')
     scope(obj['course'], obj['session'])
-    allowed_files(repo, obj.get('allowed_derivatives', []))
+    allowed_files(repo, obj.get('allowed_derivatives', []), git)
     return obj
 
 
-def indexed(repo, tree, name):
+def indexed(repo, tree, name, git=gate.git):
     safe_path(name)
-    entry = gate.git(repo, 'ls-tree', '-z', tree, '--', name).decode().rstrip('\0')
+    entry = git(repo, 'ls-tree', '-z', tree, '--', name).decode().rstrip('\0')
     if not entry:
         raise ValueError('missing indexed source: ' + name)
     mode, kind, rest = entry.split(' ', 2)
@@ -184,7 +196,7 @@ def indexed(repo, tree, name):
     # -z prevents Git quotePath escaping of Chinese pathnames.
     if mode not in ('100644', '100755') or kind != 'blob' or actual != name:
         raise ValueError('source must be an ordinary index blob')
-    raw = gate.git(repo, 'cat-file', 'blob', sha)
+    raw = git(repo, 'cat-file', 'blob', sha)
     gate.assert_safe(raw)
     return {'path': name, 'git_blob': sha, 'sha256': gate.digest(raw)}, raw
 
@@ -314,8 +326,8 @@ def policy(summary, mode, check_disclosures=True):
             raise ValueError('private-only/missing public disclosure: ' + token)
 
 
-def test_evidence(path, current):
-    obj = load(path)
+def test_evidence(path, current, read=None):
+    obj = load(path, read=read)
     if any(obj.get(k) != v for k, v in current.items()):
         raise ValueError('stale HEAD/tree/diff test evidence')
     entries = obj.get('tests')
@@ -329,8 +341,8 @@ def test_evidence(path, current):
         log = Path(entry['log'])
         if not log.is_absolute():
             log = Path(path).resolve().parent / log
-        bound = binding(log)
-        raw = log.read_bytes()
+        bound = binding(log, read)
+        raw = log.read_bytes() if read is None else read(log)
         if not raw.strip():
             raise ValueError('empty test log')
         # Explicitly excerpt logs only. Staged diff and supplied source never truncated.
@@ -340,9 +352,243 @@ def test_evidence(path, current):
     return result
 
 
-def assert_staged_scope(repo, c):
-    changed = gate.git(repo, 'diff', '--cached', '--no-renames', '--name-only', '-z').decode().split('\0')
-    allowed = set(allowed_files(repo, c.get('allowed_derivatives', [])))
+@dataclass
+class _TapScope:
+    rows: int = 0
+    pending: str | None = None
+    planned: bool = False
+
+
+def node_tap_totals(output, name):
+    """Validate the Node TAP reporter's successful-run format, not arbitrary TAP."""
+    keys = ('tests', 'suites', 'pass', 'fail', 'cancelled', 'skipped', 'todo')
+    duration = r'[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?'
+    # Node escapes literal hashes and backslashes in names and directive reasons.
+    atom = r'(?:\\.|[^\\#])'
+    row = re.compile(rf'ok ([1-9][0-9]*) - ({atom}+?)( # SKIP(?: {atom}*)?)?')
+    # Reporter diagnostics may start with a summary word (e.g. "tests are starting").
+    # Reserve only complete numeric control lines; validate the final block separately.
+    summary = re.compile(r'# (?:(?:' + '|'.join(keys) + r') [0-9]+|duration_ms ' + duration + r')')
+    lines = [line for raw in output.split('\n') if (line := raw.removesuffix('\r')).strip(' \t')]
+
+    def invalid(detail):
+        return ValueError(f'formal test {name}: invalid Node TAP ({detail})')
+
+    def require(condition, detail):
+        if not condition:
+            raise invalid(detail)
+
+    def diagnostic(line):
+        return line.startswith('# ') and not line.startswith('# Subtest:') and not summary.fullmatch(line)
+
+    i = 0
+    if name == 'npm-test' and lines and lines[0].startswith('> '):
+        require(len(lines) >= 2 and re.fullmatch(r'> \S+ test', lines[0]) and
+                lines[1].startswith('> node '), 'invalid npm test preamble')
+        i = 2
+    while i < len(lines) and diagnostic(lines[i]):
+        i += 1
+    require(i < len(lines) and lines[i] == 'TAP version 13', 'missing TAP header')
+    i += 1
+
+    scopes = [_TapScope()]
+    totals = dict.fromkeys(keys, 0)
+    while i < len(lines) and not scopes[0].planned:
+        indent = len(lines[i]) - len(lines[i].lstrip(' '))
+        line = lines[i][indent:]
+        i += 1
+        if diagnostic(line):
+            # File stdout/stderr is reported as root comments even during a subtest.
+            continue
+        depth = len(scopes) - 1
+        level, extra = divmod(indent, 4)
+        require(not extra, 'invalid control indentation')
+        if level < depth:
+            require(level == depth - 1 and scopes[-1].planned and row.fullmatch(line),
+                    'nested scope must end with its own plan before the parent result')
+            scopes.pop()
+        elif level > depth:
+            require(level == depth + 1 and scopes[-1].pending is not None and
+                    not scopes[-1].planned and line.startswith('# Subtest: '), 'unexpected nested scope')
+            scopes.append(_TapScope())
+        current = scopes[-1]
+        require(not current.planned, 'control after scope plan')
+        if line.startswith('# Subtest: '):
+            require(current.pending is None and len(line) > len('# Subtest: '), 'unmatched subtest start')
+            current.pending = line.removeprefix('# Subtest: ')
+        elif line.startswith('1..'):
+            require(current.pending is None and current.rows > 0 and line == f'1..{current.rows}',
+                    'missing or inconsistent scope results/plan')
+            current.planned = True
+        else:
+            result = row.fullmatch(line)
+            if result is None:
+                raise invalid('failed result or unexpected control')
+            number, title, skipped = result.groups()
+            require(title == current.pending and number == str(current.rows + 1),
+                    'unmatched or out-of-sequence result')
+            current.pending = None
+            current.rows += 1
+
+            # Successful Node rows carry a diagnostic block identifying the result as
+            # a test (including parents with child tests) or a suite. Suite SKIP
+            # directives do not contribute to Node's skipped-test count.
+            pad = ' ' * (indent + 2)
+            require(i + 3 < len(lines) and lines[i] == pad + '---' and
+                    re.fullmatch(pad + r'duration_ms: ' + duration, lines[i + 1]) and
+                    lines[i + 2] in (pad + "type: 'suite'", pad + "type: 'test'") and
+                    lines[i + 3] == pad + '...', 'missing or invalid result details')
+            if lines[i + 2] == pad + "type: 'suite'":
+                totals['suites'] += 1
+            else:
+                totals['tests'] += 1
+                totals['skipped' if skipped else 'pass'] += 1
+            i += 4
+
+    require(scopes[0].planned and totals['pass'] > 0, 'missing final plan or passing test')
+    for key in keys:
+        require(i < len(lines) and lines[i] == f'# {key} {totals[key]}', f'inconsistent {key} summary')
+        i += 1
+    require(i < len(lines) and re.fullmatch(r'# duration_ms ' + duration, lines[i]), 'missing final duration')
+    i += 1
+    # Some local capture wrappers append a process status. If present, it must
+    # agree with the independently required manifest exit code, never replace it.
+    require(lines[i:] in ([], ['EXIT_CODE=0']), 'unexpected output or exit status after final summary')
+    return totals
+
+
+def formal_test_evidence(packet, contract, inputs, git, cap):
+    """Derive formal reviewer evidence from the already snapshot-checked logs.
+
+    This validates argv and result controls, not the origin of an operator log.
+    """
+    course = contract['course']
+    session = scope(course, contract['session'])
+    commands = {
+        'reading-quality': ['node', 'scripts/audit_reading_quality.mjs', course, '--json'],
+        'strict': ['node', 'scripts/check_session.mjs', '--file', session, '--strict'],
+        'summaries': ['npm', 'run', 'summaries:audit'],
+        'npm-test': ['npm', 'test'],
+        'v2': ['npm', 'run', 'test:v2'],
+        'golden': ['node', '--test', 'tests/acceptance/goldenStandard.test.js'],
+        'build': ['npm', 'run', 'build:v2'],
+        'human-review-package': ['python3', 'scripts/build_human_review_package.py', '--check'],
+    }
+
+    def checked(condition, name, detail='inconsistent or missing success output'):
+        if not condition:
+            raise ValueError(f'formal test {name}: {detail}')
+
+    def json_output(text, npm_header=None):
+        if npm_header and text.lstrip().startswith('>'):
+            text = re.sub(r'^\s*> [^\r\n]+\r?\n> ' + re.escape(npm_header) + r'\r?\n', '', text, count=1)
+        return load('', read=lambda _: text)
+
+    results = []
+
+    def append_evidence(evidence):
+        results.append(evidence)
+        checked(len(encoded(results)) <= cap, evidence['name'],
+                'required evidence exceeds the prompt byte cap; no truncation')
+
+    for entry in packet['test_evidence']:
+        name, bound = entry['name'], entry['log']
+        structured_v2 = name == 'v2' and entry['command'] == VITEST['ARGV']
+        checked(structured_v2 or entry['command'] == commands[name], name, 'argv does not match the required scoped command')
+        checked(type(entry.get('exit_code')) is int and entry['exit_code'] == 0,
+                name, 'missing or unsuccessful recorded exit code')
+        raw = inputs[Path(bound['path'])]
+        text = raw.decode('utf-8')
+        evidence: dict = dict(name=name, command=entry['command'], exit_code=entry['exit_code'],
+                              log_sha256=bound['sha256'], log_bytes=len(raw))
+        if structured_v2:
+            evidence.update(VITEST['validate'](text, len(raw)))
+            append_evidence(evidence)
+            continue
+        # Do not let the historical 700-character excerpt hide failure controls.
+        output = re.sub(r'\x1b\[[0-9;]*m', '', text)
+        checked(not re.search(r'\bHARD[\s_-]+RED\b|\[(?:RED|FAIL)\]|STRICT_CHECK_FAILED|'
+                              r'^\s*(?:npm (?:ERR!|error)\b|not ok\b|FAIL\s|Error:)',
+                              output, re.I | re.M), name)
+        if name == 'reading-quality':
+            report = json_output(text)
+            directory = report.get('courseDir')
+            sessions, sources = report.get('sessions'), report.get('sourceTexts')
+            if not (report.get('ok') is True and report.get('errors') == [] and
+                    isinstance(directory, str) and directory.endswith('/' + course) and
+                    isinstance(sessions, list) and sessions and isinstance(sources, list)):
+                raise ValueError('formal test reading-quality: missing or failed course report')
+            paths = git(Path(packet['repo']), 'ls-tree', '-r', '--name-only', '-z', packet['state']['tree'],
+                        course + '/sessions/', course + '/source_text/').decode().split('\0')
+            for reports, folder, pattern in ((sessions, 'sessions', r'session_.*\.json'),
+                                             (sources, 'source_text', r'.*\.txt')):
+                prefix = f'{course}/{folder}/'
+                expected = sorted(p[len(prefix):] for p in paths if p.startswith(prefix) and
+                                  '/' not in p[len(prefix):] and re.fullmatch(pattern, p[len(prefix):]))
+                checked(all(isinstance(r, dict) and r.get('ok') is True for r in reports) and
+                        [r.get('file') for r in reports] == expected, name, 'missing or failed course audit entries')
+                if folder == 'sessions':
+                    checked(Path(session).name in expected, name, 'selected session was not audited')
+            for item in sessions:
+                metrics, warnings, cards = (item.get(k) for k in ('metrics', 'warnings', 'radarCards'))
+                if not (item.get('violations') == [] and isinstance(cards, list) and
+                        isinstance(metrics, dict) and isinstance(warnings, list) and
+                        type(metrics.get('warningCount')) is int and metrics['warningCount'] == len(warnings)):
+                    raise ValueError('formal test reading-quality: incomplete or failed session report')
+                checked(all(isinstance(w, dict) and all(isinstance(w.get(k), str) and w[k] for k in
+                            ('code', 'sentenceId', 'message')) for w in warnings) and
+                        all(isinstance(c, dict) and all(isinstance(c.get(k), str) and c[k] for k in
+                            ('id', 'ruleCode', 'hint')) for c in cards), name)
+                checked({(w['sentenceId'], w['code']) for w in warnings} ==
+                        {(c['id'], code) for c in cards for code in c['ruleCode'].split('+')},
+                        name, 'incomplete warning/radar evidence')
+            checked(all(type(r.get('nonNfkcCount')) is int and r['nonNfkcCount'] == 0 and
+                        r.get('samples') == [] for r in sources), name)
+        elif name == 'strict':
+            report = json_output(text)
+            checked(report.get('sessionFile') == session, name)
+            for key, limit in (('noEndPunctPct', 5), ('shortFragmentPct', 2), ('maxParaOver35', 1)):
+                value = report.get(key)
+                checked(isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value < limit, name)
+            flags = report.get('qualityFlags')
+            checked(isinstance(flags, dict) and all(type(flags.get(key)) is int and flags[key] == 0 for key in
+                    ('emptyParas', 'missingParaIds', 'missingReviewNeeded', 'simplifiedChars', 'curlyQuotes',
+                     'possibleNameLeaks')), name)
+        elif name == 'summaries':
+            report = json_output(text, 'node scripts/content_overview_pipeline.mjs --audit')
+            checked(report.get('complete') is True and type(report.get('total')) is int and report['total'] > 0 and
+                    type(report.get('valid')) is int and report['valid'] == report['total'] and
+                    all(type(report.get(k)) is int and report[k] == 0 for k in ('missing', 'needsReview', 'invalid')), name)
+        elif name == 'build':
+            checked(len(re.findall(r'^✓ built in (?:\d+m )?\d+(?:\.\d+)?m?s\s*$', output, re.M)) == 1 and
+                    not re.search(r'\bbuild failed\b|\berror during build\b', output, re.I), name)
+        elif name == 'human-review-package':
+            checked(output.rstrip().split('\n')[-1] == 'verified committed human-review semantics and HTML manifest', name)
+        elif name in ('npm-test', 'golden'):
+            evidence.update(kind='validated_log_totals', totals=node_tap_totals(output, name))
+        else:  # Vitest's two final summary lines, not individual file results.
+            checked(not re.search(r'^\s*Errors +\d+ errors?\b|\bUnhandled Errors?\b', output, re.M), name)
+            for key, label in (('test_files', 'Test Files'), ('tests', 'Tests')):
+                lines = re.findall(r'^\s*' + label + r' +([^\r\n]+)$', output, re.M)
+                match = re.fullmatch(r'(\d+) passed(?: \| (\d+) skipped)? \((\d+)\)', lines[0].strip()) if len(lines) == 1 else None
+                if match is None:
+                    raise ValueError('formal test v2: inconsistent or missing success output')
+                passed, skipped, total = (int(n or 0) for n in match.groups())
+                checked(passed > 0 and passed + skipped == total, name)
+                evidence[key] = dict(passed=passed, skipped=skipped, total=total)
+            evidence['kind'] = 'validated_log_totals'
+        if evidence.get('kind') == 'validated_log_totals':
+            evidence['warning_lines'] = [line for line in text.splitlines()
+                                         if re.search(r'\bwarn(?:ing)?s?\b', line, re.I)]
+        else:
+            evidence.update(kind='complete_log', text=text)
+        append_evidence(evidence)
+    return results
+
+
+def assert_staged_scope(repo, c, git=gate.git):
+    changed = git(repo, 'diff', '--cached', '--no-renames', '--name-only', '-z').decode().split('\0')
+    allowed = set(allowed_files(repo, c.get('allowed_derivatives', []), git))
     # Only two named primary files; course directory is NOT an authorization prefix.
     allowed.update((scope(c['course'], c['session']), c['course'] + '/course.json'))
     for name in filter(None, changed):
@@ -351,23 +597,16 @@ def assert_staged_scope(repo, c):
             raise ValueError('staged paths exceed the exact authorized file scope')
 
 
-def pack(repo, contract_path, tests, out_dir, source_context=None):
-    repo = repository(repo)
-    out_dir = outside(out_dir, repo)
-    if out_dir.exists() and any(out_dir.iterdir()):
-        raise ValueError('nonempty attempt directory; use a fresh attempt')
-    c = contract(contract_path, repo)
-    before, diff = gate.state(repo)
-    gate.assert_safe(diff)
-    assert_staged_scope(repo, c)
-    evidence = test_evidence(tests, before)
+def packet_material(repo, c, before, diff, contract_path, tests, source_context, *, read=None, git=gate.git) -> tuple[dict, bytes]:
+    assert_staged_scope(repo, c, git)
+    evidence = test_evidence(tests, before, read)
     name = scope(c['course'], c['session'])
-    bound, raw = indexed(repo, before['tree'], name)
+    bound, raw = indexed(repo, before['tree'], name, git)
     source = json.loads(raw)
     summary = source_summary(source)
     policy(summary, c['mode'])
     # Only the selected course publication metadata; never enumerate unrelated JSON.
-    cb, cr = indexed(repo, before['tree'], c['course'] + '/course.json')
+    cb, cr = indexed(repo, before['tree'], c['course'] + '/course.json', git)
     course_source = json.loads(cr)
     course_quality = course_source.get('qualityReview', {})
     if not isinstance(course_quality, dict):
@@ -380,8 +619,9 @@ def pack(repo, contract_path, tests, out_dir, source_context=None):
     supplied = None
     source_text = 'Source context: not supplied; not verified. Audio listening is not verified.\n'
     if source_context is not None:
-        supplied = binding(source_context)
-        source_text = 'Supplied source context (complete; operator supplied, not independently verified):\n' + Path(source_context).read_text()
+        supplied = binding(source_context, read)
+        text = Path(source_context).read_text() if read is None else read(source_context).decode('utf-8')
+        source_text = 'Supplied source context (complete; operator supplied, not independently verified):\n' + text
     compact = {k: v for k, v in summary.items() if k not in ('sentences', 'qualityReview', 'pending_sentences')}
     compact['course_metadata_status'] = ('supplied from exact index' if any(x['binding']['path'] == c['course'] + '/course.json' for x in course_sources) else 'not supplied; not verified')
     compact['pending_sentences'] = [{k: s[k] for k in ('id', 'start', 'end', 'reviewNote') if k in s} for s in summary['pending_sentences']]
@@ -394,17 +634,29 @@ def pack(repo, contract_path, tests, out_dir, source_context=None):
     if len(context) > gate.MAX_CONTEXT_BYTES:
         raise ValueError('oversize context; split evidence deliberately, never truncate supplied source')
     gate.assert_safe(context)
-    packet = seal({'version': VERSION, 'type': 'release_packet', 'status': 'prepared_not_reviewed',
-                   'created_at': time.time(), 'repo': str(repo), 'state': before, 'mode': c['mode'],
-                   'contract': binding(contract_path), 'tests_manifest': binding(tests),
-                   'test_evidence': evidence, 'source_context': supplied,
-                   'source': bound, 'session': summary, 'course_sources': course_sources,
-                   'context_sha256': gate.digest(context), 'diff_sha256': gate.digest(diff)})
+    return ({'status': 'prepared_not_reviewed', 'created_at': time.time(),
+             'repo': str(repo), 'state': before, 'mode': c['mode'],
+             'contract': binding(contract_path, read), 'tests_manifest': binding(tests, read),
+             'test_evidence': evidence, 'source_context': supplied,
+             'source': bound, 'session': summary, 'course_sources': course_sources,
+             'context_sha256': gate.digest(context), 'diff_sha256': gate.digest(diff)}, context)
+
+
+def pack(repo, contract_path, tests, out_dir, source_context=None):
+    repo = repository(repo)
+    out_dir = outside(out_dir, repo)
+    if out_dir.exists() and any(out_dir.iterdir()):
+        raise ValueError('nonempty attempt directory; use a fresh attempt')
+    c = contract(contract_path, repo)
+    before, diff = gate.state(repo)
+    gate.assert_safe(diff)
+    material, context = packet_material(repo, c, before, diff, contract_path, tests, source_context)
+    packet = seal(dict(material, version=VERSION, type='release_packet'))
     gate.assert_safe(encoded(packet))
     if gate.state(repo)[0] != before:
         raise ValueError('index changed during preparation')
     # Recheck mutable inputs before publishing the packet as the last file.
-    for b in [packet['contract'], packet['tests_manifest'], supplied] + [e['log'] for e in evidence]:
+    for b in [packet['contract'], packet['tests_manifest'], packet['source_context']] + [e['log'] for e in packet['test_evidence']]:
         if b and binding(b['path']) != b:
             raise ValueError('input changed during preparation')
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -445,6 +697,158 @@ def validate_packet(path):
         raise ValueError('changed context')
     gate.assert_safe(context + diff + encoded(p))
     return p
+
+
+def shard_preflight():
+    if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR')):
+        raise ValueError('unset Git worktree/index overrides before sharded preparation')
+    spec = importlib.util.spec_from_file_location(
+        'shard_preflight', Path(__file__).with_name('transcription-review-shard-preflight.py'))
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def private_dir(path):
+    path = Path(path).absolute()
+    info = path.lstat()
+    if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid()
+            or info.st_mode & 0o077 or path.resolve(strict=True) != path):
+        raise ValueError('expected an owned, private, non-symlink directory')
+    return path
+
+
+def private_bytes(root, path, *, artifact=False, limit=None):
+    path = Path(path).absolute()
+    if not path.is_relative_to(root) or path.resolve(strict=True) != path:
+        raise ValueError('input must stay inside the private evidence directory without symlinks')
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, 'rb') as stream:
+        info = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != os.geteuid()
+                or info.st_mode & (0o077 if artifact else 0o022)):
+            raise ValueError('expected a protected, owned regular file without hardlinks')
+        if limit is None:
+            return stream.read()
+        if info.st_size > limit:
+            raise ValueError('private input exceeds byte cap')
+        raw = stream.read(limit + 1)
+        if len(raw) > limit:
+            raise ValueError('private input exceeds byte cap')
+        return raw
+
+
+def sharded_material(shard, repo, attempt, contract_path, tests, source_context, cap, created_at=None):
+    if type(cap) is not int or not 1 <= cap <= shard.LIMIT:
+        raise ValueError('invalid shard byte cap')
+    root = private_dir(attempt.parent)
+    shard.bundle_path(repo, root)
+    shard.bundle_path(repo, attempt)
+    inputs = {}
+
+    def read(path):
+        path = Path(path).absolute()
+        if path not in inputs:
+            if path.is_relative_to(attempt):
+                raise ValueError('attempt outputs cannot be evidence inputs')
+            shard.bundle_path(repo, path)
+            inputs[path] = private_bytes(root, path)
+        return inputs[path]
+
+    pins = shard.pins(repo)
+    diff = shard.staged_diff(repo)
+    shard.assert_pins(repo, pins)
+    if not diff or b'\0' in diff or re.search(rb'^GIT binary patch$', diff, re.MULTILINE):
+        raise ValueError('sharded preparation requires a nonempty text diff')
+    diff.decode('utf-8', errors='strict')
+    gate.assert_safe(diff)
+    before = dict(pins, diff_sha256=gate.digest(diff))
+    c = contract(contract_path, repo, read, shard.git)
+    material, context = packet_material(repo, c, before, diff, contract_path, tests, source_context,
+                                        read=read, git=shard.git)
+    if created_at is not None:
+        if type(created_at) not in (int, float) or not math.isfinite(created_at):
+            raise ValueError('invalid packet timestamp')
+        material['created_at'] = created_at
+    manifest, canonical = shard.describe(pins, diff, cap)
+    packet = seal(dict(material, version=SHARDED_VERSION, type=SHARDED_TYPE,
+                       sharding={'max_shard_bytes': cap, 'manifest_sha256': gate.digest(canonical),
+                                 'diff_bytes': len(diff), 'shard_count': len(manifest['shards'])}))
+    gate.assert_safe(diff + context + encoded(packet))
+    return packet, context, diff, manifest, canonical, inputs
+
+
+def recheck_inputs(root, inputs):
+    private_dir(root)
+    if any(private_bytes(root, path) != raw for path, raw in inputs.items()):
+        raise ValueError('bound evidence changed during sharded preparation/check')
+
+
+def pack_sharded(repo, contract_path, tests, out_dir, source_context=None, cap=DEFAULT_SHARD_BYTES):
+    shard = shard_preflight()
+    repo, attempt = Path(repo).resolve(strict=True), Path(out_dir).absolute()
+    if attempt.exists() or attempt.is_symlink():
+        raise ValueError('sharded attempt directory must be new')
+    p, context, diff, manifest, canonical, inputs = sharded_material(
+        shard, repo, attempt, contract_path, tests, source_context, cap)
+    shard.assert_snapshot(repo, shard.manifest_pins(manifest), diff)
+    attempt.mkdir(mode=0o700)
+    bundle = attempt / SHARD_DIR
+    shard.plan(repo, bundle, diff, manifest, canonical)
+    shard.verify(repo, bundle, diff, manifest, canonical)
+    shard.private_write(attempt / 'context.md', context)
+    if private_bytes(attempt, attempt / 'context.md', artifact=True) != context:
+        raise ValueError('changed context')
+    recheck_inputs(attempt.parent, inputs)
+    shard.assert_snapshot(repo, shard.manifest_pins(manifest), diff)
+    # Only publish a packet after its exact bundle and original inputs have been checked.
+    save(attempt / 'packet.json', p)
+    return p
+
+
+def validate_sharded_packet(path):
+    return validated_sharded_material(path)[0]
+
+
+def validated_sharded_material(path, *, index_attributes=False, expected_target=None):
+    shard = shard_preflight()
+    path = Path(path).absolute()
+    if path.name != 'packet.json':
+        raise ValueError('use the packet.json inside the sharded attempt')
+    attempt = private_dir(path.parent)
+    raw = private_bytes(attempt, path, artifact=True)
+    p = load(path, True, read=lambda _: raw)
+    if (type(p.get('version')) is not int or p['version'] != SHARDED_VERSION
+            or p.get('type') != SHARDED_TYPE or p.get('status') != 'prepared_not_reviewed'):
+        raise ValueError('invalid sharded packet')
+    if expected_target is not None:
+        repo, source = expected_target
+        if p.get('repo') != repo or p['source']['path'] != source:
+            raise TargetMismatch('packet does not match independently supplied worktree or course/session')
+    if index_attributes:
+        tree = p['state']['tree']
+        if not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', tree):
+            raise ValueError('invalid index tree')
+        git = shard.git
+        # Refuse a legacy packet whose canonical patch relied on unstaged
+        # attributes. The legacy validator itself keeps its original behavior.
+        setattr(shard, 'git', lambda repo, *args: git(repo, '--attr-source=' + tree, *args))
+    repo = Path(p['repo'])
+    expected, context, diff, manifest, canonical, inputs = sharded_material(
+        shard, repo, attempt, p['contract']['path'], p['tests_manifest']['path'],
+        None if p['source_context'] is None else p['source_context']['path'],
+        p['sharding']['max_shard_bytes'], p['created_at'])
+    if raw != encoded(expected) + b'\n':
+        raise ValueError('sharded packet differs from current snapshot or evidence')
+    bundle = private_dir(attempt / SHARD_DIR)
+    shard.verify(repo, bundle, diff, manifest, canonical)
+    recheck_inputs(attempt.parent, inputs)
+    if (private_bytes(attempt, attempt / 'context.md', artifact=True) != context
+            or private_bytes(attempt, path, artifact=True) != raw):
+        raise ValueError('changed context or packet')
+    shard.assert_snapshot(repo, shard.manifest_pins(manifest), diff)
+    return p, context, diff, manifest, canonical, inputs, shard
 
 
 def verify_native_body(text, summary):
@@ -608,6 +1012,8 @@ def main(argv=None):
     for flag in ('repo', 'contract', 'tests', 'out-dir'):
         p.add_argument('--' + flag, required=True)
     p.add_argument('--source-context')
+    p.add_argument('--sharded', action='store_true', help='prepare local sharded packet v1; no review')
+    p.add_argument('--max-shard-bytes', type=int, help=f'with --sharded only (default {DEFAULT_SHARD_BYTES})')
     p = sub.add_parser('verify-reader')
     for flag in ('packet', 'page-text', 'download', 'page-url', 'out'):
         p.add_argument('--' + flag, required=True)
@@ -615,30 +1021,43 @@ def main(argv=None):
     p.add_argument('--all-sentences', action='store_true')
     p = sub.add_parser('check-packet')
     p.add_argument('--packet', required=True)
+    p.add_argument('--sharded', action='store_true', help='check local sharded packet v1; no review')
     p = sub.add_parser('notification')
     for flag in ('state', 'task', 'revision', 'run-id', 'gate', 'current-revision'):
         p.add_argument('--' + flag, required=True)
     p.add_argument('--kind', choices=('progress', 'monitor_error', 'blocker', 'final'), required=True)
     args = vars(parser.parse_args(argv))
     action = args.pop('action')
+    sharded = args.pop('sharded', False)
     try:
         if action == 'plan':
             result = plan(**args)
         elif action == 'pack':
             args['contract_path'] = args.pop('contract')
-            result = pack(**args)
+            cap = args.pop('max_shard_bytes')
+            if not sharded and cap is not None:
+                raise ValueError('--max-shard-bytes requires --sharded')
+            result = (pack_sharded(**args, cap=DEFAULT_SHARD_BYTES if cap is None else cap)
+                      if sharded else pack(**args))
         elif action == 'verify-reader':
             args['packet_path'] = args.pop('packet')
             result = verify_reader(**args)
         elif action == 'check-packet':
-            result = validate_packet(args['packet'])
+            result = (validate_sharded_packet if sharded else validate_packet)(args['packet'])
         else:
             args['gate_name'] = args.pop('gate')
             result = notify_cli(args.pop('state'), **args)
+        if sharded:  # Keep private context and evidence excerpts out of stdout.
+            result = {k: result[k] for k in ('type', 'version', 'status', 'state', 'sharding')}
         print(json.dumps({'status': result.get('status', 'recorded'), 'result': result}, ensure_ascii=False))
         return 0
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
         # No raw source/error payloads in summaries.
+        print('BLOCKED: workflow input or binding validation failed (' + type(exc).__name__ + ')')
+        return 2
+    except (AttributeError, RuntimeError) as exc:
+        if not sharded:
+            raise
         print('BLOCKED: workflow input or binding validation failed (' + type(exc).__name__ + ')')
         return 2
 
