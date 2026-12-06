@@ -215,7 +215,7 @@ python3 scripts/sync_study_guide_to_session.py SID --overview-file tmp/workflow/
 
 本節品質紅線維持不變；發布證據格式、可攜 CLI 與完整完成條件依 [發布驗收專則](RELEASE_ACCEPTANCE.md)。分別維護 **content（原話／底本、實義與疑義）／evidence（來源、digest、實際命令與 review）／reader（線上體驗、狀態及原生匯出）三條獨立驗收線**，各有不同證據；測試綠燈不代替任一線，模型評語也不代替瀏覽器或實際測試。
 
-固定最終版本後，獨立 Codex（`gpt-6.1-sol`，透過 repo 內 portable gate）終審須綁定 exact index／context／test hashes 與 terminal receipt、candidate／strict 模式；單包完整 diff 256000 bytes／context 64000 bytes 限制不得豁免。只有[發布驗收專則明列的講次和模式](RELEASE_ACCEPTANCE.md#formal-batch-opt-in)可以改走正式分批驗證，須遵守該路徑的完整原件、容量及重驗要求。來源或修正改變即更新受影響的證據與 review 綁定，不能沿用不相符的 PASS。缺 Codex、瀏覽器或執行能力即 BLOCKED 並留可接續 checkpoint；工具產物／檢查不自動授權、不代做 browser capture、source audit 或測試執行，也不強制全域通知或人工證據。
+固定最終版本後，獨立 Codex（`gpt-6.1-sol`，透過 repo 內 portable gate）終審須綁定 exact index／context／test hashes 與 terminal receipt、candidate／strict 模式；單包完整 diff 256000 bytes／context 64000 bytes 限制不得豁免。**終審時點依模式分離**：`strict` 必須在 commit 前；`candidate` 依[發布驗收專則 §5.1](RELEASE_ACCEPTANCE.md#candidate-review-timing) 可延後至 postpublish 升級 gate（上線後 14 天內完成，未完成前維持 `candidate-review-required`，不得標 `published`／`confirmed`），但公開揭露、三線驗收、exact-head CI 與獨立 review 一律不可省略。只有[發布驗收專則明列的講次和模式](RELEASE_ACCEPTANCE.md#formal-batch-opt-in)可以改走正式分批驗證，須遵守該路徑的完整原件、容量及重驗要求。來源或修正改變即更新受影響的證據與 review 綁定，不能沿用不相符的 PASS。缺 Codex、瀏覽器或執行能力即 BLOCKED 並留可接續 checkpoint；工具產物／檢查不自動授權、不代做 browser capture、source audit 或測試執行，也不強制全域通知或人工證據。
 
 ### GX10 執行與批次腳本紀律（v1.13 新增）
 - **單一 Agent 串行執行**：GX10 本地 Strata（`qwen`）僅有 2 個執行槽，嚴禁同時併發多個 Agent，避免雲端 fallback 時同時搶佔本地算力。
