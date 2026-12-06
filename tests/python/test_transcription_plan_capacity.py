@@ -467,6 +467,7 @@ class PlanCapacityTests(unittest.TestCase):
                   for i in range(count)]
         calls = []
         real_run = subprocess.run
+        omit_reconcile_limit = False
 
         def intercept(argv, **kwargs):
             if argv[0] == 'git':
@@ -474,7 +475,8 @@ class PlanCapacityTests(unittest.TestCase):
             self.assertEqual(argv[0], str(executable))
             index = len(calls)
             calls.append(kwargs['input'])
-            message = json.dumps(dict(good, accepted_limitations=limits if index == count else [limits[index]]))
+            final_limits = limits[:-1] if omit_reconcile_limit else limits
+            message = json.dumps(dict(good, accepted_limitations=final_limits if index == count else [limits[index]]))
             Path(argv[argv.index('--output-last-message') + 1]).write_bytes(message.encode())
             events = (dict(type='thread.started', thread_id=f'fixture-{index}'), dict(type='turn.started'),
                       dict(type='item.completed', item=dict(id='answer', type='agent_message', text=message)),
@@ -550,6 +552,16 @@ class PlanCapacityTests(unittest.TestCase):
         archive.write_bytes(tampered)
         with self.assertRaisesRegex(ValueError, 'cross-batch review failed'):
             self.gate['check'](**(check | dict(archive_sha256=PLAN.DIGEST(tampered))))
+
+        # A clean final result cannot drop a limitation found at a source seam.
+        calls.clear()
+        omit_reconcile_limit = True
+        refused = archive.with_name('omitted-reconcile-limit.jsonl')
+        with patch.object(subprocess, 'run', side_effect=intercept):
+            with self.assertRaisesRegex(PLAN.Blocked, 'omitted disclosed reconcile limitations'):
+                self.gate['generate'](**(args | {'archive': refused}), scratch=f.root, authorize_native=True)
+        self.assertEqual(len(calls), count + 1)
+        self.assertFalse(refused.exists())
 
         # A reconcile reviewer that cannot judge its cut point blocks the whole
         # run; it is never integrated as an approval.

@@ -655,7 +655,7 @@ with specific findings or block on unresolved evidence.
 _NATIVE_INSTRUCTIONS = _INSTRUCTIONS.replace(
     b'This is a simulated transcription review, not release approval.\n',
     b'This is an experimental Codex transcription review, not release approval.\n', 1) + (
-    b'A cross_batch PASS must retain every accepted_limitations entry from the batch records verbatim.\n')
+    b'A cross_batch PASS must retain every accepted_limitations entry from batch and reconcile records verbatim.\n')
 FORMAL_POLICY = 'formal-batch-v2:' + WORKFLOW.gate.POLICY_VERSION
 _FORMAL_COMMON = _NATIVE_INSTRUCTIONS.replace(
     b'This is an experimental Codex transcription review, not release approval.\n',
@@ -1373,6 +1373,9 @@ def _execute_checked(packet, obligations, obligations_sha256, plan_dir, plan_sha
             limitations = cross_record['result']['accepted_limitations']
             require(all(item in limitations for record in records for item in record['result']['accepted_limitations']),
                     'cross reviewer omitted disclosed batch limitations')
+            require(all(item in limitations for record in reconcile_records
+                        for item in record['result']['accepted_limitations']),
+                    'cross reviewer omitted disclosed reconcile limitations')
         if formal is not None:
             require(completed[-1] <= time.time() <= completed[0] + transport._CONTRACT.MAX_AGE,
                     'capture timestamp is expired or in the future at final verification')
