@@ -4,13 +4,14 @@ on:
   workflow_run:
     workflows: [Completion Acceptance]
     types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Skipped PR/failed/stale events use an isolated group and cannot cancel a release.
+# Failed or stale main events use an isolated group and cannot cancel a release.
 concurrency:
   group: pages-accepted-main-${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_sha == github.sha && 'release' || github.run_id }}
   cancel-in-progress: true

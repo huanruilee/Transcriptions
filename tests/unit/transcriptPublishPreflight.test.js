@@ -19,8 +19,8 @@ const fixture = t => {
   git('init','-q'); git('config','user.email','test@invalid.example'); git('config','user.name','Test'); git('config','commit.gpgsign','false');
   const put=(name,body)=>{mkdirSync(join(cwd,name.split('/').slice(0,-1).join('/')),{recursive:true});writeFileSync(join(cwd,name),typeof body==='string'?body:JSON.stringify(body));};
   const commit=()=>{git('add','.');git('commit','-qm','fixture');return git('rev-parse','HEAD');};
-  const run=(base,head)=>{const r=spawnSync(process.execPath,[cli,'--base',base,'--head',head],{cwd,encoding:'utf8'}); return {status:r.status,body:r.status<2?JSON.parse(r.stdout):null,error:r.stderr};};
-  put('README.md','base');return {put,commit,run,git};
+  const run=(base,head,...flags)=>{const r=spawnSync(process.execPath,[cli,'--base',base,'--head',head,...flags],{cwd,encoding:'utf8'}); return {status:r.status,body:r.status<2?JSON.parse(r.stdout):null,error:r.stderr};};
+  put('README.md','base');return {put,commit,run,git,cwd};
 };
 
 test('350 chars pass; a new 351-character paragraph fails; rawText is not scanned', t=>{
@@ -118,4 +118,55 @@ test('the gate checks reader-projected approved text and flags a newly invalid r
 test('repeated fixed paragraph width warns and does not pretend to judge meaning; bad base fails closed',t=>{
   const {put,commit,run}=fixture(t);const base=commit();const d=doc('一句。');d.paragraphs=Array.from({length:6},(_,p)=>({id:`p-${p}`,sentences:Array.from({length:8},(_,i)=>({id:`s-${p}-${i}`,text:'這是一段尚待人工判讀的測試文字。'}))}));put(input,d);const head=commit();const result=run(base,head);assert.equal(result.status,0);assert.equal(result.body.sessions[0].warnings[0].code,'FIXED_WIDTH_REVIEW_REQUIRED');
   assert.equal(run('0000000000000000000000000000000000000000',head).status,2);
+});
+
+test('release preflight catches PR #562 stale lastUpdated from the staged snapshot', t => {
+  const {put, commit, run, git} = fixture(t);
+  const lecture = (text, lastUpdated) => {
+    const session = doc(text);
+    session.lastUpdated = lastUpdated;
+    session.paragraphs[0].sentences[0].reviewNeeded = false;
+    return session;
+  };
+  const oldDate = '2026-11-28 11:30';
+  put(input, lecture('原正文。', oldDate));
+  const base = commit();
+  put(input, lecture('校訂正文。', oldDate));
+  git('add', input);
+  put(input, lecture('校訂正文。', '2026-12-06 18:00'));
+  const blocked = run(base, 'INDEX', '--strict-sessions');
+  assert.equal(blocked.status, 1);
+  assert.match(blocked.body.sessions[0].blocking[0].message, /lastUpdated unchanged from base/);
+  git('add', input);
+  const passed = run(base, 'INDEX', '--strict-sessions');
+  assert.equal(passed.status, 0);
+  const head = commit();
+  assert.deepEqual(run(base, head, '--strict-sessions').body.sessions, passed.body.sessions);
+});
+
+test('release preflight preserves the existing strict gate for noncanonical session paths', t => {
+  const {put, commit, run} = fixture(t);
+  const base = commit();
+  const anchored = input.replace('.json', '_anchored.json');
+  put(anchored, {...doc('校訂正文。'), lastUpdated:'2026-12-06 18:00'});
+  const head = commit();
+  const result = run(base, head, '--strict-sessions');
+  assert.equal(result.status, 1);
+  assert.equal(result.body.sessions[0].path, anchored);
+  assert.deepEqual(result.body.sessions[0].blocking, [
+    {code:'STRICT_SESSION_QUALITY',message:'missingReviewNeeded=1'},
+  ]);
+});
+
+test('rawText metrics can use a pinned base without an origin/main ref', async t => {
+  const {put, commit, git, cwd} = fixture(t);
+  put(input, doc('原正文。'));
+  const base = commit();
+  put(input, doc('修訂正文。'));
+  const current = doc('修訂正文。');
+  assert.equal(git('branch', '-r'), '');
+  const {computeSessionMetrics} = await import('../../scripts/check_session.mjs');
+  assert.equal(computeSessionMetrics(current, cwd, input, base).rawTextDiffCount, 0);
+  current.paragraphs[0].sentences[0].rawText = '不應覆寫的證據';
+  assert.equal(computeSessionMetrics(current, cwd, input, base).rawTextDiffCount, 1);
 });

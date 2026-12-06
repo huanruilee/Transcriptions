@@ -27,6 +27,12 @@ Task: T-20261201-AGENT-RELEASE。2026-12-06。本文是 [正式流程](TRANSCRIP
 ### 1.1 階段門禁與接續契約
 
 - **開工（改正文之前）**：列出 reviewer 需要直接看的原始 ASR／音訊／底本，記錄檔案大小、來源 revision/digest、允許存取的角色與 provider、唯讀存取方式。以實際可用的審查通道量必要原件與預計 diff／context；能產生 staged 快照時以正式命令重測。若只能提交摘要或 checksum、而 reviewer 需要原件，記為 `BLOCKED_SOURCE_ACCESS`；確定超出現行審查容量則停在送審前，記錄實測與不可刪的證據，不截斷、拆成互不相認的綠燈或重送原包。可先做不依賴終審通道的唯讀準備，不開發布 PR。本機成功重建、reviewer 核對原件、人工聽核須分別記錄。分工與停損依[正式流程](TRANSCRIPTION_WORKFLOW.md#bounded-workflow)。
+  ```sh
+  python3 scripts/transcription-codex-review.py --repo . --measure-capacity --context "$PLANNED_CONTEXT"
+  ```
+
+  以可取得的完整預計 context 檔案量測 UTF-8 bytes。尚未備齊 context 時可省略參數，輸出會把該值列為 `null`。空 staged diff 代表尚無可量的差異。此指令只量目前 staged diff 與指定檔案，開工仍須核對原件的授權及可達性，正式 pack 前用完整快照與 context 重新量測。`BLOCKED_CAPACITY` 代表差異超限、包含二進位 patch 或指定的 context 超限。
+
 - **容量超限時的單次決策**：owner 給最小正式路徑一次 60–90 分鐘的 go/no-go 上限；驗證固定快照的原件、授權通道、跨批依賴，以及同 tree／mode 的正式 `--check`。以合成資料作測試，必驗缺件、跨批矛盾和快照改動會拒絕。若仍無 repo 接受的路徑，或必須先變更驗收規則，記 `BLOCKED`、交最小可重現證據給 owner 決定；在門禁正式採用前，不得以草稿、合成結果或分片預檢取代正式 Codex 憑證。本段不啟用新的分片通道或改變目前的容量限制。
 - **`precommit`**：同一 staged tree 的來源／測試、三線驗收、真瀏覽器預覽和原生下載、mode-bound 終審 receipt；沒有正式部署證據是此階段的正常狀態，俱全才可提交。不用未部署阻擋這一關，也不得把預覽標為 `deployed`。
 - **`pr`**：exact PR head 的必要 CI、獨立工程 review、未解 findings 與 merge 授權；可驗 PR 產物，不可據此聲稱公開入口已更新。
@@ -81,10 +87,10 @@ portable helper 支援現行 course.json／sessions JSON 的候選公開欄位�
 送審前另跑與 CI 相同的變更講次預檢（不取代既有八個 manifest 標籤）：
 
 ```sh
-node scripts/transcript-publish-preflight.mjs --base "$COMPARISON_BASE_SHA" --head INDEX
+node scripts/transcript-publish-preflight.mjs --base "$COMPARISON_BASE_SHA" --head INDEX --strict-sessions
 ```
 
-`COMPARISON_BASE_SHA` 必須取自已同步並確認的比較基準；預檢只讀該 commit 與 index，未 stage 內容不算。PR CI 比對事件指定的 base 與受測 merge checkout；main CI 比對 push 前後 SHA，取不到真正基準即失敗。預檢涵蓋被改動的標準 session JSON、具 `lecture_<講次>` 檔名的發布物及 `course.json` 中逐講 metadata／課程發布欄位，輸出 `blocking`、`legacy`、`warnings`。新出現或惡化的 >350 字段落（含標點、不計空白）與明顯發語詞阻擋；基準同位置未惡化的問題列為既有缺陷。固定七、八句模式是人工語意複核警訊，不是自動去詞或切段指令。150 字下限等自然段判斷仍由內容線依標準流程查核。未涵蓋的路徑或非標準 schema 仍須按交付範圍補驗。
+`COMPARISON_BASE_SHA` 必須取自已同步並確認的比較基準；預檢只讀該 commit 與 index，未 stage 內容不算。PR CI 比對事件指定的 base 與受測 merge checkout；main CI 比對 push 前後 SHA，取不到真正基準即失敗。預檢涵蓋被改動的標準 session JSON、具 `lecture_<講次>` 檔名的發布物及 `course.json` 中逐講 metadata／課程發布欄位，輸出 `blocking`、`legacy`、`warnings`。加上 `--strict-sessions` 時，直接從兩份 Git 快照檢查新增或修改的標準 session JSON，包括既有 strict 品質條件與 `lastUpdated` 格式及基準日期比對。PR CI 啟用同一參數；發布物與 metadata 單獨變更仍走讀者呈現檢查。Ledger 與全庫導讀稽核各有獨立步驟。新出現或惡化的 >350 字段落（含標點、不計空白）與明顯發語詞阻擋；基準同位置未惡化的問題列為既有缺陷。固定七、八句模式是人工語意複核警訊，不是自動去詞或切段指令。150 字下限等自然段判斷仍由內容線依標準流程查核。未涵蓋的路徑或非標準 schema 仍須按交付範圍補驗。
 
 閱讀器啟用已核可重整版時，以與閱讀器相同的版本驗證與投影核對有效正文；新增無效投影也會阻擋。縮短既有超長段可保留 `legacy`，前提是超長部分只含舊段內連續的句 ID，且字數未增加；不是借用另一段的舊債。
 沒有句 ID 的舊長段，只在段落識別與逐句正文完全相同時保留 `legacy`。有穩定句 ID 的舊發語詞按同一句中的詞與次數比對；修正同句其他字詞不會把未增加的發語詞誤算成新缺陷。

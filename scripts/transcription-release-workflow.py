@@ -631,7 +631,7 @@ def packet_material(repo, c, before, diff, contract_path, tests, source_context,
                json.dumps({'contract': c, 'state': before, 'session': compact,
                            'course_sources': course_sources, 'tests': evidence}, ensure_ascii=False, indent=2) +
                '\n' + source_text).encode()
-    if len(context) > 64000:
+    if len(context) > gate.MAX_CONTEXT_BYTES:
         raise ValueError('oversize context; split evidence deliberately, never truncate supplied source')
     gate.assert_safe(context)
     return ({'status': 'prepared_not_reviewed', 'created_at': time.time(),
@@ -693,7 +693,7 @@ def validate_packet(path):
         if cb != item['binding'] or json.loads(cr) != item['content']:
             raise ValueError('packet course content mismatch')
     context = Path(path).with_name('context.md').read_bytes()
-    if len(context) > 64000 or gate.digest(context) != p['context_sha256']:
+    if len(context) > gate.MAX_CONTEXT_BYTES or gate.digest(context) != p['context_sha256']:
         raise ValueError('changed context')
     gate.assert_safe(context + diff + encoded(p))
     return p

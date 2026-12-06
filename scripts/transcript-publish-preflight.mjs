@@ -2,6 +2,7 @@
 // Changed-lecture presentation gate. It measures visible text, not ASR truth or semantic coherence.
 import { execFileSync } from 'node:child_process';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
+import { computeSessionMetrics, evaluateLastUpdatedBump, evaluateStrictSession } from './check_session.mjs';
 import { projectApprovedRebuild } from '../src/utils/approvedRebuildReader.js';
 
 const CANONICAL = /^courses\/[^/]+\/sessions\/session_[0-9]+[A-Z]?\.json$/u;
@@ -126,22 +127,45 @@ function compare(before,after) {
 }
 
 async function main() {
-  const {values}=parseArgs({options:{base:{type:'string'},head:{type:'string'}}});
+  const {values}=parseArgs({options:{base:{type:'string'},head:{type:'string'},'strict-sessions':{type:'boolean'}}});
   const base=commit(values.base),head=values.head==='INDEX'?'INDEX':commit(values.head);
-  const flags=['--name-only','--no-renames','-z'];
-  const paths=git('diff',...(head==='INDEX'?['--cached',...flags,base]:[...flags,base,head]),'--','courses/').split('\0').filter(Boolean);
+  const target = head === 'INDEX' ? ['--cached',base] : [base,head];
+  const changedPaths = (...pathspec) => git('diff','--name-only','--no-renames','-z',...target,...pathspec).split('\0').filter(Boolean);
   const a=view(base),b=view(head);
-  const sessions=await Promise.all(select(a,b,paths).map(async row=>{
-    const [before,after]=await Promise.all([effective(a,row.path),effective(b,row.path)]);
-    const prev=scan(before.doc).issues;
-    const curr=scan(after.doc),blocking=[],legacy=[];
-    if(before.invalidRebuild)prev.push({code:'INVALID_APPROVED_REBUILD',anchor:'reader',amount:1});
-    if(after.invalidRebuild)curr.issues.push({code:'INVALID_APPROVED_REBUILD',anchor:'reader',amount:1});
-    for(const issue of curr.issues){
-      const {ids,unchangedKey,...finding}=issue;
-      (prev.some(i=>compare(i,issue))?legacy:blocking).push(finding);
+  const selected = select(a,b,changedPaths('--','courses/'));
+  const strictPaths = new Set(values['strict-sessions']
+    ? changedPaths('--diff-filter=AM','--','courses/*/sessions/session_*.json') : []);
+  for (const path of strictPaths) {
+    if (!CANONICAL.test(path)) selected.push({path,reasons:['strict-session']});
+  }
+  const sessions=await Promise.all(selected.map(async row=>{
+    const blocking=[],legacy=[];
+    let warnings=[];
+    if (CANONICAL.test(row.path)) {
+      const [before,after]=await Promise.all([effective(a,row.path),effective(b,row.path)]);
+      const prev=scan(before.doc).issues;
+      const curr=scan(after.doc);
+      warnings=curr.warnings;
+      if(before.invalidRebuild)prev.push({code:'INVALID_APPROVED_REBUILD',anchor:'reader',amount:1});
+      if(after.invalidRebuild)curr.issues.push({code:'INVALID_APPROVED_REBUILD',anchor:'reader',amount:1});
+      for(const issue of curr.issues){
+        const {ids,unchangedKey,...finding}=issue;
+        (prev.some(i=>compare(i,issue))?legacy:blocking).push(finding);
+      }
     }
-    return {...row,blocking,legacy,warnings:curr.warnings};
+    if (strictPaths.has(row.path)) {
+      // Inspect the canonical JSON, as check_session --strict does. Reader projections
+      // are checked separately above. Both reads come from the pinned snapshots.
+      const source = b.read(row.path);
+      const baseline = a.read(row.path);
+      const quality = evaluateStrictSession(computeSessionMetrics(source));
+      const date = evaluateLastUpdatedBump(source.lastUpdated, baseline?.lastUpdated);
+      blocking.push(
+        ...quality.violations.map(message => ({code:'STRICT_SESSION_QUALITY',message})),
+        ...date.violations.map(message => ({code:'LAST_UPDATED',message})),
+      );
+    }
+    return {...row,blocking,legacy,warnings};
   }));
   const good=sessions.every(s=>!s.blocking.length);
   console.log(JSON.stringify({base,head,status:good?'pass':'blocked',sessions},null,2));
