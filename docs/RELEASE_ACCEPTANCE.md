@@ -34,7 +34,7 @@ Task: T-20261201-AGENT-RELEASE。2026-12-06。本文是 [正式流程](TRANSCRIP
   以可取得的完整預計 context 檔案量測 UTF-8 bytes。尚未備齊 context 時可省略參數，輸出會把該值列為 `null`。空 staged diff 代表尚無可量的差異。此指令只量目前 staged diff 與指定檔案，開工仍須核對原件的授權及可達性，正式 pack 前用完整快照與 context 重新量測。`BLOCKED_CAPACITY` 代表差異超限、包含二進位 patch 或指定的 context 超限。
 
 - **容量超限時的單次決策**：owner 給最小正式路徑一次 60–90 分鐘的 go/no-go 上限；驗證固定快照的原件、授權通道、跨批依賴，以及同 tree／mode 的正式 `--check`。以合成資料作測試，必驗缺件、跨批矛盾和快照改動會拒絕。若仍無 repo 接受的路徑，或必須先變更驗收規則，記 `BLOCKED`、交最小可重現證據給 owner 決定；在門禁正式採用前，不得以草稿、合成結果或分片預檢取代正式 Codex 憑證。本段不啟用新的分片通道或改變目前的容量限制。
-- **`precommit`**：同一 staged tree 的來源／測試、三線驗收、真瀏覽器預覽和原生下載、mode-bound 終審 receipt；沒有正式部署證據是此階段的正常狀態，俱全才可提交。不用未部署阻擋這一關，也不得把預覽標為 `deployed`。
+- **`precommit`**：同一 staged tree 的來源／測試、三線驗收、真瀏覽器預覽和原生下載；`strict` 另需 mode-bound 終審 receipt。`candidate` 的終審 receipt 依 [§5.1](#51-candidate-的終審時點) 延後至 postpublish 升級 gate，但須同時具備公開揭露（待聽核句數與比例、每個未驗證時間窗、無人工聽核）與 PR body 的終審狀態聲明。沒有正式部署證據是此階段的正常狀態，俱全才可提交。不用未部署阻擋這一關，也不得把預覽標為 `deployed`。
 - **`pr`**：exact PR head 的必要 CI、獨立工程 review、未解 findings 與 merge 授權；可驗 PR 產物，不可據此聲稱公開入口已更新。
 - **`postdeploy`**：回讀 merge 結果與同一 main SHA 的驗收及 Pages，驗原公開入口、正文版本與實際原生下載；沒有公開站證據就不是發布完成。
 - **交接**：留 `phase`、owner／下一手角色、任務／講次／模式／授權、base 與目前 HEAD/index tree 或 PR/main SHA、已過門禁及證據位置、未過門禁／缺件、持續執行中的 run、保護的 dirty 檔、下一條可執行 `next_action`。接手先核對實際版本，從未過門禁繼續；revision 改變才重跑受影響的證據，不重做已固定且仍適用的 ASR。這是操作契約；目前不宣稱 release packet 會自動驗真各階段。
@@ -282,13 +282,34 @@ python3 scripts/transcription-codex-review.py --repo "$REPO" \
 
 strict 任務兩次都用 strict（亦為預設），不跨 mode 重用 receipt。固定真正 `gpt-6.1-sol`、read-only sandbox、ignore-user-config；AGY／其他模型不能冒充這道終審。candidate 的 accepted_limitations 只能對應實際公開揭露，不容許硬閱讀品質錯誤、虛假人工宣稱或缺必要證據。
 
-**終審必須在 commit 前；PR 的獨立 review 與 CI 在 commit 後。** writer 對必要 reviewer findings 真正修復並重綁版本，再回覆／resolve，不為了能 merge 直接關閉尚未解決的討論。
+**終審時點依模式分離**：`strict` 的終審必須在 commit 前；`candidate` 依 [§5.1](#51-candidate-的終審時點) 可在上線後補，PR 的獨立 review 與 CI 仍在 commit 後。writer 對必要 reviewer findings 真正修復並重綁版本，再回覆／resolve，不為了能 merge 直接關閉尚未解決的討論。
 
-1. 開 PR：明列 base／head、任務、範圍、模式／授權、三線 evidence、真實測試與 Codex receipt。依 PR template 填寫。
+1. 開 PR：明列 base／head、任務、範圍、模式／授權、三線 evidence、真實測試與 Codex receipt（`candidate` 走 §5.1 時明列終審狀態 `deferred-to-postpublish` 與待核數量）。依 PR template 填寫。
 2. 查 required checks 與 repo browser gate；核對它們對應 exact PR head，不只看舊綠燈。review 完成後正常 `--merge`；禁止 squash、force、admin bypass。
 3. 回讀 PR merged 狀態、merge parents／tree；追蹤**同一 main SHA** 的 Completion Acceptance 與 Deploy to GitHub Pages。併發新 merge 造成版本前進時，先驗證受測版本可追溯及相關 assets 沒被覆蓋，不偷偷把別人的部署當自己的。
 4. 真正打開公開原 URL、公開 JSON／日期頁，核對 staged→commit→main→deployed 的內容 hash 與狀態，再完成第 4 節的實頁／原生下載驗收。
 5. 一次最終回報：直接 URL、PR／head／main／部署 run、模式、已過 gate、主要修訂、未解範圍及 OBSERVED／VERIFIED／NOT_RUN。候選上線不是人工已確認。
+
+### 5.1 candidate 的終審時點
+
+**規則**：`candidate`（待閱校版）的 mode-bound Codex 終審 receipt 不再是 commit／merge／deploy 的前置條件，改列 **postpublish 升級 gate**；`strict` 不適用本節，終審仍在 commit 前。
+
+**理由**：終審通道本身是一條獨立工程鏈（容量、分批工具、送審包範圍、portable gate）。把它綁在 `precommit` 會讓「修終審工具」反覆成為「內容上線」的前置條件——工具每一次修正都產生新的獨立 review／CI／合併需求，內容即使已達候選揭露標準也無法上線。實際後果是本課程第 08 講在內容已備妥、機械門檻可過的情況下卡住數日，阻塞點全部落在工具鏈而非轉寫品質。候選揭露模式的目的正是讓已通過機械門檻並公開揭露限制的版本先供讀者使用，把終審移到升級時點才符合此模式的語意。
+
+**candidate 上線仍必須全部滿足（不可省略）**：
+
+1. 同一 staged tree 的八項標籤實測全綠（reading-quality／strict／summaries／npm-test／v2／golden／build／human-review-package），並保留機讀結果與 log 雜湊。
+2. 三線驗收（content／evidence／reader）各自的證據齊備；測試綠燈不代替任一線。
+3. 公開揭露讀者可見：待聽核句數與比例、每個未驗證時間窗、缺文起迄、無人工聽核、候選狀態；不得只藏在私有 metadata。
+4. 證據綁定一致：`_meta` 宣告的每個 digest 與 index 內實際檔案的 sha256 相符；音訊來源 digest 相符。
+5. exact-head CI 與獨立工程 review；PR body 明列 `review_mode: candidate`、**終審狀態 `deferred-to-postpublish`**、待核數量與未驗證時間窗。
+
+**升級 gate 的義務（postpublish，可追蹤而非無限期）**：
+
+- 上線後 14 天內完成 mode-bound 終審（單包或該講核准的分批路徑），結果寫入 repo 外證據目錄並回填 PR／issue。
+- 未完成前，`publicationState` 與 `transcriptPublicationState` 必須維持 `candidate-review-required`，不得標 `published`、`confirmed` 或「已確認版」。
+- 終審回 `BLOCKED` 或 `CHANGES_REQUESTED`：7 天內修訂重送，或將該講回退／下架；不得靜默留在線上假裝已驗。
+- 本節不放寬任何資料傳送授權、provider 許可、揭露義務、隱私要求或三線驗收；也不授權把原音檔或未授權講次內容送交外部模型。
 
 文件／工具限定的維護 PR 可對課程轉寫 gate 標示 N/A **並說明未改任何 course/audio／渲染內容**，仍須實跑相關測試、全套 repo CI、獨立工程 review 與正常合併。不得把這個例外套用到講次內容或閱讀器行為修改。
 

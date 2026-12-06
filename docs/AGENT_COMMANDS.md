@@ -59,9 +59,9 @@
    另依正式流程 §8 跑本課來源／ledger 稽核，實際執行並保存當次 log／exit code；不可用證據工具產出一份未執行測試的 PASS。
 5. **獨立 Codex 終審、合併與實際上線驗收**：
    - 確認 `git -c core.quotePath=false status --short` 僅含目標檔案，僅 stage 本次目標，先固定 index／context 供提交前終審；此時不要先 commit。
-   - 依發布驗收專則執行 repo portable Codex gate，保留與 candidate／strict 模式、exact index／context／test hashes 綁定的 terminal receipt，完整 diff 256000 bytes／context 64000 bytes 限制不得 waived。合理 findings 修正後更新受影響證據，不沿用過期 PASS。角色可交接，但 AGY 不是必要或唯一 gatekeeper。
-   - 提交前終審與 `--check` 成功才 commit／push，使用明列 base／head／body 的 `gh pr create` 開 PR。授權與固定版本 review／必要 CI 通過後正常 `--merge`，禁止 squash／force-push。`npm run pr:ship -- <PR_NUM>` 可輔助 auto-merge／監控，**不是發布驗收或完成證明**。必須另核對同一 main SHA 的 Completion Acceptance／Pages 及真瀏覽器原始入口／原生下載證據。
-   - 最終回報須附：**原始線上直接閱讀連結（`https://huanruilee.github.io/Transcriptions/?course=<courseId>#session-<XX>`）、PR URL／head 與 main SHA、授權／模式與三線證據、Codex receipt、`check_session --strict` 與 `summaries:audit` 結果、開場前 3 句與結尾後 3 句摘錄、線上日期／JSON／annotations／音訊與原生 TXT 全文／狀態／gap ranges 結果及剩餘限制**。缺任一必要證據不得稱完成；不以可選 bookkeeping 補齊名義上的 PASS。
+   - 依發布驗收專則執行 repo portable Codex gate，保留與 candidate／strict 模式、exact index／context／test hashes 綁定的 terminal receipt，完整 diff 256000 bytes／context 64000 bytes 限制不得 waived。合理 findings 修正後更新受影響證據，不沿用過期 PASS。角色可交接，但 AGY 不是必要或唯一 gatekeeper。**`candidate`（待閱校版）的終審依專則 §5.1 延後至 postpublish 升級 gate**：此時 precommit 只需八標籤全綠、三線證據、公開揭露與 PR body 的 `deferred-to-postpublish` 聲明，不得因此省略任一揭露或驗收項。
+   - `strict` 於提交前終審與 `--check` 成功才 commit／push，使用明列 base／head／body 的 `gh pr create` 開 PR。授權與固定版本 review／必要 CI 通過後正常 `--merge`，禁止 squash／force-push。`npm run pr:ship -- <PR_NUM>` 可輔助 auto-merge／監控，**不是發布驗收或完成證明**。必須另核對同一 main SHA 的 Completion Acceptance／Pages 及真瀏覽器原始入口／原生下載證據。
+   - 最終回報須附：**原始線上直接閱讀連結（`https://huanruilee.github.io/Transcriptions/?course=<courseId>#session-<XX>`）、PR URL／head 與 main SHA、授權／模式與三線證據、Codex receipt（`candidate` 走專則 §5.1 時明列 `deferred-to-postpublish` 及升級期限）、`check_session --strict` 與 `summaries:audit` 結果、開場前 3 句與結尾後 3 句摘錄、線上日期／JSON／annotations／音訊與原生 TXT 全文／狀態／gap ranges 結果及剩餘限制**。缺任一必要證據不得稱完成；不以可選 bookkeeping 補齊名義上的 PASS。
 
 ---
 
