@@ -174,8 +174,29 @@ def _dependency_slices(spans, cap=None):
     return slices
 
 
+def _merge_ranges(intervals):
+    """Merge ordered (start, end) ranges into their exact union.
+
+    Touching ranges are merged: a slice union and the original span union are
+    equal only when they describe the same maximal byte ranges. Separate spans
+    with a legal gap stay separate in both, so the comparison preserves them.
+    """
+    merged = []
+    for start, end in sorted(intervals):
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return merged
+
+
 def _verify_slices(spans, slices):
-    """Mechanically require the slices to tile the dependency originals exactly."""
+    """Mechanically require the slices to tile the dependency originals exactly.
+
+    Coverage is checked as a byte-range union, not just at the outer endpoints:
+    dropping an interior slice (a hole), dropping a whole span, or adding bytes
+    outside the original spans all change the union and are rejected.
+    """
     require([entry['index'] for entry in slices] == list(range(1, len(slices) + 1)),
             'dependency slices are missing or out of order')
     expected, covered = {}, {}
@@ -194,26 +215,30 @@ def _verify_slices(spans, slices):
         # obligations and is rejected.
         require(all(a[1] <= b[0] for a, b in zip(ordered, ordered[1:])),
                 'dependency slices overlap in their ordered range union')
-        want = sorted(expected[key])
-        require((want[0][0], want[-1][1]) == (ordered[0][0], ordered[-1][1]),
+        require(_merge_ranges(ordered) == _merge_ranges(expected[key]),
                 'dependency slices do not cover exactly the original dependency spans')
 
 
 def _cut_points(slices):
-    """Ordered cut points between two adjacent complete slices of one span.
+    """Ordered cut points between two adjacent complete slices of one original.
 
-    A cut point is a place where one dependency original was divided into two
-    slices. Both sides are complete original byte ranges, so a reviewer can
-    only judge the meaning across the cut when it can see both of them at
-    once; every cut point therefore gets its own reconcile request.
+    A cut point is a place where one dependency original continues into the
+    next complete slice. That is either an interior split of one span, or the
+    seam where one batch's span of an original ends and the next batch's span
+    begins. The batch seam is exactly the boundary the cross-batch reviewer has
+    to judge, so it is paired like any other cut point: both sides are complete
+    original byte ranges delivered together to one reconcile request. A seam is
+    only a cut point when the two spans are byte-contiguous in the same
+    original; separate spans with a legal gap are not.
     """
     cuts = []
     for left, right in zip(slices, slices[1:]):
-        if left['span'] != right['span']:
-            continue
         first, second = left['ref'], right['ref']
-        require(first['offset'] + first['bytes'] <= second['offset'],
-                'dependency slices overlap at a cut point')
+        if (first['source'], first['path']) != (second['source'], second['path']):
+            continue
+        if left['span'] == right['span']:
+            require(first['offset'] + first['bytes'] <= second['offset'],
+                    'dependency slices overlap at a cut point')
         if first['offset'] + first['bytes'] != second['offset']:
             continue
         joined = left['raw'] + right['raw']
@@ -508,9 +533,11 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
                                'slices': [entry['index'] for entry in group['slices']]})
         require(len(batches) + len(reconciles) + 1 <= ARCHIVE_MAX_CAPTURES, 'too many formal review captures')
         _verify_manifest_coverage({'reconciles': reconciles, 'dependency_slices': slice_manifest,
+                                   'dependency_spans': dependency_units,
                                    'reconcile_cuts': cut_manifest,
                                    'dependency_slice_manifest_sha256': slice_sha,
-                                   'reconcile_cut_manifest_sha256': binding['reconcile_cut_manifest_sha256']})
+                                   'reconcile_cut_manifest_sha256': binding['reconcile_cut_manifest_sha256'],
+                                   'dependency_unit_manifest_sha256': binding['dependency_unit_manifest_sha256']})
         cross = payload('cross-batch.payload', proof, dependency_slices=slice_manifest,
                         dependency_slice_manifest_sha256=slice_sha, reconcile_cuts=cut_manifest,
                         reconcile_cut_manifest_sha256=binding['reconcile_cut_manifest_sha256'],
@@ -519,7 +546,8 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
         cross = payload('cross-batch.payload', full_proof, **header)
     plan = dict(binding, type='offline_sharded_review_plan', version=1, status='prepared_not_reviewed',
                 changed_paths=patch_map, exports=exports, batches=batches, reconciles=reconciles,
-                dependency_slices=slice_manifest, reconcile_cuts=cut_manifest, cross_batch=cross)
+                dependency_spans=dependency_units, dependency_slices=slice_manifest,
+                reconcile_cuts=cut_manifest, cross_batch=cross)
     payloads[PLAN] = WIRE(plan) + b'\n'
     return plan, payloads
 
@@ -647,12 +675,13 @@ remaining limitations; reading confirmation is not full-audio listening. Do not
 invent human flags. Apply only to the assigned scope; the cross-batch reviewer must
 reconcile all batch results and required original dependencies, not just take a vote.
 When a plan is too large for one cross-batch request, the dependency originals are
-divided into ordered complete slices and each cut point between two adjacent slices
-of one original is reviewed by exactly one kind "reconcile" request. That request
-carries both sides of the cut in full: complete original byte ranges bound by
-offset, length and SHA-256, plus the digests of the completed batch records. A
-slice that belongs to no cut point is delivered in its own complete reconcile
-request. Reconcile requests do not repeat the batch record bodies; the final
+divided into ordered complete slices and every cut point is reviewed by exactly one
+kind "reconcile" request. A cut point is either an interior split of one original or
+the seam where one batch's span of that original ends and the next batch's span
+begins; a batch seam is never left unpaired. That request carries both sides of the
+cut in full: complete original byte ranges bound by offset, length and SHA-256, plus
+the digests of the completed batch records. A slice that belongs to no cut point is
+delivered in its own complete reconcile request. Reconcile requests do not repeat the batch record bodies; the final
 cross_batch request receives reconcile_records, the ordered dependency_slices
 manifest and the reconcile_cuts manifest. Integrate only reconciles that bind the
 exact slices, cut point and payload they reviewed and that returned complete
@@ -739,6 +768,11 @@ def _verify_manifest_coverage(plan):
     """Require every cut point to be adjudicated once, in order, by a request holding both sides."""
     manifest = plan['dependency_slices']
     cuts = plan['reconcile_cuts']
+    spans = plan['dependency_spans']
+    require(isinstance(spans, list) and spans,
+            'plan does not carry the original dependency spans')
+    require(DIGEST(WIRE(spans)) == plan['dependency_unit_manifest_sha256'],
+            'dependency span manifest does not match its bound digest')
     require(DIGEST(WIRE(manifest)) == plan['dependency_slice_manifest_sha256'],
             'dependency slice manifest does not match its bound digest')
     require(DIGEST(WIRE(cuts)) == plan['reconcile_cut_manifest_sha256'],
@@ -747,14 +781,32 @@ def _verify_manifest_coverage(plan):
             'dependency slices are missing or out of order')
     require([cut['index'] for cut in cuts] == list(range(1, len(cuts) + 1)),
             'dependency cut points are missing or out of order')
-    groups = {}
+    groups, original = {}, {}
     for item in manifest:
         groups.setdefault((item['dependency'], item['source'], item['path']), []).append(
             (item['offset'], item['offset'] + item['bytes']))
-    for intervals in groups.values():
+    for item in spans:
+        original.setdefault((item['dependency'], item['source'], item['path']), []).append(
+            (item['offset'], item['offset'] + item['bytes']))
+    require(set(groups) == set(original),
+            'dependency slices do not cover exactly the dependency originals')
+    for key, intervals in groups.items():
         ordered = sorted(intervals)
         require(all(a[1] <= b[0] for a, b in zip(ordered, ordered[1:])),
                 'dependency slices overlap in their ordered range union')
+        # The delivered byte union must equal the original byte union: a hole
+        # in the middle, a dropped span or bytes outside the original are all
+        # rejected, even when the manifest was renumbered and re-digested.
+        require(_merge_ranges(ordered) == _merge_ranges(original[key]),
+                'dependency slices do not cover exactly the original dependency spans')
+    for cut in cuts:
+        left = manifest[cut['left'] - 1]
+        right = manifest[cut['right'] - 1]
+        require(cut['source'] == left['source'] and cut['path'] == left['path'] and
+                cut['offset'] == left['offset'] and cut['bytes'] == left['bytes'] + right['bytes'] and
+                cut['left_sha256'] == left['sha256'] and cut['right_sha256'] == right['sha256'] and
+                left['offset'] + left['bytes'] == right['offset'],
+                'a cut point does not bind the two complete slices it joins')
     entries = plan['reconciles']
     require([entry['index'] for entry in entries] == list(range(1, len(entries) + 1)),
             'cross-batch reconcile requests are missing or out of order')
