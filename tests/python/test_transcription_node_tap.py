@@ -101,6 +101,8 @@ class NodeTapEvidenceTests(unittest.TestCase):
             path.write_text(r"""
 const { test, describe, it } = require('node:test');
 console.log('synthetic diagnostic');
+console.log('tests are starting');
+console.log('fail is a diagnostic word here');
 test('parent', async (t) => {
     await t.test('literal # SKIP', () => {});
     await t.test('skip child', {skip: 'synthetic # reason'}, () => {});

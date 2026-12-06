@@ -364,7 +364,9 @@ def node_tap_totals(output, name):
     # Node escapes literal hashes and backslashes in names and directive reasons.
     atom = r'(?:\\.|[^\\#])'
     row = re.compile(rf'ok ([1-9][0-9]*) - ({atom}+?)( # SKIP(?: {atom}*)?)?')
-    summary = re.compile(r'# (?:' + '|'.join((*keys, 'duration_ms')) + r')(?:\s|$)', re.I)
+    # Reporter diagnostics may start with a summary word (e.g. "tests are starting").
+    # Reserve only complete numeric control lines; validate the final block separately.
+    summary = re.compile(r'# (?:(?:' + '|'.join(keys) + r') [0-9]+|duration_ms ' + duration + r')')
     lines = [line for raw in output.split('\n') if (line := raw.removesuffix('\r')).strip(' \t')]
 
     def invalid(detail):
@@ -375,7 +377,7 @@ def node_tap_totals(output, name):
             raise invalid(detail)
 
     def diagnostic(line):
-        return line.startswith('# ') and not line.startswith('# Subtest:') and not summary.match(line)
+        return line.startswith('# ') and not line.startswith('# Subtest:') and not summary.fullmatch(line)
 
     i = 0
     if name == 'npm-test' and lines and lines[0].startswith('> '):
