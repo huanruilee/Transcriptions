@@ -1,4 +1,5 @@
 """Formal release evidence tests; all generated TAP content is synthetic."""
+import os
 from pathlib import Path
 import runpy
 import shutil
@@ -110,8 +111,13 @@ test('parent', async (t) => {
 describe('outer suite', () => describe('inner suite', () => it('grandchild', () => {})));
 describe('skipped suite', {skip: true}, () => it('never runs', () => {}));
 """, encoding='utf-8')
+            # The GitHub npm gate invokes this suite from a Node test worker.
+            # Without clearing its worker marker the nested Node executable emits
+            # the parent's binary protocol instead of the requested TAP reporter.
+            env = os.environ.copy()
+            env.pop('NODE_TEST_CONTEXT', None)
             result = subprocess.run(['node', '--test', '--test-reporter=tap', str(path)],
-                                    capture_output=True, text=True, check=True, timeout=15)
+                                    env=env, capture_output=True, text=True, check=True, timeout=15)
         self.assertEqual(PARSE(result.stdout, 'golden'), TOTALS)
 
 
