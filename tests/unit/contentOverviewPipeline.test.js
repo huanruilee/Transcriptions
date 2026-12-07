@@ -38,7 +38,8 @@ test('discovers every canonical transcript without including derivative artifact
   // 2026-12-05 同課程補第七講（2026.12.03 龍洞）→ 394 + 1 = 395
   // 2026-12-05 同課程補第八講（2026.12.03 第三次問答）→ 395 + 1 = 396
   // 2026-12-07 同課程補第九講（2026.12.04 禮敬支指導及第四次問答）→ 396 + 1 = 397
-  assert.equal(targets.length, 397);
+  // 朝聖正行第十講，397 + 1 = 398
+  assert.equal(targets.length, 398);
   assert.ok(relativePaths.includes('courses/四念住/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/四法印/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/三主要道/sessions/session_01.json'));
