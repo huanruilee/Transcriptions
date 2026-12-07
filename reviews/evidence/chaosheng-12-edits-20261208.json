@@ -1,0 +1,53 @@
+{
+  "tool": "session_12 reader edits before PR (preflight CLEAR_INLINE_FILLER + overview selection)",
+  "appliedAt": "2026-12-08 02:3x",
+  "base": "dc1dd3474739d47a378ad3d297d0058cc27f9622",
+  "fillerRemovals": [
+    {
+      "id": "seg-0012",
+      "before": "就像我吃了一顆糖，甘蔗糖。我說，嗯，這顆糖有點甜，而且帶有一種什麼味道。",
+      "after": "就像我吃了一顆糖，甘蔗糖。我說，這顆糖有點甜，而且帶有一種什麼味道。",
+      "removed": "嗯",
+      "rule": "CLEAR_INLINE_FILLER（發語詞夾在逗號之間）",
+      "rawTextUnchanged": true
+    },
+    {
+      "id": "seg-0016",
+      "before": "但你心裡面會有一個感覺，哦，我不應該這樣子。我明明剛才才思維過苦諦的內涵。我不應該讓自己一再的貪著壞苦。",
+      "after": "但你心裡面會有一個感覺，我不應該這樣子。我明明剛才才思維過苦諦的內涵。我不應該讓自己一再的貪著壞苦。",
+      "removed": "哦",
+      "rule": "CLEAR_INLINE_FILLER（發語詞夾在逗號之間）",
+      "rawTextUnchanged": true
+    },
+    {
+      "id": "seg-0062",
+      "before": "然後有一位同學就覺得，嗯，我百分之百把它放進我的包包裡面。",
+      "after": "然後有一位同學就覺得，我百分之百把它放進我的包包裡面。",
+      "removed": "嗯",
+      "rule": "CLEAR_INLINE_FILLER（發語詞夾在逗號之間）",
+      "rawTextUnchanged": true
+    }
+  ],
+  "preflight": {
+    "command": "node scripts/transcript-publish-preflight.mjs --base origin/main --head INDEX --strict-sessions",
+    "before": "status=fail, blocking=[CLEAR_INLINE_FILLER x3]",
+    "after": "status=pass, blocking=[] warnings=[]"
+  },
+  "contentOverview": {
+    "generator": "MiniMax-M3 (api.minimax.cn)",
+    "authorization": "Henry「都可以放行到 minimax」（本課剩餘講次，2026-12-07 checkpoint）",
+    "payload": "僅 session_12 公開句 id/text，不含 rawText／原音／私有證據",
+    "candidates": 12,
+    "allCandidatesSupported": true,
+    "kept": {
+      "mainPoints": 2,
+      "discussionTopics": 4,
+      "referenceViews": 2
+    },
+    "droppedForCapOrCrossGroupDuplicate": 4,
+    "status": "ai-reviewed",
+    "sourceDigest": "sha256:c5266c06d802a3e4ed952661bf9ad54d2d3a5f11f564d4a649600ba8b597b278",
+    "note": "pipeline 上限三組合計 ≤8 點且跨組不得近義重複；未收錄條目同樣已通過 MiniMax 複核，未改寫任何條目文字。",
+    "privateEvidence": "~/.gx10/private-release-evidence/chaosheng-12-20261208/（calls.jsonl 與 pipeline report，不隨讀者版發布）"
+  }
+}
