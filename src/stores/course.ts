@@ -108,7 +108,7 @@ export const useCourseStore = defineStore('course', {
         master: '玅境長老',
         path: 'courses/四念住',
         mediaType: 'audio/mp3',
-        sessionCount: 8,
+        sessionCount: 9,
         description: '玅境長老開示四念住法門，共 8 講。逐字稿屬待閱校版。',
       },
       {
@@ -158,9 +158,9 @@ export const useCourseStore = defineStore('course', {
         path: 'courses/20261129-朝聖正行開示',
         mediaType: 'audio/mp3',
         sessionCount: 8,
-        updatedAt: '2026-12-05',
+        updatedAt: '2026-12-07',
         description:
-          '如性法師 2026 印度朝聖正行開示：行程中各處開示錄音，逐字稿由本機 Whisper ASR 轉寫，屬待閱校版。八講音檔由 GX10 自托管串流，不進 Git。',
+          '如性法師 2026 印度朝聖正行開示：行程中各處開示錄音，逐字稿由本機 Whisper ASR 轉寫，屬待閱校版。九講音檔由 GX10 自托管串流，不進 Git。',
       },
       {
         id: 'chao-sheng-qian-xing-2026',
