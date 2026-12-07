@@ -30,6 +30,9 @@ import unittest
 import test_transcription_plan_capacity as fixtures  # noqa: F401  (FORMAL_BATCH path)
 import test_transcription_release_workflow as wf
 
+INDEX_SPAN_MESSAGE = 'dependency source span is not exported to its batch as required'
+TILING_MESSAGE = 'formal patch dependency does not tile the complete hunk regions it claims'
+
 
 class Pr580Regressions(unittest.TestCase):
     def setUp(self):
@@ -64,13 +67,13 @@ class Pr580Regressions(unittest.TestCase):
         shards = json.loads((f.out / 'shards' / 'manifest.json').read_bytes())['shards']
         return f, derivative, diff, shards, step
 
-    def cross_fixture(self, rows, shard_bytes):
+    def cross_fixture(self, rows, shard_bytes, replacement='Synthetic replacement.\n'):
         f = self.f
         f.sharded_fixture()
         derivative = f.course + '/synthetic-derivative.txt'
         f.stage_extra(derivative, ''.join(f'{i:04d} synthetic old row ' + 'x' * 436 + '\n' for i in range(rows)))
         f.git('commit', '-qm', 'Synthetic derivative baseline', '--only', '--', derivative)
-        f.stage_extra(derivative, 'Synthetic replacement.\n')
+        f.stage_extra(derivative, replacement)
         diff = f.pin_sharded_evidence()
         f.formal_test_logs()
         packed = f.shard_cli('pack', '--sharded', '--max-shard-bytes', str(shard_bytes))
@@ -87,12 +90,14 @@ class Pr580Regressions(unittest.TestCase):
                 stop = first + diff[start:end].count(b'\n')
                 spans.append(dict(source='patch', path=derivative, batch=i, first_line=first, last_line=stop - 1))
                 first = stop
-        files = [dict(path=path, role=role, ranges=[dict(first_line=1, last_line=1, batches=batches)])
-                 for path, role, batches in ((f.relative, 'session', [1]), (f.course + '/course.json', 'publication', [1]),
-                                             (derivative, 'evidence', [s['batch'] for s in spans]))]
+        files = [dict(path=path, role=role, ranges=[dict(first_line=1, last_line=last_line, batches=batches)])
+                 for path, role, last_line, batches in (
+                     (f.relative, 'session', 1, [1]), (f.course + '/course.json', 'publication', 1, [1]),
+                     (derivative, 'evidence', replacement.count('\n'), [s['batch'] for s in spans]))]
         obligations = f.out.parent / 'obligations.json'
         wf.w.save(obligations, dict(version=1, files=files, unresolved=[],
                                     dependencies=[dict(id='full-hunk', spans=spans)]))
+        self.shards = shards
         return f, derivative, obligations, diff, hunk_at, hunk, spans
 
     def material(self, packet, path, plan_dir, formal):
@@ -111,15 +116,19 @@ class Pr580Regressions(unittest.TestCase):
                                   sha256=hashlib.sha256(diff[a:b]).hexdigest()))
         return spans
 
+    def sections(self, diff):
+        found, starts = {}, [m.start() for m in re.finditer(rb'^diff --git ', diff, re.MULTILINE)]
+        for a, b in zip(starts, starts[1:] + [len(diff)]):
+            found[re.match(rb'diff --git a/(.+?) b/', diff[a:a + 500]).group(1).decode()] = (a, b)
+        return found
+
     # ---- F1: line-form index span satisfied by a partial byte-range export
-    def test_f1_line_form_index_span_is_not_satisfied_by_a_slice(self):
+    def over_claiming_line_span(self):
+        """Obligations whose line-form index span claims the whole over-long line
+        although batch 1 was only scheduled a byte-range slice of it."""
         f, derivative, diff, shards, step = self.long_line_fixture()
         n = len(shards)
-        sections = {}
-        starts = [m.start() for m in re.finditer(rb'^diff --git ', diff, re.MULTILINE)]
-        for a, b in zip(starts, starts[1:] + [len(diff)]):
-            sections[re.match(rb'diff --git a/(.+?) b/', diff[a:a + 500]).group(1).decode()] = (a, b)
-        origin, end = sections[derivative]
+        origin, end = self.sections(diff)[derivative]
         patch = self.patch_spans(diff, origin, end, shards)
         for span in patch:
             span['path'] = derivative
@@ -141,14 +150,87 @@ class Pr580Regressions(unittest.TestCase):
                 dict(source='index', path=derivative, batch=1, first_line=1, last_line=1), *patch])])
         path = f.out.parent / 'obligations-f1.json'
         wf.w.save(path, obligations)
-        try:
-            plan, _ = self.material(f.out / 'packet.json', path, f.out.parent / 'plan-f1', self.formal(f))[:2]
-        except ValueError:
-            return
-        got = sum(r['bytes'] for r in [e for e in plan['exports'] if e['path'] == derivative][0]['ranges']
-                  if 1 in r['batches'])
-        self.fail(f'F1: line-form index span claiming the whole {len(raw)} B line was accepted for batch 1, '
-                  f'which received only {got} B')
+        return f, derivative, path
+
+    def test_f1_line_form_index_span_is_not_satisfied_by_a_slice(self):
+        f, derivative, path = self.over_claiming_line_span()
+        # The guard must fire with its own message: any unrelated ValueError
+        # would otherwise turn this regression green for the wrong reason.
+        with self.assertRaises(ValueError) as caught:
+            self.material(f.out / 'packet.json', path, f.out.parent / 'plan-f1', self.formal(f))
+        self.assertIn(INDEX_SPAN_MESSAGE, str(caught.exception))
+
+    def test_r1_non_formal_line_form_over_claim_is_rejected_the_same_way(self):
+        # The same claim must also be rejected on the non-FORMAL branch, where
+        # the rule is containment in the batch's scheduled range rather than
+        # exact equality with it.
+        f, derivative, path = self.over_claiming_line_span()
+        with self.assertRaises(ValueError) as caught:
+            self.material(f.out / 'packet.json', path, f.out.parent / 'plan-r1-nonformal', None)
+        self.assertIn(INDEX_SPAN_MESSAGE, str(caught.exception))
+
+    def test_r1_non_formal_contained_line_span_is_accepted_where_formal_rejects_it(self):
+        # A two-line original scheduled whole to every batch: claiming only its
+        # first line is contained in the batch's export (accepted non-FORMAL)
+        # but is not that exact export (rejected FORMAL).
+        f, derivative, obligations, *_ = self.cross_fixture(
+            606, 78000, replacement='Synthetic replacement one.\nSynthetic replacement two.\n')
+        base = wf.w.load(obligations)
+        spans = base['dependencies'][0]['spans']
+        base['dependencies'] = [dict(id='full-hunk', spans=[
+            dict(source='index', path=derivative, batch=1, first_line=1, last_line=1), *spans])]
+        mutated = f.out.parent / 'obligations-r1.json'
+        wf.w.save(mutated, base)
+        plan, _ = self.material(f.out / 'packet.json', mutated, f.out.parent / 'plan-r1-accept', None)[:2]
+        self.assertTrue(any(span['source'] == 'index' and span['batch'] == 1
+                            for span in plan['dependency_spans']))
+        with self.assertRaises(ValueError) as caught:
+            self.material(f.out / 'packet.json', mutated, f.out.parent / 'plan-r1-formal', self.formal(f))
+        self.assertIn(INDEX_SPAN_MESSAGE, str(caught.exception))
+
+    # ---- R2: the whole-region tiling guard still applies to byte-form claims
+    def byte_form_claim(self, drop=None):
+        f, derivative, obligations, diff, hunk_at, hunk, line_spans = self.cross_fixture(606, 78000)
+        base = wf.w.load(obligations)
+        origin, end = self.sections(diff)[derivative]
+        self.assertEqual(origin, hunk_at)
+        spans = self.patch_spans(diff, origin, end, self.shards)
+        for span in spans:
+            span['path'] = derivative
+        self.assertGreaterEqual(len(spans), 3)
+        groups = []
+        if drop is not None:
+            # Cover the seam the dropped span left behind in a SEPARATE
+            # line-form group: the split-boundary pairing guard then has its
+            # paired original spans, so the gapped claim can only be rejected
+            # by the tiling guard itself.
+            seam = spans[drop]['batch']
+            groups.append(dict(id='seam-cover', spans=[
+                dict(span) for span in line_spans if span['batch'] in (seam - 1, seam, seam + 1)]))
+            self.assertEqual(len(groups[-1]['spans']), 3)
+            del spans[drop]
+        base['dependencies'] = [dict(id='full-hunk', spans=spans), *groups]
+        path = f.out.parent / f'obligations-r2-{drop}.json'
+        wf.w.save(path, base)
+        return f, path, origin, end
+
+    def test_r2_complete_byte_form_patch_claim_is_accepted(self):
+        f, path, origin, end = self.byte_form_claim()
+        plan, _ = self.material(f.out / 'packet.json', path, f.out.parent / 'plan-r2-ok', self.formal(f))[:2]
+        tiled = sorted((span['offset'], span['offset'] + span['bytes'])
+                       for span in plan['dependency_spans'] if span['source'] == 'patch')
+        self.assertEqual(tiled[0][0], origin)
+        self.assertEqual(tiled[-1][1], end)
+        self.assertTrue(all(a[1] == b[0] for a, b in zip(tiled, tiled[1:])),
+                        f'R2: complete byte-form claim is not contiguous: {tiled}')
+
+    def test_r2_gapped_byte_form_patch_claim_is_rejected(self):
+        # F2 narrowed the whole-region rule to byte-form claims; removing a
+        # middle span must still be REJECTED by that exact guard.
+        f, path, origin, end = self.byte_form_claim(drop=1)
+        with self.assertRaises(ValueError) as caught:
+            self.material(f.out / 'packet.json', path, f.out.parent / 'plan-r2-gap', self.formal(f))
+        self.assertIn(TILING_MESSAGE, str(caught.exception))
 
     # ---- F2: legacy line-form patch groups rejected by the new tiling rule
     def test_f2_legacy_line_form_seam_groups_still_plan(self):
