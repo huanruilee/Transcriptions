@@ -41,7 +41,8 @@ test('discovers every canonical transcript without including derivative artifact
   // 朝聖正行第十講，397 + 1 = 398
   // 朝聖正行第十一講，398 + 1 = 399
   // 朝聖正行第十二講，399 + 1 = 400
-  assert.equal(targets.length, 400);
+  // 朝聖正行第十三講，400 + 1 = 401
+  assert.equal(targets.length, 401);
   assert.ok(relativePaths.includes('courses/四念住/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/四法印/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/三主要道/sessions/session_01.json'));
