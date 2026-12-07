@@ -459,6 +459,7 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
         endpoints = set()
         participants = set()
         originals = {}
+        byte_claims = set()
         source_starts, source_ends, primary_refs = set(), set(), {}
         for selector in spans:
             require(isinstance(selector, dict), 'unknown dependency span')
@@ -484,7 +485,11 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
                 else:
                     _, _, start, end = line_range(selector, boundaries)
                     start, end = origin + start, origin + end
-                first, last = span_lines(diff, boundaries, start - origin, end - origin)
+                # ``boundaries`` are section-relative (patch_sections), so the
+                # bytes being counted must be the section slice as well; slicing
+                # the whole diff with a section-relative offset would count the
+                # newlines of an earlier file and report the wrong line numbers.
+                first, last = span_lines(diff[origin:section_end], boundaries, start - origin, end - origin)
                 s = shards[batch - 1]
                 require(s['offset'] <= start < end <= s['offset'] + s['bytes'],
                         'dependency patch span is outside its assigned shard')
@@ -508,9 +513,18 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
                     _, _, start, end = line_range(selector, boundaries)
                 first, last = span_lines(raw, boundaries, start, end)
                 if not explicit:
+                    # A line-form span is bound to bytes, not to line numbers:
+                    # every byte-range export of one over-long line reports the
+                    # same first_line/last_line, so comparing line numbers would
+                    # accept a span claiming the whole line for a batch that
+                    # received only a slice of it. The claim is therefore checked
+                    # against the actual byte bounds scheduled for that batch:
+                    # FORMAL requires an exactly equal range, a non-FORMAL run
+                    # requires the batch's range to contain the claim.
                     require(any(batch in r['batches'] and
-                                ((first, last) == (r['first_line'], r['last_line']) if formal
-                                 else r['first_line'] <= first <= last <= r['last_line']) for r in exported),
+                                ((start == r['offset'] and end == r['offset'] + r['bytes']) if formal
+                                 else r['offset'] <= start and end <= r['offset'] + r['bytes'])
+                                for r in exported),
                             'dependency source span is not exported to its batch as required')
                 extra['git_blob'] = blob
                 source_starts.add((name, batch, start))
@@ -524,6 +538,8 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
             previous = key, end
             if formal:
                 originals.setdefault((kind, name), []).append((start, end))
+                if explicit:
+                    byte_claims.add((kind, name))
             participants.add(batch)
             span = dict(source=kind, path=name, batch=batch, offset=start, bytes=end - start,
                         sha256=DIGEST(raw[start:end]), first_line=first, last_line=last,
@@ -534,11 +550,15 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
             ordered = sorted(intervals)
             require(all(a[1] <= b[0] for a, b in zip(ordered, ordered[1:])),
                     'formal dependency repeats or overlaps original bytes across batches')
-            if kind == 'patch':
-                # Every claimed byte must be delivered as a complete region: the
+            if kind == 'patch' and (kind, name) in byte_claims:
+                # A byte-form claim must be delivered as a complete region: the
                 # spans have to tile exactly the whole hunk/header regions they
                 # touch, so a gap, an overlap or an excerpt is rejected even when
-                # each span is digest-bound and its endpoints look legal.
+                # each span is digest-bound and its endpoints look legal. The
+                # legacy line form keeps its own rule (complete hunk/shard
+                # intersections, checked above): several spans of one hunk may be
+                # reconciled seam by seam, so whole-region tiling must not be
+                # imposed on line-form spans.
                 origin, section_end, _ = sections[name]
                 regions = section_regions(origin, section_end, patch_starts[name])
                 touched = [region for region in regions
