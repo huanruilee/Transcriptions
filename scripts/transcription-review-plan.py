@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Prepare/recheck exact offline sharded review inputs. CLI does not run a reviewer."""
 import argparse
+import bisect
 import json
 import os
 from pathlib import Path
@@ -59,6 +60,56 @@ def line_range(obj, boundaries):
     require(type(first) is int and type(last) is int and 1 <= first <= last < len(boundaries),
             'unknown or out-of-bounds line range')
     return first, last, boundaries[first - 1], boundaries[last]
+
+
+def line_at(boundaries, offset):
+    """One-based number of the line that contains the given byte offset."""
+    return bisect.bisect_right(boundaries, offset)
+
+
+def span_lines(raw, boundaries, start, end):
+    """One-based first/last line numbers of an exact byte range of ``raw``.
+
+    A range may begin or end inside a line (a single diff line longer than a
+    shard); the reported lines are the ones the range actually touches.
+    """
+    first = line_at(boundaries, start)
+    body = raw[start:end]
+    last = first + body.count(b'\n') - (1 if body.endswith(b'\n') else 0)
+    return first, max(first, last)
+
+
+def byte_range(selector, raw, origin, label):
+    """Exact absolute byte range of an explicit ``byte_offset``/``byte_bytes`` span.
+
+    The selector is bound to the original bytes by its own SHA-256, so a
+    shifted, resized or rewritten range is rejected instead of silently
+    reviewing different bytes. ``origin`` shifts a patch-section-relative
+    offset to its absolute offset in the full diff. The range must also start
+    and end on a UTF-8 code point boundary, so a delivered range is always
+    complete readable text and never half a character.
+    """
+    start, size = selector['byte_offset'], selector['byte_bytes']
+    require(type(start) is int and type(size) is int and start >= 0 and size >= 1
+            and start + size <= len(raw) - origin, f'{label} is outside its original bytes')
+    start += origin
+    end = start + size
+    require(DIGEST(raw[start:end]) == selector['sha256'], f'{label} digest contradicts the original bytes')
+    require(not (raw[start] & 0xC0) == 0x80 and (end >= len(raw) or not (raw[end] & 0xC0) == 0x80),
+            f'{label} does not start and end on a UTF-8 code point boundary')
+    return start, end
+
+
+def section_regions(origin, section_end, hunk_starts):
+    """Complete claimable byte regions of one patch section, in order.
+
+    A region is the file header (up to the first hunk) or one whole hunk. A
+    formal patch dependency may only claim whole regions: its spans have to
+    tile exactly the regions they touch, so an excerpt that hides changed
+    lines cannot be presented as the reviewed original.
+    """
+    marks = [origin, *sorted(h for h in hunk_starts if origin < h < section_end), section_end]
+    return [(a, b) for a, b in zip(marks, marks[1:]) if a < b]
 
 
 def ref(source, path, raw, start=0, **extra) -> tuple[dict, bytes]:
@@ -310,6 +361,7 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
     patch_map = []
     patch_batches = {}
     patch_hunks = {}
+    patch_starts = {}
     split_boundaries = set()
     shard_index = 1
     for path, (start, end, _) in sections.items():
@@ -318,6 +370,7 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
             # several complete hunk/shard intersections, not just a boundary line.
             hunks = [start + m.start() for m in re.finditer(rb'^@@ ', diff[start:end], re.MULTILINE)]
             patch_hunks[path] = hunks[1:]
+            patch_starts[path] = hunks
         pieces = []
         while start < end:
             s = shards[shard_index - 1]
@@ -354,21 +407,33 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
         require(raw and b'\0' not in raw, 'registered source must be nonempty text')
         raw.decode('utf-8', errors='strict')
         boundaries = line_offsets(raw)
-        cursor, assigned, exported = 1, set(), []
+        cursor, assigned, exported = 0, set(), []
         for selector in item['ranges']:
-            fields(selector, 'first_line', 'last_line', 'batches')
-            first, last, start, end = line_range(selector, boundaries)
-            batches = selector['batches']
-            require(first == cursor and isinstance(batches, list) and batches
-                    and all(type(b) is int and b in reads for b in batches) and batches == sorted(set(batches)),
+            require(isinstance(selector, dict) and isinstance(selector.get('batches'), list)
+                    and bool(selector['batches'])
+                    and all(type(b) is int and b in reads for b in selector['batches'])
+                    and selector['batches'] == sorted(set(selector['batches'])),
                     'missing, overlapping or unordered source ranges/batches')
-            cursor = last + 1
-            exported.append(dict(selector, offset=start, bytes=end - start, sha256=DIGEST(raw[start:end])))
+            batches = selector['batches']
+            if 'byte_offset' in selector:
+                # An explicit byte range carries its own digest, so a single
+                # source line longer than a batch can be delivered in ordered,
+                # complete, non-overlapping slices instead of being truncated.
+                fields(selector, 'byte_offset', 'byte_bytes', 'sha256', 'batches')
+                start, end = byte_range(selector, raw, 0, 'source byte range')
+            else:
+                fields(selector, 'first_line', 'last_line', 'batches')
+                _, _, start, end = line_range(selector, boundaries)
+            require(start == cursor, 'missing, overlapping or unordered source ranges')
+            cursor = end
+            first, last = span_lines(raw, boundaries, start, end)
+            exported.append(dict(selector, offset=start, bytes=end - start, sha256=DIGEST(raw[start:end]),
+                                 first_line=first, last_line=last))
             assigned.update(batches)
             for batch in batches:
                 reads[batch].append(ref('index', name, raw[start:end], start, git_blob=bound['git_blob'],
                                         first_line=first, last_line=last))
-        require(cursor == len(boundaries) and patch_batches.get(name, set()) <= assigned,
+        require(cursor == len(raw) and patch_batches.get(name, set()) <= assigned,
                 'registered source coverage or changed-path batch assignment incomplete')
         sources[name] = raw, boundaries, bound['git_blob'], exported
         source_batches[name] = assigned
@@ -394,17 +459,37 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
         endpoints = set()
         participants = set()
         originals = {}
+        byte_claims = set()
         source_starts, source_ends, primary_refs = set(), set(), {}
         for selector in spans:
-            fields(selector, 'source', 'path', 'batch', 'first_line', 'last_line')
+            require(isinstance(selector, dict), 'unknown dependency span')
+            # A span is either a whole line range or an explicit byte range of
+            # one original. The byte form is what makes a single line longer
+            # than a shard reviewable: it is bound to the original bytes by its
+            # own offset, length and SHA-256 instead of a line number.
+            explicit = 'byte_offset' in selector
+            if explicit:
+                fields(selector, 'source', 'path', 'batch', 'byte_offset', 'byte_bytes', 'sha256')
+            else:
+                fields(selector, 'source', 'path', 'batch', 'first_line', 'last_line')
             kind, name, batch = (selector[k] for k in ('source', 'path', 'batch'))
             WORKFLOW.safe_path(name)
             require(type(batch) is int and batch in reads, 'unknown dependency batch')
             extra = {}
             if kind == 'patch' and name in sections:
                 origin, section_end, boundaries = sections[name]
-                first, last, start, end = line_range(selector, boundaries)
-                start, end = origin + start, origin + end
+                if explicit:
+                    start, end = byte_range(selector, diff, origin, 'dependency patch span')
+                    require(origin <= start < end <= section_end,
+                            'dependency patch span is outside its patch section')
+                else:
+                    _, _, start, end = line_range(selector, boundaries)
+                    start, end = origin + start, origin + end
+                # ``boundaries`` are section-relative (patch_sections), so the
+                # bytes being counted must be the section slice as well; slicing
+                # the whole diff with a section-relative offset would count the
+                # newlines of an earlier file and report the wrong line numbers.
+                first, last = span_lines(diff[origin:section_end], boundaries, start - origin, end - origin)
                 s = shards[batch - 1]
                 require(s['offset'] <= start < end <= s['offset'] + s['bytes'],
                         'dependency patch span is outside its assigned shard')
@@ -419,11 +504,28 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
                 raw = diff
             elif kind == 'index' and name in sources:
                 raw, boundaries, blob, exported = sources[name]
-                first, last, start, end = line_range(selector, boundaries)
-                require(any(batch in r['batches'] and
-                            ((first, last) == (r['first_line'], r['last_line']) if formal
-                             else r['first_line'] <= first <= last <= r['last_line']) for r in exported),
-                        'dependency source span is not exported to its batch as required')
+                if explicit:
+                    start, end = byte_range(selector, raw, 0, 'dependency source span')
+                    require(any(batch in r['batches'] and (start, end) == (r['offset'], r['offset'] + r['bytes'])
+                                for r in exported),
+                            'dependency source span is not exported to its batch as required')
+                else:
+                    _, _, start, end = line_range(selector, boundaries)
+                first, last = span_lines(raw, boundaries, start, end)
+                if not explicit:
+                    # A line-form span is bound to bytes, not to line numbers:
+                    # every byte-range export of one over-long line reports the
+                    # same first_line/last_line, so comparing line numbers would
+                    # accept a span claiming the whole line for a batch that
+                    # received only a slice of it. The claim is therefore checked
+                    # against the actual byte bounds scheduled for that batch:
+                    # FORMAL requires an exactly equal range, a non-FORMAL run
+                    # requires the batch's range to contain the claim.
+                    require(any(batch in r['batches'] and
+                                ((start == r['offset'] and end == r['offset'] + r['bytes']) if formal
+                                 else r['offset'] <= start and end <= r['offset'] + r['bytes'])
+                                for r in exported),
+                            'dependency source span is not exported to its batch as required')
                 extra['git_blob'] = blob
                 source_starts.add((name, batch, start))
                 source_ends.add((name, batch, end))
@@ -436,16 +538,33 @@ def build(packet, context, diff, manifest, inputs, obligations, obligations_sha,
             previous = key, end
             if formal:
                 originals.setdefault((kind, name), []).append((start, end))
+                if explicit:
+                    byte_claims.add((kind, name))
             participants.add(batch)
             span = dict(source=kind, path=name, batch=batch, offset=start, bytes=end - start,
                         sha256=DIGEST(raw[start:end]), first_line=first, last_line=last,
                         dependency=label, raw=raw, **extra)
             spans_out.append(span)
         require(len(participants) >= 2, 'dependency must reference originals from multiple batches')
-        for intervals in originals.values():
+        for (kind, name), intervals in originals.items():
             ordered = sorted(intervals)
             require(all(a[1] <= b[0] for a, b in zip(ordered, ordered[1:])),
                     'formal dependency repeats or overlaps original bytes across batches')
+            if kind == 'patch' and (kind, name) in byte_claims:
+                # A byte-form claim must be delivered as a complete region: the
+                # spans have to tile exactly the whole hunk/header regions they
+                # touch, so a gap, an overlap or an excerpt is rejected even when
+                # each span is digest-bound and its endpoints look legal. The
+                # legacy line form keeps its own rule (complete hunk/shard
+                # intersections, checked above): several spans of one hunk may be
+                # reconciled seam by seam, so whole-region tiling must not be
+                # imposed on line-form spans.
+                origin, section_end, _ = sections[name]
+                regions = section_regions(origin, section_end, patch_starts[name])
+                touched = [region for region in regions
+                           if any(region[0] < b and a < region[1] for a, b in ordered)]
+                require(bool(touched) and _merge_ranges(ordered) == _merge_ranges(touched),
+                        'formal patch dependency does not tile the complete hunk regions it claims')
         covered.update((name, batch, end) for name, batch, end, side in endpoints
                        if side == 'left' and (name, batch, end, 'right') in endpoints)
         source_covered.update((name, at) for (name, at), (left, right) in source_joins.items()

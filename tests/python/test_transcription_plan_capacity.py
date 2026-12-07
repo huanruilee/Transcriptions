@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import runpy
 import subprocess
 import sys
@@ -712,6 +713,173 @@ class PlanCapacityTests(unittest.TestCase):
         # An edited log is not accepted by retaining the old packet/plan pins.
         audit_path.write_bytes(audit + b'\n')
         self.assertEqual(self.cli()[0], 2)
+
+
+    def long_line_fixture(self, shard_bytes=24000, chars=66000, step=20000):
+        """Stage one minified line far longer than a shard, then pack it."""
+        f = self.fixture
+        derivative = f.course + '/synthetic-long-line.txt'
+        f.stage_extra(derivative, '{"rows":"' + '漢' * chars + '"}')
+        private = f.root / 'private-long'
+        private.mkdir(mode=0o700)
+        f.cp, f.mp, f.out = (private / name for name in ('contract.json', 'tests.json', 'attempt'))
+        f.plan(allow_path=[derivative])
+        tests = fixtures.w.load(f.root / 'tests.json')
+        for entry in tests['tests']:
+            log = Path(entry['log'])
+            log.chmod(0o600)
+            log.rename(private / log.name)
+            entry['log'] = log.name
+        fixtures.w.save(f.mp, tests)
+        f.context = private / 'source.md'
+        f.context.write_text('Complete generated source context.\n')
+        f.context.chmod(0o600)
+        diff = f.pin_sharded_evidence()
+        f.formal_test_logs()
+        packed = f.shard_cli('pack', '--sharded', '--max-shard-bytes', str(shard_bytes))
+        self.assertEqual(packed.returncode, 0, packed.stdout + packed.stderr)
+        shards = json.loads((f.out / 'shards' / 'manifest.json').read_bytes())['shards']
+        return f, derivative, diff, shards, step
+
+    def test_single_line_longer_than_a_shard_is_sliced_and_reconciled(self):
+        # A minified source line is longer than any shard cap. The shard splitter
+        # cuts inside that line at a code point boundary, and the obligations
+        # describe the changed section and the source with explicit byte ranges
+        # bound by offset, length and SHA-256 instead of line numbers.
+        f, derivative, diff, shards, step = self.long_line_fixture()
+        self.assertGreater(len(shards), 3)
+        self.assertTrue(any(not shard['ends_line'] for shard in shards))
+        self.assertTrue(any(not shard['starts_line'] for shard in shards))
+        for shard in shards:
+            raw = (f.out / 'shards' / shard['file']).read_bytes()
+            raw.decode('utf-8')  # no shard holds half a code point
+            self.assertEqual(shard['sha256'], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(b''.join((f.out / 'shards' / shard['file']).read_bytes() for shard in shards), diff)
+        sections = {}
+        starts = [m.start() for m in re.finditer(rb'^diff --git ', diff, re.MULTILINE)]
+        for a, b in zip(starts, starts[1:] + [len(diff)]):
+            path = re.match(rb'diff --git a/(.+?) b/', diff[a:a + 500]).group(1).decode()
+            sections[path] = (a, b)
+        origin, end = sections[derivative]
+        self.assertEqual(end, len(diff))
+        patch_spans = []
+        for i, shard in enumerate(shards, 1):
+            a, b = max(origin, shard['offset']), min(end, shard['offset'] + shard['bytes'])
+            if a < b:
+                patch_spans.append(dict(source='patch', path=derivative, batch=i,
+                                        byte_offset=a - origin, byte_bytes=b - a,
+                                        sha256=hashlib.sha256(diff[a:b]).hexdigest()))
+        self.assertGreater(len(patch_spans), 3)
+        raw = (f.repo / derivative).read_bytes()
+
+        def cut(offset):
+            # Ranges must start and end on a code point boundary of the original.
+            while offset > 0 and (raw[offset] & 0xC0) == 0x80:
+                offset -= 1
+            return offset
+
+        edges = [0]
+        for a in range(step, len(raw), step):
+            edges.append(cut(a))
+        edges.append(len(raw))
+        self.assertTrue(all(a < b for a, b in zip(edges, edges[1:])))
+        ranges = [dict(byte_offset=a, byte_bytes=b - a, sha256=hashlib.sha256(raw[a:b]).hexdigest(),
+                       batches=[min(i + 1, len(shards))])
+                  for i, (a, b) in enumerate(zip(edges, edges[1:]))]
+        self.assertGreater(len(ranges), 3)
+        index_spans = [dict(source='index', path=derivative, batch=item['batches'][0],
+                            byte_offset=item['byte_offset'], byte_bytes=item['byte_bytes'],
+                            sha256=item['sha256']) for item in ranges]
+        obligations = dict(version=1, unresolved=[], files=[
+            dict(path=f.relative, role='session', ranges=[dict(first_line=1, last_line=1, batches=[1])]),
+            dict(path=f.course + '/course.json', role='publication',
+                 ranges=[dict(first_line=1, last_line=1, batches=[1])]),
+            dict(path=derivative, role='evidence', ranges=ranges)],
+            dependencies=[dict(id='long-line-patch', spans=patch_spans),
+                          dict(id='long-line-source', spans=index_spans)])
+        path = f.out.parent / 'obligations.json'
+        fixtures.w.save(path, obligations)
+        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        PLAN = self.gate['PLAN']
+        formal = self.gate['_target'](f.repo, f.course, 'sessions/session_01.json')
+        packet = f.out / 'packet.json'
+        plan_dir = f.out.parent / 'long-line-plan'
+        plan, plan_sha = PLAN.run('prepare', packet, path, sha, plan_dir, 192000)
+        self.assertEqual(plan['status'], 'prepared_not_reviewed')
+        self.assertEqual(len(plan['batches']), len(shards))
+        self.assertTrue(all(item['bytes'] <= 192000 for item in plan['batches']))
+        # The long original cannot be shown in one cross-batch request, so every
+        # cut point between adjacent complete slices is adjudicated by exactly
+        # one reconcile request that carries both sides in full.
+        self.assertTrue(plan['reconciles'])
+        self.assertEqual([entry['cut'] for entry in plan['reconciles'] if entry['cut'] is not None],
+                         [cut['index'] for cut in plan['reconcile_cuts']])
+        self.assertTrue(all(entry['payload']['bytes'] <= 192000 for entry in plan['reconciles']))
+        for entry in plan['reconciles']:
+            meta, body = (plan_dir / entry['payload']['file']).read_bytes().split(b'\n', 1)
+            for ref in json.loads(meta)['reads']:
+                self.assertEqual(body[ref['payload_offset']:ref['payload_offset'] + ref['bytes']],
+                                 (diff if ref['source'] == 'patch' else raw)[ref['offset']:ref['offset'] + ref['bytes']])
+        slices = plan['dependency_slices']
+        self.assertTrue(all(item['bytes'] <= PLAN.RECONCILE_SLICE_CAP for item in slices))
+        for dependency in ('long-line-patch', 'long-line-source'):
+            tiled = sorted((item['offset'], item['offset'] + item['bytes'])
+                           for item in slices if item['dependency'] == dependency)
+            self.assertTrue(all(a[1] == b[0] for a, b in zip(tiled, tiled[1:])))
+        report = PLAN.preflight_formal_plan(packet=packet, obligations=path, obligations_sha256=sha,
+                                            plan_dir=plan_dir, plan_sha256=plan_sha,
+                                            review_mode='candidate', formal=formal)
+        self.assertEqual(report['status'], 'CAPACITY_PREFLIGHT_OK', report.get('reason'))
+        self.assertTrue(all(item['fits_byte_cap'] for item in report['capacity']['requests']))
+        self.assertEqual(PLAN.run('check', packet, path, sha, plan_dir, 192000)[1], plan_sha)
+
+        def mutate(change):
+            mutated = json.loads(path.read_bytes())
+            change(mutated)
+            fixtures.w.save(path, mutated)
+            try:
+                PLAN._material(packet, path, hashlib.sha256(path.read_bytes()).hexdigest(), plan_dir,
+                               192000, formal=formal)
+            except ValueError as exc:
+                return str(exc)
+            self.fail('mutated obligations were accepted')
+
+        def shift(mutated):
+            mutated['dependencies'][0]['spans'][1]['byte_offset'] += 1
+
+        def drop(mutated):
+            mutated['dependencies'][0]['spans'].pop(1)
+
+        def resize(mutated):
+            mutated['dependencies'][0]['spans'][1]['byte_bytes'] -= 1
+
+        def contradict(mutated):
+            mutated['dependencies'][0]['spans'][1]['sha256'] = '0' * 64
+
+        def gap(mutated):
+            mutated['files'][-1]['ranges'].pop(1)
+
+        def reorder(mutated):
+            mutated['files'][-1]['ranges'].reverse()
+
+        def split_source(mutated):
+            mutated['dependencies'] = [d for d in mutated['dependencies'] if d['id'] != 'long-line-source']
+
+        for change, message in ((shift, 'digest'), (drop, 'tile'), (resize, 'digest'),
+                                (contradict, 'digest'), (gap, 'unordered'), (reorder, 'unordered'),
+                                (split_source, 'source ranges')):
+            with self.subTest(change=change.__name__):
+                self.assertIn(message, mutate(change))
+        fixtures.w.save(path, obligations)
+        self.assertEqual(PLAN.run('check', packet, path, sha, plan_dir, 192000)[1], plan_sha)
+        # A single changed byte in one shard invalidates the whole attempt.
+        shard = f.out / 'shards' / shards[2]['file']
+        original = shard.read_bytes()
+        shard.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+        with self.assertRaises(ValueError):
+            PLAN._material(packet, path, sha, plan_dir, 192000, formal=formal)
+        shard.write_bytes(original)
+        self.assertEqual(PLAN.run('check', packet, path, sha, plan_dir, 192000)[1], plan_sha)
 
 
 if __name__ == '__main__':

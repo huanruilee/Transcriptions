@@ -108,16 +108,50 @@ class ShardPreflightTest(unittest.TestCase):
         self.cli('plan', bundle=second)
         self.assertEqual((second / 'manifest.json').read_bytes(), (self.bundle / 'manifest.json').read_bytes())
 
-    def test_cap_is_inclusive_and_oversize_line_refuses_before_writing(self):
+    def test_cap_is_inclusive_and_an_oversize_line_is_cut_without_losing_bytes(self):
         self.stage('fixture.txt', b'x' * 198 + b'\n')
-        self.cli('plan', cap=199, expected=2)
-        self.assertFalse(self.bundle.exists())
-        self.cli('plan', cap=200)
-        self.assertIn(200, [s['bytes'] for s in self.manifest()['shards']])
-        self.cli('verify', cap=200)
+        # A single diff line longer than the cap is cut inside the line at a
+        # code point boundary: every shard is still an exact, contiguous byte
+        # range of the original diff and nothing is truncated or repeated.
+        self.cli('plan', cap=199)
+        full = self.git(*DIFF_ARGS)
+        manifest = self.manifest()
+        rebuilt = bytearray()
+        for shard in manifest['shards']:
+            raw = (self.bundle / shard['file']).read_bytes()
+            self.assertLessEqual(len(raw), 199)
+            self.assertEqual(shard['offset'], len(rebuilt))
+            self.assertEqual(shard['bytes'], len(raw))
+            self.assertEqual(shard['sha256'], hashlib.sha256(raw).hexdigest())
+            self.assertEqual(shard['starts_line'], shard['offset'] == 0 or full[shard['offset'] - 1] == 0x0A)
+            self.assertEqual(shard['ends_line'], raw.endswith(b'\n') or shard['offset'] + len(raw) == len(full))
+            rebuilt.extend(raw)
+        self.assertEqual(bytes(rebuilt), full)
+        self.assertGreater(len(manifest['shards']), 2)
+        self.assertTrue(any(not s['ends_line'] for s in manifest['shards']))
+        self.cli('verify', cap=199)
         self.cli('verify', expected=2)  # verifier requires the independently supplied cap
         for cap in (0, -1, 256001):
-            self.cli('plan', cap=cap, expected=2)
+            self.cli('plan', cap=cap, expected=2, bundle=self.root / f'never-{cap}')
+
+    def test_multibyte_line_is_cut_only_at_code_point_boundaries(self):
+        self.stage('fixture.txt', '漢字'.encode() * 100)
+        self.cli('plan', cap=100)  # 100 is not a multiple of 3: cuts land mid-character
+        full = self.git(*DIFF_ARGS)
+        manifest = self.manifest()
+        rebuilt = bytearray()
+        for shard in manifest['shards']:
+            raw = (self.bundle / shard['file']).read_bytes()
+            raw.decode('utf-8')  # no shard holds half a code point
+            self.assertLessEqual(len(raw), 100)
+            rebuilt.extend(raw)
+        self.assertEqual(bytes(rebuilt), full)
+        self.assertTrue(any(not s['starts_line'] for s in manifest['shards']))
+        self.cli('verify', cap=100)
+        # A cap that cannot hold one three-byte code point fails closed instead
+        # of looping or emitting invalid text.
+        self.cli('plan', cap=2, expected=2, bundle=self.root / 'tiny')
+        self.assertFalse((self.root / 'tiny').exists())
 
     def test_manifest_tampering_and_coverage_fail_closed(self):
         self.stage('fixture.txt', b'a synthetic line\n' * 80)
