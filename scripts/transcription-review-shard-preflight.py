@@ -61,6 +61,15 @@ def digest(data):
 
 
 def layout(diff, cap):
+    """Partition the diff into ordered, contiguous, byte-exact shards.
+
+    A shard boundary normally falls on an LF. When a single diff line is
+    longer than the cap there is no LF to cut at, so the shard is cut inside
+    that line at the last complete UTF-8 code point instead: the cut keeps
+    every byte in order, drops nothing, repeats nothing and never splits a
+    code point. A shard is therefore always an exact byte range of the
+    original diff, never a rewritten or truncated excerpt.
+    """
     if not diff:
         raise ValueError('empty staged diff')
     offset = 0
@@ -69,9 +78,15 @@ def layout(diff, cap):
         if end < len(diff):
             # Split at LF only. CR and all other bytes are opaque to us.
             boundary = diff.rfind(b'\n', offset, end)
-            if boundary < 0:
-                raise ValueError('a raw diff line exceeds the shard byte cap')
-            end = boundary + 1
+            if boundary >= offset:
+                end = boundary + 1
+            else:
+                # One diff line is longer than the cap: cut inside it at a
+                # UTF-8 code point boundary so no shard holds invalid text.
+                while end > offset and (diff[end] & 0xC0) == 0x80:
+                    end -= 1
+                if end <= offset:
+                    raise ValueError('shard byte cap cannot hold one UTF-8 code point')
         yield offset, end
         offset = end
 
@@ -79,7 +94,9 @@ def layout(diff, cap):
 def describe(before, diff, cap):
     shards = [
         {'file': f'shard-{i:06d}.diff', 'offset': start, 'bytes': end - start,
-         'sha256': digest(diff[start:end])}
+         'sha256': digest(diff[start:end]),
+         'starts_line': start == 0 or diff[start - 1] == 0x0A,
+         'ends_line': diff[start:end].endswith(b'\n') or end == len(diff)}
         for i, (start, end) in enumerate(layout(diff, cap), 1)
     ]
     manifest = {'version': 1, **before, 'max_shard_bytes': cap,
