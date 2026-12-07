@@ -198,9 +198,18 @@ class Pr580Regressions(unittest.TestCase):
         for span in spans:
             span['path'] = derivative
         self.assertGreaterEqual(len(spans), 3)
+        groups = []
         if drop is not None:
+            # Cover the seam the dropped span left behind in a SEPARATE
+            # line-form group: the split-boundary pairing guard then has its
+            # paired original spans, so the gapped claim can only be rejected
+            # by the tiling guard itself.
+            seam = spans[drop]['batch']
+            groups.append(dict(id='seam-cover', spans=[
+                dict(span) for span in line_spans if span['batch'] in (seam - 1, seam, seam + 1)]))
+            self.assertEqual(len(groups[-1]['spans']), 3)
             del spans[drop]
-        base['dependencies'] = [dict(id='full-hunk', spans=spans)]
+        base['dependencies'] = [dict(id='full-hunk', spans=spans), *groups]
         path = f.out.parent / f'obligations-r2-{drop}.json'
         wf.w.save(path, base)
         return f, path, origin, end
