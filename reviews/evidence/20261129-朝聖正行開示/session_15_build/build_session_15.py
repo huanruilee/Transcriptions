@@ -271,13 +271,16 @@ def build(segments: list[dict], rules: list[dict], session_id: str, title: str,
     para_objs = [{'id': f'p-{i:03d}', 'heading': None, 'start': g[0]['start'],
                   'end': g[-1]['end'], 'sentences': g} for i, g in enumerate(paragraphs, start=1)]
 
-    # 未轉寫空隙（>=3 秒）
+    # 未轉寫空隙（>=3 秒），含錄音尾端：最後一句結束至 duration 之間若仍達門檻，
+    # 同樣是未轉寫音窗，必須進入 gaps 與讀者揭露（不可只記在 removedSegments 的迴圈說明）。
     gaps = []
     cursor = None
     for s in segments:
         if cursor is not None and float(s['start']) - cursor >= 3.0:
             gaps.append({'start': round(cursor, 2), 'end': round(float(s['start']), 2)})
         cursor = max(cursor or 0.0, float(s['end']))
+    if cursor is not None and duration and float(duration) - cursor >= 3.0:
+        gaps.append({'start': round(cursor, 2), 'end': round(float(duration), 2)})
 
     review_count = sum(1 for s in out_sentences if s['reviewNeeded'])
     total = len(out_sentences)

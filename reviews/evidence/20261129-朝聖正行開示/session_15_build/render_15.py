@@ -12,10 +12,29 @@ SESSION_ID = '15'
 COURSE = '20261129-朝聖正行開示'
 COURSE_ID = '20261129-chaosheng-zhengxing'
 AUDIO = f'https://gx10-2887.tail378c21.ts.net/audio/{COURSE_ID}/session_{int(SESSION_ID)}.mp3'
-SUMMARY = ('第十五講（2026.12.07 大涅槃寺）為待閱校版，27／301 句待聽核（8.97%），未經人工逐句聽核；'
-           '原始 ASR 6 處幻覺迴圈已移除並公開揭露；句界依 ASR 段邊界重建，長句句讀以本地模型補標點並經'
-           '「去標點後字串相同」守衛驗證；另依 grounding 套用 40 條具錨點名相／同音誤辨規則（65 處），'
-           '逐條列於該講品質頁。')
+CN_NUM = {10: '十', 11: '十一', 12: '十二', 13: '十三', 14: '十四', 15: '十五', 16: '十六', 17: '十七', 18: '十八', 19: '十九'}
+
+
+def summary_for(session: dict) -> str:
+    """課程級揭露一律由 session 實檔衍生，不硬編碼句數／待核數／規則數。"""
+    sentences = [s for p in session['paragraphs'] for s in p['sentences']]
+    review = [s for s in sentences if s['reviewNeeded']]
+    tr = session['qualityReview']['typoCorrections']
+    pct = len(review) / len(sentences) * 100 if sentences else 0.0
+    loops = len(session['_meta'].get('removedSegments', []))
+    return (f'第十五講（2026.12.07 大涅槃寺）為待閱校版，{len(review)}／{len(sentences)} 句待聽核（{pct:.2f}%），未經人工逐句聽核；'
+            f'原始 ASR {loops} 處幻覺迴圈已移除並公開揭露；句界依 ASR 段邊界重建，長句句讀以本地模型補標點並經'
+            f'「去標點後字串相同」守衛驗證；另依 grounding 套用 {tr["ruleCount"]} 條具錨點名相／同音誤辨規則（{tr["ruleHits"]} 處），'
+            f'逐條列於該講品質頁。')
+
+
+def with_summary(desc: str, summary: str) -> str:
+    """冪等：已有第十五講揭露段就整段換成最新數字，否則附加。"""
+    marker = '第十五講（2026.12.07 大涅槃寺）'
+    if marker in desc:
+        return desc.split(marker)[0].rstrip() + ' ' + summary
+    return desc.rstrip() + ' ' + summary
+
 
 
 def fmt(sec: float) -> str:
@@ -72,6 +91,7 @@ def main() -> int:
 
     pub = course_dir / 'publications' / f'lecture_{SESSION_ID}_quality_review.html'
     pub.write_text(render_quality(session), encoding='utf-8')
+    summary = summary_for(session)
 
     # course.json
     cj_path = course_dir / 'course.json'
@@ -97,10 +117,10 @@ def main() -> int:
     cj['totalSessions'] = len(sessions)
     cj['updatedAt'] = session['lastUpdated']
     desc = cj.get('description', '')
-    desc = desc.replace('十四講音檔由 GX10 自托管串流', '十六講音檔由 GX10 自托管串流')
-    if '第十五講' not in desc:
-        desc = desc.rstrip() + ' ' + SUMMARY
-    cj['description'] = desc
+    for wrong in ('十四講音檔由 GX10 自托管串流', '十六講音檔由 GX10 自托管串流'):
+        desc = desc.replace(wrong, '十五講音檔由 GX10 自托管串流')
+    cj['description'] = with_summary(desc, summary)
+
     cj_path.write_text(json.dumps(cj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
     # catalog.json
@@ -110,10 +130,9 @@ def main() -> int:
         if item.get('path') == f'courses/{COURSE}':
             item['totalSessions'] = len(sessions)
             d = item.get('description', '')
-            d = d.replace('十四講音檔由 GX10 自托管串流', '十六講音檔由 GX10 自托管串流')
-            if '第十五講' not in d:
-                d = d.rstrip() + ' ' + SUMMARY
-            item['description'] = d
+            for wrong in ('十四講音檔由 GX10 自托管串流', '十六講音檔由 GX10 自托管串流'):
+                d = d.replace(wrong, '十五講音檔由 GX10 自托管串流')
+            item['description'] = with_summary(d, summary)
     cat_path.write_text(json.dumps(cat, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
     # course store
@@ -123,7 +142,8 @@ def main() -> int:
                    lambda m: m.group(1) + str(len(sessions)), store, count=1)
     store = re.sub(r"(id: '20261129-chaosheng-zhengxing',[\s\S]*?updatedAt: ')[^']*(')",
                    lambda m: m.group(1) + session['lastUpdated'][:10] + m.group(2), store, count=1)
-    store = store.replace('十四講音檔由 GX10 自托管串流', '十六講音檔由 GX10 自托管串流')
+    store = store.replace('十四講音檔由 GX10 自托管串流', '十五講音檔由 GX10 自托管串流')
+    store = store.replace('十六講音檔由 GX10 自托管串流', '十五講音檔由 GX10 自托管串流')
     store_path.write_text(store, encoding='utf-8')
 
     # correction-dates.html
