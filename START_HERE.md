@@ -58,7 +58,7 @@
 
 | 任務 | 另讀 |
 |---|---|
-| 逐字稿、逐字稿校字、導讀、發布 | `docs/TRANSCRIPTION_WORKFLOW.md`、`docs/RELEASE_ACCEPTANCE.md`、`docs/REFERENCE_EVIDENCE_PROTOCOL.md` |
+| 逐字稿、逐字稿校字、導讀、發布 | `docs/TRANSCRIPTION_WORKFLOW.md`（含[義理疑點分流](docs/TRANSCRIPTION_WORKFLOW.md#doctrine-triage)）、`docs/RELEASE_ACCEPTANCE.md`、`docs/REFERENCE_EVIDENCE_PROTOCOL.md` |
 | 研讀講記之原話對照與抽屜 | `docs/STUDY_GUIDE_CALIBRATION_SOP.md` |
 | 藍圖提綱 ↔ 共學提綱 ↔ 法師開示 三層對照 | `docs/OUTLINE_DISCLOSURE_LINK_SPEC.md`（稽核器 `scripts/audit_outline_links.py`） |
 
