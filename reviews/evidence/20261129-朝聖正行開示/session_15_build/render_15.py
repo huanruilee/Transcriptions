@@ -5,6 +5,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -146,16 +147,10 @@ def main() -> int:
     store = store.replace('十六講音檔由 GX10 自托管串流', '十五講音檔由 GX10 自托管串流')
     store_path.write_text(store, encoding='utf-8')
 
-    # correction-dates.html
-    cd_path = course_dir / 'correction-dates.html'
-    cd = cd_path.read_text(encoding='utf-8')
-    cd = cd.replace('共 14 講', f'共 {len(sessions)} 講')
-    row = (f'<tr><th scope="row"><a href="../../?course={COURSE_ID}#session-15">15</a></th>'
-           f'<td>{html.escape(session["title"])}</td><td>{session["lastUpdated"]}</td>'
-           f'<td><small>lastUpdated</small></td></tr>')
-    if 'session-15">15<' not in cd:
-        cd = cd.replace('</tbody></table>', row + '</tbody></table>')
-    cd_path.write_text(cd, encoding='utf-8')
+    # correction-dates.html：一律由正式產生器輸出，不手改（測試會比對產生器結果）
+    subprocess.run(['node', 'scripts/course_correction_dates.mjs'], cwd=repo, check=True,
+                   capture_output=True, text=True)
+
 
     print(json.dumps({'totalSessions': len(sessions), 'qualityPage': str(pub)}, ensure_ascii=False))
     return 0
