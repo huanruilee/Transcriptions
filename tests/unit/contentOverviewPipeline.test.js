@@ -45,7 +45,8 @@ test('discovers every canonical transcript without including derivative artifact
   // 朝聖正行第十五講（2026.12.07 大涅槃寺），402 + 1 = 403
   // 朝聖正行第十六講（2026.12.07 第八次問答），403 + 1 = 404
   // 朝聖正行第十七講（2026.12.08 第九次問答），404 + 1 = 405
-  assert.equal(targets.length, 405);
+  // 朝聖正行第十八講（2026.12.09 藍毗尼文化園區），405 + 1 = 406
+  assert.equal(targets.length, 406);
   assert.ok(relativePaths.includes('courses/四念住/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/四法印/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/三主要道/sessions/session_01.json'));
