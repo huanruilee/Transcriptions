@@ -1,6 +1,6 @@
 # 逐字稿標準流程
 
-版本：1.16。更新：2026-12-06（Asia/Taipei）。適用：所有課程及所有 Agent。
+版本：1.17。更新：2026-12-08（Asia/Taipei）。適用：所有課程及所有 Agent。
 本文件合併至 `main` 後生效；後續一律讀取 [main 最新版](https://github.com/huanruilee/Transcriptions/blob/main/docs/TRANSCRIPTION_WORKFLOW.md)，並與 [逐字稿排版與編輯標準化計劃](EDITORIAL_FORMATTING_PLAN.md) 及 [Agent 交接與全流程執行手冊](AGENT_HANDOFF_PLAYBOOK.md) 保持一致，不要複製一份自行維護。
 
 ## 1. 權威與適用順序
@@ -286,6 +286,14 @@ gh pr merge PR_NUMBER --merge
 4. **同一缺口不連續重轉。** 最多兩次有明確差異的定點比對，合計以 10 分鐘為上限；若沒有新增足以改變判斷的證據，停止並記錄未決、不猜補。只有新獨立聲源或可重現的轉碼／時間基準錯誤才重新開啟該窗；原音或必要證據不可用時，仍依 candidate／strict 規範決定是否阻擋。沒有實際人工聽核，不宣稱已做，也不額外把人工聽核列為所有 candidate 的必經關卡。
 5. **並行只做不互相污染的工作。** 多講可先各自固定版本，離線整理不依賴修正時軸的名相證據、來源及容量；時間軸共用前置未驗證，不併行套用時間修正。發布仍依相依順序走獨立終審、exact-head CI、同一 main SHA 的部署、原公開入口與原生下載驗收。
 
+<a id="doctrine-triage"></a>
+
+#### 義理疑點的分流與落稿
+
+- **先審建議，不整批套用。** 模型或獨立文字審查只提供候選。依證據逐項記為「最小校字」「待定點聽核／對底本」「不作義理改動」；疑點帳記講次、句 ID／時間窗、原片段、候選、同句／同段或底本定位、採否理由與未決風險。僅有「符合義理」不能當作講者原話。
+- **第一輪只做可據證的最小替換。** 有同句／同段明證或可核對底本，且不改肯否、條件、話者、宗派立場或語意範圍，才可逐詞落稿；多項建議拆開審，不整句換稿。保留 `rawText`、時間碼與其他待核標記；一詞已校不等於整句解除待核。正文變更後同步核對導讀引文與 digest、受影響的品質頁及校訂日期，再跑同一快照的驗收。
+- **第二輪優先核對會改變法義的疑點。** 肯否、修證位階、師長資格、宗派特定判釋、話者與偈頌實際用字先保留待核，安排定點聽核；偈頌分開記錄底本所載與現場實際所說。缺文標時間窗，不依義理猜補。不得將此分流當作人工聽核或替代 candidate／strict 發布門禁。
+
 交接最少記錄：Task／講次、分支／commit、來源與成果 digest、已過 gate 及證據路徑、待閱校與待回聽範圍、執行中工作、下一條命令、禁止覆寫檔案與授權界線。不要在交接文件保存 token／憑證。
 
 發布交接與通知另依 [發布驗收專則](RELEASE_ACCEPTANCE.md)：附契約／授權引用、三線證據、mode-bound Codex receipt、exact PR head／main SHA、原始 URL／原生下載與未解缺口。stale／重複 final／progress 通知只作 audit，不重新開工或重送 final；final 後真正新 blocker 才通知。owner 持續推進已授權工作直到新的明確 gate，不因監控訊息、交接或通知腳本取代履責；全域通知去重與人工證據仍須操作者實際核對。
@@ -296,6 +304,7 @@ gh pr merge PR_NUMBER --merge
 
 | 版本 | 日期 | 變更 |
 | --- | --- | --- |
+| 1.17 | 2026-12-08 | 義理候選逐項分流；只先採有證據的最小校字，會改變法義的疑點另行聽核／對底本；原有發布門禁不變 |
 | 1.16 | 2026-12-06 | 容量與時間軸前移；固定修稿／驗收／owner，採版本綁定疑點帳與五分鐘 checkpoint；定點缺口與重試停損，並行前置不提前放行 |
 | 1.15 | 2026-12-01 | 納入六項發布教訓：開工契約與 candidate 常設授權／confirmed 範圍分離、早期瀏覽器與 Codex disclosure 檢查、content／evidence／reader 三線、mode-bound exact-hash Codex 終審、故障分類與一次安全重試、通知／owner 接續紀律；以 RELEASE_ACCEPTANCE 專則統一 exact-head CI、同 SHA Pages 與原始入口／原生 TXT 真驗收，取消 AGY 唯一 gatekeeper 與 HTTP 200 完成捷徑 |
 | 1.13 | 2026-11-26 | 依第 49 講實戰覆盤新增 GX10 單一 Agent 串行紀律、批次腳本 `max_workers <= 2` 與 15～20 句分批規範、進度回報與 `PROGRESS.md` 解耦、強化 `scripts/check_session.mjs`（`qualityFlags` 檢查空段／`id`／`reviewNeeded`／繁簡混用／講者清單），並要求提交前必跑全套 `npm test` 且排除 `correction-dates.html` |
