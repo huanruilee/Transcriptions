@@ -38,6 +38,8 @@ SHARDED_TYPE = 'sharded_release_packet'
 SHARDED_VERSION = 1
 SHARD_DIR = 'shards'
 DEFAULT_SHARD_BYTES = 192000
+LECTURE08_SOURCE = 'courses/20261129-朝聖正行開示/sessions/session_08.json'
+TARGET_READING_QUALITY = 'target_session_reading_quality'
 
 
 class TargetMismatch(ValueError):
@@ -92,6 +94,10 @@ def scope(course, session):
     if len(c.parts) != 2 or c.parts[0] != 'courses' or len(s.parts) != 2 or s.parts[0] != 'sessions' or s.suffix != '.json':
         raise ValueError('expected courses/<folder> and sessions/<file>.json')
     return str(c / s)
+
+
+def lecture08_candidate(source, mode):
+    return source == LECTURE08_SOURCE and mode == 'candidate'
 
 
 def outside(path, repo):
@@ -457,6 +463,53 @@ def node_tap_totals(output, name):
     return totals
 
 
+READING_METRICS = frozenset('totalSentences emptySentences fillerOnlySentences missingEndPunct '
+                            'missingEndPunctRatio shortFragments shortFragmentRatio hallucinationMatches '
+                            'trailingConnectiveMatches paragraphCount maxParagraphSentences correctionsPending '
+                            'hallucinationSuspects discussionTopicCount warningCount'.split())
+READING_RADAR_RULES = {
+    'Y1_SUSPECT_CHOPPED_CLAUSE': (set(), {'FIX', 'MERGE_NEXT', 'KEEP'}),
+    'Y2_SUSPECT_QUESTION_PERIOD': (set(), {'FIX', 'KEEP'}),
+    'Y3_SUSPECT_HEADING_DRIFT': ({'heading', 'paragraphId'}, {'KEEP', 'RELOCATE_HEADING'}),
+    'Y4_SUSPECT_HOMOPHONE_TERM': (set(), {'FIX', 'KEEP'}),
+    'Y5_SUSPECT_SPEAKER_MIX': ({'paragraphId'}, {'KEEP', 'SPLIT_SPEAKER_PARAGRAPH'}),
+}
+
+
+def validate_target_reading_shape(target, session):
+    """Validate only producer-defined fields before serializing them to transport."""
+    metrics = target['metrics']
+    ratios = {'missingEndPunctRatio', 'shortFragmentRatio'}
+    card_keys = {'id', 'ruleCode', 'prev', 'cur', 'next', 'hint', 'allowedActions'}
+
+    def valid_card(card):
+        rule_code = card.get('ruleCode')
+        if not isinstance(rule_code, str):
+            return False
+        rules = rule_code.split('+')
+        if len(set(rules)) != len(rules) or any(rule not in READING_RADAR_RULES for rule in rules):
+            return False
+        fields, actions = set(card_keys), set()
+        for rule in rules:
+            extra, allowed = READING_RADAR_RULES[rule]
+            fields.update(extra)
+            actions.update(allowed)
+        offered = card.get('allowedActions')
+        return (set(card) == fields and
+                all(isinstance(v, str) for k, v in card.items() if k != 'allowedActions') and
+                isinstance(offered, list) and all(isinstance(v, str) for v in offered) and
+                len(offered) == len(actions) and set(offered) == actions)
+
+    valid = (target.get('sessionId') == Path(session).stem and set(metrics) == READING_METRICS and
+             all((type(v) in (int, float) and 0 <= v <= 1) if k in ratios else
+                 (type(v) is int and v >= 0) for k, v in metrics.items()) and
+             all(set(x) == {'code', 'sentenceId', 'message'} and x['code'] in READING_RADAR_RULES
+                 for x in target['warnings']) and
+             all(valid_card(x) for x in target['radarCards']))
+    if not valid:
+        raise ValueError('formal test reading-quality: invalid target producer schema')
+
+
 def formal_test_evidence(packet, contract, inputs, git, cap):
     """Derive formal reviewer evidence from the already snapshot-checked logs.
 
@@ -544,6 +597,19 @@ def formal_test_evidence(packet, contract, inputs, git, cap):
                         name, 'incomplete warning/radar evidence')
             checked(all(type(r.get('nonNfkcCount')) is int and r['nonNfkcCount'] == 0 and
                         r.get('samples') == [] for r in sources), name)
+            if lecture08_candidate(session, contract['mode']):
+                # Only project after validating the full original against the index.
+                # Bind two different artifacts: the original log and the canonical
+                # projection. Only the latter may be put into transport units.
+                checked(gate.digest(raw) == bound['sha256'], name, 'original log digest mismatch')
+                target = next(item for item in sessions if item['file'] == Path(session).name)
+                validate_target_reading_shape(target, session)
+                projection = encoded({k: target[k] for k in
+                                      ('file', 'sessionId', 'ok', 'metrics', 'violations', 'warnings', 'radarCards')})
+                evidence.update(kind=TARGET_READING_QUALITY, text=projection.decode('utf-8'),
+                                projection_bytes=len(projection), projection_sha256=gate.digest(projection))
+                append_evidence(evidence)
+                continue
         elif name == 'strict':
             report = json_output(text)
             checked(report.get('sessionFile') == session, name)
@@ -597,7 +663,8 @@ def assert_staged_scope(repo, c, git=gate.git):
             raise ValueError('staged paths exceed the exact authorized file scope')
 
 
-def packet_material(repo, c, before, diff, contract_path, tests, source_context, *, read=None, git=gate.git) -> tuple[dict, bytes]:
+def packet_material(repo, c, before, diff, contract_path, tests, source_context, *, read=None, git=gate.git,
+                    sharded=False) -> tuple[dict, bytes]:
     assert_staged_scope(repo, c, git)
     evidence = test_evidence(tests, before, read)
     name = scope(c['course'], c['session'])
@@ -625,11 +692,18 @@ def packet_material(repo, c, before, diff, contract_path, tests, source_context,
     compact = {k: v for k, v in summary.items() if k not in ('sentences', 'qualityReview', 'pending_sentences')}
     compact['course_metadata_status'] = ('supplied from exact index' if any(x['binding']['path'] == c['course'] + '/course.json' for x in course_sources) else 'not supplied; not verified')
     compact['pending_sentences'] = [{k: s[k] for k in ('id', 'start', 'end', 'reviewNote') if k in s} for s in summary['pending_sentences']]
+    context_evidence = evidence
+    if sharded and lecture08_candidate(name, c['mode']):
+        # The checked context itself is sent in plan payloads. Do not duplicate
+        # the raw course excerpt or its local path there. The packet still binds both.
+        context_evidence = [dict(name=entry['name'], command=entry['command'], exit_code=entry['exit_code'],
+                                 log_sha256=entry['log']['sha256'])
+                            if entry['name'] == 'reading-quality' else entry for entry in evidence]
     context = ('# Prepared context — NOT reviewed, NOT human acceptance\n'
                'Separate review lanes: content fidelity; evidence completeness; reader/download acceptance.\n'
                'No Codex PASS. Candidate authorization is not a strict waiver.\n' +
                json.dumps({'contract': c, 'state': before, 'session': compact,
-                           'course_sources': course_sources, 'tests': evidence}, ensure_ascii=False, indent=2) +
+                           'course_sources': course_sources, 'tests': context_evidence}, ensure_ascii=False, indent=2) +
                '\n' + source_text).encode()
     if len(context) > gate.MAX_CONTEXT_BYTES:
         raise ValueError('oversize context; split evidence deliberately, never truncate supplied source')
@@ -766,7 +840,7 @@ def sharded_material(shard, repo, attempt, contract_path, tests, source_context,
     before = dict(pins, diff_sha256=gate.digest(diff))
     c = contract(contract_path, repo, read, shard.git)
     material, context = packet_material(repo, c, before, diff, contract_path, tests, source_context,
-                                        read=read, git=shard.git)
+                                        read=read, git=shard.git, sharded=True)
     if created_at is not None:
         if type(created_at) not in (int, float) or not math.isfinite(created_at):
             raise ValueError('invalid packet timestamp')
