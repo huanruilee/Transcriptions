@@ -118,18 +118,22 @@ def collect_sessions(home: Path, session_ids: list[str]) -> dict:
         )
 
     # 每次 API call 的 prompt token 數（含快取前綴）→ 真正的 context 用量峰值。
+    # 掃描所有保留的輪替檔（agent.log、agent.log.1 …）：一場講可能橫跨多個輪替，
+    # 少掃一個就會低估 context 峰值。
     peak = 0
     peak_at = None
+    matched_lines = 0
     per_session_calls: dict[str, int] = {}
-    for name in ("agent.log", "agent.log.1"):
-        log_path = home / "logs" / name
-        if not log_path.exists():
+    log_paths = sorted((home / "logs").glob("agent.log*")) if (home / "logs").is_dir() else []
+    for log_path in log_paths:
+        if not log_path.is_file():
             continue
         with log_path.open(errors="replace") as handle:
             for line in handle:
                 match = API_RE.match(line)
                 if not match or match.group(2) not in session_ids:
                     continue
+                matched_lines += 1
                 per_session_calls[match.group(2)] = per_session_calls.get(match.group(2), 0) + 1
                 prompt_tokens = int(match.group(5))
                 if prompt_tokens > peak:
@@ -141,18 +145,29 @@ def collect_sessions(home: Path, session_ids: list[str]) -> dict:
     total_in = sum(int(s["tokens_input_uncached"] or 0) for s in sessions)
     total_cache = sum(int(s["tokens_cache_read"] or 0) for s in sessions)
     total_out = sum(int(s["tokens_output"] or 0) for s in sessions)
+    db_calls = sum(int(s["api_calls"] or 0) for s in sessions)
+    if matched_lines == 0:
+        coverage = "none"
+    elif matched_lines >= db_calls:
+        coverage = "complete"
+    else:
+        coverage = "partial"
     return {
         "sessions": sessions,
         "missing_sessions": sorted(missing),
-        "api_calls": sum(int(s["api_calls"] or 0) for s in sessions),
+        "api_calls": db_calls,
         "tokens": {
             "input_uncached": total_in,
             "cache_read": total_cache,
             "prompt_total": total_in + total_cache,
             "output": total_out,
         },
-        "context_peak_tokens": peak,
+        # 沒有可比對的 log 行時回 null，不假裝量到 0。
+        "context_peak_tokens": peak or None,
         "context_peak_at": peak_at,
+        "log_lines_matched": matched_lines,
+        "log_coverage": coverage,
+        "log_files": [str(p) for p in log_paths if p.is_file()],
     }
 
 
@@ -184,15 +199,13 @@ def normalize(record: dict) -> dict:
 
     measured = {k: stage_seconds(v) for k, v in stages.items() if v}
     measured = {k: v for k, v in measured.items() if v is not None}
-    if record.get("total_seconds") is None:
-        record["total_seconds"] = round(sum(measured.values()), 1)
-    if record.get("active_seconds") is None:
-        record["active_seconds"] = record["total_seconds"]
-    if record.get("wall_clock_seconds") is None:
-        starts = [parse_iso(v["start"]) for v in stages.values() if v and v.get("start")]
-        ends = [parse_iso(v["end"]) for v in stages.values() if v and v.get("end")]
-        if starts and ends:
-            record["wall_clock_seconds"] = round((max(ends) - min(starts)).total_seconds(), 1)
+    # 衍生欄位一律由 stages 重算。append 的輸入常是「上一版記錄 + 新完成的階段」，
+    # 那份記錄已帶著舊的 total／wall_clock／over_threshold；沿用會讓補記停在舊值。
+    record["total_seconds"] = round(sum(measured.values()), 1) if measured else None
+    record["active_seconds"] = record["total_seconds"]
+    starts = [parse_iso(v["start"]) for v in stages.values() if v and v.get("start")]
+    ends = [parse_iso(v["end"]) for v in stages.values() if v and v.get("end")]
+    record["wall_clock_seconds"] = round((max(ends) - min(starts)).total_seconds(), 1) if starts and ends else None
 
     reasons = []
     total = record.get("total_seconds")

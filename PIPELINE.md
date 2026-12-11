@@ -88,7 +88,7 @@ python3 scripts/lecture_metrics.py append --file /tmp/lectureNN.json
 python3 scripts/lecture_metrics.py show --lecture 20
 ```
 
-`collect` 讀 `<profile>/state.db` 的 `sessions`（`api_call_count`、`input_tokens`、`cache_read_tokens`、`output_tokens`）與 `<profile>/logs/agent.log*` 的 `API call #n ... in=` 行取單次 prompt token 峰值。若同一講由多個 session 接力（owner 互動 session＋cron worker 輪次），逐一列出，全部計入。
+`collect` 讀 `<profile>/state.db` 的 `sessions`（`api_call_count`、`input_tokens`、`cache_read_tokens`、`output_tokens`）與 `<profile>/logs/agent.log*`（含所有輪替檔）的 `API call #n ... in=` 行取單次 prompt token 峰值；輸出附 `log_coverage`（`complete`／`partial`／`none`），沒有可比對的 log 時 `context_peak_tokens` 為 `null`，不假裝量到 0。若同一講由多個 session 接力（owner 互動 session＋cron worker 輪次），逐一列出，全部計入。
 
 ### 欄位（`schema_version: 1`）
 
@@ -99,8 +99,8 @@ python3 scripts/lecture_metrics.py show --lecture 20
 | `status` | `in_progress` / `published` / `blocked` |
 | `revision` | 同一講的版本序號，完成時遞增 |
 | `stages` | 各階段物件：`start`、`end`、`seconds`、`evidence`、`confidence`（`observed`／`inferred`） |
-| `total_seconds` | 各階段秒數合計＝有效工作時間 |
-| `wall_clock_seconds` | 最早階段 `start` → 最晚階段 `end`，含等待 |
+| `total_seconds` | 各階段秒數合計＝有效工作時間（每次 append 由 `stages` 重算，手填值會被覆寫） |
+| `wall_clock_seconds` | 最早階段 `start` → 最晚階段 `end`，含等待（同樣每次重算） |
 | `idle_gaps` | 等待區間（cron cadence 空檔等）與原因，不計入 `total_seconds` |
 | `api_calls` | 該講所有 session 的 API call 總數 |
 | `tokens` | `input_uncached`、`cache_read`、`prompt_total`（= 前兩者相加，含每次重送的快取前綴）、`output` |

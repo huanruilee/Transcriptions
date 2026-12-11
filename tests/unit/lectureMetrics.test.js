@@ -94,3 +94,71 @@ test('同一講重複 append 會遞增 revision，show 取最新版本', () => {
   assert.equal(record.status, 'published');
   assert.equal(fs.readFileSync(metrics, 'utf8').trim().split('\n').length, 2);
 });
+
+test('以舊記錄為底補記新階段時，總計與門檻會重算而不是沿用舊值', () => {
+  const metrics = tempMetrics();
+  run(['--metrics', metrics, 'append'], JSON.stringify({ lecture: 903, stages: { intake: { seconds: 600 } } }));
+  const snapshot = JSON.parse(run(['--metrics', metrics, 'show', '--lecture', '903']));
+  assert.equal(snapshot.total_seconds, 600);
+  // 實務上 worker 會把 show 出來的記錄（已含 total_seconds／over_threshold）補上新階段再 append。
+  snapshot.stages.quality_gate = { seconds: 4000 };
+  run(['--metrics', metrics, 'append'], JSON.stringify(snapshot));
+  const record = JSON.parse(run(['--metrics', metrics, 'show', '--lecture', '903']));
+  assert.equal(record.total_seconds, 4600);
+  assert.equal(record.over_threshold, true);
+  assert.match(record.threshold_reasons.join(' '), /3600/);
+});
+
+function makeProfile({ apiCalls = 1, logFiles = {} } = {}) {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lecture-metrics-home-'));
+  fs.mkdirSync(path.join(home, 'logs'), { recursive: true });
+  execFileSync('python3', [
+    '-c',
+    [
+      'import sqlite3, sys',
+      'db = sqlite3.connect(sys.argv[1])',
+      'db.execute("create table sessions (id text, started_at real, ended_at real, api_call_count int,'
+        + ' input_tokens int, output_tokens int, cache_read_tokens int, model text, cwd text)")',
+      'db.execute("insert into sessions values (?,?,?,?,?,?,?,?,?)", (sys.argv[2], 0, None, int(sys.argv[3]), 100, 10, 0, "m", "/x"))',
+      'db.commit()',
+    ].join('\n'),
+    path.join(home, 'state.db'),
+    `local-${'a'.repeat(40)}`,
+    String(apiCalls),
+  ]);
+  for (const [name, text] of Object.entries(logFiles)) {
+    fs.writeFileSync(path.join(home, 'logs', name), text);
+  }
+  return home;
+}
+
+const apiLine = (promptTokens) =>
+  `2026-12-11 09:54:08,123 INFO [local-${'a'.repeat(40)}] agent.conversation_loop: `
+  + `API call #1: model=m provider=p in=${promptTokens} out=5 total=${promptTokens + 5} latency=1.0s\n`;
+
+test('collect 會掃描所有 agent.log 輪替檔，取真正的 context 峰值', () => {
+  const home = makeProfile({
+    logFiles: { 'agent.log': '', 'agent.log.1': apiLine(1000), 'agent.log.2': apiLine(70000) },
+  });
+  const stats = JSON.parse(
+    execFileSync('python3', [TOOL, 'collect', '--session', `local-${'a'.repeat(40)}`], {
+      encoding: 'utf8',
+      env: { ...process.env, HERMES_HOME: home },
+    }),
+  );
+  assert.equal(stats.context_peak_tokens, 70000);
+  assert.equal(stats.log_coverage, 'complete');
+  assert.ok(stats.log_files.some((file) => file.endsWith('agent.log.2')));
+});
+
+test('沒有可比對的 log 時 context 峰值回 null，不假裝量到 0', () => {
+  const home = makeProfile();
+  const stats = JSON.parse(
+    execFileSync('python3', [TOOL, 'collect', '--session', `local-${'a'.repeat(40)}`], {
+      encoding: 'utf8',
+      env: { ...process.env, HERMES_HOME: home },
+    }),
+  );
+  assert.equal(stats.context_peak_tokens, null);
+  assert.equal(stats.log_coverage, 'none');
+});
