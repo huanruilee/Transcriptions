@@ -1,6 +1,6 @@
 # 逐字稿標準流程
 
-版本：1.16。更新：2026-12-06（Asia/Taipei）。適用：所有課程及所有 Agent。
+版本：1.17。更新：2026-12-11（Asia/Taipei）。適用：所有課程及所有 Agent。
 本文件合併至 `main` 後生效；後續一律讀取 [main 最新版](https://github.com/huanruilee/Transcriptions/blob/main/docs/TRANSCRIPTION_WORKFLOW.md)，並與 [逐字稿排版與編輯標準化計劃](EDITORIAL_FORMATTING_PLAN.md) 及 [Agent 交接與全流程執行手冊](AGENT_HANDOFF_PLAYBOOK.md) 保持一致，不要複製一份自行維護。
 
 ## 1. 權威與適用順序
@@ -292,10 +292,24 @@ gh pr merge PR_NUMBER --merge
 
 交接另附 reference inventory 路徑、每份資料的使用角色與版本核對狀態、Benchmark 的聽核／資料分組／參考暴露狀態。接手者先核對 digest 與缺口，不重做已通過且來源相符的工作。可直接採用 [參考資料交接範本](REFERENCE_EVIDENCE_PROTOCOL.md#交接範本)。
 
+### 9.2 每講耗時量測（Lecture Metrics）
+
+每一講都必須留下可比較的耗時與成本事實；本節只規範量測，不改變任何內容、門檻或放行條件。
+
+- **寫入時點**：merge 進 `main` 且同一 SHA 的 Pages／正式站驗收完成時寫 `status: "published"` 的完整記錄。長工序可在 checkpoint 時先寫 `status: "in_progress"` 快照（未到階段填 `null`），完成後以 `revision + 1` 追加；記錄檔 append-only，同一講以 `revision` 最大者為現行版本。`blocked`／中止的講次同樣留記錄。
+- **記錄檔**：`~/.gx10/projects/chaosheng-metrics.jsonl`，一講一行 JSON，不進 repo（內部時序，非發布證據）。
+- **工具**：`scripts/lecture_metrics.py`。`collect` 唯讀取 `<profile>/state.db` 與 `logs/agent.log*` 統計 API call、token 與單次 context 峰值；`append` 自動換算階段秒數、總耗時與門檻；`show` 印出現行版本。
+- **必要階段鍵**：`intake`、`asr`、`cleanup`、`correction`、`reader`、`quality_gate`、`pr_ci`、`merge`、`deploy`、`acceptance`。尚未發生或無法還原者填 `null`，不得省略或編造；`inferred` 值須寫出推論依據。可另加 `overview`、`revision`、`audio_deploy`。
+- **門檻**：`total_seconds > 3600` 或 `context_peak_tokens > 60000` 記 `over_threshold: true` 並在 `notes` 寫明原因；超標只作流程檢討觸發，不自動阻擋或放行任何 gate。
+- **紀律**：不改流程、不改門檻、不改測試預期；每輪 gate log 用獨立目錄（`gates/round-HHMM/`）不得覆寫前輪；只記計數與時間，不記 token 字串、金鑰或個人資料。
+
+欄位定義、階段邊界與範例見 [PIPELINE.md「每講耗時量測」](../PIPELINE.md#️-每講耗時量測lecture-metrics)。
+
 維護時修改本檔、更新版本與下表，並同步 `AGENTS.md`／`START_HERE.md` 的入口；舊文件保留歷史，但明示被取代之處。執行中任務綁定來源版本，新版出現時先看差異，不盲目重跑已完成工作。
 
 | 版本 | 日期 | 變更 |
 | --- | --- | --- |
+| 1.17 | 2026-12-11 | 新增 §9.2 每講耗時量測：每講記錄各階段起訖、API call、token 與 context 峰值，append-only JSONL（`~/.gx10/projects/chaosheng-metrics.jsonl`）＋`scripts/lecture_metrics.py`；60 分鐘／60K context 超標只作流程檢討觸發，不改門檻與放行條件 |
 | 1.16 | 2026-12-06 | 容量與時間軸前移；固定修稿／驗收／owner，採版本綁定疑點帳與五分鐘 checkpoint；定點缺口與重試停損，並行前置不提前放行 |
 | 1.15 | 2026-12-01 | 納入六項發布教訓：開工契約與 candidate 常設授權／confirmed 範圍分離、早期瀏覽器與 Codex disclosure 檢查、content／evidence／reader 三線、mode-bound exact-hash Codex 終審、故障分類與一次安全重試、通知／owner 接續紀律；以 RELEASE_ACCEPTANCE 專則統一 exact-head CI、同 SHA Pages 與原始入口／原生 TXT 真驗收，取消 AGY 唯一 gatekeeper 與 HTTP 200 完成捷徑 |
 | 1.13 | 2026-11-26 | 依第 49 講實戰覆盤新增 GX10 單一 Agent 串行紀律、批次腳本 `max_workers <= 2` 與 15～20 句分批規範、進度回報與 `PROGRESS.md` 解耦、強化 `scripts/check_session.mjs`（`qualityFlags` 檢查空段／`id`／`reviewNeeded`／繁簡混用／講者清單），並要求提交前必跑全套 `npm test` 且排除 `correction-dates.html` |
