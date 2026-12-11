@@ -78,6 +78,16 @@ Henry明確授權候選與定稿門檻分開；此稿非人工聽核定稿。以
 - seg-0147補切2159.36–2210.94s直接送native音訊模型；三處皆作攝類學，與相鄰seg-0148及原rawText涉淚學一致。三處誤套釋量論改回攝類學；一半／一部分分歧在正文標待核，句級待核由10增為11。
 - seg-0497/0498完整有界合句，覆蓋原兩句時間，消除跨句移詞的對齊缺證。全體rawText串接與原HEAD逐字相同。上述不是人工聽核。
 
+### 2026-12-11 正文存疑標記外移至 uncertainty（t_3a9f7671）
+
+**編輯原則（本課程自此一體適用）**：正文不放存疑括號；不確定性一律寫在 `reviewNeeded`／`reviewNote`／`uncertainty`，讀者頁以存疑徽章（tooltip 取 `uncertainty`）顯示。
+
+- 本輪移除 `seg-0028`（肯否原音待核）、`seg-0030`（中間語句聽不清）、`seg-0146`（前綴聽不清）、`seg-0147`（「一半／一部分」原音待核）、`seg-0184`（開頭用字待核）5 句正文內的括號標記，原因與原括號內容改寫入該句 `uncertainty`；`reviewNote`、`reviewNeeded` 保留，待聽核句數仍為 14。
+- 只動這 5 句的 `text` 與新增 `uncertainty`；同句其他文字、`rawText`、`start`／`end`、524 句與段落結構未變。`contentOverview.sourceDigest` 依 `scripts/content_overview_pipeline.mjs` 的 `computeSourceDigest()` 重算（改 text 必然失配）。
+- 公開面同步：`qualityReview.readerNotice` 中兩處「正文已標示」措辭改為指向 `uncertainty`；新增 `qualityReview.reviewPage = lecture_01_quality_review.html` 與逐句待聽核清單 `publications/lecture_01_quality_review.html`；`PENDING_REVIEW.md` §A 的 5 筆正文引文同步更新。
+- 仍為 `candidate-review-required`，`humanProofread:false`、`humanListened:null`；本輪沒有任何人工聽核。
+- `correction-dates.html` 重生成：本課程在 `course.json` 設 `correctionDatesDisclosure: "candidate"`，日期總表改以「待閱校候選稿」措辭呈現（不再稱「正式逐字稿」日期、明示不代表已人工聽核或定稿）；產生器 `scripts/course_correction_dates.mjs` 為此新增該可選欄位，未設此欄位的其他課程輸出逐字不變。
+
 ---
 
 # 《2026.11.30 印度朝聖法師開示（初轉法輪塔）》法義校注

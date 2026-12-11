@@ -19,6 +19,7 @@
     "lecturer": { "type": "string", "example": "見無法師" },
     "description": { "type": "string" },
     "coverImage": { "type": "string" },
+    "correctionDatesDisclosure": { "type": "string", "enum": ["candidate"], "description": "設為 candidate 時，correction-dates.html 改用待閱校候選稿措辭；未設則維持原措辭（預設）。" },
     "sessions": {
       "type": "array",
       "items": {

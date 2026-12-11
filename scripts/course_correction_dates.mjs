@@ -12,7 +12,15 @@ export function correctionDate(t){
 }
 export function renderCorrectionDates(course,rows){
  const back='../../?course='+encodeURIComponent(course.courseId);
- return `<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(course.title)}｜各講最後校訂日期</title><style>body{font:17px/1.7 system-ui;background:#f7f4ee;color:#263029;margin:0}main{max-width:1100px;margin:auto;padding:24px}table{width:100%;border-collapse:collapse;background:white}th,td{padding:12px;text-align:left;border-bottom:1px solid #ddd}caption{text-align:left;font-weight:bold}a{color:#285a3b}.scroll{overflow-x:auto}small{color:#59685b}</style><main><a href="${esc(back)}">← 返回課程</a><h1>${esc(course.title)}：各講最後校訂日期</h1><p>本頁為課程最後的校訂紀錄總表，共 ${rows.length} 講。日期取自正式逐字稿的更新欄位，不是授課日、部署日或試閱候選日期；有日期不代表已人工聽核。未記錄表示缺少有效日期，不代表從未校訂。</p><div class="scroll"><table><caption>正式逐字稿記錄日期</caption><thead><tr><th scope="col">講次</th><th scope="col">標題</th><th scope="col">最後校訂／更新日期（原記錄）</th><th scope="col">日期來源</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row"><a href="${esc(back+'#session-'+encodeURIComponent(r.id))}">${esc(r.id)}</a></th><td>${esc(r.title)}</td><td>${esc(r.date.value)}</td><td><small>${esc(r.date.source)}</small></td></tr>`).join('')}</tbody></table></div><p>未註明時區的歷史紀錄按原值顯示，不自行換算；生成日期與人工覆核日期不可混同。</p><a href="${esc(back)}">返回課程</a></main></html>`;
+ // 公開措辭預設不變；課程若在 course.json 設 correctionDatesDisclosure: "candidate"，
+ // 才改用待閱校候選稿措辭，避免把候選稿的 lastUpdated 呈現成「正式逐字稿」日期。
+ // 未設此欄位的課程輸出逐字不變（回歸：重跑後 git status 無變更）。
+ const isCandidate = course.correctionDatesDisclosure === 'candidate';
+ const intro = isCandidate
+  ? `本頁為待閱校候選稿的最後更新日期總表，共 ${rows.length} 講。日期取自各講逐字稿 JSON 的 lastUpdated 欄位，不代表已人工聽核、已定稿或已發布；未記錄表示缺少有效日期，不代表從未校訂。`
+  : `本頁為課程最後的校訂紀錄總表，共 ${rows.length} 講。日期取自正式逐字稿的更新欄位，不是授課日、部署日或試閱候選日期；有日期不代表已人工聽核。未記錄表示缺少有效日期，不代表從未校訂。`;
+ const caption = isCandidate ? '候選稿記錄日期（待閱校）' : '正式逐字稿記錄日期';
+ return `<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(course.title)}｜各講最後校訂日期</title><style>body{font:17px/1.7 system-ui;background:#f7f4ee;color:#263029;margin:0}main{max-width:1100px;margin:auto;padding:24px}table{width:100%;border-collapse:collapse;background:white}th,td{padding:12px;text-align:left;border-bottom:1px solid #ddd}caption{text-align:left;font-weight:bold}a{color:#285a3b}.scroll{overflow-x:auto}small{color:#59685b}</style><main><a href="${esc(back)}">← 返回課程</a><h1>${esc(course.title)}：各講最後校訂日期</h1><p>${intro}</p><div class="scroll"><table><caption>${caption}</caption><thead><tr><th scope="col">講次</th><th scope="col">標題</th><th scope="col">最後校訂／更新日期（原記錄）</th><th scope="col">日期來源</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row"><a href="${esc(back+'#session-'+encodeURIComponent(r.id))}">${esc(r.id)}</a></th><td>${esc(r.title)}</td><td>${esc(r.date.value)}</td><td><small>${esc(r.date.source)}</small></td></tr>`).join('')}</tbody></table></div><p>未註明時區的歷史紀錄按原值顯示，不自行換算；生成日期與人工覆核日期不可混同。</p><a href="${esc(back)}">返回課程</a></main></html>`;
 }
 export function buildRows(course,base){
  const entries=new Map([...(course.sessions||[]),...(course.pendingSessions||[])].map(s=>[s.sessionId,s]));
