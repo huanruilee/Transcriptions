@@ -1,10 +1,12 @@
 # 🎙️ Tibetan Buddhist Lecture Transcription & AI Alignment Pipeline
 
-本頁保留本地 ASR／校訂管線與特定課程修復規則，**不是 repo-wide 發布完成標準**。開工必讀 [AGENTS.md](AGENTS.md)、[正式流程 v1.15](docs/TRANSCRIPTION_WORKFLOW.md) 與 [發布驗收專則](docs/RELEASE_ACCEPTANCE.md)。本地路徑不代表所有任務零雲端依賴；正式獨立 Codex 終審及 provider／隱私授權依正式規範，未具能力不得宣稱 PASS。
+本頁保留本地 ASR／校訂管線與特定課程修復規則，**不是 repo-wide 發布完成標準**。開工必讀 [AGENTS.md](AGENTS.md)、[正式流程 v1.17](docs/TRANSCRIPTION_WORKFLOW.md) 與 [發布驗收專則](docs/RELEASE_ACCEPTANCE.md)。本地路徑不代表所有任務零雲端依賴；正式獨立 Codex 終審及 provider／隱私授權依正式規範，未具能力不得宣稱 PASS。
 
 任何 Agent 依實際能力、負載與獨立性接手；不保證一鍵重現模型結果。原話／實音優先於底本推定，保留 `rawText`，不得因底本不同而補造未講內容。Step 0 聯網奠基、Schema、鎖定講次與課程專屬規則仍全數適用。
 
 發布須完成 scope／mode／授權契約、早期真瀏覽器／原生下載與 Codex disclosure 檢查、content／evidence／reader 三線、mode-bound exact-hash Codex 終審、PR exact-head CI／正常 merge、同一 main SHA Acceptance／Pages 及 ORIGINAL URL、日期、公開 JSON、effective annotations、音訊／原生 TXT 全文狀態與 gap ranges。HTTP 200、開 PR 或 auto-merge 不是完成；可攜工具不代替實際測試、source audit、browser capture 或授權。失敗分類、一次安全重試、通知與 checkpoint 詳見發布專則。
+
+每講完成（merge 且正式站驗收）後另須追加一筆耗時量測到 `~/.gx10/projects/chaosheng-metrics.jsonl`；只量測、不改流程，規格見下節「每講耗時量測」。
 
 ---
 
@@ -56,6 +58,89 @@ python3 scripts/verify_audio_sync.py 29A audio/29A.mp3 --samples 15
 # 2. 全套前端與資料驗收測試
 npm test
 ```
+
+---
+
+## ⏱️ 每講耗時量測（Lecture Metrics）
+
+只記錄事實，不改動上面的處理流程、門檻或放行條件。目的是讓「哪一階段吃掉時間與 token」可被比較，供日後流程檢討。
+
+### 何時寫
+
+- **完成時**：merge 進 `main` 且同一 SHA 的 Pages／正式站驗收完成後，寫一筆 `status: "published"` 的完整記錄。
+- **中途**：長工序可在 checkpoint 時先寫 `status: "in_progress"` 快照（未到的階段填 `null`），完成後以 `revision + 1` 追加更新。
+- 記錄檔為 append-only：不就地改寫舊行；同一講以 `revision` 最大者為現行版本。`blocked`／中止的講次同樣留記錄。
+
+### 記錄檔與工具
+
+- 記錄檔：`~/.gx10/projects/chaosheng-metrics.jsonl`（一講一行 JSON，`CHAOSHENG_METRICS` 可覆寫）。此檔不進 repo：內容是內部時序，不是可發布證據。
+- 工具：`scripts/lecture_metrics.py`（stdlib，唯讀取證）。
+
+```sh
+# 1) 從 session 帳本與 agent log 取 API call／token／context 峰值（唯讀）
+python3 scripts/lecture_metrics.py collect --profile <profile> \
+    --session <session-id> [--session <session-id> ...]
+
+# 2) 追加記錄（自動補秒數、總耗時、門檻判定）
+python3 scripts/lecture_metrics.py append --file /tmp/lectureNN.json
+
+# 3) 檢視某講現行版本
+python3 scripts/lecture_metrics.py show --lecture 20
+```
+
+`collect` 讀 `<profile>/state.db` 的 `sessions`（`api_call_count`、`input_tokens`、`cache_read_tokens`、`output_tokens`）與 `<profile>/logs/agent.log*` 的 `API call #n ... in=` 行取單次 prompt token 峰值。若同一講由多個 session 接力（owner 互動 session＋cron worker 輪次），逐一列出，全部計入。
+
+### 欄位（`schema_version: 1`）
+
+| 欄位 | 說明 |
+| --- | --- |
+| `lecture` / `course` / `course_id` | 講次、課程目錄名、課程 id |
+| `lecture_date` / `run_date` | 開示日期、實際處理日期 |
+| `status` | `in_progress` / `published` / `blocked` |
+| `revision` | 同一講的版本序號，完成時遞增 |
+| `stages` | 各階段物件：`start`、`end`、`seconds`、`evidence`、`confidence`（`observed`／`inferred`） |
+| `total_seconds` | 各階段秒數合計＝有效工作時間 |
+| `wall_clock_seconds` | 最早階段 `start` → 最晚階段 `end`，含等待 |
+| `idle_gaps` | 等待區間（cron cadence 空檔等）與原因，不計入 `total_seconds` |
+| `api_calls` | 該講所有 session 的 API call 總數 |
+| `tokens` | `input_uncached`、`cache_read`、`prompt_total`（= 前兩者相加，含每次重送的快取前綴）、`output` |
+| `context_peak_tokens` | 單次 API call 的最大 prompt token 數（真正的 context 用量） |
+| `gate_first_pass` / `gate_reruns` | 門禁首輪是否全綠、重跑次數 |
+| `over_threshold` / `threshold_reasons` | 是否超標與原因（工具自動判定） |
+| `sessions` | 參與的 session id 與角色 |
+| `notes` | 超標原因、重跑原因、量測缺口等必須寫明的文字 |
+| `evidence` | 可回溯的證據路徑／PR URL |
+
+### 必要階段鍵
+
+`intake`、`asr`、`cleanup`、`correction`、`reader`、`quality_gate`、`pr_ci`、`merge`、`deploy`、`acceptance` 十個鍵必須存在；尚未發生或無法還原者填 `null`，不得省略、不得編造。另可加 `overview`（導讀與品質頁）、`revision`（第二輪內容修訂）、`audio_deploy` 等選用階段。
+
+階段邊界定義（一律用實際檔案 mtime／命令時間／PR 時間，不用印象）：
+
+| 階段 | 起 | 迄 |
+| --- | --- | --- |
+| `intake` | 來源檔出現／穩定 | 收件佇列寫入 pending |
+| `asr` | ASR 程序啟動 | `raw_asr.json` 落地 |
+| `cleanup` | raw 落地 | `cleaned_segments.json`（含定向重辨識） |
+| `correction` | 清理完成 | 名相校正／ledger 完成 |
+| `reader` | 校正完成 | reader 候選／`session_NN.json` 定稿（不含導讀） |
+| `quality_gate` | preview 起跑 | 最後一個 gate 通過（含失敗重跑） |
+| `pr_ci` | push／開 PR | exact-head CI 全綠 |
+| `merge` | CI 綠 | merge commit 完成 |
+| `deploy` | merge | 同 SHA Pages workflow 完成 |
+| `acceptance` | Pages 完成 | 正式站正文／音訊／原生 TXT 驗收完成 |
+
+### 門檻
+
+- `total_seconds > 3600`（單講有效工作超過 60 分鐘）或 `context_peak_tokens > 60000` → `over_threshold: true`，`threshold_reasons` 由工具填入，`notes` 必須寫明超標原因。
+- 超標不是違規、不自動阻擋或放行任何 gate；它是流程檢討的觸發訊號。`wall_clock_seconds` 超標但 `total_seconds` 未超標時，優先檢討等待／排程空檔。
+
+### 紀律
+
+- 只量測：不改流程、不改門檻、不改測試預期。
+- 還原不出來的值填 `null` 並標 `confidence`；`inferred` 必須寫出推論依據。
+- 每輪 gate 的 log 放獨立目錄（`gates/round-HHMM/`），不得覆寫前輪，否則失敗原因無法回溯（第20講首輪 `npm test` 失敗即被第二輪覆寫，只能從 agent 訊息還原）。
+- 不記錄 token 字串、金鑰或個人資料；只記計數與時間。
 
 ---
 
