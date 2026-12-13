@@ -127,7 +127,8 @@ function compare(before,after) {
 }
 
 async function main() {
-  const {values}=parseArgs({options:{base:{type:'string'},head:{type:'string'},'strict-sessions':{type:'boolean'}}});
+  const {values}=parseArgs({options:{base:{type:'string'},head:{type:'string'},'strict-sessions':{type:'boolean'},'edit-mode':{type:'string',default:'structural'}}});
+  if (!['structural','finalized-correction'].includes(values['edit-mode'])) throw Error('Invalid edit-mode');
   const base=commit(values.base),head=values.head==='INDEX'?'INDEX':commit(values.head);
   const target = head === 'INDEX' ? ['--cached',base] : [base,head];
   const changedPaths = (...pathspec) => git('diff','--name-only','--no-renames','-z',...target,...pathspec).split('\0').filter(Boolean);
@@ -158,7 +159,7 @@ async function main() {
       // are checked separately above. Both reads come from the pinned snapshots.
       const source = b.read(row.path);
       const baseline = a.read(row.path);
-      const quality = evaluateStrictSession(computeSessionMetrics(source));
+      const quality = evaluateStrictSession(computeSessionMetrics(source, process.cwd(), row.path, base, baseline, values['edit-mode']));
       const date = evaluateLastUpdatedBump(source.lastUpdated, baseline?.lastUpdated);
       blocking.push(
         ...quality.violations.map(message => ({code:'STRICT_SESSION_QUALITY',message})),
