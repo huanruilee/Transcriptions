@@ -170,3 +170,23 @@ test('rawText metrics can use a pinned base without an origin/main ref', async t
   current.paragraphs[0].sentences[0].rawText = '不應覆寫的證據';
   assert.equal(computeSessionMetrics(current, cwd, input, base).rawTextDiffCount, 1);
 });
+
+for (const [name, mutate] of [
+  ['rawText', rows => rows[0].rawText = '覆寫'],
+  ['delete', rows => rows.pop()],
+  ['rename', rows => rows[0].id = 'renamed'],
+]) test(`foundation finalized preflight blocks ${name} from exact INDEX`, t => {
+  const {put,commit,run,git}=fixture(t);
+  const original={...doc('正文。'),lastUpdated:'2026-12-12 12:00'};
+  original.paragraphs[0].sentences[0].reviewNeeded=false;
+  const second={...original.paragraphs[0].sentences[0],id:'seg-02',rawText:'另一句'};
+  original.paragraphs[0].sentences.push(second);
+  put(input,original);const base=commit();
+  const after=structuredClone(original);after.lastUpdated='2026-12-13 12:00';
+  mutate(after.paragraphs[0].sentences);put(input,after);git('add',input);
+  // The working tree must not hide a corrupt staged snapshot.
+  put(input,original);
+  const result=run(base,'INDEX','--strict-sessions','--edit-mode','finalized-correction');
+  assert.equal(result.status,1);
+  assert.ok(result.body.sessions[0].blocking.some(i=>/RAW_TEXT|BOUNDARY_CHANGED/.test(i.message??'')));
+});

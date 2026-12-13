@@ -14,6 +14,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  foundation:
+    name: Foundation shadow and rawText guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Prove fixed baseline and rawText regressions without ffmpeg
+        run: node --test tests/unit/foundationDerived.test.js tests/unit/foundationRawText.test.js
+      - name: Build reviewable shadow from tested commit
+        run: |
+          node scripts/build_derived_artifacts.mjs --course 20261129-chaosheng-zhengxing --source-ref "$GITHUB_SHA" --out-dir "$RUNNER_TEMP/foundation-shadow" --check-baseline "$GITHUB_SHA" --manifest "$RUNNER_TEMP/foundation-shadow/manifest.json"
+      - name: Save foundation evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: foundation-${{ github.sha }}
+          path: ${{ runner.temp }}/foundation-shadow/
+          if-no-files-found: error
+
   test:
     name: Unit and acceptance tests
     runs-on: ubuntu-latest
@@ -22,6 +46,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

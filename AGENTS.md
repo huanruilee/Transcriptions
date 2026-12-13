@@ -17,3 +17,6 @@
 - **保真與誠實標記**：100% 保留 `rawText`（不覆寫原始軌）；「待閱校版」不得宣稱已人工確認，但仍須通過 `npm run audit:reading-quality -- courses/<課程名>` 與 `docs/TRANSCRIPTION_WORKFLOW.md` §8 量化門檻，嚴禁以未整編的 Raw ASR 充數。
 - **隱私與授權**：禁止將使用者私密資料、音訊或未公開逐字稿轉交未獲授權的 provider。
 - **發布不是開 PR 即完成**：先綁定實際範圍、candidate／strict 模式與授權引用（適用時引用流程 §6 常設 candidate 授權；不自動核定 confirmed）。依發布驗收專則完成獨立 Codex 終審、exact-head CI、正常 merge、同一 main SHA 驗收／Pages 與原始線上入口／原生下載驗證。缺能力留 checkpoint、回報 BLOCKED，不得降級為 PASS；AGY 並非唯一或必須的 gatekeeper。
+
+## 地基施工路由
+- 衍生物與「定稿後單句修正／結構整理」兩種模式見 [第一期影子範圍](docs/FOUNDATION_PHASE1.md)；正式內容編輯及發布仍依上述 SSOT。影子產物只在 CI／scratch 產生，不 auto-commit；PR1 保留全部現版副本。

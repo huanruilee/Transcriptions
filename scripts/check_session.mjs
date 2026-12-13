@@ -29,9 +29,42 @@ export function isShortFragment(text) {
   return !STRONG_END_RE.test(txt);
 }
 
+export function rawTextIntegrity(base, current, mode = 'structural', relPath = '') {
+  const flatten = doc => [...(doc?.sentences ?? []), ...(doc?.paragraphs ?? []).flatMap(p => p.sentences ?? [])];
+  const old = flatten(base), now = flatten(current), violations = [];
+  const location = relPath || `第${current?.sessionId ?? '?'}講`;
+  const fail = (code, id, repair) => violations.push(`${code}：${location} ${id ?? ''}；${repair}`);
+  const missing = now.filter(s => typeof s.rawText !== 'string');
+  for (const row of missing) fail('RAW_TEXT_MISSING', row.id, '請還原原始 rawText 字串；校字請寫入 text。');
+  if (base && old.map(s => s.rawText ?? '').join('') !== now.map(s => s.rawText ?? '').join('')) {
+    fail('RAW_TEXT_CONCAT_CHANGED', now[0]?.id, '全講原始文字串接與基準不同，請還原 rawText；不得以重編 ID 隱藏增刪。');
+  }
+  let rawTextDiffCount = 0;
+  if (base && mode === 'structural' && violations.length) {
+    const oldMap = new Map(old.map(s => [s.id, s.rawText]));
+    rawTextDiffCount = now.filter(s => oldMap.has(s.id) && oldMap.get(s.id) !== s.rawText).length;
+  }
+  if (base && mode === 'finalized-correction') {
+    const ids = new Set();
+    for (let i = 0; i < Math.max(old.length, now.length); i++) {
+      const a = old[i], b = now[i];
+      if (!a || !b || !b.id || ids.has(b.id) || a.id !== b.id || a.start !== b.start || a.end !== b.end) {
+        fail('BOUNDARY_CHANGED', b?.id ?? a?.id, '本次為定稿單句修正，請還原 ID、句序及時間；結構整理須另附來源映射及審查。');
+      }
+      if (b) ids.add(b.id);
+      if (!a || !b || typeof a.rawText !== 'string' || a.rawText !== b.rawText) {
+        rawTextDiffCount++;
+        fail('RAW_TEXT_CHANGED', b?.id ?? a?.id, '請從基準還原 rawText，將校訂文字寫入 text。');
+      }
+    }
+  }
+  return {rawTextDiffCount, violations};
+}
+
 export function computeSessionMetrics(
   session, rootDir = process.cwd(), relPath = '',
   baseRef = process.env.TRANSCRIPT_BASE_SHA || 'origin/main',
+  baseline = undefined, editMode = 'structural',
 ) {
   const paras = Array.isArray(session.paragraphs) ? session.paragraphs : [];
   const paraLens = paras.map(p => (Array.isArray(p.sentences) ? p.sentences.length : 0));
@@ -88,34 +121,24 @@ export function computeSessionMetrics(
   const noEndPunctPct = totalSentences ? Number(((100 * noEndPunct) / totalSentences).toFixed(1)) : 0;
   const shortFragmentPct = totalSentences ? Number(((100 * shortFragments) / totalSentences).toFixed(1)) : 0;
 
-  let rawTextDiffCount = null;
+  let integrity = {rawTextDiffCount: null, violations: []};
   if (relPath) {
+    relPath = path.relative(rootDir, path.resolve(rootDir, relPath)).replace(/\\/g, '/');
     try {
-      const baseJson = execFileSync('git', ['show', `${baseRef}:${relPath}`], {
-        cwd: rootDir,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      });
-      const baseSession = JSON.parse(baseJson);
-      const baseMap = new Map();
-      for (const p of baseSession.paragraphs || []) {
-        for (const st of p.sentences || []) {
-          if (st.id) baseMap.set(st.id, String(st.rawText || ''));
-        }
+      if (relPath.startsWith('../') || path.isAbsolute(relPath)) throw Error('session outside repository');
+      let baseSession = baseline;
+      if (baseline === undefined) {
+        const run = args => execFileSync('git', args, {cwd: rootDir, maxBuffer: 40 * 1024 * 1024, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']});
+        const resolved = run(['rev-parse', '--verify', '--end-of-options', `${baseRef}^{commit}`]).trim();
+        const paths = run(['ls-tree', '-r', '--name-only', '-z', resolved, '--', relPath]).split('\0');
+        baseSession = paths.includes(relPath) ? JSON.parse(run(['show', `${resolved}:${relPath}`])) : null;
       }
-      let diffs = 0;
-      for (const p of paras) {
-        for (const st of p.sentences || []) {
-          if (st.id && baseMap.has(st.id) && baseMap.get(st.id) !== String(st.rawText || '')) {
-            diffs += 1;
-          }
-        }
-      }
-      rawTextDiffCount = diffs;
+      integrity = rawTextIntegrity(baseSession, session, editMode, relPath);
     } catch {
-      rawTextDiffCount = null;
+      integrity.violations.push(`RAW_TEXT_BASE_UNAVAILABLE：${relPath}；無法讀取 ${baseRef}，請 fetch 精確基準後重跑，禁止略過守衛。`);
     }
   }
+  const rawTextDiffCount = integrity.rawTextDiffCount;
 
   const co = session.contentOverview || {};
   const dq = session.discussionQuestions || session.discussionTopics || [];
@@ -145,6 +168,7 @@ export function computeSessionMetrics(
       hasSourceDigest: Boolean(co.sourceDigest),
     },
     rawTextDiffCount,
+    rawTextViolations: integrity.violations,
     qualityFlags: {
       speakers: [...speakersSet].sort(),
       emptyParas,
@@ -227,7 +251,8 @@ export function evaluateLastUpdatedBump(currentLastUpdated, baseLastUpdated = nu
 }
 
 export function evaluateStrictSession(summary) {
-  const violations = [];
+  const violations = [...(summary.rawTextViolations ?? [])];
+  if (summary.rawTextDiffCount > 0) violations.push(`RAW_TEXT_CHANGED：${summary.sessionFile ?? "講次"} rawTextDiffCount=${summary.rawTextDiffCount}；請還原原始軌，校字寫入 text。`);
   if (summary.noEndPunctPct >= 5) violations.push(`noEndPunctPct=${summary.noEndPunctPct} (>= 5%)`);
   if (summary.shortFragmentPct >= 2) violations.push(`shortFragmentPct=${summary.shortFragmentPct} (>= 2%)`);
   if (summary.maxParaOver35 > 0) violations.push(`maxParaOver35=${summary.maxParaOver35}`);
@@ -270,21 +295,25 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const fileArg = fileIdx >= 0 ? rawArgs[fileIdx + 1] : null;
   const baseRefIdx = rawArgs.indexOf('--base-ref');
   const baseRefArg = baseRefIdx >= 0 ? rawArgs[baseRefIdx + 1] : null;
+  const modeIdx = rawArgs.indexOf('--edit-mode');
   const positional = rawArgs.filter(
-    (a, i) => !a.startsWith('--') && (fileIdx < 0 || i !== fileIdx + 1) && (baseRefIdx < 0 || i !== baseRefIdx + 1)
+    (a, i) => !a.startsWith('--') && (fileIdx < 0 || i !== fileIdx + 1) && (baseRefIdx < 0 || i !== baseRefIdx + 1) && (modeIdx < 0 || i !== modeIdx + 1)
   );
 
   if (!fileArg && positional.length < 2) {
     console.error('Usage: node scripts/check_session.mjs <course_dir_or_id> <session_num_or_file> [--strict] | --file <path> [--strict]');
     process.exit(2);
   }
+  const editMode = modeIdx >= 0 ? rawArgs[modeIdx + 1] : 'structural';
+  if (!['structural', 'finalized-correction'].includes(editMode)) throw Error('Invalid edit-mode');
   const summary = fileArg ? inspectSessionByFile(fileArg) : inspectSession(positional[0], positional[1]);
+  Object.assign(summary, computeSessionMetrics(JSON.parse(fs.readFileSync(summary.sessionFile, 'utf8')), process.cwd(), summary.sessionFile, baseRefArg || process.env.TRANSCRIPT_BASE_SHA || 'origin/main', undefined, editMode));
   const compact = Object.fromEntries(
     Object.entries(summary).map(([k, v]) => [k, v])
   );
   // Keep output <= 20 lines by serializing nested objects/arrays on one line
   const lines = ['{'];
-  const entries = Object.entries(compact);
+  const entries = Object.entries(compact).filter(([k,v]) => k !== 'rawTextViolations' || v.length);
   entries.forEach(([k, v], idx) => {
     const comma = idx < entries.length - 1 ? ',' : '';
     lines.push(`  ${JSON.stringify(k)}: ${JSON.stringify(v)}${comma}`);
