@@ -36,7 +36,7 @@ const hintText = computed(() => {
   if (s <= 4) {
     return `❌ ${s} 分：嚴重失真 / 需全量重審校勘`;
   } else if (s <= 7) {
-    return `⚠️ ${s} 分：低於 8 分門檻（將自動指派 Agent 啟動深度 Review 與提分方案）`;
+    return `⚠️ ${s} 分：低於 8 分門檻（評分僅存本機，尚未送出；如需回報請複製下方工單）`;
   } else {
     return `🟢 ${s} 分：8 分以上（品質優良，通過驗收 APPROVED）`;
   }
@@ -97,7 +97,7 @@ function handleSubmit() {
     }, 900);
   } else {
     showTicketAlert.value = true;
-    ticketText.value = `【逐字稿待改善工單】\n- 講次：第 ${props.sessionId} 堂\n- 評分：${selectedScore.value} / 10 分（低於 8 分門檻）\n- 標籤：${payload.tags.join(', ') || '無'}\n- 審核反饋：${payload.notes || '待進一步校對'}\n- 處置：系統已指派 Agent 啟動深度 Review 與提分方案。`;
+    ticketText.value = `【逐字稿待改善工單】\n- 講次：第 ${props.sessionId} 堂\n- 評分：${selectedScore.value} / 10 分（低於 8 分門檻）\n- 標籤：${payload.tags.join(', ') || '無'}\n- 審核反饋：${payload.notes || '待進一步校對'}\n- 處置：尚未送出；請將此工單貼給 Agent 啟動深度 Review 與提分方案。`;
   }
 }
 
@@ -128,11 +128,12 @@ function exportAllRatings() {
   <div id="review-rating-modal" class="modal-overlay" @click.self="emit('close')">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">📝 逐字稿線上審核與評分 (1～10 分)</h3>
+        <h3 class="modal-title">📝 逐字稿評分 (1～10 分)</h3>
         <button id="rating-modal-close" class="modal-close-btn" @click="emit('close')">✕</button>
       </div>
 
       <div class="modal-body">
+        <p class="local-only-notice" data-testid="rating-local-only-notice">評分僅存於本機瀏覽器，尚未送出；不表示已提交審核或通過驗收。</p>
         <div class="session-info">
           <div class="session-title">📌 正在審核：第 {{ sessionId }} 堂</div>
           <div class="session-meta">講次 ID: <b>{{ sessionId }}</b> ｜ 8 分以上為通過門檻</div>
@@ -189,7 +190,7 @@ function exportAllRatings() {
 
         <!-- Alert box for < 8 scores -->
         <div v-if="showTicketAlert" class="rating-alert-box">
-          <div class="alert-title">⚠️ 評分低於 8 分（{{ selectedScore }} 分）— 改善工單已建立</div>
+          <div class="alert-title">⚠️ 評分低於 8 分（{{ selectedScore }} 分）— 工單草稿（尚未送出）</div>
           <pre class="ticket-pre">{{ ticketText }}</pre>
           <button id="copy-ticket-btn" class="btn-primary copy-btn" @click="copyTicket">
             📋 複製工單內容（發給 Agent 深度 Review）
@@ -197,7 +198,7 @@ function exportAllRatings() {
         </div>
 
         <div v-if="submitSuccess" class="success-notice">
-          🎉 評分已成功提交！本講獲評 {{ selectedScore }} 分，已正式標記為「通過驗收 (APPROVED)」。
+          💾 評分已存於本機（{{ selectedScore }} 分），尚未送出；不表示已通過驗收。
         </div>
       </div>
 
@@ -208,7 +209,7 @@ function exportAllRatings() {
         <div style="flex: 1;"></div>
         <button id="rating-cancel-btn" class="btn-cancel" @click="emit('close')">取消</button>
         <button id="rating-submit-btn" class="btn-primary" @click="handleSubmit">
-          💾 儲存並提交審核
+          💾 僅存本機評分
         </button>
       </div>
     </div>
@@ -262,6 +263,13 @@ function exportAllRatings() {
   gap: 16px;
   max-height: 75vh;
   overflow-y: auto;
+}
+.local-only-notice {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent-color, #b45309);
+  background: rgba(0, 0, 0, 0.03);
+  font-size: 0.88rem;
 }
 .session-info {
   background: rgba(0, 0, 0, 0.03);

@@ -7,15 +7,10 @@ describe('MobileUX Test Pattern (TDD)', () => {
     setActivePinia(createPinia());
   });
 
-  it('手機端應支援分段切換器：逐字稿、課文原典、上下對照釘選', () => {
+  it('手機假頁籤已刪除：ui store 不再保留無消費者的 mobileActiveTab 狀態', () => {
     const ui = useUIStore();
-    expect(ui.mobileActiveTab).toBe('transcript');
-
-    ui.setMobileActiveTab('canonical');
-    expect(ui.mobileActiveTab).toBe('canonical');
-
-    ui.setMobileActiveTab('pinned-split');
-    expect(ui.mobileActiveTab).toBe('pinned-split');
+    expect('mobileActiveTab' in ui.$state).toBe(false);
+    expect((ui as any).setMobileActiveTab).toBeUndefined();
   });
 
   it('手機端應支援 YouTube 影音頂部固定與純音訊省流量雙態切換', () => {

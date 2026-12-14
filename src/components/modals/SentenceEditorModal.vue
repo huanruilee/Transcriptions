@@ -109,7 +109,7 @@
             <span>🧠 標記為全庫通用佛學名相修正（系統將自動學習詞條規則）</span>
           </label>
           <div class="learning-hint">
-            若此修正屬於普遍性的 ASR 同音識別錯誤（例如：<b>顛倒式 ➔ 顛倒識</b>、<b>對所限 ➔ 對所現</b>、<b>有不進步 ➔ 有部、經部</b>），勾選後系統將註冊為主動學習事件，供審核中心一鍵全庫推廣並納入 CI 門禁。
+            若此修正屬於普遍性的 ASR 同音識別錯誤（例如：<b>顛倒式 ➔ 顛倒識</b>、<b>對所限 ➔ 對所現</b>、<b>有不進步 ➔ 有部、經部</b>），勾選後，經本機後台同步才會註冊為主動學習事件，供審核中心一鍵全庫推廣並納入 CI 門禁；未同步前僅存於本機，尚未送出。
           </div>
           <div class="sync-badge">
             <span
@@ -117,10 +117,10 @@
               :class="{ online: annotationStore.syncServerOnline }"
             ></span>
             <span v-if="annotationStore.syncServerOnline" class="sync-text-online">
-              ⚡ 本機直連後台在線 (儲存時將自動同步寫入磁碟與名相字典)
+              ⚡ 本機直連後台在線（儲存時寫入這台電腦的磁碟；不會送出到線上）
             </span>
             <span v-else class="sync-text-offline">
-              ⚪ 本機直連後台離線 (將暫存於瀏覽器，隨時可 1 鍵同步)
+              ⚪ 本機直連後台離線（修正僅存於本機瀏覽器，尚未送出；連上本機後台後可同步到這台電腦）
             </span>
           </div>
         </div>
@@ -144,7 +144,7 @@
           取消
         </button>
         <button id="modal-save-btn" class="btn btn-primary" @click="handleSave">
-          💾 儲存並套用
+          💾 僅存本機並套用
         </button>
       </div>
     </div>

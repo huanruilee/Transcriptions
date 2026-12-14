@@ -70,6 +70,7 @@
 
         <footer class="chooser-footer">
           <p>逐字稿由音檔轉寫產出；未經人工校稿者標示為待閱校版。</p>
+          <p>版權屬原作者，此處僅自學參考用，禁止轉載。</p>
         </footer>
       </section>
     </main>
@@ -165,7 +166,7 @@
         <button
           id="review-modal-btn"
           class="header-btn"
-          title="講次品質評分與回報"
+          title="講次品質評分（僅存本機，尚未送出）"
           @click="isReviewModalOpen = true"
         >
           ⭐ 評分
@@ -220,30 +221,13 @@
       </div>
     </header>
 
-    <!-- 手機端分段切換器 (Segmented Control Tabs) -->
-    <nav class="mobile-segmented-tabs">
-      <button
-        class="tab-btn"
-        :class="{ active: uiStore.mobileActiveTab === 'transcript' }"
-        @click="uiStore.setMobileActiveTab('transcript')"
-      >
-        📖 講記逐字稿
-      </button>
-      <button
-        class="tab-btn"
-        :class="{ active: uiStore.mobileActiveTab === 'canonical' }"
-        @click="uiStore.setMobileActiveTab('canonical')"
-      >
-        🪷 課文原典
-      </button>
-      <button
-        class="tab-btn"
-        :class="{ active: uiStore.mobileActiveTab === 'pinned-split' }"
-        @click="uiStore.setMobileActiveTab('pinned-split')"
-      >
-        ⚖️ 雙讀對照
-      </button>
-    </nav>
+    <!-- 手機閱讀設定列（字級／主題）；原假頁籤已刪除（UX Stage 1） -->
+    <MobileReaderControls
+      :theme="uiStore.theme"
+      :font-size-ratio="uiStore.fontSizeRatio"
+      @set-theme="setTheme"
+      @zoom-font="zoomFont"
+    />
 
     <!-- 主體佈局容器 -->
     <div class="app-layout">
@@ -321,6 +305,13 @@
           <span class="crumb-sep">/</span>
           <span class="crumb-current">{{ currentSessionInfo?.displaySessionId || currentSessionId }} {{ currentSessionInfo?.title || '' }}</span>
         </nav>
+
+        <SessionLoadError
+          v-if="sessionLoadError"
+          :message="sessionLoadError"
+          @retry="retryLoadSession"
+        />
+        <p v-else-if="isLoading" class="session-loading" role="status" data-testid="session-loading">載入中…</p>
 
         <!-- 課程尚無逐字稿時的空狀態（取代舊版載入不存在的講次） -->
         <section v-if="hasEmptyTranscript" class="transcript-empty-state">
@@ -420,9 +411,7 @@
                 🕒 {{ currentReaderRebuiltAt ? '重整版最後更新' : '最後校正更新' }}：{{ currentReaderRebuiltAt || currentLastUpdated }}
               </span>
               <span v-if="currentReaderRebuiltAt && currentLastUpdated" class="meta-tag source-update-tag">底稿校正日期：{{ currentLastUpdated }}</span>
-              <span class="meta-tag status-tag" :class="`status-${currentTranscriptStatus}`">
-                {{ currentTranscriptLabel }}
-              </span>
+              <TrustStatusLabel :tier="currentTrustTier" :label="currentTranscriptLabel" />
               <span v-if="currentSessionInfo?.page" class="meta-tag page-tag">
                 📖 底本頁碼：{{ currentSessionInfo.page }}
               </span>
@@ -751,6 +740,8 @@
       📑 跳到提綱位置
     </button>
 
+    <CopyrightNotice />
+
     <!-- 置底播放列 -->
     <footer class="fixed-player">
       <div class="player-info">
@@ -954,6 +945,11 @@ import EndOfSessionCard from './components/EndOfSessionCard.vue';
 import TouchContextMenu from './components/TouchContextMenu.vue';
 import TranscriptOverview from './components/TranscriptOverview.vue';
 import StudyGuideDrawer from './components/StudyGuideDrawer.vue';
+import SessionLoadError from './components/SessionLoadError.vue';
+import TrustStatusLabel from './components/TrustStatusLabel.vue';
+import CopyrightNotice from './components/CopyrightNotice.vue';
+import MobileReaderControls from './components/MobileReaderControls.vue';
+import { resolveTrustTier } from './utils/trustStatus';
 import { searchSentences, navigateMatch, type SearchMatch } from './composables/useSearchEngine';
 import { getPrevNextSessions, naturalSortSessions } from './composables/useSessionNavigation';
 import { formatMarkdownNotes, downloadMarkdownFile } from './composables/useExportNotes';
@@ -1228,18 +1224,17 @@ const currentTranscriptStatus = computed(() =>
   currentSessionInfo.value?.transcriptStatus || currentPublicationState.value || 'unmarked'
 );
 
-const currentTranscriptLabel = computed(() => {
-  const labels: Record<string, string> = {
-    approved: '✅ 已校勘核定',
-    published: '✅ 已發布',
-    'review-ready': '🟡 待審閱',
-    candidate: '🟡 候選稿，待內容核定',
-    'candidate-review-required': '🟡 待審閱候選稿',
-    'not-transcribed': '🎬 影片已上架・逐字稿待製作',
-    unmarked: '⚪ 尚未標示校勘狀態',
-  };
-  return labels[currentTranscriptStatus.value] || `⚪ ${currentTranscriptStatus.value}`;
-});
+// UX Stage 1: one reader-facing status vocabulary via resolveTrustTier;
+// missing/unknown status fails closed to 初稿. not-transcribed keeps its
+// factual label because there is no transcript to grade yet.
+const currentTrustTier = computed(() =>
+  resolveTrustTier(currentSessionInfo.value ?? currentTranscriptStatus.value)
+);
+const currentTranscriptLabel = computed(() =>
+  currentTranscriptStatus.value === 'not-transcribed'
+    ? '🎬 逐字稿待製作'
+    : `文字狀態：${currentTrustTier.value}`
+);
 
 const downloadTranscriptTitle = computed(() => {
   if (currentTranscriptStatus.value === 'not-transcribed') {
@@ -1289,6 +1284,8 @@ const paragraphs = ref<any[]>([]);
 const expandedVerbatimParagraphs = ref<Record<string, boolean>>({});
 const verseAnnotations = ref<Record<string, VerseAnnotation[]>>({});
 const isLoading = ref(false);
+const sessionLoadError = ref<string | null>(null);
+let sessionLoadToken = 0;
 const isMediaPlaying = ref(false);
 const mediaDuration = ref(0);
 // 課程沒有任何講次／逐字稿時為 true；此時閱讀區顯示空狀態而非載入不存在的講次。
@@ -2026,6 +2023,7 @@ onUnmounted(() => {
 function showEmptyTranscriptState() {
   if (isReaderDisposed) return;
   hasEmptyTranscript.value = true;
+  sessionLoadError.value = null;
   isLoading.value = false;
   currentSessionId.value = '';
   paragraphs.value = [];
@@ -2085,6 +2083,7 @@ async function loadRealCourseData() {
     }
   } catch (err) {
     console.error('載入課程基本資料失敗:', err);
+    sessionLoadError.value = '課程資料載入失敗，未顯示其他課程內容。請檢查網路後重試。';
   }
 }
 
@@ -2117,6 +2116,15 @@ watch(() => courseStore.currentCourseId, async (newCourseId, oldCourseId) => {
 
 async function loadSession(sessionId: string) {
   if (isReaderDisposed) return;
+  const loadToken = ++sessionLoadToken;
+  sessionLoadError.value = null;
+  // UX Stage 1 (Q1): never keep the previous session's text on screen
+  // under a new title while loading or after a failed load.
+  paragraphs.value = [];
+  currentTranscriptOverview.value = null;
+  sourceOutline.value = null;
+  currentStudyScaffolding.value = null;
+  currentDiscussionQuestions.value = [];
   hasEmptyTranscript.value = false;
   currentTocProjection.value = null;
   lastReadingPoint.value = { courseId: courseStore.currentCourseId, sessionId };
@@ -2165,6 +2173,7 @@ async function loadSession(sessionId: string) {
     const url = `${baseUrl}${cPath}/sessions/session_${sessionId}.json`;
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (loadToken !== sessionLoadToken) return;
 
     const useRebuild = currentSessionInfo.value?.sourceRebuildInReader && currentRebuildUrl.value;
     const sourceText = useRebuild ? await res.text() : null;
@@ -2299,7 +2308,7 @@ async function loadSession(sessionId: string) {
       };
     });
 
-    if (isReaderDisposed) return;
+    if (isReaderDisposed || loadToken !== sessionLoadToken) return;
     paragraphs.value = parsedParagraphs;
 
     const allSentences = parsedParagraphs.flatMap((p: any) => p.sentences);
@@ -2330,14 +2339,30 @@ async function loadSession(sessionId: string) {
       scheduleYouTubePlayerSetup();
     }
   } catch (err) {
+    if (loadToken !== sessionLoadToken) return;
+    paragraphs.value = [];
+    playerStore.setSentences([]);
+    currentAudioUrl.value = '';
+    currentYoutubeVideoId.value = '';
+    currentTranscriptOverview.value = null;
+    sourceOutline.value = null;
+    currentStudyScaffolding.value = null;
+    currentDiscussionQuestions.value = [];
     currentReaderNotice.value = '';
     currentReaderRebuiltAt.value = '';
     currentVerbatimLabel.value = '';
     currentQualityReviewUrl.value = '';
+    sessionLoadError.value = `第 ${sessionId} 堂載入失敗，未顯示其他講次內容。請檢查網路後重試。`;
     console.error(`載入講次 ${sessionId} 逐字稿失敗:`, err);
   } finally {
-    isLoading.value = false;
+    if (loadToken === sessionLoadToken) isLoading.value = false;
   }
+}
+
+async function retryLoadSession() {
+  sessionLoadError.value = null;
+  if (!courseStore.sessions.length) await loadRealCourseData();
+  if (currentSessionId.value) await loadSession(currentSessionId.value);
 }
 
 function sentenceSegments(sentence: any) {
@@ -2566,7 +2591,7 @@ if (typeof window !== 'undefined') {
   background-color: var(--bg-color);
   color: var(--text-main);
   font-family: var(--font-serif);
-  padding-bottom: var(--player-height);
+  padding-bottom: calc(var(--player-height) + 26px);
   transition: var(--transition-smooth);
 }
 
@@ -2748,10 +2773,6 @@ if (typeof window !== 'undefined') {
   text-align: center;
 }
 
-/* 手機端分段導航 */
-.mobile-segmented-tabs {
-  display: none;
-}
 
 /* 主體版面 */
 .app-layout {
@@ -2876,6 +2897,12 @@ if (typeof window !== 'undefined') {
   padding: 24px 32px 64px;
   width: 100%;
   box-sizing: border-box;
+}
+
+.session-loading {
+  margin: 16px 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
 }
 
 .reader-breadcrumb {
@@ -3739,28 +3766,6 @@ if (typeof window !== 'undefined') {
       }
   .search-box {
     max-width: 140px;
-  }
-  .mobile-segmented-tabs {
-    display: flex;
-    background-color: var(--sidebar-bg);
-    border-bottom: 1px solid var(--border-color);
-    padding: 4px;
-    gap: 4px;
-  }
-  .tab-btn {
-    flex: 1;
-    border: none;
-    background: transparent;
-    padding: 8px 4px;
-    font-size: 0.8rem;
-    font-weight: 500;
-    border-radius: var(--radius-sm);
-    color: var(--text-muted);
-  }
-  .tab-btn.active {
-    background-color: var(--card-bg);
-    color: var(--accent-color);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   }
   .sidebar {
     position: fixed;
