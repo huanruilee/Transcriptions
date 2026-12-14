@@ -3,6 +3,10 @@ import { defineStore } from 'pinia';
 export interface SessionMeta {
   id: string;
   displaySessionId?: string;
+  /** 顯示順序鍵：只管排序、不改講次標籤。未標示時依講次自然排序；
+   *  後補插入講可用小數夾入時間序位置（如 10.5 夾在第 10/11 講之間），
+   *  或全課程逐講標示連續序號。 */
+  displayOrder?: number;
   title: string;
   page?: string;
   summary?: string;

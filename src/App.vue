@@ -2056,6 +2056,7 @@ async function loadRealCourseData() {
       ].map((s: any) => ({
         id: s.sessionId,
         displaySessionId: s.displaySessionId || s.sessionId,
+        displayOrder: typeof s.displayOrder === 'number' && Number.isFinite(s.displayOrder) ? s.displayOrder : undefined,
         title: s.title || `第 ${s.sessionId} 講`,
         page: s.pageRange || '',
         summary: s.summary || '',
