@@ -1,3 +1,4 @@
+import {sanitizeQuoteText} from './citation';
 import { resolveTrustTier, TRUST_TIERS, type TrustStatusInput } from './trustStatus';
 
 export interface Candidate {
@@ -21,7 +22,7 @@ export function showTransitionNotes(status: TrustStatusInput, hidden: boolean): 
   return !hidden && resolveTrustTier(status) === TRUST_TIERS.REVIEW;
 }
 export function cleanSelectionCopy(text: string): string {
-  return text.replace(/\[疑[：:][^\]]*\]/g, '');
+  return sanitizeQuoteText(text);
 }
 export function handleTransitionCopy(event: ClipboardEvent) {
   const selection = window.getSelection();

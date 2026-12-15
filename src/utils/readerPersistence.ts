@@ -7,6 +7,8 @@ export interface ReaderPreferences {
   theme: ThemeId;
   playbackRate: number;
   autoFollow: boolean;
+  showReviewMarks: boolean;
+  showTransitionNotes: boolean;
 }
 
 interface ReaderPersistenceState {
@@ -20,6 +22,8 @@ export const DEFAULT_READER_PREFERENCES: ReaderPreferences = {
   theme: 'parchment',
   playbackRate: 1,
   autoFollow: true,
+  showReviewMarks: true,
+  showTransitionNotes: true,
 };
 
 const VALID_THEMES = new Set<ThemeId>(['parchment', 'zen-dark', 'sepia']);
@@ -48,6 +52,8 @@ function sanitizePreferences(input: unknown): ReaderPreferences {
     playbackRate: typeof value.playbackRate === 'number' && VALID_RATES.has(value.playbackRate)
       ? value.playbackRate
       : DEFAULT_READER_PREFERENCES.playbackRate,
+    showReviewMarks: typeof value.showReviewMarks === 'boolean' ? value.showReviewMarks : true,
+    showTransitionNotes: typeof value.showTransitionNotes === 'boolean' ? value.showTransitionNotes : true,
     autoFollow: typeof value.autoFollow === 'boolean'
       ? value.autoFollow
       : DEFAULT_READER_PREFERENCES.autoFollow,
@@ -67,7 +73,11 @@ function readState(storage?: StorageLike): ReaderPersistenceState {
   if (!target) return emptyState();
   try {
     const raw = target.getItem(READER_PERSISTENCE_KEY);
-    if (!raw) return emptyState();
+    if (!raw) {
+      const state = emptyState();
+      state.preferences.showTransitionNotes = target.getItem('transcriptions-reader:v1:transition-notes-hidden') !== 'true';
+      return state;
+    }
     const parsed = JSON.parse(raw) as Partial<ReaderPersistenceState>;
     const positions = parsed.positions && typeof parsed.positions === 'object'
       ? Object.fromEntries(
@@ -76,7 +86,7 @@ function readState(storage?: StorageLike): ReaderPersistenceState {
       : {};
     return {
       version: 1,
-      preferences: sanitizePreferences(parsed.preferences),
+      preferences: sanitizePreferences({ ...parsed.preferences, showTransitionNotes: typeof parsed.preferences?.showTransitionNotes === 'boolean' ? parsed.preferences.showTransitionNotes : target.getItem('transcriptions-reader:v1:transition-notes-hidden') !== 'true' }),
       positions,
     };
   } catch {

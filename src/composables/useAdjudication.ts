@@ -1,12 +1,11 @@
+import {useUIStore} from '../stores/ui';
 import {computed,onMounted,onUnmounted,ref,watch,type Ref} from 'vue';
 import {candidateKey,handleTransitionCopy,type Candidate} from '../utils/adjudication';
 import {createAuditionController,type YoutubeAuditionPlayer} from '../utils/adjudicationAudition';
-const HIDDEN_KEY='transcriptions-reader:v1:transition-notes-hidden';
 export function useAdjudication(input:{courseId:()=>string;sessionId:Ref<string>;sentences:()=>{id:string;text?:string}[];mediaType:()=>string;audioUrl:()=>string;youtube:()=>YoutubeAuditionPlayer|null;loadSession:(id:string)=>Promise<void>}){
- const candidates=ref<Candidate[]>([]);const error=ref('');const hidden=ref(false);const auditionStatus=ref('');
+ const candidates=ref<Candidate[]>([]);const error=ref('');const ui=useUIStore();const hidden=computed({get:()=>!ui.showTransitionNotes,set:(value:boolean)=>ui.setShowTransitionNotes(!value)});const auditionStatus=ref('');
  const enabled=new URLSearchParams(location.search).get('adjudicate')==='1';
- try{hidden.value=localStorage.getItem(HIDDEN_KEY)==='true';}catch{}
- function toggleHidden(){hidden.value=!hidden.value;try{localStorage.setItem(HIDDEN_KEY,String(hidden.value));}catch{}}
+ function toggleHidden(){hidden.value=!hidden.value;}
  let generation=0;
  let auditionRequest=0;
  let auditionTarget:{courseId:string;sessionId:string}|null=null;

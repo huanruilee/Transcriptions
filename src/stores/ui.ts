@@ -1,3 +1,4 @@
+import {loadReaderPreferences,saveReaderPreferences} from '../utils/readerPersistence';
 import { defineStore } from 'pinia';
 import { type ThemeId } from '../styles/themeTokens';
 
@@ -5,9 +6,7 @@ export type MobileVideoMode = 'audio-only' | 'sticky-video';
 
 export const useUIStore = defineStore('ui', {
   state: () => ({
-    theme: 'parchment' as ThemeId,
-    fontSizeRatio: 1.0,
-    autoFollow: true,
+    ...loadReaderPreferences(),
     mobileVideoMode: 'audio-only' as MobileVideoMode,
     isMobileDrawerOpen: false,
     isTOCSheetOpen: false,
@@ -21,12 +20,20 @@ export const useUIStore = defineStore('ui', {
   }),
 
   actions: {
+    setShowReviewMarks(value: boolean) {
+      this.showReviewMarks = value; saveReaderPreferences({showReviewMarks:value});
+    },
+    setShowTransitionNotes(value: boolean) {
+      this.showTransitionNotes = value; saveReaderPreferences({showTransitionNotes:value});
+    },
     setTheme(newTheme: ThemeId) {
       this.theme = newTheme;
+      saveReaderPreferences({theme:this.theme});
     },
 
     setFontSizeRatio(ratio: number) {
       this.fontSizeRatio = Math.max(0.8, Math.min(1.5, ratio));
+      saveReaderPreferences({fontSizeRatio:this.fontSizeRatio});
     },
 
     setAutoFollow(enabled: boolean) {

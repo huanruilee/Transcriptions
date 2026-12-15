@@ -1,4 +1,6 @@
+import { sanitizeQuoteText, quoteTimestampUrl, COPYRIGHT_LINE } from '../utils/citation';
 export interface TranscriptExportMeta {
+  url?: string;
   courseTitle: string;
   sessionId: string;
   sessionTitle: string;
@@ -69,7 +71,7 @@ export function formatTranscriptText(
     }
   }
 
-  lines.push('---', '');
+  lines.push(`連結：${quoteTimestampUrl(meta.url, 0)}`, COPYRIGHT_LINE, '---', '');
 
   let sentenceCount = 0;
   for (const paragraph of paragraphs || []) {
@@ -97,7 +99,7 @@ export function formatTranscriptText(
     lines.push('（本講次目前沒有可下載的逐字稿內容）', '');
   }
 
-  return `${lines.join('\n').trimEnd()}\n`;
+  return sanitizeQuoteText(`${lines.join('\n').trimEnd()}\n`);
 }
 
 export function buildTranscriptFilename(courseTitle: string, sessionId: string): string {

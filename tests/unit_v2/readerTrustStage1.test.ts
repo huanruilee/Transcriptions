@@ -29,7 +29,7 @@ describe('UX Stage 1 trust safeguards', () => {
 
   it('status label and copyright notice render verbatim', () => {
     const label = mount(TrustStatusLabel, { props: { tier: '待閱校版', label: '文字狀態：待閱校版' } });
-    expect(label.text()).toBe('文字狀態：待閱校版');
+    expect(label.text()).toBe('△ 文字狀態：待閱校版');
     expect(label.attributes('data-trust-tier')).toBe('待閱校版');
     const notice = mount(CopyrightNotice);
     expect(notice.text()).toBe('版權屬原作者，此處僅自學參考用，禁止轉載。');
@@ -90,7 +90,7 @@ describe('UX Stage 1 trust safeguards', () => {
       expect(wrapper.findAll('.paragraph-block > .sentence')).toHaveLength(0);
       expect(wrapper.find('[data-testid="copyright-notice"]').text())
         .toBe('版權屬原作者，此處僅自學參考用，禁止轉載。');
-      expect(wrapper.find('[data-testid="trust-status-label"]').text()).toMatch(/^文字狀態：/);
+      expect(wrapper.find('.transcript-article [data-testid="trust-status-label"]').text()).toMatch(/文字狀態：/);
 
       failSession = false;
       await wrapper.find('[data-testid="session-load-retry"]').trigger('click');

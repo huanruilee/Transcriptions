@@ -1,3 +1,4 @@
+import {createPinia,setActivePinia} from 'pinia';
 import {it,expect,vi} from 'vitest';
 import {defineComponent,ref,nextTick} from 'vue';
 import {flushPromises,mount} from '@vue/test-utils';
@@ -10,7 +11,7 @@ it('stop/new request/dispose cancels deferred cross-session playback',async()=>{
  const sessionId=ref('07');const sentences=ref<any[]>([]);let complete=()=>{};
  const loadSession=vi.fn((id:string)=>{sessionId.value=id;return new Promise<void>(resolve=>{complete=()=>{sentences.value=[{id:'s',text:'原文'}];resolve();};});});
  let api:ReturnType<typeof useAdjudication>;
- const wrapper=mount(defineComponent({setup(){api=useAdjudication({courseId:()=>c.courseId,sessionId,sentences:()=>sentences.value,mediaType:()=> 'video/youtube',audioUrl:()=>'',youtube:()=>({} as any),loadSession});return()=>null;}}));
+ const wrapper=mount(defineComponent({setup(){setActivePinia(createPinia());api=useAdjudication({courseId:()=>c.courseId,sessionId,sentences:()=>sentences.value,mediaType:()=> 'video/youtube',audioUrl:()=>'',youtube:()=>({} as any),loadSession});return()=>null;}}));
  await flushPromises();
  const pending=api!.playCandidate(c);await nextTick();api!.stopAudition();complete();await pending;expect(start).not.toHaveBeenCalled();
  sessionId.value='07';sentences.value=[];await nextTick();
