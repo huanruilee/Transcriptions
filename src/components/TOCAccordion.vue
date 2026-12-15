@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { shouldShowAiTocNotice } from '../composables/aiTocNotice';
 import { ref, computed, nextTick, defineComponent, h, type PropType } from 'vue';
 
 export interface TOCNodeData {
@@ -55,7 +56,7 @@ const currentPositionNodeId = computed(() => {
   const eligible = candidates
     .filter((node) => getNodeTime(node) > 0 && getNodeTime(node) <= (props.currentTime ?? 0))
     .sort((a, b) => getNodeTime(b) - getNodeTime(a));
-  const best = eligible[0] || candidates[0];
+  const best = eligible[0];
   return best ? getNodePositionKey(best) : null;
 });
 
@@ -270,6 +271,8 @@ const TOCNodeBranch: any = defineComponent({
       <summary @click.prevent="toggleOpen">
         📑 科判章節目錄 (點擊即刻跳轉播放)
       </summary>
+
+      <p v-if="shouldShowAiTocNotice(tocNodes, activeSessionId)" data-testid="ai-toc-notice">AI 整理科判・待閱校</p>
 
       <div class="toc-scope-toggle">
         <button

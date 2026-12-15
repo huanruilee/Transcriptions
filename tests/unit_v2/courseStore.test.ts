@@ -143,15 +143,9 @@ describe('CourseStore Test Pattern (TDD)', () => {
     ];
     store.setTOC(deepTOC);
 
-    // 1. 即使在 10 秒（早於 127s 第一個科判），仍應 fallback 到 36A 第一個主科判並保留全部祖先
+    // 1. 早於第一個本講錨點時，不得提前顯示未來葉節點。
     const earlyChain = store.computeActiveTOCChain(10, '36A');
-    expect(earlyChain.map((n) => n.title)).toEqual([
-      '甲三、釋論義',
-      '乙二、正出所造論體',
-      '丙一、因地',
-      '辰一、總破他生派',
-      '巳三、明破他生之功德',
-    ]);
+    expect(earlyChain).toEqual([]);
 
     // 2. 在 2200 秒時，應定位至最深的「未一、聖根本智應是破諸法之因」（共 7 層，絕不只剩最上 2 層）
     const deepChain = store.computeActiveTOCChain(2200, '36A');

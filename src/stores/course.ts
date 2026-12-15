@@ -235,9 +235,15 @@ export const useCourseStore = defineStore('course', {
 
       if (hasRanges) {
         const chain: TOCNode[] = [];
+        function containsSession(node: TOCNode): boolean {
+          return node.sessionId === sessionId ||
+            Boolean(node.children?.some(containsSession));
+        }
         function traverse(nodes: TOCNode[]): boolean {
           if (!Array.isArray(nodes)) return false;
           for (const node of nodes) {
+            // Keep canonical ancestors when their descendants belong to this session.
+            if (sessionId && node.sessionId && node.sessionId !== sessionId && !containsSession(node)) continue;
             const start = node.start_time ?? 0;
             const end = node.end_time ?? Infinity;
             if (time >= start && time <= end) {
@@ -256,33 +262,18 @@ export const useCourseStore = defineStore('course', {
 
       let bestChain: TOCNode[] = [];
       let bestTimestamp = -1;
-      let fallbackChain: TOCNode[] = [];
-      let fallbackTimestamp = Infinity;
 
       function walk(nodes: TOCNode[], chain: TOCNode[]) {
         if (!Array.isArray(nodes)) return;
         for (const node of nodes) {
-          const nodeSessions = Array.isArray(node.sessionIds) && node.sessionIds.length > 0
-            ? node.sessionIds
-            : (node.sessionId ? [node.sessionId] : []);
-
           const ts = typeof node.timestamp === 'number' ? node.timestamp : (node.start_time ?? 0);
           const currentChain = [...chain, node];
 
           const isPrimaryAnchor = !sessionId || node.sessionId === sessionId;
-          const isSecondaryMatch = Boolean(sessionId && nodeSessions.includes(sessionId));
 
           if (isPrimaryAnchor && ts <= time && ts >= bestTimestamp) {
             bestTimestamp = ts;
             bestChain = [...currentChain];
-          }
-
-          if ((isPrimaryAnchor || isSecondaryMatch) && fallbackChain.length === 0) {
-            fallbackChain = [...currentChain];
-            fallbackTimestamp = ts;
-          } else if (isPrimaryAnchor && ts < fallbackTimestamp) {
-            fallbackChain = [...currentChain];
-            fallbackTimestamp = ts;
           }
 
           if (node.children && node.children.length > 0) {
@@ -292,7 +283,7 @@ export const useCourseStore = defineStore('course', {
       }
 
       walk(this.tocTree, []);
-      return bestChain.length > 0 ? bestChain : fallbackChain;
+      return bestChain;
     },
   },
 });
