@@ -248,5 +248,31 @@ class StudyGuideSyncTests(unittest.TestCase):
         self.assertEqual(after, before)
 
 
+class StudyGuideReviewMarkersTests(unittest.TestCase):
+    def test_standalone_drawers_preserve_sentence_review_flags(self):
+        spec = importlib.util.spec_from_file_location('renderer', ROOT / 'scripts/render_study_guide_html.py')
+        renderer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(renderer)
+        with tempfile.TemporaryDirectory() as tmp:
+            course = Path(tmp)
+            (course / 'sessions').mkdir()
+            (course / 'publications').mkdir()
+            session = {'paragraphs': [{'sentences': [
+                {'id': 'pending', 'start': 0, 'end': 1, 'text': '尚待核對。', 'reviewNeeded': True},
+                {'id': 'uncertain', 'start': 1, 'end': 2, 'text': '講者存疑。', 'uncertainty': '話者待核'},
+                {'id': 'clear', 'start': 2, 'end': 3, 'text': '普通句子。'},
+            ]}]}
+            (course / 'sessions/session_51.json').write_text(json.dumps(session))
+            md = course / 'publications/lecture_51_study_guide.md'
+            md.write_text('# 測試講記\n\n[▶ 00:00](https://www.youtube.com/watch?v=UVXWTE_-hk4#t=0) 摘要。\n')
+            renderer.md_to_html(md)
+            html = md.with_suffix('.html').read_text()
+            self.assertEqual(html.count('class="v-review-badge"'), 2)
+            self.assertEqual(html.count('〔待核〕'), 2)
+            self.assertIn('data-sentence-id="pending"', html)
+            self.assertIn('data-sentence-id="clear"', html)
+            self.assertIn('話者待核', html)
+
+
 if __name__ == '__main__':
     unittest.main()
