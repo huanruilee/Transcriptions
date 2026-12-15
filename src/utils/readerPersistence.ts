@@ -1,0 +1,130 @@
+import type { ThemeId } from '../styles/themeTokens';
+
+export const READER_PERSISTENCE_KEY = 'transcriptions-reader:v1';
+
+export interface ReaderPreferences {
+  fontSizeRatio: number;
+  theme: ThemeId;
+  playbackRate: number;
+  autoFollow: boolean;
+}
+
+interface ReaderPersistenceState {
+  version: 1;
+  preferences: ReaderPreferences;
+  positions: Record<string, number>;
+}
+
+export const DEFAULT_READER_PREFERENCES: ReaderPreferences = {
+  fontSizeRatio: 1,
+  theme: 'parchment',
+  playbackRate: 1,
+  autoFollow: true,
+};
+
+const VALID_THEMES = new Set<ThemeId>(['parchment', 'zen-dark', 'sepia']);
+const VALID_RATES = new Set([1, 1.2, 1.5, 2]);
+
+type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+function resolveStorage(storage?: StorageLike): StorageLike | null {
+  if (storage) return storage;
+  try {
+    return typeof globalThis.localStorage !== 'undefined' ? globalThis.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+function sanitizePreferences(input: unknown): ReaderPreferences {
+  const value = (input && typeof input === 'object') ? input as Partial<ReaderPreferences> : {};
+  return {
+    fontSizeRatio: typeof value.fontSizeRatio === 'number' && Number.isFinite(value.fontSizeRatio)
+      ? Math.max(0.8, Math.min(1.5, value.fontSizeRatio))
+      : DEFAULT_READER_PREFERENCES.fontSizeRatio,
+    theme: typeof value.theme === 'string' && VALID_THEMES.has(value.theme as ThemeId)
+      ? value.theme as ThemeId
+      : DEFAULT_READER_PREFERENCES.theme,
+    playbackRate: typeof value.playbackRate === 'number' && VALID_RATES.has(value.playbackRate)
+      ? value.playbackRate
+      : DEFAULT_READER_PREFERENCES.playbackRate,
+    autoFollow: typeof value.autoFollow === 'boolean'
+      ? value.autoFollow
+      : DEFAULT_READER_PREFERENCES.autoFollow,
+  };
+}
+
+function emptyState(): ReaderPersistenceState {
+  return {
+    version: 1,
+    preferences: { ...DEFAULT_READER_PREFERENCES },
+    positions: {},
+  };
+}
+
+function readState(storage?: StorageLike): ReaderPersistenceState {
+  const target = resolveStorage(storage);
+  if (!target) return emptyState();
+  try {
+    const raw = target.getItem(READER_PERSISTENCE_KEY);
+    if (!raw) return emptyState();
+    const parsed = JSON.parse(raw) as Partial<ReaderPersistenceState>;
+    const positions = parsed.positions && typeof parsed.positions === 'object'
+      ? Object.fromEntries(
+        Object.entries(parsed.positions).filter(([, value]) => typeof value === 'number' && Number.isFinite(value) && value >= 0),
+      )
+      : {};
+    return {
+      version: 1,
+      preferences: sanitizePreferences(parsed.preferences),
+      positions,
+    };
+  } catch {
+    return emptyState();
+  }
+}
+
+function writeState(state: ReaderPersistenceState, storage?: StorageLike): boolean {
+  const target = resolveStorage(storage);
+  if (!target) return false;
+  try {
+    target.setItem(READER_PERSISTENCE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadReaderPreferences(storage?: StorageLike): ReaderPreferences {
+  return readState(storage).preferences;
+}
+
+export function saveReaderPreferences(
+  updates: Partial<ReaderPreferences>,
+  storage?: StorageLike,
+): boolean {
+  const state = readState(storage);
+  state.preferences = sanitizePreferences({ ...state.preferences, ...updates });
+  return writeState(state, storage);
+}
+
+function positionKey(courseId: string, sessionId: string): string {
+  return `${courseId}::${sessionId}`;
+}
+
+export function loadPlaybackPosition(courseId: string, sessionId: string, storage?: StorageLike): number {
+  const position = readState(storage).positions[positionKey(courseId, sessionId)];
+  return typeof position === 'number' && Number.isFinite(position) && position > 0 ? position : 0;
+}
+
+export function savePlaybackPosition(
+  courseId: string,
+  sessionId: string,
+  position: number,
+  storage?: StorageLike,
+): boolean {
+  if (!courseId || !sessionId || !Number.isFinite(position) || position < 0) return false;
+  const state = readState(storage);
+  state.positions[positionKey(courseId, sessionId)] = Math.max(0, position);
+  return writeState(state, storage);
+}
