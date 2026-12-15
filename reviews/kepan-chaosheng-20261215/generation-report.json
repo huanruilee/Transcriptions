@@ -1,0 +1,712 @@
+{
+  "generatedBy": "MiniMax-M3; Codex gpt-6.1-sol (MiniMax quota fallback)",
+  "sessions": {
+    "10": {
+      "status": "passed",
+      "generatedBy": "MiniMax-M3",
+      "originalFormat": "2-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_10.json",
+      "history": [
+        {"attempt":1,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0715631401814457,"maxGap":1063.0700000000002,"nodeCount":8,"model":"MiniMax-M3","usage":{"input_tokens":9335,"output_tokens":182,"total_tokens":9517,"input_tokens_details":{"cached_tokens":128}}},
+        {"attempt":"judge-fix","note":"s10-k2: {\"paragraphId\":\"p-004\",\"title\":\"問答：供養方式與武器\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-004\",\"title\":\"問答：武器製造與殺業\",\"kind\":\"qa\"}；核對原文：前半屬p-002供養結尾，新題為武器非中性與殺業；建議改標題去「供養方式」\ns10-k8: {\"paragraphId\":\"p-039\",\"title\":\"問答：供養與皈依\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-040\",\"title\":\"問答：供養與皈依\",\"kind\":\"qa\"}；核對原文：前八成續講p-038飛彈商人造業，僅段末切換；建議移邊界至p-040"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.0715631401814457,
+      "maxGap": 1154.38,
+      "nodeCount": 8
+    },
+    "11": {
+      "status": "passed",
+      "generatedBy": "MiniMax-M3",
+      "originalFormat": "2-space + final newline",
+      "attempts": 2,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_11.json",
+      "history": [
+        {"attempt":1,"passed":false,"errors":["qa title format p-005: \"追問我是否真實\"; core length 4, requires prefix 問答： and 1..12 code points"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.04279493616200691,"maxGap":826.74,"nodeCount":5,"model":"MiniMax-M3","usage":{"input_tokens":4926,"output_tokens":110,"total_tokens":5036,"input_tokens_details":{"cached_tokens":512}}},
+        {"attempt":2,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.04279493616200691,"maxGap":826.74,"nodeCount":5,"model":"MiniMax-M3","usage":{"input_tokens":5069,"output_tokens":110,"total_tokens":5179,"input_tokens_details":{"cached_tokens":160}}},
+        {"attempt":"judge-fix","note":"s11-k2: {\"paragraphId\":\"p-005\",\"title\":\"問答：我是否真實\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-005\",\"title\":\"剖析我是否真實\",\"kind\":\"lecture\"}；核對原文：此為法師設問開示而非問答；建議去掉「問答：」，改為「剖析我是否真實」。\ns11-k3: {\"paragraphId\":\"p-013\",\"title\":\"無我與緣起性空\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-014\",\"title\":\"緣起性空教授珍貴\",\"kind\":\"lecture\"}；核對原文：p-013續p-012且標題過泛；建議移至p-014改「緣起性空教授珍貴」。\ns11-k4: {\"paragraphId\":\"p-017\",\"title\":\"珍惜學習無我之緣\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-018\",\"title\":\"珍惜學習無我之緣\",\"kind\":\"lecture\"}；核對原文：p-017承接p-016「目前現狀」舉例；建議將邊界移至p-018。\ns11-k5: {\"paragraphId\":\"p-021\",\"title\":\"觀想世尊並實踐\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-021\",\"title\":\"靈鷲山發願與引導思惟無我\",\"kind\":\"lecture\"}；核對原文：標題漏掉發願與後三段主軸思惟無我；建議改「靈鷲山發願與引導思惟無我」。"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.04279493616200691,
+      "maxGap": 941.7,
+      "nodeCount": 5
+    },
+    "12": {
+      "status": "passed",
+      "generatedBy": "MiniMax-M3",
+      "originalFormat": "2-space + final newline",
+      "attempts": 2,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_12.json",
+      "history": [
+        {"attempt":1,"passed":false,"errors":["qa title format p-001: \"決定與我執\"; core length 2, requires prefix 問答： and 1..12 code points","qa title format p-014: \"破我所應有的反應\"; core length 5, requires prefix 問答： and 1..12 code points","qa title format p-022: \"空性正見與卡點\"; core length 4, requires prefix 問答： and 1..12 code points","qa title format p-032: \"師長間的心理距離\"; core length 5, requires prefix 問答： and 1..12 code points"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.006858375964588052,"maxGap":803.1999999999998,"nodeCount":8,"model":"MiniMax-M3","usage":{"input_tokens":9170,"output_tokens":164,"total_tokens":9334,"input_tokens_details":{"cached_tokens":512}}},
+        {"attempt":2,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.006858375964588052,"maxGap":803.1999999999998,"nodeCount":8,"model":"MiniMax-M3","usage":{"input_tokens":9470,"output_tokens":172,"total_tokens":9642,"input_tokens_details":{"cached_tokens":160}}},
+        {"attempt":"judge-fix","note":"s12-k4: {\"paragraphId\":\"p-014\",\"title\":\"問答：破我所的反應\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-014\",\"title\":\"問答：破除所破的反應\",\"kind\":\"qa\"}；核對原文：專名誤用：文中談破「所破」非「我所」，建議改為「問答：破除所破的反應」。\ns12-k5: {\"paragraphId\":\"p-022\",\"title\":\"問答：空性正見卡點\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-022\",\"title\":\"問答：掌控身心之我的卡點\",\"kind\":\"qa\"}；核對原文：「空性正見」屬前段尾聲，本問答實談思維「掌控身心之我」卡點，宜改標題。\ns12-k7: {\"paragraphId\":\"p-039\",\"title\":\"依師與師承感恩\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-045\",\"title\":\"依師與師承感恩\",\"kind\":\"lecture\"}；核對原文：p-039延續前段距離感且未談依師，宜併入前節或移邊界至p-045。\ns12-k8: {\"paragraphId\":\"p-046\",\"title\":\"依師與聞法次第\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-046\",\"title\":\"學法次第與向師長聊天請益\",\"kind\":\"lecture\"}；核對原文：標題僅取段首承前之依師結語，漏掉後段至p-049與師長聊天請益，宜改標題。"},
+        {"attempt":"judge-fix2","note":"依第二輪爭議小卡與原文核對後修訂科判；不改正文。","changes":[{"id":"s12-k7","before":{"paragraphId":"p-045","title":"依師與師承感恩","kind":"lecture"},"after":null}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.006858375964588052,"maxGap":1101.3600000000001,"nodeCount":7}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.006858375964588052,
+      "maxGap": 1101.3600000000001,
+      "nodeCount": 7
+    },
+    "13": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "2-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_13.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_13.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.03092737189275653,"maxGap":758.3600000000001,"nodeCount":6},
+        {"attempt":"judge-fix","note":"s13-k2: {\"paragraphId\":\"p-006\",\"title\":\"女性出家的時空因緣\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-007\",\"title\":\"女性出家的時空因緣\",\"kind\":\"lecture\"}；核對原文：p-006前七成仍延續p-005公案敘述，建議移邊界至p-007。"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.03092737189275653,
+      "maxGap": 758.3600000000001,
+      "nodeCount": 6
+    },
+    "14": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "2-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_14.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_14.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.03683097467997787,"maxGap":1058.8400000000001,"nodeCount":14},
+        {"attempt":"judge-fix","note":"s14-k5: {\"paragraphId\":\"p-029\",\"title\":\"問答：觀境與非理作意\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-029\",\"title\":\"問答：印度乞丐與佈施\",\"kind\":\"qa\"}；核對原文：錨點段起談印度乞丐與佈施轉變，未見觀境與非理作意，宜改「問答：印度乞丐與佈施」\ns14-k10: {\"paragraphId\":\"p-072\",\"title\":\"問答：求出家是否有我執\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-071\",\"title\":\"問答：求出家是否有我執\",\"kind\":\"qa\"}；核對原文：提問已於前段p-071提出，p-072僅為回答，建議將邊界前移至p-071。"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.03683097467997787,
+      "maxGap": 1058.8400000000001,
+      "nodeCount": 14
+    },
+    "15": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "2-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_15.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_15.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":907.01,"nodeCount":6},
+        {"attempt":"judge-fix","note":"s15-k5: {\"paragraphId\":\"p-026\",\"title\":\"不捨師長的依止抉擇\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-021\",\"title\":\"不捨師長的依止抉擇\",\"kind\":\"lecture\"}；核對原文：p-026承接前段翻譯抉擇，非話題起點；建議將邊界前移至p-021。"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0,
+      "maxGap": 1116.2400000000002,
+      "nodeCount": 6
+    },
+    "16": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "2-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_16.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_16.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":872.41,"nodeCount":11},
+        {"attempt":"judge-fix","note":"s16-k3: {\"paragraphId\":\"p-030\",\"title\":\"分清需要與想要\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-028\",\"title\":\"對治貪念勿苛求\",\"kind\":\"lecture\"}；核對原文：p-030接p-028追問非起點，標題過偏；移p-028改「對治貪念勿苛求」"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0,
+      "maxGap": 872.41,
+      "nodeCount": 11
+    },
+    "17": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "2-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_17.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_17.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":862.7600000000002,"nodeCount":13},
+        {"attempt":"judge-fix","note":"s17-k2: {\"paragraphId\":\"p-008\",\"title\":\"貪著現世與求解脫的衝突\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-006\",\"title\":\"貪著現世與求解脫的衝突\",\"kind\":\"lecture\"}；核對原文：p-008係回答前段為何不留宮之問，非話題起點，建議前移至p-006或更前"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0,
+      "maxGap": 862.7600000000002,
+      "nodeCount": 13
+    },
+    "18": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "2-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_18.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_18.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":772.4100000000001,"nodeCount":4},
+        {"attempt":"judge-fix","note":"s18-k1: {\"paragraphId\":\"p-001\",\"title\":\"從佛陀誕生反思暇滿身\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-001\",\"title\":\"反思見苦無感與修行習氣\",\"kind\":\"lecture\"}；核對原文：僅擷取p-002開頭，漏掉對苦無感與習氣主軸；建議改標題涵蓋見苦反思。\ns18-k3: {\"paragraphId\":\"p-012\",\"title\":\"主動提升自己與增上生\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-011\",\"title\":\"主動提升自己與增上生\",\"kind\":\"lecture\"}；核對原文：p-012承接前段悉達多找解法，非起點；建議將邊界前移至p-011。\ns18-k4: {\"paragraphId\":\"p-020\",\"title\":\"找到並跨出自己的東門\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-019\",\"title\":\"找到並跨出自己的東門\",\"kind\":\"lecture\"}；核對原文：p-020直答p-019末句東門提問，非起點；建議將邊界前移至p-019。"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0,
+      "maxGap": 722.5800000000002,
+      "nodeCount": 4
+    },
+    "19": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "2-space + final newline (token-preserving)",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_19.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_19.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.08761021396431175,"maxGap":735.5160000000001,"nodeCount":6},
+        {"attempt":"judge-fix","note":"s19-k3: {\"paragraphId\":\"p-013\",\"title\":\"合修暇滿難得與壽無常\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-009\",\"title\":\"合修暇滿難得與壽無常\",\"kind\":\"lecture\"}；核對原文：p-013承接p-012且屬暇滿無常論述中段，建議將邊界前移至p-009。\ns19-k4: {\"paragraphId\":\"p-020\",\"title\":\"以學習實踐建立三藏信心\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-016\",\"title\":\"以學習實踐建立三藏信心\",\"kind\":\"lecture\"}；核對原文：p-020延續前段三藏信心論述，非新起點，建議將邊界前移至p-016。\ns19-k5: {\"paragraphId\":\"p-024\",\"title\":\"以遠大目標降低現世貪著\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-023\",\"title\":\"以遠大目標降低現世貪著\",\"kind\":\"lecture\"}；核對原文：p-023已開講如何降低現世貪著，p-024屬延續中段，建議移至p-023。"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.08761021396431175,
+      "maxGap": 735.5160000000001,
+      "nodeCount": 6
+    },
+    "20": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "1-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_20.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_20.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.04352356591671374,"maxGap":787.3500000000004,"nodeCount":11},
+        {"attempt":"judge-fix","note":"s20-k8: {\"paragraphId\":\"p_0057\",\"title\":\"從加持辨析自方成立\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p_0056\",\"title\":\"從加持辨析自方成立\",\"kind\":\"lecture\"}；核對原文：「自方成立」始於p_0056，p_0057屬定義中段，建議移至p_0056。\ns20-k9: {\"paragraphId\":\"p_0069\",\"title\":\"狗牙舍利與心的比較\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p_0070\",\"title\":\"心的比較\",\"kind\":\"lecture\"}；核對原文：p_0069屬前題延續且標題混拼兩題，建議移至p_0070改標「心的比較」。\ns20-k10: {\"paragraphId\":\"p_0073\",\"title\":\"反思讓自己痛苦的比較\",\"kind\":\"lecture\"} → 併入前節；核對原文：p_0073延續p_0072提問，屬話題中段，建議併入前節或移至p_0070。\ns20-k11: {\"paragraphId\":\"p_0079\",\"title\":\"從抱怨轉向有益的作意\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p_0081\",\"title\":\"從抱怨轉向有益的作意\",\"kind\":\"lecture\"}；核對原文：p_0079仍延續前段為何比苦境之問答，建議併入前節或移至p_0081轉折處。"},
+        {"attempt":"judge-fix2","note":"依第二輪爭議小卡與原文核對後修訂科判；不改正文。","changes":[{"id":"s20-k5","before":{"paragraphId":"p_0032","title":"問答：心力低落如何修持","kind":"qa"},"after":{"paragraphId":"p_0031","title":"問答：心力低落如何修持","kind":"qa"}}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.04352356591671374,"maxGap":968.3699999999999,"nodeCount":10},
+        {"attempt":"judge-fix3","note":"title p_0081 -> 將賺錢作朝聖前行 per agy spot re-judge"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.04352356591671374,
+      "maxGap": 968.3699999999999,
+      "nodeCount": 10
+    },
+    "21": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "2-space + final newline (token-preserving)",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_21.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_21.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.03770896589815548,"maxGap":713.0870000000002,"nodeCount":5}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.03770896589815548,
+      "maxGap": 713.0870000000002,
+      "nodeCount": 5
+    },
+    "22": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "2-space + final newline (token-preserving)",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_22.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_22.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.03507437944590162,"maxGap":912.9,"nodeCount":9},
+        {"attempt":"judge-fix","note":"s22-k5: {\"paragraphId\":\"p_0033\",\"title\":\"隨師長事業迴向一切善業\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p_0032\",\"title\":\"隨師長事業迴向一切善業\",\"kind\":\"lecture\"}；核對原文：p_0033承接前段講稿，師長事業始於p_0032，建議邊界移至p_0032。\ns22-k7: {\"paragraphId\":\"p_0045\",\"title\":\"學員分享從外求轉向思維\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p_0044\",\"title\":\"學員分享從外求轉向思維\",\"kind\":\"lecture\"}；核對原文：p_0044已是該學員分享起點，p_0045屬延續，建議邊界移至p_0044。\ns22-k8: {\"paragraphId\":\"p_0050\",\"title\":\"學員感念師長教法與同行\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p_0049\",\"title\":\"學員感念師長教法與學經願\",\"kind\":\"lecture\"}；核對原文：未提同行，宜改感念師長教法與學經願；新分享起於p_0049，應前移邊界。"},
+        {"attempt":"judge-fix2","note":"依第二輪爭議小卡與原文核對後修訂科判；不改正文。","changes":[{"id":"s22-k2","before":{"paragraphId":"p_0014","title":"情緒低落先調心再修法","kind":"lecture"},"after":{"paragraphId":"p_0013","title":"情緒低落先調心再修法","kind":"lecture"}},{"id":"s22-k3","before":{"paragraphId":"p_0022","title":"學員反思人生與朝聖目標","kind":"lecture"},"after":{"paragraphId":"p_0022","title":"學員藉朝聖反思人生與發願","kind":"lecture"}}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.03507437944590162,"maxGap":889.11,"nodeCount":9}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.03507437944590162,
+      "maxGap": 889.11,
+      "nodeCount": 9
+    },
+    "23": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "1-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_23.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/a4/session_23.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0020496829482092942,"maxGap":901.69,"nodeCount":5},
+        {"attempt":"judge-fix2","note":"依第二輪爭議小卡與原文核對後修訂科判；不改正文。","changes":[{"id":"s23-k2","before":{"paragraphId":"p_0010","title":"感念傳承並承擔弘法","kind":"lecture"},"after":{"paragraphId":"p_0010","title":"得傳承後承擔弘法","kind":"lecture"}}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0020496829482092942,"maxGap":901.69,"nodeCount":5}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.0020496829482092942,
+      "maxGap": 901.69,
+      "nodeCount": 5
+    },
+    "24": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "2-space + final newline (token-preserving)",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_24.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_24.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":292.4,"nodeCount":2}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0,
+      "maxGap": 292.4,
+      "nodeCount": 2
+    },
+    "25": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "1-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_25.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/a6/session_25.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.050859267321394966,"maxGap":1287.9500000000003,"nodeCount":12},
+        {"source":"judge-fix","task":"Codex A7","judgePacket":"/home/henry/kepan-chaosheng-20261215/judge-packets/session_25.md","changes":[{"id":"s25-k1","before":{"paragraphId":"p_0001","title":"朝聖結行與求知真相的出家路","kind":"lecture"},"after":{"paragraphId":"p_0001","title":"朝聖結行與各車提問","kind":"lecture"}},{"id":"s25-k6","before":{"paragraphId":"p_0044","title":"心得分享：四諦主軸與結行發願","kind":"lecture"},"after":{"paragraphId":"p_0042","title":"心得分享：邀伴學法與聽法期待","kind":"lecture"}},{"id":"s25-k11","before":{"paragraphId":"p_0091","title":"心得分享：念恩與學法融入生活","kind":"lecture"},"after":{"paragraphId":"p_0091","title":"善知識引導提問與心得書寫","kind":"lecture"}}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.050859267321394966,"maxGap":1287.9500000000003,"nodeCount":12}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.050859267321394966,
+      "maxGap": 1287.9500000000003,
+      "nodeCount": 12
+    },
+    "01": {
+      "status": "passed",
+      "generatedBy": "MiniMax-M3",
+      "originalFormat": "2-space + final newline",
+      "attempts": 3,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_01.json",
+      "history": [
+        {"attempt":1,"passed":false,"errors":["count must be 3..12","density duration/count=410.15999999999997 must be 420..780"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0712265596700939,"maxGap":912.6500000000001,"nodeCount":14,"model":"MiniMax-M3","usage":{"input_tokens":15139,"output_tokens":305,"total_tokens":15444,"input_tokens_details":{"cached_tokens":128}}},
+        {"attempt":2,"passed":false,"errors":["qa title format p-009-2","qa title format p-041","qa title format p-061-2","qa title format p-109","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0712265596700939,"maxGap":1081.94,"nodeCount":12,"model":"MiniMax-M3","usage":{"input_tokens":15166,"output_tokens":262,"total_tokens":15428,"input_tokens_details":{"cached_tokens":160}}},
+        {"attempt":3,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0712265596700939,"maxGap":1193.88,"nodeCount":11,"model":"MiniMax-M3","usage":{"input_tokens":15180,"output_tokens":252,"total_tokens":15432,"input_tokens_details":{"cached_tokens":128}}},
+        {"attempt":"judge-fix","note":"s01-k5: {\"paragraphId\":\"p-053\",\"title\":\"依師與聞法信心的次序\",\"kind\":\"lecture\"} → 併入前節；核對原文：p-053承p-052續問依師的量，非新話題亦未談次序，宜併入s01-k4\ns01-k6: {\"paragraphId\":\"p-064\",\"title\":\"先學法再選擇依止\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-063-2\",\"title\":\"先學法再選擇依止\",\"kind\":\"lecture\"}；核對原文：新話題與釋量論第二品提問始於p-063-2，建議將邊界前移至p-063-2\ns01-k7: {\"paragraphId\":\"p-080\",\"title\":\"聞法中逐步累積信心\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-078\",\"title\":\"聞法中逐步累積信心\",\"kind\":\"lecture\"}；核對原文：p-080接p-079未完句，非新話題起點，建議將邊界前移至p-078\ns01-k9: {\"paragraphId\":\"p-096\",\"title\":\"四聖諦與苦行者的根器\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-096\",\"title\":\"初說四聖諦與思維苦諦\",\"kind\":\"lecture\"}；核對原文：內文未提根器，係辨析苦行苦苦與苦諦行苦之別，建議改題「初說四聖諦與思維苦諦」\ns01-k10: {\"paragraphId\":\"p-100\",\"title\":\"公案背後的累積功夫\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-098\",\"title\":\"公案背後的累積功夫\",\"kind\":\"lecture\"}；核對原文：p-100承p-099續論公案，話題始於p-098，建議邊界前移至p-098\ns01-k11: {\"paragraphId\":\"p-108\",\"title\":\"問答：學法遭遇難關\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-102\",\"title\":\"佛陀六年苦行與學法吃苦\",\"kind\":\"lecture\"}；核對原文：p-108承p-107且非問答，宜移至p-102改題「佛陀六年苦行與學法吃苦」"},
+        {"attempt":"judge-fix2","note":"依第二輪爭議小卡與原文核對後修訂科判；不改正文。","changes":[{"id":"s01-k6","before":{"paragraphId":"p-078","title":"聞法中逐步累積信心","kind":"lecture"},"after":{"paragraphId":"p-076","title":"聞法中逐步累積信心","kind":"lecture"}},{"id":"s01-k7","before":{"paragraphId":"p-091","title":"問答：為何只度五比丘","kind":"qa"},"after":{"paragraphId":"p-091","title":"從緣起見看為何只度五比丘","kind":"lecture"}},{"id":"s01-k10","before":{"paragraphId":"p-102","title":"佛陀六年苦行與學法吃苦","kind":"lecture"},"after":{"paragraphId":"p-102","title":"佛陀示現六年苦行的用意","kind":"lecture"}}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0712265596700939,"maxGap":1193.88,"nodeCount":10}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.0712265596700939,
+      "maxGap": 1193.88,
+      "nodeCount": 10
+    },
+    "02": {
+      "status": "passed",
+      "generatedBy": "MiniMax-M3",
+      "originalFormat": "2-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_02.json",
+      "history": [
+        {"attempt":1,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.03725005215007301,"maxGap":901.54,"nodeCount":7,"model":"MiniMax-M3","usage":{"input_tokens":10577,"output_tokens":161,"total_tokens":10738,"input_tokens_details":{"cached_tokens":160}}},
+        {"attempt":"judge-fix","note":"s02-k2: {\"paragraphId\":\"p-014\",\"title\":\"問答：能否由佛決定證悟\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-015\",\"title\":\"我與五比丘的差別\",\"kind\":\"lecture\"}；核對原文：p-014為前題收尾且非問答，宜移至p-015並改題「我與五比丘的差別」\ns02-k3: {\"paragraphId\":\"p-019\",\"title\":\"學習為何未以離苦為先\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-019\",\"title\":\"反問學習是否為離苦\",\"kind\":\"lecture\"}；核對原文：本段反問學習是否為離苦與動機難調之因，未論為何；宜改「反問學習是否為離苦」\ns02-k5: {\"paragraphId\":\"p-035\",\"title\":\"五比丘與歌利王的因緣\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-035\",\"title\":\"佛陀與五比丘的宿世因緣\",\"kind\":\"lecture\"}；核對原文：實為佛陀與五比丘宿世因緣，非五比丘與歌利王；建議改「佛陀與五比丘的宿世因緣」"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.03725005215007301,
+      "maxGap": 901.54,
+      "nodeCount": 7
+    },
+    "03": {
+      "status": "passed",
+      "generatedBy": "MiniMax-M3",
+      "originalFormat": "2-space + final newline",
+      "attempts": 2,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_03.json",
+      "history": [
+        {"attempt":1,"passed":false,"errors":["density duration/count=419.9328888888889 must be 420..780","qa title format p-001: \"四聖諦為何三轉\"; core length 4, requires prefix 問答： and 1..12 code points","qa title format p-004: \"佛法偏向精英之因\"; core length 5, requires prefix 問答： and 1..12 code points","qa title format p-014: \"四聖諦為何以苦為主\"; core length 6, requires prefix 問答： and 1..12 code points","qa title format p-026: \"眼前下手處何在\"; core length 4, requires prefix 問答： and 1..12 code points","qa title format p-044: \"如何體會佛法殊勝\"; core length 5, requires prefix 問答： and 1..12 code points","qa title format p-060: \"歷史文化如何結合\"; core length 5, requires prefix 問答： and 1..12 code points","qa title format p-074: \"朝聖啟發與反思\"; core length 4, requires prefix 問答： and 1..12 code points"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.05318310121511479,"maxGap":824.3899999999999,"nodeCount":9,"model":"MiniMax-M3","usage":{"input_tokens":9933,"output_tokens":186,"total_tokens":10119,"input_tokens_details":{"cached_tokens":128}}},
+        {"attempt":2,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.05318310121511479,"maxGap":824.3899999999999,"nodeCount":8,"model":"MiniMax-M3","usage":{"input_tokens":10378,"output_tokens":189,"total_tokens":10567,"input_tokens_details":{"cached_tokens":160}}},
+        {"attempt":"judge-fix","note":"s03-k4: {\"paragraphId\":\"p-023\",\"title\":\"問答：五比丘與求解脫者\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-023\",\"title\":\"問答：懂無常仍貪現世如何下手\",\"kind\":\"qa\"}；核對原文：標題僅抓引子未點出提問核心，建議改為「問答：懂暇滿無常仍貪現世如何下手」\ns03-k5: {\"paragraphId\":\"p-026\",\"title\":\"問答：眼前下手處何在\",\"kind\":\"qa\"} → 併入前節；核對原文：p-026僅延續重述p-023提問，非新話題起點，建議併入s03-k4\ns03-k7: {\"paragraphId\":\"p-060\",\"title\":\"問答：歷史文化如何結合\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-060\",\"title\":\"問答：文史如何結合所學\",\"kind\":\"qa\"}；核對原文：標題缺結合對象，易誤讀為歷史與文化互合，建議改「問答：文史如何結合所學」\ns03-k8: {\"paragraphId\":\"p-074\",\"title\":\"問答：朝聖啟發與反思\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-074\",\"title\":\"結語：明日討論題與聞法啟發\",\"kind\":\"lecture\"}；核對原文：此段非問答，係交代明日討論題與聞法要領，建議改「結語：明日討論題與聞法啟發」"},
+        {"attempt":"judge-fix2","note":"依第二輪爭議小卡與原文核對後修訂科判；不改正文。","changes":[{"id":"s03-k7","before":{"paragraphId":"p-074","title":"結語：明日討論題與聞法啟發","kind":"lecture"},"after":{"paragraphId":"p-072","title":"結語：明日討論題與聞法啟發","kind":"lecture"}}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.05318310121511479,"maxGap":940.3699999999999,"nodeCount":7}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.05318310121511479,
+      "maxGap": 940.3699999999999,
+      "nodeCount": 7
+    },
+    "04": {
+      "status": "passed",
+      "generatedBy": "MiniMax-M3",
+      "originalFormat": "2-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_04.json",
+      "history": [
+        {"attempt":1,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":982.2099999999999,"nodeCount":6,"model":"MiniMax-M3","usage":{"input_tokens":8335,"output_tokens":133,"total_tokens":8468,"input_tokens_details":{"cached_tokens":384}}},
+        {"attempt":"judge-fix","note":"s04-k2: {\"paragraphId\":\"p-003\",\"title\":\"問答：如何認真執行\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-003\",\"title\":\"釐清目標與對比五比丘\",\"kind\":\"lecture\"}；核對原文：非問答且誤讀主旨，實談對比五比丘並釐清目標，改標題「釐清目標與對比五比丘」。\ns04-k3: {\"paragraphId\":\"p-008\",\"title\":\"問答：如何確立離苦目標\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-008\",\"title\":\"確立離苦目標與出離心\",\"kind\":\"lecture\"}；核對原文：非聽眾問答而是自問自答，建議刪「問答：」改標題「確立離苦目標與出離心」。\ns04-k4: {\"paragraphId\":\"p-011\",\"title\":\"思維輪迴的過患\",\"kind\":\"lecture\"} → 併入前節；核對原文：緊承p-010來生語句，屬前話題延續中段，建議併入前節或移至p-008。\ns04-k5: {\"paragraphId\":\"p-031\",\"title\":\"生命無常與學法迫切\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-032\",\"title\":\"核算剩餘時間\",\"kind\":\"lecture\"}；核對原文：原文稱不需思維無常且續p-030，建議移至p-032改標題「核算剩餘時間」。"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0,
+      "maxGap": 1175.37,
+      "nodeCount": 5
+    },
+    "05": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "2-space + final newline (token-preserving)",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_05.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_05.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":723.58,"nodeCount":10},
+        {"attempt":"judge-fix","note":"s05-k4: {\"paragraphId\":\"p-029\",\"title\":\"依程度選擇學法次第\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-030\",\"title\":\"重遊聖地如何避免厭煩\",\"kind\":\"lecture\"}；核對原文：p-029是前段收尾，p-030轉問領隊厭煩，宜移界至p-030並改標題\ns05-k6: {\"paragraphId\":\"p-043\",\"title\":\"放下成見聽取回答\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-041\",\"title\":\"重複講課的挑戰與聽法成見\",\"kind\":\"lecture\"}；核對原文：p-043前半承接p-042講課不煩，非新起點，建議併入上節或移至p-041\ns05-k9: {\"paragraphId\":\"p-060\",\"title\":\"學法回饋帶來的感動\",\"kind\":\"lecture\"} → 併入前節；核對原文：p-060承接p-059影片留言，屬上節延續例證，建議併入s05-k8\ns05-k10: {\"paragraphId\":\"p-062\",\"title\":\"從牧牛女公案抉擇學習\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-061\",\"title\":\"從牧牛女公案抉擇學習\",\"kind\":\"lecture\"}；核對原文：p-062承接p-061牧牛女話題，非新起點，宜移界至p-061或p-064"},
+        {"attempt":"judge-fix2","note":"依第二輪爭議小卡與原文核對後修訂科判；不改正文。","changes":[{"id":"s05-k9","before":{"paragraphId":"p-061","title":"從牧牛女公案抉擇學習","kind":"lecture"},"after":{"paragraphId":"p-061","title":"明日行程與牧牛女公案啟發","kind":"lecture"}}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":787.01,"nodeCount":9}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0,
+      "maxGap": 787.01,
+      "nodeCount": 9
+    },
+    "06": {
+      "status": "passed",
+      "generatedBy": "MiniMax-M3",
+      "originalFormat": "2-space + final newline (token-preserving)",
+      "attempts": 2,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_06.json",
+      "history": [
+        {"attempt":1,"passed":false,"errors":["count must be 3..12","gap 66.19000000000005 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0019084722550378947,"maxGap":1142.93,"nodeCount":14,"model":"MiniMax-M3","usage":{"input_tokens":15224,"output_tokens":317,"total_tokens":15541,"input_tokens_details":{"cached_tokens":0}}},
+        {"attempt":2,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0019084722550378947,"maxGap":1142.93,"nodeCount":12,"model":"MiniMax-M3","usage":{"input_tokens":15570,"output_tokens":273,"total_tokens":15843,"input_tokens_details":{"cached_tokens":0}}},
+        {"attempt":"judge-fix","note":"s06-k3: {\"paragraphId\":\"p-028\",\"title\":\"問答：前行如背誦\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-028\",\"title\":\"問答：實修如背誦怎麼辦\",\"kind\":\"qa\"}；核對原文：內文指前行過熟致實修如背誦，非前行本身如背誦，宜改「問答：實修如背誦怎麼辦」\ns06-k11: {\"paragraphId\":\"p-077\",\"title\":\"問答：供養思維範圍\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-076\",\"title\":\"問答：禮敬界線與供養\",\"kind\":\"qa\"}；核對原文：提問始於p-076宜前移；標題混淆禮敬界線與供養，宜改「問答：禮敬界線與供養」"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.0019084722550378947,
+      "maxGap": 1142.93,
+      "nodeCount": 12
+    },
+    "07": {
+      "status": "passed",
+      "generatedBy": "MiniMax-M3",
+      "originalFormat": "compact + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_07.json",
+      "history": [
+        {"attempt":1,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.07633038803617229,"maxGap":915.04,"nodeCount":8,"model":"MiniMax-M3","usage":{"input_tokens":9491,"output_tokens":174,"total_tokens":9665,"input_tokens_details":{"cached_tokens":160}}},
+        {"attempt":"judge-fix","note":"s07-k2: {\"paragraphId\":\"p-008\",\"title\":\"短暫安樂夾雜痛苦\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-006\",\"title\":\"短暫安樂夾雜痛苦\",\"kind\":\"lecture\"}；核對原文：p-008承接p-007皮膚病喻中段，非新話題起點，建議移邊界至p-006\ns07-k3: {\"paragraphId\":\"p-013\",\"title\":\"轉變觀看苦樂角度\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-012\",\"title\":\"轉變觀看苦樂角度\",\"kind\":\"lecture\"}；核對原文：p-013承接p-012末句，轉變角度始於p-012，建議移邊界至p-012\ns07-k4: {\"paragraphId\":\"p-016\",\"title\":\"自己才是自己的醫護\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-016\",\"title\":\"離苦得樂由自己作主\",\"kind\":\"lecture\"}；核對原文：標題「醫護」為語音同音誤植，佛法專名應改為「依怙」（自己才是自己的依怙）\ns07-k5: {\"paragraphId\":\"p-019\",\"title\":\"行苦為苦苦根源\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-019\",\"title\":\"行苦為苦苦壞苦根源\",\"kind\":\"lecture\"}；核對原文：原文稱行苦是苦苦與壞苦根源，標題漏壞苦，建議改為「行苦為苦苦壞苦根源」"},
+        {"attempt":"judge-fix2","note":"依第二輪爭議小卡與原文核對後修訂科判；不改正文。","changes":[{"id":"s07-k3","before":{"paragraphId":"p-012","title":"轉變觀看苦樂角度","kind":"lecture"},"after":{"paragraphId":"p-010","title":"轉變觀看苦樂角度","kind":"lecture"}}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.07633038803617229,"maxGap":915.04,"nodeCount":8},
+        {"attempt":"judge-fix3","note":"title p-006 -> 以抓癢喻世間安樂皆苦 per agy spot re-judge"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.07633038803617229,
+      "maxGap": 915.04,
+      "nodeCount": 8
+    },
+    "08": {
+      "status": "passed",
+      "generatedBy": "MiniMax-M3",
+      "originalFormat": "compact without final newline",
+      "attempts": 2,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_08.json",
+      "history": [
+        {"attempt":1,"passed":false,"errors":["density duration/count=387.47226923076926 must be 420..780"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.039308023929057356,"maxGap":950.9899999999998,"nodeCount":13,"model":"MiniMax-M3","usage":{"input_tokens":11684,"output_tokens":300,"total_tokens":11984,"input_tokens_details":{"cached_tokens":265}}},
+        {"attempt":2,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.039308023929057356,"maxGap":950.9899999999998,"nodeCount":10,"model":"MiniMax-M3","usage":{"input_tokens":12001,"output_tokens":236,"total_tokens":12237,"input_tokens_details":{"cached_tokens":128}}},
+        {"attempt":"judge-fix","note":"s08-k3: {\"paragraphId\":\"p-007\",\"title\":\"問答：如何面對拉肚子\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-007\",\"title\":\"問答：正面思考是自我安慰嗎\",\"kind\":\"qa\"}；核對原文：僅取舉例未扣核心，實問向下比是否阿Q，建議改「問答：逆境正面思考是否阿Q」。\ns08-k5: {\"paragraphId\":\"p-017\",\"title\":\"問答：共業如何解釋\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-017\",\"title\":\"共業如何解釋的思考\",\"kind\":\"lecture\"}；核對原文：非學生問答而是法師自提開放思考，建議去「問答：」改為「共業如何解釋的思考」。\ns08-k10: {\"paragraphId\":\"p-059\",\"title\":\"問答：阿羅漢的飲食與形象\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-059\",\"title\":\"阿羅漢的形象與飲食\",\"kind\":\"lecture\"}；核對原文：非新提問而是法師延伸舉例，建議去「問答：」改為「阿羅漢的形象與飲食」。"}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.039308023929057356,
+      "maxGap": 950.9899999999998,
+      "nodeCount": 10
+    },
+    "09": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "compact without final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_09.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_09.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":698.5300000000001,"nodeCount":9}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.032586125712152324,
+      "maxGap": 698.5300000000001,
+      "nodeCount": 9
+    }
+  },
+  "previousFailedRuns": [
+    {
+      "label": "round1 before prompt and formatting correction",
+      "sessions": {
+        "03": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["qa title format p-001","qa title format p-002","qa title format p-004","qa title format p-023","qa title format p-040","qa title format p-060"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.05318310121511479,"maxGap":939.636,"nodeCount":7,"model":"MiniMax-M3","usage":{"input_tokens":9909,"output_tokens":159,"total_tokens":10068,"input_tokens_details":{"cached_tokens":384}}},{"attempt":2,"passed":false,"errors":["qa title format p-002","qa title format p-004","gap 1603.2400000000002 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.05318310121511479,"maxGap":1603.2400000000002,"nodeCount":7,"model":"MiniMax-M3","usage":{"input_tokens":9965,"output_tokens":161,"total_tokens":10126,"input_tokens_details":{"cached_tokens":128}}},{"attempt":3,"passed":false,"errors":["qa title format p-001"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.05318310121511479,"maxGap":890.9600000000003,"nodeCount":7,"model":"MiniMax-M3","usage":{"input_tokens":9946,"output_tokens":161,"total_tokens":10107,"input_tokens_details":{"cached_tokens":128}}}]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:01:50.453Z",
+      "sessions": {
+        "13": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}]},
+        "14": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}]},
+        "15": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}]},
+        "16": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}]},
+        "17": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}]},
+        "18": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}]},
+        "19": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}]},
+        "20": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}]},
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}]},
+        "24": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}]},
+        "05": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["qa title format p-001: \"證悟不取決於聞法者\"; core length 6, requires prefix 問答： and 1..12 code points","qa title format p-014: \"法為何難以用於生活\"; core length 6, requires prefix 問答： and 1..12 code points","qa title format p-018: \"學法動機若與生命無關\"; core length 7, requires prefix 問答： and 1..12 code points","qa title format p-030: \"領隊如何面對重複朝聖\"; core length 7, requires prefix 問答： and 1..12 code points","qa title format p-052: \"教學生涯與轉換跑道\"; core length 6, requires prefix 問答： and 1..12 code points","gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":1190.67,"nodeCount":10,"model":"MiniMax-M3","usage":{"input_tokens":13368,"output_tokens":223,"total_tokens":13591,"input_tokens_details":{"cached_tokens":0}}},{"attempt":2,"passed":false,"errors":["gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":1190.67,"nodeCount":10,"model":"MiniMax-M3","usage":{"input_tokens":13791,"output_tokens":230,"total_tokens":14021,"input_tokens_details":{"cached_tokens":128}}},{"attempt":3,"passed":false,"errors":["gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":1190.67,"nodeCount":10,"model":"MiniMax-M3","usage":{"input_tokens":13611,"output_tokens":230,"total_tokens":13841,"input_tokens_details":{"cached_tokens":256}}}]},
+        "09": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["density duration/count=358.0255833333333 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":12,"model":"MiniMax-M3","usage":{"input_tokens":10735,"output_tokens":263,"total_tokens":10998,"input_tokens_details":{"cached_tokens":512}}},{"attempt":2,"passed":false,"errors":["density duration/count=390.57336363636364 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":11,"model":"MiniMax-M3","usage":{"input_tokens":11024,"output_tokens":243,"total_tokens":11267,"input_tokens_details":{"cached_tokens":10624}}},{"attempt":3,"passed":false,"errors":["density duration/count=390.57336363636364 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":11,"model":"MiniMax-M3","usage":{"input_tokens":11005,"output_tokens":245,"total_tokens":11250,"input_tokens_details":{"cached_tokens":0}}}]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:05:04.420Z",
+      "sessions": {
+        "13": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "14": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "15": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "16": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "17": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "18": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "19": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "20": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "24": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "05": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["qa title format p-001: \"證悟不取決於聞法者\"; core length 6, requires prefix 問答： and 1..12 code points","qa title format p-014: \"法為何難以用於生活\"; core length 6, requires prefix 問答： and 1..12 code points","qa title format p-018: \"學法動機若與生命無關\"; core length 7, requires prefix 問答： and 1..12 code points","qa title format p-030: \"領隊如何面對重複朝聖\"; core length 7, requires prefix 問答： and 1..12 code points","qa title format p-052: \"教學生涯與轉換跑道\"; core length 6, requires prefix 問答： and 1..12 code points","gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":1190.67,"nodeCount":10,"model":"MiniMax-M3","usage":{"input_tokens":13368,"output_tokens":223,"total_tokens":13591,"input_tokens_details":{"cached_tokens":0}}},{"attempt":2,"passed":false,"errors":["gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":1190.67,"nodeCount":10,"model":"MiniMax-M3","usage":{"input_tokens":13791,"output_tokens":230,"total_tokens":14021,"input_tokens_details":{"cached_tokens":128}}},{"attempt":3,"passed":false,"errors":["gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":1190.67,"nodeCount":10,"model":"MiniMax-M3","usage":{"input_tokens":13611,"output_tokens":230,"total_tokens":13841,"input_tokens_details":{"cached_tokens":256}}}],"nodeCount":10,"passed":false,"errors":["gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."]},
+        "09": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["density duration/count=358.0255833333333 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":12,"model":"MiniMax-M3","usage":{"input_tokens":10735,"output_tokens":263,"total_tokens":10998,"input_tokens_details":{"cached_tokens":512}}},{"attempt":2,"passed":false,"errors":["density duration/count=390.57336363636364 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":11,"model":"MiniMax-M3","usage":{"input_tokens":11024,"output_tokens":243,"total_tokens":11267,"input_tokens_details":{"cached_tokens":10624}}},{"attempt":3,"passed":false,"errors":["density duration/count=390.57336363636364 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":11,"model":"MiniMax-M3","usage":{"input_tokens":11005,"output_tokens":245,"total_tokens":11250,"input_tokens_details":{"cached_tokens":0}}}],"nodeCount":11,"passed":false,"errors":["density duration/count=390.57336363636364 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:05:47.527Z",
+      "sessions": {
+        "13": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "14": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "15": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "16": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "17": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "18": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "19": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "20": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "24": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "05": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["qa title format p-001: \"證悟不取決於聞法者\"; core length 6, requires prefix 問答： and 1..12 code points","qa title format p-014: \"法為何難以用於生活\"; core length 6, requires prefix 問答： and 1..12 code points","qa title format p-018: \"學法動機若與生命無關\"; core length 7, requires prefix 問答： and 1..12 code points","qa title format p-030: \"領隊如何面對重複朝聖\"; core length 7, requires prefix 問答： and 1..12 code points","qa title format p-052: \"教學生涯與轉換跑道\"; core length 6, requires prefix 問答： and 1..12 code points","gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":1190.67,"nodeCount":10,"model":"MiniMax-M3","usage":{"input_tokens":13368,"output_tokens":223,"total_tokens":13591,"input_tokens_details":{"cached_tokens":0}}},{"attempt":2,"passed":false,"errors":["gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":1190.67,"nodeCount":10,"model":"MiniMax-M3","usage":{"input_tokens":13791,"output_tokens":230,"total_tokens":14021,"input_tokens_details":{"cached_tokens":128}}},{"attempt":3,"passed":false,"errors":["gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":1190.67,"nodeCount":10,"model":"MiniMax-M3","usage":{"input_tokens":13611,"output_tokens":230,"total_tokens":13841,"input_tokens_details":{"cached_tokens":256}}}],"nodeCount":10,"passed":false,"errors":["gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."]},
+        "09": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["density duration/count=358.0255833333333 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":12,"model":"MiniMax-M3","usage":{"input_tokens":10735,"output_tokens":263,"total_tokens":10998,"input_tokens_details":{"cached_tokens":512}}},{"attempt":2,"passed":false,"errors":["density duration/count=390.57336363636364 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":11,"model":"MiniMax-M3","usage":{"input_tokens":11024,"output_tokens":243,"total_tokens":11267,"input_tokens_details":{"cached_tokens":10624}}},{"attempt":3,"passed":false,"errors":["density duration/count=390.57336363636364 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":11,"model":"MiniMax-M3","usage":{"input_tokens":11005,"output_tokens":245,"total_tokens":11250,"input_tokens_details":{"cached_tokens":0}}}],"nodeCount":11,"passed":false,"errors":["density duration/count=390.57336363636364 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:06:41.748Z",
+      "sessions": {
+        "13": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "14": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "15": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "16": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "17": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "18": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "19": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "20": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "24": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "05": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["qa title format p-001: \"證悟不取決於聞法者\"; core length 6, requires prefix 問答： and 1..12 code points","qa title format p-014: \"法為何難以用於生活\"; core length 6, requires prefix 問答： and 1..12 code points","qa title format p-018: \"學法動機若與生命無關\"; core length 7, requires prefix 問答： and 1..12 code points","qa title format p-030: \"領隊如何面對重複朝聖\"; core length 7, requires prefix 問答： and 1..12 code points","qa title format p-052: \"教學生涯與轉換跑道\"; core length 6, requires prefix 問答： and 1..12 code points","gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":1190.67,"nodeCount":10,"model":"MiniMax-M3","usage":{"input_tokens":13368,"output_tokens":223,"total_tokens":13591,"input_tokens_details":{"cached_tokens":0}}},{"attempt":2,"passed":false,"errors":["gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":1190.67,"nodeCount":10,"model":"MiniMax-M3","usage":{"input_tokens":13791,"output_tokens":230,"total_tokens":14021,"input_tokens_details":{"cached_tokens":128}}},{"attempt":3,"passed":false,"errors":["gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":1190.67,"nodeCount":10,"model":"MiniMax-M3","usage":{"input_tokens":13611,"output_tokens":230,"total_tokens":13841,"input_tokens_details":{"cached_tokens":256}}}],"nodeCount":10,"passed":false,"errors":["gap 78 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."]},
+        "09": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["density duration/count=358.0255833333333 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":12,"model":"MiniMax-M3","usage":{"input_tokens":10735,"output_tokens":263,"total_tokens":10998,"input_tokens_details":{"cached_tokens":512}}},{"attempt":2,"passed":false,"errors":["density duration/count=390.57336363636364 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":11,"model":"MiniMax-M3","usage":{"input_tokens":11024,"output_tokens":243,"total_tokens":11267,"input_tokens_details":{"cached_tokens":10624}}},{"attempt":3,"passed":false,"errors":["density duration/count=390.57336363636364 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":11,"model":"MiniMax-M3","usage":{"input_tokens":11005,"output_tokens":245,"total_tokens":11250,"input_tokens_details":{"cached_tokens":0}}}],"nodeCount":11,"passed":false,"errors":["density duration/count=390.57336363636364 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:06:41.841Z",
+      "sessions": {
+        "13": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "14": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "15": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "16": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "17": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "18": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "19": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "20": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "24": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "09": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["density duration/count=358.0255833333333 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":12,"model":"MiniMax-M3","usage":{"input_tokens":10735,"output_tokens":263,"total_tokens":10998,"input_tokens_details":{"cached_tokens":512}}},{"attempt":2,"passed":false,"errors":["density duration/count=390.57336363636364 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":11,"model":"MiniMax-M3","usage":{"input_tokens":11024,"output_tokens":243,"total_tokens":11267,"input_tokens_details":{"cached_tokens":10624}}},{"attempt":3,"passed":false,"errors":["density duration/count=390.57336363636364 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":832.3699999999999,"nodeCount":11,"model":"MiniMax-M3","usage":{"input_tokens":11005,"output_tokens":245,"total_tokens":11250,"input_tokens_details":{"cached_tokens":0}}}],"nodeCount":11,"passed":false,"errors":["density duration/count=390.57336363636364 must be 420..780","last start must be <= duration-60"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:06:52.094Z",
+      "sessions": {
+        "13": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "14": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "15": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "16": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "17": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "18": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "19": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "20": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "24": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:07:14.361Z",
+      "sessions": {
+        "14": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "15": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "16": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "17": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "18": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "19": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "20": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "24": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:07:22.224Z",
+      "sessions": {
+        "15": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "16": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "17": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "18": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "19": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "20": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "24": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:07:30.179Z",
+      "sessions": {
+        "16": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "17": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "18": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "19": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "20": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "24": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:07:45.918Z",
+      "sessions": {
+        "16": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "17": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "18": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "19": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "20": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:08:09.957Z",
+      "sessions": {
+        "17": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "18": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "19": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "20": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:08:19.185Z",
+      "sessions": {
+        "18": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "19": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "20": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:08:27.773Z",
+      "sessions": {
+        "19": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "20": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:08:46.693Z",
+      "sessions": {
+        "20": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:08:55.277Z",
+      "sessions": {
+        "21": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}
+      }
+    },
+    {
+      "recordedAt": "2026-12-15T03:09:09.609Z",
+      "sessions": {
+        "22": {"status":"failed","attempts":3,"history":[{"attempt":1,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":2,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]},{"attempt":3,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}],"nodeCount":0,"passed":false,"errors":["MiniMax HTTP 500: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)"],"warnings":[]}
+      }
+    }
+  ],
+  "note": "MiniMax Token Plan quota exhausted: HTTP 500 / 2056: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056) (original provider error; see previousFailedRuns). Remaining candidates generated by Codex under the same validateNodes gate; pending independent review."
+}

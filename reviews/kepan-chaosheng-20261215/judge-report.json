@@ -1,0 +1,66 @@
+{
+  "judge": "agy (M4-Home, per-node binary review: titleFaithful + boundary, anchor -2/+3 paragraphs + mainPoints)",
+  "rounds": [
+    {
+      "round": 1,
+      "sessions": 23,
+      "nodes": 189,
+      "warn": 64,
+      "note": "sessions 01-22+24 before session_23 landed on main"
+    },
+    {
+      "round": 2,
+      "sessions": 21,
+      "nodes": 184,
+      "warn": 16,
+      "note": "re-judge of changed sessions after fixing 59/64 round-1 WARN; includes new session_23"
+    },
+    {
+      "round": 3,
+      "sessions": 8,
+      "nodes": 65,
+      "warn": 4,
+      "note": "spot re-judge after round-2 fixes; 2 title fixes applied from this round"
+    },
+    {
+      "round": 4,
+      "sessions": 1,
+      "nodes": 12,
+      "warn": 3,
+      "note": "session_25 after it landed on main (PR #630); all 3 WARN fixed"
+    }
+  ],
+  "final": {
+    "sessions": 25,
+    "nodes": 200,
+    "knownWarn": 5
+  },
+  "knownAnomalies": [
+    {
+      "id": "s14-k11",
+      "title": "問答：如何抉擇利益他人",
+      "reason": "提問始於 p-073，但與前節僅 83.43 秒，未達 90 秒間距閘門；維持 p-074。"
+    },
+    {
+      "id": "s17-k7",
+      "title": "問答：大小乘如何令教法住世",
+      "reason": "第二問起於 p-037，與前節僅 57 秒；維持 p-038，避免混併不同問題。"
+    },
+    {
+      "id": "s17-k13",
+      "title": "問答：出離心與出家計畫",
+      "reason": "第二問始於 p-093-2，與前節僅 87 秒；維持 p-094。"
+    },
+    {
+      "id": "s20-k4",
+      "title": "問答：念佛乞求與臨終去向",
+      "reason": "新提問始於 p_0023，但該段僅 12 字、7.03 秒，未過邊界段長閘門；維持 p_0024。"
+    },
+    {
+      "id": "s20-k7",
+      "title": "問答：觀修無我的階段感受",
+      "reason": "新提問始於 p_0046，但該段僅 23 字、19.26 秒，未過邊界段長閘門；維持 p_0047。"
+    }
+  ],
+  "reviewStatus": "pending-review (all nodes; verified only by Lee per session)"
+}

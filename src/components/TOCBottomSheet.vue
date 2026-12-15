@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { shouldShowAiTocNotice } from '../composables/aiTocNotice';
 import { computed } from 'vue';
 
 export interface TOCNodeData {
@@ -33,7 +34,7 @@ const sessionNodes = computed(() => {
         ? n.sessionIds
         : (n.sessionId ? [n.sessionId] : []);
       if (props.activeSessionId && sids.includes(props.activeSessionId)) {
-        result.push(n);
+        if (!(n.outlineSource === 'ai-generated' && n.children?.length)) result.push(n);
       }
       if (n.children && n.children.length > 0) {
         collect(n.children);
@@ -53,13 +54,13 @@ function handleSeek(node: TOCNodeData) {
 // Canonical course TOC files use start_time; timestamp is retained for
 // backward-compatible generated review artifacts.
 function getNodeTimestamp(node: TOCNodeData): number {
-  if (typeof node.timestamp === 'number') return node.timestamp;
   if (typeof node.start_time === 'number') return node.start_time;
+  if (typeof node.timestamp === 'number') return node.timestamp;
   return 0;
 }
 
 function formatTime(seconds: number): string {
-  if (!seconds || seconds <= 0) return '';
+  if (!Number.isFinite(seconds) || seconds < 0) return '';
   const m = Math.floor(seconds / 60);
   const s = Math.floor(seconds % 60);
   return `${m}:${s.toString().padStart(2, '0')}`;
@@ -103,6 +104,8 @@ function formatTime(seconds: number): string {
         </button>
       </div>
 
+      <p v-if="shouldShowAiTocNotice(tocNodes, activeSessionId)" data-testid="ai-toc-notice">AI 整理科判・待閱校</p>
+
       <div class="sheet-body">
         <div v-if="sessionNodes.length === 0" class="sheet-empty">
           本講次尚無專屬科判節點
@@ -119,7 +122,7 @@ function formatTime(seconds: number): string {
             </div>
 
             <button
-              v-if="getNodeTimestamp(node) > 0"
+              v-if="typeof node.start_time === 'number' || (node.timestamp ?? 0) > 0"
               type="button"
               class="sheet-timestamp-btn"
               :data-session-id="activeSessionId"

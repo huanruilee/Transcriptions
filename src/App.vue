@@ -324,7 +324,7 @@
         </section>
 
         <!-- 動態即時科判祖先鏈 (Sticky Doctrinal Bar) -->
-        <div v-if="!hasEmptyTranscript" class="sticky-doctrinal-bar">
+        <div v-if="!hasEmptyTranscript && activeTOCChain.length > 0" class="sticky-doctrinal-bar">
           <span class="breadcrumb-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z" /><path d="M15 3v4h4M9 12h6M9 16h6" /></svg></span>
           <span
             v-for="(node, idx) in activeTOCChain"
@@ -338,7 +338,7 @@
 
         <!-- 雙視角科判手風琴 (對齊 V1) -->
         <TOCAccordion
-          v-if="!hasEmptyTranscript"
+          v-if="!hasEmptyTranscript && currentTocTree.length > 0"
           ref="tocAccordionRef"
           id="toc-accordion-root"
           :toc-nodes="currentTocTree"
@@ -842,6 +842,7 @@
 
         <button
           id="toc-drawer-trigger"
+          :disabled="currentTocTree.length === 0"
           class="toc-trigger-btn"
           data-testid="mobile-toc-drawer-btn"
           title="查看科判大綱"
@@ -2608,7 +2609,7 @@ function findTOCNodeAtParagraphStart(paraStart: number, sessionId: string, toler
     if (!Array.isArray(nodes)) return;
     for (const node of nodes) {
       const sessionMatch = node.sessionId === sessionId;
-      const ts = typeof node.timestamp === 'number' ? node.timestamp : 0;
+      const ts = node.timestamp ?? node.start_time ?? 0;
       if (sessionMatch && (ts > 0 || (ts === 0 && currentTocProjection.value !== null)) && Math.abs(ts - paraStart) <= tolerance) {
         match = { title: node.title, timestamp: ts, page: node.page, sessionId: node.sessionId };
       }

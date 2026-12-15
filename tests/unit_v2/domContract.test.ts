@@ -17,6 +17,10 @@ describe('DOM Contract & Zero-Regression Test Pattern (TDD)', () => {
     expect(wrapper.find('#prev-session-btn').exists()).toBe(true);
     expect(wrapper.find('#next-session-btn').exists()).toBe(true);
     expect(wrapper.find('[data-testid="mobile-toc-drawer-btn"]').exists()).toBe(true);
+    // Empty TOC must not expose an empty breadcrumb or an actionable drawer.
+    expect(wrapper.find('.sticky-doctrinal-bar').exists()).toBe(false);
+    expect(wrapper.find('#toc-accordion-root').exists()).toBe(false);
+    expect(wrapper.find('#toc-drawer-trigger').attributes('disabled')).toBeDefined();
 
     // 頂部導航與搜尋
     expect(wrapper.find('#sidebar-toggle').exists()).toBe(true);
