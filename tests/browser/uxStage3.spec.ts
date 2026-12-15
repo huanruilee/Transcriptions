@@ -13,6 +13,7 @@ test('朝聖正行 session-22：Stage 3 深連結、引用與導讀證據', asyn
   await copyButton.click();
   const clipboard = await page.evaluate(() => navigator.clipboard.readText());
   expect(clipboard).toContain('朝聖正行');
+  expect(clipboard).toMatch(/連結：http:\/\/127\.0\.0\.1:4173\/Transcriptions\//);
   expect(clipboard).toContain('?course=20261129-chaosheng-zhengxing');
   expect(clipboard).not.toMatch(/\[(疑|存疑|待定|旁註|註)[：:]/);
 

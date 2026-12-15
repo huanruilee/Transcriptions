@@ -1668,7 +1668,8 @@ function seekToSentence(sentenceId: string) {
 
 async function handleCopyCitation(sentence: any) {
   const time = Number(sentence.start_time ?? sentence.start ?? 0);
-  const url = buildDeepLink(window.location.pathname + window.location.search, time, sentence.id) + window.location.hash;
+  const relativeUrl = buildDeepLink(window.location.pathname + window.location.search, time, sentence.id) + window.location.hash;
+  const url = new URL(relativeUrl, window.location.origin).toString();
   const text = buildCitationText({
     course: currentCourseTitle.value,
     session: currentSessionInfo.value?.displaySessionId || `第 ${currentSessionId.value} 講`,
@@ -1701,10 +1702,15 @@ function applyDeepLink() {
   // A deep link must expose the linked sentence even when the reader was last
   // left in the condensed teacher-only view.
   scaffoldingReadingMode.value = 'full';
+  cancelPendingAudioRestore();
   playerStore.updateTime(targetTime);
+  if (activeMediaType.value === 'video/youtube') {
+    youtubeRestoreStart.value = targetTime;
+    youtubePendingStart.value = targetTime;
+  }
   const audio = document.getElementById('audio-element') as HTMLAudioElement | null;
   if (audio && activeMediaType.value === 'audio/mp3') {
-    try { audio.currentTime = targetTime; } catch { /* metadata may not be ready */ }
+    restoreAudioPosition(audio, targetTime);
   }
   const id = segment?.id || target?.id;
   if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
