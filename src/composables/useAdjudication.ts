@@ -38,14 +38,15 @@ export function useAdjudication(input:{courseId:()=>string;sessionId:Ref<string>
   auditionTarget={courseId:c.courseId,sessionId:c.sessionId};
   if(c.sessionId!==input.sessionId.value){
    auditionStatus.value='正在載入試聽講次…';
-   try{await input.loadSession(c.sessionId);}catch{if(request===auditionRequest)auditionStatus.value='講次載入失敗，無法試聽。';return;}
+   try{await input.loadSession(c.sessionId);}catch{if(request===auditionRequest){auditionTarget=null;auditionStatus.value='講次載入失敗，無法試聽。';}return;}
   }
   if(request!==auditionRequest)return;
+  auditionTarget=null;
   if(!sessionCandidates.value.some(row=>candidateKey(row)===candidateKey(c))){auditionStatus.value='候選已過期，請重新載入。';return;}
   const audio=input.mediaType()==='audio/mp3'&&input.audioUrl()?document.getElementById('audio-element') as HTMLAudioElement:null;
   audition.start({start:c.start,audio,youtube:input.mediaType()==='video/youtube'?input.youtube():null});
  }
- function stopAudition(){auditionRequest++;auditionTarget=null;audition.stop();auditionStatus.value='試聽已停止。';}
+ function stopAudition(){const pending=auditionTarget!==null;auditionRequest++;auditionTarget=null;const active=audition.stop();auditionStatus.value='試聽已停止。';return pending||active;}
  watch([input.courseId,input.sessionId],()=>{
   if(auditionTarget && (auditionTarget.courseId!==input.courseId() || auditionTarget.sessionId!==input.sessionId.value)){auditionRequest++;auditionTarget=null;}
   audition.stop();auditionStatus.value='';

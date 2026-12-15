@@ -5,7 +5,7 @@ export interface YoutubeAuditionPlayer {
 }
 export function createAuditionController(status:(message:string)=>void) {
  let cleanup:(()=>void)|null=null;
- function stop(){cleanup?.();cleanup=null;}
+ function stop(){const active=cleanup!==null;cleanup?.();cleanup=null;return active;}
  function start(input:{start:number;audio?:HTMLAudioElement|null;youtube?:YoutubeAuditionPlayer|null}) {
   stop();
   const window=auditionWindow(input.start);

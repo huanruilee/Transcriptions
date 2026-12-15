@@ -1558,7 +1558,7 @@ function handleDownloadTranscript() {
 
 // 播放/暫停雙模控制 (支援原生 Audio 與 YouTube Video)
 function toggleMediaPlay() {
-  adjudication.stopAudition();
+  if (adjudication.stopAudition()) return;
   if (activeMediaType.value === 'video/youtube') {
     if (isMediaPlaying.value) {
       pauseMedia();
