@@ -2469,8 +2469,9 @@ async function loadSession(sessionId: string) {
       audioEl.pause();
       if (activeMediaType.value === 'audio/mp3' && currentAudioUrl.value && currentAudioUrl.value.startsWith('http')) {
         audioEl.src = currentAudioUrl.value;
-        audioEl.playbackRate = playerStore.playbackRate;
+        audioEl.defaultPlaybackRate = playerStore.playbackRate;
         audioEl.load();
+        audioEl.playbackRate = playerStore.playbackRate;
         restoreAudioPosition(audioEl, savedPosition);
       } else {
         audioEl.removeAttribute('src');
@@ -2716,7 +2717,10 @@ watch(() => playerStore.playbackRate, (rate) => {
     }
   } else {
     const audio = document.getElementById('audio-element') as HTMLAudioElement;
-    if (audio) audio.playbackRate = rate;
+    if (audio) {
+      audio.defaultPlaybackRate = rate;
+      audio.playbackRate = rate;
+    }
   }
 });
 
