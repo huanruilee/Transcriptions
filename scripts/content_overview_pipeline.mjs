@@ -295,9 +295,10 @@ export function validateContentOverview(
   }
   const isMiniMaxGenerated = overview.generatedBy === 'MiniMax-M3';
   const isEneuralGlmGenerated = overview.generatedBy === 'eNeural-glm53-flash';
-  // eNeural 金鑰目前僅開放 DeepSeek-V4.1-Flash-1017；generatedBy 必須反映實際模型，
+  // eNeural 模型清單於 2026-12-15 改為 1214 (GBX-01)；保留既有 1017 來源，
   // 不可沿用 glm53-flash 標籤（provenance 不得失真）。
-  const isEneuralDeepseekGenerated = overview.generatedBy === 'eNeural-DeepSeek-V4.1-Flash-1017';
+  const isEneuralDeepseekGenerated = ['eNeural-DeepSeek-V4.1-Flash-1017',
+    'eNeural-DeepSeek-V4.1-Flash-1214 (GBX-01)'].includes(overview.generatedBy);
   const isDocumentedManualException = overview.generatedBy === 'Codex-manual-exception'
     && String(overview.generationException || '').startsWith('MiniMax input new_sensitive (1026)');
   const expectedReviewKeys = GROUPS.flatMap(group => (Array.isArray(overview[group]) ? overview[group] : []).map((_,index) => `${group}:${index}`));

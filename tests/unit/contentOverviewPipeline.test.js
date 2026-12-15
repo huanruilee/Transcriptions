@@ -53,7 +53,7 @@ test('discovers every canonical transcript without including derivative artifact
   // 三主要道第二十五講（2026.12.03 以空正見對治無明我執），410 + 1 = 411
   // 朝聖正行第二十四講（2026.12.07 臥佛殿迴向，displayOrder 14.5 插入），411 + 1 = 412
   // 2026-12-15 大組共學第31講（上）session_50，412 + 1 = 413
-  assert.equal(targets.length, 414) // + session_23 七葉窟;
+  assert.equal(targets.length, 415) // + session_23 七葉窟 + session_25 結行-1;
   assert.ok(relativePaths.includes('courses/四念住/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/四法印/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/三主要道/sessions/session_01.json'));
@@ -1229,4 +1229,15 @@ test('an overfilled reviewed guide is deterministically reduced to eight points 
   function readJsonForTest(filePath) {
     return JSON.parse(fs.readFileSync(filePath, 'utf8'));
   }
+});
+
+// The provider models endpoint replaced 1017 with this exact model ID.
+test('overview provenance accepts the available eNeural DeepSeek 1214 model without accepting arbitrary labels', () => {
+  const transcript = {paragraphs: [{sentences: [{id: 's-1', text: '原句。'}]}]};
+  const target = {sourceTranscriptId: 'test/session_01'};
+  const codes = generatedBy => validateContentOverview({schemaVersion: 1, sourceTranscriptId: target.sourceTranscriptId, generatedBy, mainPoints: [], discussionTopics: [], referenceViews: []}, transcript, target).errors.map(x => x.code);
+  const invalid = codes('eNeural-unverified-model');
+  const valid = codes('eNeural-DeepSeek-V4.1-Flash-1214 (GBX-01)');
+  assert.ok(invalid.includes('GENERATOR_MISMATCH'));
+  assert.ok(!valid.includes('GENERATOR_MISMATCH'));
 });
