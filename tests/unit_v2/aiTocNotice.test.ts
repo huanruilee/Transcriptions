@@ -62,6 +62,44 @@ describe('AI TOC notice', () => {
     wrapper.unmount();
   });
 
+  it('highlights the zero-second AI section until the next section starts', async () => {
+    const wrapper = mount(TOCAccordion, { props: {
+      tocNodes: [
+        { ...ai(), id: 'first', title: '首節', start_time: 0 },
+        { ...ai(), id: 'second', title: '次節', start_time: 20 },
+      ],
+      activeSessionId: '01', currentTime: 0,
+    } });
+    for (const time of [0, 10, 19]) {
+      await wrapper.setProps({ currentTime: time });
+      expect(wrapper.findAll('.toc-current-position')).toHaveLength(1);
+      expect(wrapper.find('.toc-current-position').attributes('data-toc-position-id')).toBe('first');
+    }
+    await wrapper.setProps({ currentTime: 20 });
+    expect(wrapper.find('.toc-current-position').attributes('data-toc-position-id')).toBe('second');
+    wrapper.unmount();
+  });
+
+  it('keeps canonical zero timestamp placeholders pending and unhighlighted', () => {
+    const nodes = [
+      { title: '待標註科判', sessionId: '01', timestamp: 0 },
+      { title: '已標註科判', sessionId: '01', timestamp: 20 },
+    ];
+    const accordion = mount(TOCAccordion, { props: {
+      tocNodes: nodes, activeSessionId: '01', currentTime: 10,
+    } });
+    expect(accordion.find('.toc-current-position').exists()).toBe(false);
+    accordion.unmount();
+    const sheet = mount(TOCBottomSheet, { props: {
+      tocNodes: nodes, activeSessionId: '01', isOpen: true,
+    } });
+    const rows = sheet.findAll('.sheet-node-item');
+    expect(rows[0].find('.sheet-ts-pending').text()).toBe('待標註');
+    expect(rows[0].find('.sheet-timestamp-btn').exists()).toBe(false);
+    expect(rows[1].find('.sheet-timestamp-btn').attributes('data-timestamp')).toBe('20');
+    sheet.unmount();
+  });
+
   it('returns no chain before the first AI section', () => {
     setActivePinia(createPinia());
     const store = useCourseStore();

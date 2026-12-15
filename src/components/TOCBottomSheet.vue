@@ -54,8 +54,8 @@ function handleSeek(node: TOCNodeData) {
 // Canonical course TOC files use start_time; timestamp is retained for
 // backward-compatible generated review artifacts.
 function getNodeTimestamp(node: TOCNodeData): number {
-  if (typeof node.timestamp === 'number') return node.timestamp;
   if (typeof node.start_time === 'number') return node.start_time;
+  if (typeof node.timestamp === 'number') return node.timestamp;
   return 0;
 }
 
@@ -122,7 +122,7 @@ function formatTime(seconds: number): string {
             </div>
 
             <button
-              v-if="typeof node.timestamp === 'number' || typeof node.start_time === 'number'"
+              v-if="typeof node.start_time === 'number' || (node.timestamp ?? 0) > 0"
               type="button"
               class="sheet-timestamp-btn"
               :data-session-id="activeSessionId"

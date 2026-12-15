@@ -30,7 +30,7 @@ const isOpen = ref(false);
 const currentScope = ref<'course' | 'book'>('course');
 
 function getNodeTime(node: TOCNodeData): number {
-  return typeof node.timestamp === 'number' ? node.timestamp : (node.start_time ?? 0);
+  return typeof node.start_time === 'number' ? node.start_time : (node.timestamp ?? 0);
 }
 
 function getNodePositionKey(node: TOCNodeData): string {
@@ -54,7 +54,8 @@ const currentPositionNodeId = computed(() => {
 
   const candidates = primaryCandidates.length > 0 ? primaryCandidates : secondaryCandidates;
   const eligible = candidates
-    .filter((node) => getNodeTime(node) > 0 && getNodeTime(node) <= (props.currentTime ?? 0))
+    .filter((node) => (typeof node.start_time === 'number' || (node.timestamp ?? 0) > 0)
+      && getNodeTime(node) <= (props.currentTime ?? 0))
     .sort((a, b) => getNodeTime(b) - getNodeTime(a));
   const best = eligible[0];
   return best ? getNodePositionKey(best) : null;
