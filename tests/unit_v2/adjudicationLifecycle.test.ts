@@ -1,0 +1,21 @@
+import {it,expect,vi} from 'vitest';
+import {defineComponent,ref,nextTick} from 'vue';
+import {flushPromises,mount} from '@vue/test-utils';
+import {useAdjudication} from '../../src/composables/useAdjudication';
+const {start,stop}=vi.hoisted(()=>({start:vi.fn(),stop:vi.fn()}));
+vi.mock('../../src/utils/adjudicationAudition',()=>({createAuditionController:()=>({start,stop})}));
+it('stop/new request/dispose cancels deferred cross-session playback',async()=>{
+ const c:any={courseId:'20261129-chaosheng-zhengxing',sessionId:'10',sentenceId:'s',text:'原文',start:10};
+ vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({version:1,courseId:c.courseId,candidates:[c]})})));
+ const sessionId=ref('07');const sentences=ref<any[]>([]);let complete=()=>{};
+ const loadSession=vi.fn((id:string)=>{sessionId.value=id;return new Promise<void>(resolve=>{complete=()=>{sentences.value=[{id:'s',text:'原文'}];resolve();};});});
+ let api:ReturnType<typeof useAdjudication>;
+ const wrapper=mount(defineComponent({setup(){api=useAdjudication({courseId:()=>c.courseId,sessionId,sentences:()=>sentences.value,mediaType:()=> 'video/youtube',audioUrl:()=>'',youtube:()=>({} as any),loadSession});return()=>null;}}));
+ await flushPromises();
+ const pending=api!.playCandidate(c);await nextTick();api!.stopAudition();complete();await pending;expect(start).not.toHaveBeenCalled();
+ sessionId.value='07';sentences.value=[];await nextTick();
+ const old=api!.playCandidate(c);await nextTick();await api!.playCandidate(c);complete();await old;expect(start).not.toHaveBeenCalled();
+ sessionId.value='07';sentences.value=[];await nextTick();
+ const disposed=api!.playCandidate(c);await nextTick();wrapper.unmount();complete();await disposed;expect(start).not.toHaveBeenCalled();
+ vi.unstubAllGlobals();
+});

@@ -2,6 +2,8 @@
 
 ## 流程權威入口（2026-10-23）
 
+- [ ] **UX-STAGE4A-20261215**：詞庫 sidecar、僅待閱校版顯示的過渡旁註、批次裁決事件匯出與有界試聽；本次僅到 PR／exact-head CI／merge gate，不 merge，不做 4b。使用方式與限制見 [Stage 4a](UX_STAGE4A.md)。
+
 - [x] **T-20261201-AGENT-RELEASE**：將六項發佈復盤控制納入正式流程 v1.15、所有 Agent 入口及 [發布驗收專則](RELEASE_ACCEPTANCE.md)，提供 repo 內可攜 exact-index／mode-bound Codex／reader-artifact／通知分類工具與 CI regression。文件／工具交付，非新增課程或人工聽核；實際測試、獨立終審、PR／同 SHA CI／Pages 與部署驗證結果以本項 PR 的最終 evidence 為準，未齊前不宣稱正式生效。
 
 - [ ] **RUZHONG01-STANDARD-01**：依v1.2流程重整入中論第01講，完整音源／底本預檢、346句保真帳本、局部校字及時間驗證、待閱校主入口與下載、固定版本獨立覆核、CI／Pages上線驗證。範圍及限制見[交付說明](RUZHONG01_STANDARD_REBUILD.md)。

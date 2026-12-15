@@ -394,6 +394,7 @@
         </section>
 
         <!-- 逐字稿本文 (文章自然排版) -->
+        <AdjudicationPanel v-if="adjudication.enabled" :candidates="adjudication.candidates.value" :initial-session="currentSessionId" :error="adjudication.error.value" :audition-status="adjudication.auditionStatus.value" @audition="adjudication.playCandidate" @stop-audition="adjudication.stopAudition" />
         <article v-if="!hasEmptyTranscript" class="transcript-article">
           <!-- 文章開頭：講次標題與校勘時間標記 -->
           <header class="session-article-header">
@@ -415,6 +416,7 @@
               </span>
               <span v-if="currentReaderRebuiltAt && currentLastUpdated" class="meta-tag source-update-tag">底稿校正日期：{{ currentLastUpdated }}</span>
               <TrustStatusLabel :tier="currentTrustTier" :label="currentTranscriptLabel" />
+              <button v-if="currentTrustTier === '待閱校版' && adjudication.sessionCandidates.value.some(c => c.confidence === 'unambiguous')" type="button" class="transition-note-toggle" :aria-pressed="!adjudication.hidden.value" @click="adjudication.toggleHidden">{{ adjudication.hidden.value ? '顯示過渡旁註' : '隱藏過渡旁註' }}</button>
               <span v-if="currentSessionInfo?.page" class="meta-tag page-tag">
                 📖 底本頁碼：{{ currentSessionInfo.page }}
               </span>
@@ -596,7 +598,7 @@
                 <span
                   :class="{ 'verse-quote': segment.isVerse, 'treatise-quote': segment.isTreatiseQuote }"
                   :title="segment.isTreatiseQuote ? '《釋量論》原文引用（依逐字稿引號標示）' : (segment.isVerse ? `根本頌第 ${segment.verseIds.join('、')} 頌（文字對照；音檔尚未獨立核驗）` : undefined)"
-                >{{ segment.text }}</span>
+                ><TransitionNote :text="segment.text" :candidates="annotationStore.corrections[s.id] ? [] : (adjudication.sentenceMap.value.get(s.id) || [])" :tier="currentTrustTier" :hidden="adjudication.hidden.value" /></span>
               </template>
               <button type="button" class="sentence-citation-btn" :aria-label="`複製 ${s.id} 引用`" title="複製引用" @click.stop="handleCopyCitation(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v12H8z"/><path d="M5 16H3V4h12v2"/></svg></button>
               <!-- 待核定徽章 (對齊 V1) -->
@@ -931,6 +933,9 @@
 import { projectApprovedRebuild } from './utils/approvedRebuildReader.js';
 import { applyTimingOverlay } from './utils/audioCalibrationOverlay.js';
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import AdjudicationPanel from './components/AdjudicationPanel.vue';
+import TransitionNote from './components/TransitionNote.vue';
+import { useAdjudication } from './composables/useAdjudication';
 import StudyScaffoldingPanel from './components/StudyScaffoldingPanel.vue';
 import { usePlayerStore } from './stores/player';
 import { useCourseStore, type CourseMeta } from './stores/course';
@@ -1553,6 +1558,7 @@ function handleDownloadTranscript() {
 
 // 播放/暫停雙模控制 (支援原生 Audio 與 YouTube Video)
 function toggleMediaPlay() {
+  adjudication.stopAudition();
   if (activeMediaType.value === 'video/youtube') {
     if (isMediaPlaying.value) {
       pauseMedia();
@@ -1756,6 +1762,7 @@ function seekRelative(deltaSeconds: number) {
 
 // 音訊與影音跳轉 (同時支援 HTML5 Audio 與 YouTube Iframe API)
 function seekToTime(time: number) {
+  adjudication.stopAudition();
   hasMediaEnded.value = false;
   playerStore.updateTime(time);
   explicitZeroSeek = Number(time) === 0;
@@ -2589,6 +2596,16 @@ async function retryLoadSession() {
   if (!courseStore.sessions.length) await loadRealCourseData();
   if (currentSessionId.value) await loadSession(currentSessionId.value);
 }
+
+const adjudication = useAdjudication({
+  courseId: () => courseStore.currentCourseId,
+  sessionId: currentSessionId,
+  sentences: () => playerStore.sentences,
+  mediaType: () => activeMediaType.value,
+  audioUrl: () => currentAudioUrl.value,
+  youtube: () => ytPlayer,
+  loadSession,
+});
 
 function sentenceSegments(sentence: any) {
   const text = annotationStore.corrections[sentence.id]?.corrected || sentence.text || '';
