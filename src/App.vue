@@ -416,10 +416,7 @@
             <h1 class="session-article-title">
               {{ currentSessionInfo?.title || (currentSessionId ? `第 ${currentSessionId} 講` : '載入中…') }}
             </h1>
-            <p v-if="currentReaderNotice" class="session-reader-notice" role="note">
-              閱讀提醒：{{ currentReaderNotice }}
-              <a v-if="currentQualityReviewUrl" :href="currentQualityReviewUrl">原音抽查與待覆核清單</a>
-            </p>
+            <ReaderNotice v-if="currentReaderNotice" :key="currentSessionId" :notice="currentReaderNotice" :review-url="currentQualityReviewUrl" />
             <div class="session-article-meta">
               <span
                 v-if="currentReaderRebuiltAt || currentLastUpdated"
@@ -973,6 +970,7 @@ import SessionLoadError from './components/SessionLoadError.vue';
 import TrustStatusLabel from './components/TrustStatusLabel.vue';
 import ViewsSheet from './components/ViewsSheet.vue';
 import CopyrightNotice from './components/CopyrightNotice.vue';
+import ReaderNotice from './components/ReaderNotice.vue';
 import MobileReaderControls from './components/MobileReaderControls.vue';
 import { resolveTrustTier } from './utils/trustStatus';
 import { searchSentences, navigateMatch, type SearchMatch } from './composables/useSearchEngine';
