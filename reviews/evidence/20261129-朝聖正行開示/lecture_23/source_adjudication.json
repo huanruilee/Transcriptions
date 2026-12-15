@@ -1,0 +1,97 @@
+{
+  "decisions": [
+    {
+      "srcs": [
+        181
+      ],
+      "reason": "chunk 交界訂閱幻覺",
+      "segments": [
+        {
+          "id": 181,
+          "start": 599.9,
+          "end": 599.99,
+          "text": "请不吝点赞 请不吝点赞 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅 订阅"
+        }
+      ],
+      "authority": "使用者 2026-12-15 orchestrator 裁決",
+      "humanListened": false
+    },
+    {
+      "srcs": [
+        347,
+        348,
+        349,
+        350
+      ],
+      "reason": "1200 秒 chunk 交界重複迴圈；保留 0346 一次",
+      "segments": [
+        {
+          "id": 347,
+          "start": 1198.467,
+          "end": 1199.467,
+          "text": "是有机会训练的心力"
+        },
+        {
+          "id": 348,
+          "start": 1199.467,
+          "end": 1200.847,
+          "text": "是有机会训练的心力"
+        },
+        {
+          "id": 349,
+          "start": 1200.847,
+          "end": 1201.407,
+          "text": "是有机会训练的心力"
+        },
+        {
+          "id": 350,
+          "start": 1201.407,
+          "end": 1202.027,
+          "text": "是有机会训练的心力"
+        }
+      ],
+      "authority": "使用者 2026-12-15 orchestrator 裁決",
+      "humanListened": false
+    },
+    {
+      "srcs": [
+        617,
+        618,
+        619
+      ],
+      "reason": "whisper.cpp md 同處無此句；謝謝大家幻覺",
+      "segments": [
+        {
+          "id": 617,
+          "start": 2395.86,
+          "end": 2397.3,
+          "text": "谢谢大家"
+        },
+        {
+          "id": 618,
+          "start": 2397.3,
+          "end": 2397.6,
+          "text": "谢谢大家"
+        },
+        {
+          "id": 619,
+          "start": 2397.6,
+          "end": 2398.18,
+          "text": "谢谢大家"
+        }
+      ],
+      "authority": "使用者 2026-12-15 orchestrator 裁決",
+      "humanListened": false
+    }
+  ],
+  "overlap": {
+    "originalOverlapSec": 2.014,
+    "priorEnd": 1202.027,
+    "nextStart": 1200.013,
+    "handling": "移除 0347–0350；0346 原界 1196.027–1198.467 保留；0351 原界不移動。"
+  },
+  "pendingGap": [
+    2395.86,
+    2401.27
+  ]
+}
