@@ -76,6 +76,8 @@ def build_verbatim_map_from_session(session_data: dict, para_seconds: list[int])
                 "end": s.get("end", 0),
                 "speaker": s.get("speaker", ""),
                 "text": s.get("text", ""),
+                "reviewNeeded": s.get("reviewNeeded", False),
+                "uncertainty": s.get("uncertainty", ""),
             }
             for s in all_sents
             if start_sec <= s.get("start", 0) < window_end
@@ -267,9 +269,16 @@ def md_to_html(md_path: Path) -> Path:
                             spk_cls = "spk-geshe"
                         spk_html = f'<span class="v-spk {spk_cls}">【{v_spk}】</span>' if v_spk else ''
                         v_txt = highlight_quotes(vs.get("text", ""))
+                        needs_review = bool(vs.get("reviewNeeded") or vs.get("uncertainty"))
+                        review_title = escape(str(vs.get("uncertainty") or "此句尚待核對"), quote=True)
+                        review_badge = (
+                            f'<span class="v-review-badge" title="{review_title}">〔待核〕</span>'
+                            if needs_review else ''
+                        )
+                        sentence_id = escape(str(vs.get("id", "")), quote=True)
                         v_items.append(
-                            f'<div class="v-item" onclick="event.stopPropagation(); playAt({v_start}, this)">'
-                            f'<span class="v-ts">[{v_mmss}]</span>{spk_html}<span class="v-txt">{v_txt}</span>'
+                            f'<div class="v-item" data-sentence-id="{sentence_id}" onclick="event.stopPropagation(); playAt({v_start}, this)">'
+                            f'<span class="v-ts">[{v_mmss}]</span>{spk_html}<span class="v-txt">{v_txt}</span>{review_badge}'
                             f'</div>'
                         )
                     drawer_html = (
@@ -683,6 +692,11 @@ def md_to_html(md_path: Path) -> Path:
       cursor: pointer;
       margin-bottom: 4px;
       transition: background 0.15s;
+    }}
+    .v-review-badge {{
+      color: #9a3412;
+      font-weight: 600;
+      margin-left: .35em;
     }}
     .v-item:hover {{
       background: #e0e7ff;
