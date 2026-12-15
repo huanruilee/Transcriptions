@@ -1157,8 +1157,8 @@ test('repository inventory and pilot are deterministic across all courses', () =
   // 三主要道第二十五講（2026.12.03 以空正見對治無明我執），411 + 1 = 412
   // 朝聖正行第二十四講（2026.12.07 臥佛殿迴向，displayOrder 14.5 插入），412 + 1 = 413
   // 2026-12-15 大組共學第31講（上）session_50，413 + 1 = 414
-  // 菩薩第27、28、29講及大組共學session_51各新增1份 canonical transcript。
-  assert.equal(inventory.length, 420) // + session_23 七葉窟 + session_25 結行-1;
+  // 菩薩第27、28、29、30講及大組共學session_51各新增1份 canonical transcript。
+  assert.equal(inventory.length, 421) // + session_23 七葉窟 + session_25 結行-1;
   assert.deepEqual(
     Object.fromEntries(Object.entries(Object.groupBy(inventory, (item) => item.course)).map(([course, rows]) => [course, rows.length])),
     {
@@ -1170,7 +1170,7 @@ test('repository inventory and pilot are deterministic across all courses', () =
       '四法印': 11,
       '朝聖前行課程': 6,
       '金剛般若波羅蜜經': 12,
-      '菩薩就是這樣成佛': 29,
+      '菩薩就是這樣成佛': 30,
       '釋量論第二品': 32,
     },
   );
