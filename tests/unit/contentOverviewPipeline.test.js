@@ -54,7 +54,7 @@ test('discovers every canonical transcript without including derivative artifact
   // 朝聖正行第二十四講（2026.12.07 臥佛殿迴向，displayOrder 14.5 插入），411 + 1 = 412
   // 2026-12-15 大組共學第31講（上）session_50，412 + 1 = 413
   // 菩薩第27、28、29、30講及大組共學session_51各新增1份 canonical transcript。
-  assert.equal(targets.length, 421) // + session_23 七葉窟 + session_25 結行-1;
+  assert.equal(targets.length, 422) // + session_23 七葉窟 + session_25 結行-1;
   assert.ok(relativePaths.includes('courses/四念住/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/四法印/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/三主要道/sessions/session_01.json'));
