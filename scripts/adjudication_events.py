@@ -152,10 +152,13 @@ def _process(root, events, apply):
                 sentence['text'] = text.replace(ev['wrong'], ev['correct'])
                 changes.add(target)
                 changed.add(path)
-            records.append({'eventId':ev['eventId'], 'event':ev, 'result':'applied', 'appliedAt':dt.datetime.now(dt.timezone.utc).isoformat(), 'beforeTextHash':before, 'afterTextHash':digest(sentence['text'])})
+            records.append({'eventId':ev['eventId'], 'event':ev, 'result':'applied', 'appliedAt':dt.datetime.now(dt.timezone.utc).isoformat(), 'beforeTextHash':before, 'afterTextHash':digest(sentence['text']) if ev['decision'] == 'change' else before})
             seen[key] = ev
             results.append({'eventId':ev['eventId'], 'status':'applied'})
+        current_id = None
         if apply and records:
+            if ledger_bytes and not ledger_bytes.endswith(b'\n'):
+                ledger_bytes += b'\n'
             writes = {p:json.dumps(documents[p], ensure_ascii=False, indent=2).encode('utf-8') for p in changed}
             writes[ledger] = ledger_bytes + b''.join((json.dumps(r, ensure_ascii=False) + '\n').encode('utf-8') for r in records)
             backups = {p:p.read_bytes() if p.exists() else None for p in writes}

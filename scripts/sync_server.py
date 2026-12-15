@@ -170,16 +170,16 @@ class LocalSyncHandler(http.server.BaseHTTPRequestHandler):
 
     def _adjudication_post(self):
         if not adjudication.authorized(self.client_address[0], self.headers.get("Origin")) or self.headers.get("X-Adjudication-Events") != "1":
-            self._send_json(403, {"success": False, "error": "Loopback peer, allowed Origin and X-Adjudication-Events: 1 required"})
+            self._send_json(403, {"success": False, "results": [], "error": "Loopback peer, allowed Origin and X-Adjudication-Events: 1 required"})
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0 or length > adjudication.MAX_BYTES or self.headers.get("Transfer-Encoding"):
-                self._send_json(413, {"success": False, "error": "Body must be 1..262144 bytes; chunked bodies unsupported"})
+                self._send_json(413, {"success": False, "results": [], "error": "Body must be 1..262144 bytes; chunked bodies unsupported"})
                 return
             body = json.loads(self.rfile.read(length).decode("utf-8"))
         except (ValueError, UnicodeError):
-            self._send_json(400, {"success": False, "error": "Invalid JSON body or Content-Length"})
+            self._send_json(400, {"success": False, "results": [], "error": "Invalid JSON body or Content-Length"})
             return
         root = getattr(self.server, "adjudication_root", CURRENT_DIR.parent)
         result = adjudication.process_events(root, body, apply=True)

@@ -38,14 +38,16 @@ class EndpointTest(unittest.TestCase):
     def test_boundary(self):
         before=self.snapshot()
         for headers in [{'Origin':'https://evil.example'},{'Origin':''},{'X-Adjudication-Events':''}]:
-            self.assertEqual(self.request(headers=headers)[0],403)
+            status,data,_=self.request(headers=headers)
+            self.assertEqual(status,403);self.assertEqual(json.loads(data)['results'],[])
         self.assertFalse(authorized('192.168.1.2','https://huanruilee.github.io'))
         self.assertFalse(authorized('127.0.0.1','http://localhost.evil:5173'))
         self.assertEqual(before,self.snapshot())
     def test_limits(self):
         before=self.snapshot()
         self.assertEqual(self.request(body=[self.ev]*201)[0],422)
-        self.assertEqual(self.request(body='x'*MAX_BYTES)[0],413)
+        status,data,_=self.request(body='x'*MAX_BYTES)
+        self.assertEqual(status,413);self.assertEqual(json.loads(data)['results'],[])
         self.assertEqual(before,self.snapshot())
     def test_preflight(self):
         self.assertEqual(self.request(method='OPTIONS')[0],204)

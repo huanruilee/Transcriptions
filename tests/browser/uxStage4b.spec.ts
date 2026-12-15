@@ -18,7 +18,8 @@ test('Stage 4b: identical export snapshot, local submission, duplicate and offli
  await panel.getByRole('button',{name:'產生事件 JSON'}).click();const snapshot=JSON.parse(await panel.locator('textarea').inputValue());
  await panel.getByRole('button',{name:'送交本機事件後端'}).click();await expect(panel).toContainText('已寫入本機工作區，尚未 commit/push，需檢視 git diff');expect(submitted[0]).toEqual(snapshot);
  await panel.getByRole('button',{name:'送交本機事件後端'}).click();await expect(panel).toContainText(`skipped ${snapshot.length}`);expect(submitted[1]).toEqual(snapshot);
- await panel.getByText(/已寫入本機工作區，尚未 commit/).scrollIntoViewIfNeeded();
+ await expect(panel).toContainText('無新寫入');
+ await panel.getByText(/無新寫入/).scrollIntoViewIfNeeded();
  const folder=process.env.STAGE4B_EVIDENCE;
  await page.screenshot({path:folder?`${folder}/stage4b-${info.project.name}-submitted.png`:info.outputPath('submitted.png'),fullPage:false});
  online=false;await panel.getByRole('button',{name:'送交本機事件後端'}).click();await expect(panel).toContainText('本機事件後端不在線');await expect(panel).not.toContainText('已寫入本機工作區');

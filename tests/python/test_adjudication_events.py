@@ -68,8 +68,41 @@ class EventsTest(unittest.TestCase):
                 self.assertFalse(self.run_events([{**self.ev,**change}])['success'])
                 self.assertEqual(before,self.snapshot())
     def test_change_and_keep_share_original_hash(self):
-        result=self.run_events([self.ev,{**self.ev,'eventId':str(uuid.uuid4()),'decision':'keep'}])
-        self.assertTrue(result['success'])
+        for decision in ['keep', 'pending-listen']:
+            hashes = []
+            for reverse in [False, True]:
+                self.file.write_text(json.dumps(self.original, ensure_ascii=False))
+                ledger = self.root / adjudication_events.LEDGER
+                ledger.unlink(missing_ok=True)
+                other = {**self.ev, 'eventId':str(uuid.uuid4()), 'decision':decision}
+                events = [self.ev, other]
+                self.assertTrue(self.run_events(events[::-1] if reverse else events)['success'])
+                rows = [json.loads(line) for line in ledger.read_text().splitlines()]
+                hashes.append({r['event']['decision']:(r['beforeTextHash'], r['afterTextHash']) for r in rows})
+                record = next(r for r in rows if r['event']['decision'] == decision)
+                self.assertEqual(record['beforeTextHash'], record['afterTextHash'])
+            self.assertEqual(hashes[0], hashes[1])
+
+    def test_ledger_without_final_newline(self):
+        self.ev['decision'] = 'keep'
+        self.assertTrue(self.run_events()['success'])
+        ledger = self.root / adjudication_events.LEDGER
+        original = ledger.read_bytes().rstrip(b'\n')
+        ledger.write_bytes(original)
+        self.ev = {**self.ev, 'eventId':str(uuid.uuid4())}
+        self.assertTrue(self.run_events()['success'])
+        self.assertEqual(ledger.read_bytes().splitlines()[0], original)
+        self.assertEqual(len([json.loads(line) for line in ledger.read_text().splitlines()]), 2)
+
+    def test_write_failure_reason_applies_to_whole_batch(self):
+        events = [self.ev, {**self.ev, 'eventId':str(uuid.uuid4()), 'decision':'keep'}]
+        before = self.snapshot()
+        with patch.object(adjudication_events, 'replace_file', side_effect=OSError('injected failure')):
+            result = self.run_events(events)
+        self.assertFalse(result['success'])
+        self.assertEqual([r['reason'] for r in result['results']], ['injected failure'] * 2)
+        self.assertEqual(before, self.snapshot())
+
     def test_later_bad_event_different_sentence_rolls_back_entire_batch(self):
         doc=copy.deepcopy(self.original)
         doc['paragraphs'][0]['sentences'].append({**doc['paragraphs'][0]['sentences'][0],'id':'sent-2'})
