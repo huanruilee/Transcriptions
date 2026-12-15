@@ -255,11 +255,11 @@ export const useAnnotationStore = defineStore('annotation', {
             }
           }
         } else {
-          uiStore.showToast('⚠️ 本機後台回應異常，已暫存於瀏覽器。', 'warning', 3500);
+          uiStore.showToast('⚠️ 本機後台回應異常，修正僅存於本機瀏覽器，尚未送出。', 'warning', 3500);
         }
       } catch (e) {
         console.warn('推送到本機同步後台失敗:', e);
-        uiStore.showToast('⚪ 本機同步後台未連線，變更已安全暫存於本機瀏覽器。', 'info', 3500);
+        uiStore.showToast('⚪ 本機同步後台未連線，修正僅存於本機瀏覽器，尚未送出。', 'info', 3500);
       }
     },
   },
