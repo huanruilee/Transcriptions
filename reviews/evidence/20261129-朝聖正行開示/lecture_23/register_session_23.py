@@ -1,0 +1,12 @@
+import json,datetime
+from pathlib import Path
+r=Path.cwd();c=r/'courses/20261129-朝聖正行開示';s=json.loads((c/'sessions/session_23.json').read_text());now=s['lastUpdated']
+def write(p,d):p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
+d=json.loads((c/'course.json').read_text()); marker='第二十三講（2026.12.05 七葉窟）';notice=marker+s['qualityReview']['readerNotice']
+entry=dict(sessionId='23',displayOrder=10.5,title=s['title'],date='2026-12-05',dateBasis='音檔檔名日期',summary='七葉窟第一次結集、傳承與主動承擔。待閱校，未人工聽核。',lastUpdated=now,jsonUrl='courses/20261129-朝聖正行開示/sessions/session_23.json',mediaType='audio/mp3',durationSec=s['durationSec'],status='candidate',publicationState='candidate-review-required',transcriptStatus='candidate-review-required')
+d['sessions']=[x for x in d['sessions'] if x['sessionId']!='23'];d['sessions'].append(entry);d['totalSessions']=len(d['sessions']);assert d['totalSessions']==24
+for obj,key in [(d,'description'),(d['qualityReview'],'readerNotice')]:obj[key]=obj[key].split(marker)[0].rstrip()+' '+notice
+d['updatedAt']=now;d['lastCorrectionDate']=now[:10];write(c/'course.json',d)
+p=r/'courses/catalog.json';cat=json.loads(p.read_text());e=next(x for x in cat['courses'] if x['id']==d['courseId']);e['totalSessions']=24;e['description']=e['description'].split(marker)[0].rstrip().replace('二十三講音檔','二十四講音檔')+' '+notice;write(p,cat)
+p=r/'src/stores/course.ts';t=p.read_text();a=t.index("id: '20261129-chaosheng-zhengxing'");b=t.index('},',a);block=t[a:b].replace('sessionCount: 23','sessionCount: 24').replace('二十三講音檔','二十四講音檔');p.write_text(t[:a]+block+t[b:])
+print('order',[(x['sessionId'],x.get('displayOrder')) for x in sorted(d['sessions'],key=lambda x:x.get('displayOrder',float(x['sessionId']))) if x['sessionId'] in ['10','23','11']])

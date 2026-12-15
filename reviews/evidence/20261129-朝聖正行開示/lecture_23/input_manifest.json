@@ -1,0 +1,34 @@
+{
+  "schema": "course-raw-asr/v1",
+  "audioSha256": "9e59e65b39eb0af0c37c8ed31ec78978632cfd113d838d6f05e38452be2004f2",
+  "audioDurationSec": 2927.282,
+  "model": "faster-whisper-large-v3-turbo",
+  "chunks": 5,
+  "segmentCount": 771,
+  "charCount": 6082,
+  "tailGapSec": 0.46,
+  "suspectedNonSpeechSpans": [
+    {
+      "segmentId": 359,
+      "start": 1337.56,
+      "end": 1360.78,
+      "durationSec": 23.22,
+      "text": "所以我们护持佛教的方式",
+      "note": "長時段卻只有極短文字：疑似唱誦／非語音段被 VAD 壓縮，需人工回聽"
+    },
+    {
+      "segmentId": 650,
+      "start": 2522.82,
+      "end": 2554.2,
+      "durationSec": 31.38,
+      "text": "我在想有些同学",
+      "note": "長時段卻只有極短文字：疑似唱誦／非語音段被 VAD 壓縮，需人工回聽"
+    }
+  ],
+  "rawAsrSha256": "e6030fd32ae54c339d37b5304c6051617a471246fcd773eb3136c75097e080e6",
+  "baseline": "8d134bd8",
+  "publicationState": "candidate-review-required",
+  "humanListened": false,
+  "status": "PREPARED",
+  "rawPreserved": true
+}
