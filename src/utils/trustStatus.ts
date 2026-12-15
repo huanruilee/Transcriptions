@@ -78,3 +78,11 @@ export function resolveTrustTier(input: TrustStatusInput = null): TrustTier {
   }
   return TRUST_TIERS.DRAFT;
 }
+
+/** Discrete vocabulary shared by article, list and annotation gates. */
+export const TRUST_METADATA: Record<TrustTier, {order:number;label:TrustTier;icon:string;color:string}> = {
+  [TRUST_TIERS.DRAFT]: {order:0,label:TRUST_TIERS.DRAFT,icon:'◇',color:'--text-muted'},
+  [TRUST_TIERS.REVIEW]: {order:1,label:TRUST_TIERS.REVIEW,icon:'△',color:'--accent-color'},
+  [TRUST_TIERS.PUBLISHED]: {order:2,label:TRUST_TIERS.PUBLISHED,icon:'●',color:'--text-main'},
+  [TRUST_TIERS.FINAL]: {order:3,label:TRUST_TIERS.FINAL,icon:'✓',color:'--text-main'},
+};

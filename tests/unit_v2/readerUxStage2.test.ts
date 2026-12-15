@@ -42,7 +42,7 @@ describe('Reader UX Stage 2 contracts', () => {
     expect(loadReaderPreferences(fakeStorage)).toEqual(DEFAULT_READER_PREFERENCES);
     saveReaderPreferences({ theme: 'sepia', fontSizeRatio: 1.2, playbackRate: 1.5, autoFollow: false }, fakeStorage);
     expect(loadReaderPreferences(fakeStorage)).toEqual({
-      theme: 'sepia', fontSizeRatio: 1.2, playbackRate: 1.5, autoFollow: false,
+      theme: 'sepia', fontSizeRatio: 1.2, playbackRate: 1.5, autoFollow: false, showReviewMarks: true, showTransitionNotes: true,
     });
 
     savePlaybackPosition('20261129-chaosheng-zhengxing', '22', 123.45, fakeStorage);

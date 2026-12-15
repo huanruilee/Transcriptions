@@ -13,6 +13,12 @@ export interface SessionMeta {
   date?: string;
   lastUpdated?: string;
   transcriptStatus?: string;
+  trustTier?: string;
+  qualityTier?: string;
+  reviewStatus?: string;
+  status?: string;
+  transcriptPublicationState?: string;
+  publicationState?: string;
   mediaType?: string;
   audioUrl?: string;
   youtubeVideoId?: string;

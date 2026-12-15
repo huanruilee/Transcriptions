@@ -1,3 +1,4 @@
+import {createPinia,setActivePinia} from 'pinia';
 import {readFileSync} from 'node:fs';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {defineComponent,ref} from 'vue';
@@ -22,7 +23,7 @@ describe('play/pause cancels bounded audition',()=>{
   audio.play=vi.fn(async()=>{paused=false;});audio.pause=vi.fn(()=>{paused=true;});audio.load=vi.fn();
   let api!:ReturnType<typeof useAdjudication>;let complete=()=>{};
   const sessionId=ref(state==='session-loading'?'06':'07');
-  const wrapper=mount(defineComponent({setup(){api=useAdjudication({courseId:()=>c.courseId,sessionId,sentences:()=>[{id:'s',text:c.text}],mediaType:()=> 'audio/mp3',audioUrl:()=> 'audio.mp3',youtube:()=>null,loadSession:()=>new Promise<void>(resolve=>{complete=()=>{sessionId.value='07';resolve();};})});return()=>null;}}));
+  const wrapper=mount(defineComponent({setup(){setActivePinia(createPinia());api=useAdjudication({courseId:()=>c.courseId,sessionId,sentences:()=>[{id:'s',text:c.text}],mediaType:()=> 'audio/mp3',audioUrl:()=> 'audio.mp3',youtube:()=>null,loadSession:()=>new Promise<void>(resolve=>{complete=()=>{sessionId.value='07';resolve();};})});return()=>null;}}));
   await flushPromises();const pending=api.playCandidate(c);
   if(state!=='session-loading')await pending;
   if(state==='paused')audio.pause();
@@ -41,7 +42,7 @@ describe('play/pause cancels bounded audition',()=>{
   const playing={value:false};const play=vi.fn(()=>{playing.value=true;});const pause=vi.fn(()=>{playing.value=false;});
   const youtube={seekTo:vi.fn(),playVideo:play,pauseVideo:pause,getCurrentTime:()=>9,getPlayerState:()=>playing.value?1:2};
   let api!:ReturnType<typeof useAdjudication>;
-  const wrapper=mount(defineComponent({setup(){api=useAdjudication({courseId:()=>c.courseId,sessionId:ref('07'),sentences:()=>[{id:'s',text:c.text}],mediaType:()=> 'video/youtube',audioUrl:()=>'',youtube:()=>youtube,loadSession:async()=>{}});return()=>null;}}));
+  const wrapper=mount(defineComponent({setup(){setActivePinia(createPinia());api=useAdjudication({courseId:()=>c.courseId,sessionId:ref('07'),sentences:()=>[{id:'s',text:c.text}],mediaType:()=> 'video/youtube',audioUrl:()=>'',youtube:()=>youtube,loadSession:async()=>{}});return()=>null;}}));
   await flushPromises();await api.playCandidate(c);playing.value=initiallyPlaying;
   toggle(api,'video/youtube',playing,play,pause);
   expect(playing.value).toBe(false);expect(play).toHaveBeenCalledTimes(1);expect(vi.getTimerCount()).toBe(0);

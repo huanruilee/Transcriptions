@@ -5,7 +5,7 @@
   <nav class="mobile-reader-controls" aria-label="閱讀設定" data-testid="mobile-reader-controls">
     <div class="mobile-control-group" role="group" aria-label="字級">
       <button type="button" data-testid="mobile-font-decrease" aria-label="縮小字級" @click="$emit('zoom-font', -0.1)">A−</button>
-      <span class="mobile-font-ratio">{{ Math.round(fontSizeRatio * 100) }}%</span>
+      <span class="mobile-font-ratio">{{ fontSizeRatio.toFixed(1) }} 倍</span>
       <button type="button" data-testid="mobile-font-increase" aria-label="放大字級" @click="$emit('zoom-font', 0.1)">A＋</button>
     </div>
     <div class="mobile-control-group" role="group" aria-label="主題">

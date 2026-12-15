@@ -1,4 +1,6 @@
+import { sanitizeQuoteText, quoteTimestampUrl, COPYRIGHT_LINE } from '../utils/citation';
 export interface ExportMeta {
+  url?: string;
   courseTitle: string;
   sessionId: string;
   sessionTitle: string;
@@ -58,7 +60,7 @@ export function formatMarkdownNotes(
     });
   }
 
-  return md;
+  return sanitizeQuoteText(md + `\n連結：${quoteTimestampUrl(meta.url, 0)}\n${COPYRIGHT_LINE}\n`);
 }
 
 export function downloadMarkdownFile(filename: string, content: string): void {
