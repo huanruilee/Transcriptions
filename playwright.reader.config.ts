@@ -4,7 +4,7 @@ const FULL_MATCH = ['readerRelease.spec.ts', 'uxStage2.spec.ts', 'ruzhong01Relea
 const CORE_MATCH = ['readerRelease.spec.ts', 'uxStage2.spec.ts', 'ruzhong01Release.spec.ts', 'ruzhong60aRelease.spec.ts'];
 export default defineConfig({
   testDir: './tests/browser',
-  testMatch: process.env.READER_SMOKE_SCOPE === 'core' ? CORE_MATCH : FULL_MATCH,
+  testMatch: process.env.READER_SMOKE_SCOPE === 'stage3' ? ['uxStage3.spec.ts'] : (process.env.READER_SMOKE_SCOPE === 'core' ? CORE_MATCH : [...FULL_MATCH, 'uxStage3.spec.ts']),
   timeout: 45000,
   expect: {timeout: 15000},
   retries: phase === 'deployed' ? 1 : 0,

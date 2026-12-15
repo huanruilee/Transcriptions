@@ -24,21 +24,21 @@
       <section v-if="overview.mainPoints.length" class="transcript-overview__group">
         <h3>主要內容</h3>
         <ul>
-          <li v-for="item in overview.mainPoints" :key="item">{{ item }}</li>
+          <li v-for="item in overview.mainPoints" :key="typeof item === 'string' ? item : item.text"><button v-if="evidenceFor(item)?.sentenceId" type="button" class="overview-evidence-link" @click.stop="emit('seek', evidenceFor(item)!.sentenceId!)">{{ textOf(item) }}</button><span v-else>{{ textOf(item) }}</span></li>
         </ul>
       </section>
 
       <section v-if="overview.discussionTopics.length" class="transcript-overview__group">
         <h3>討論議題</h3>
         <ul>
-          <li v-for="item in overview.discussionTopics" :key="item">{{ item }}</li>
+          <li v-for="item in overview.discussionTopics" :key="typeof item === 'string' ? item : item.text"><button v-if="evidenceFor(item)?.sentenceId" type="button" class="overview-evidence-link" @click.stop="emit('seek', evidenceFor(item)!.sentenceId!)">{{ textOf(item) }}</button><span v-else>{{ textOf(item) }}</span></li>
         </ul>
       </section>
 
       <section v-if="overview.referenceViews.length" class="transcript-overview__group">
         <h3>參考答案／觀點</h3>
         <ul>
-          <li v-for="item in overview.referenceViews" :key="item">{{ item }}</li>
+          <li v-for="item in overview.referenceViews" :key="typeof item === 'string' ? item : item.text"><button v-if="evidenceFor(item)?.sentenceId" type="button" class="overview-evidence-link" @click.stop="emit('seek', evidenceFor(item)!.sentenceId!)">{{ textOf(item) }}</button><span v-else>{{ textOf(item) }}</span></li>
         </ul>
       </section>
     </div>
@@ -47,11 +47,14 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import type { TranscriptOverview } from '../composables/useTranscriptOverview';
+import { getOverviewEvidence, type TranscriptOverview } from '../composables/useTranscriptOverview';
 
 const props = defineProps<{
   overview: TranscriptOverview;
 }>();
+const emit = defineEmits<{ seek: [sentenceId: string] }>();
+function textOf(item: string | { text: string }) { return typeof item === 'string' ? item : item.text; }
+function evidenceFor(item: string | { text: string }) { return getOverviewEvidence(props.overview, textOf(item)); }
 
 const isCollapsed = ref(false);
 
@@ -166,6 +169,18 @@ ul {
 
 li + li {
   margin-top: 6px;
+}
+
+.overview-evidence-link {
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  cursor: pointer;
 }
 
 @media (max-width: 820px) {
