@@ -64,13 +64,13 @@ test('newly public official YouTube videos (43-48) are transcribed and registere
   }
 });
 
-test('current playlist inventory records 50 total sessions after filling 43-49', () => {
+test('current playlist inventory records 51 total sessions after filling 43-50', () => {
   const course = readJson('courses/2025釋量論第二品大組共學/course.json');
   assert.equal(course.unavailableSessions.length, 0);
 
   const catalog = readJson('courses/catalog.json');
   const entry = catalog.courses.find((item) => item.id === 'shi-liang-lun-study-group-2025');
-  assert.equal(entry.totalSessions, 50);
+  assert.equal(entry.totalSessions, 51);
 });
 
 test('historical prototype-44 evidence is explicitly remapped to current playlist item 42 by video identity', () => {
