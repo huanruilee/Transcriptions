@@ -52,7 +52,8 @@ test('discovers every canonical transcript without including derivative artifact
   // 朝聖正行第二十二講（2026.12.12 法師指導與結行心得分享），409 + 1 = 410
   // 三主要道第二十五講（2026.12.03 以空正見對治無明我執），410 + 1 = 411
   // 朝聖正行第二十四講（2026.12.07 臥佛殿迴向，displayOrder 14.5 插入），411 + 1 = 412
-  assert.equal(targets.length, 412);
+  // 2026-12-15 大組共學第31講（上）session_50，412 + 1 = 413
+  assert.equal(targets.length, 413);
   assert.ok(relativePaths.includes('courses/四念住/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/四法印/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/三主要道/sessions/session_01.json'));
@@ -72,7 +73,8 @@ test('selects a deterministic risk-stratified sample across every course', () =>
   // 2026-11-30 新增「20261129-朝聖正行開示」1 節 → 抽樣數 49 + 1 = 50、課程數 9 + 1 = 10
   // 2026-12-01 同課程補第二講 → 抽樣數 50 + 1 = 51（課程數不變）
   // 2026-12-01 同課程補第三講 → 抽樣數 51 + 1 = 52（課程數不變）
-  assert.equal(first.length, 52);
+  // 2026-12-15 大組共學補第31講（上）→ 抽樣數 52 + 1 = 53（課程數不變）
+  assert.equal(first.length, 53);
   assert.deepEqual(first.map((target) => target.sourceTranscriptId), second.map((target) => target.sourceTranscriptId));
   assert.equal(Object.keys(courseCounts).length, 10);
   // 每個課程至少要抽到 1 份；只有累積達 minPerCourse 的課程才要求抽滿 3 份。
