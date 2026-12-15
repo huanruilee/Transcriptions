@@ -351,6 +351,7 @@
         <TranscriptOverview
           v-if="currentTranscriptOverview"
           :overview="currentTranscriptOverview"
+          @seek="seekToSentence"
         />
 
         <section v-if="sourceOutline" class="source-outline" aria-label="原始課程提綱">
@@ -474,6 +475,7 @@
             </div>
 
             <p v-if="isPrivateAudio" class="audio-access-notice">限內部網路預覽；公開訪客仍可閱讀逐字稿。</p>
+            <p v-if="activeMediaType === 'audio/mp3' && !currentAudioUrl" class="audio-unavailable-banner" role="status">目前音檔不可用，仍可閱讀逐字稿。</p>
 
             <!-- YouTube 影片嵌入視窗 (釋量論課程影音同步) -->
             <div
@@ -596,6 +598,7 @@
                   :title="segment.isTreatiseQuote ? '《釋量論》原文引用（依逐字稿引號標示）' : (segment.isVerse ? `根本頌第 ${segment.verseIds.join('、')} 頌（文字對照；音檔尚未獨立核驗）` : undefined)"
                 >{{ segment.text }}</span>
               </template>
+              <button type="button" class="sentence-citation-btn" :aria-label="`複製 ${s.id} 引用`" title="複製引用" @click.stop="handleCopyCitation(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v12H8z"/><path d="M5 16H3V4h12v2"/></svg></button>
               <!-- 待核定徽章 (對齊 V1) -->
               <span
                 v-if="s.reviewNeeded || s.uncertainty || (s.text && (s.text.includes('【存疑】') || s.text.includes('【待定】')))"
@@ -707,14 +710,16 @@
     </div>
 
     <!-- 滾動操作統一進入單一安全區堆疊，避免手機互相遮擋正文。 -->
-    <div v-if="playerStore.isUserScrolling" class="floating-reader-actions" data-testid="floating-reader-actions">
+    <div v-if="playerStore.isUserScrolling" class="floating-reader-actions" data-testid="floating-reader-actions" :class="{ collapsed: floatingActionsCollapsed }">
+      <button v-if="floatingActionsCollapsed" type="button" class="floating-fab" data-testid="floating-actions-expand" @click="setFloatingActionsCollapsed(false)">展開操作</button>
+      <template v-else>
       <button
         id="scroll-lock-indicator"
         class="scroll-lock-indicator"
         type="button"
         title="點擊恢復跟隨播放進度"
         @click="returnToPlaying"
-      >手動滾動中・恢復跟隨</button>
+      >手動滾動中・恢復跟隨 <span role="button" tabindex="0" class="floating-actions-collapse-control" data-testid="floating-actions-collapse" @click.stop="setFloatingActionsCollapsed(true)" @keydown.enter.stop="setFloatingActionsCollapsed(true)">收合</span></button>
       <button
         id="fab-return-playing"
         class="floating-fab"
@@ -733,6 +738,7 @@
         title="展開目錄並跳到目前提綱位置"
         @click="openCurrentTOCPosition"
       >跳到提綱位置</button>
+      </template>
     </div>
 
     <CopyrightNotice />
@@ -969,6 +975,8 @@ import {
   buildTranscriptOverview,
   type TranscriptOverview as TranscriptOverviewData,
 } from './composables/useTranscriptOverview';
+import { buildDeepLink, parseDeepLink, resolveSegmentAtTime } from './utils/deepLink';
+import { buildCitationText } from './utils/citation';
 
 const playerStore = usePlayerStore();
 const courseStore = useCourseStore();
@@ -1003,6 +1011,8 @@ const sourceOutline = ref<any>(null);
 const currentDiscussionQuestions = ref<any[]>([]);
 const currentTranscriptOverview = ref<TranscriptOverviewData | null>(null);
 const isAudioLoading = ref(false);
+const floatingActionsCollapsed = ref(false);
+const FLOATING_ACTIONS_KEY = 'transcriptions-reader:v1:floating-actions-collapsed';
 const isCourseChooserOpen = ref(false);
 const isChoosingCourse = ref(false);
 
@@ -1656,6 +1666,68 @@ function seekToSentence(sentenceId: string) {
   }
 }
 
+async function handleCopyCitation(sentence: any) {
+  const time = Number(sentence.start_time ?? sentence.start ?? 0);
+  const url = buildDeepLink(window.location.pathname + window.location.search, time, sentence.id) + window.location.hash;
+  const text = buildCitationText({
+    course: currentCourseTitle.value,
+    session: currentSessionInfo.value?.displaySessionId || `第 ${currentSessionId.value} 講`,
+    title: currentSessionInfo.value?.title,
+    speaker: sentence.speaker || currentSpeaker.value,
+    time,
+    text: sentence.text || '',
+    url,
+  });
+  try {
+    await navigator.clipboard.writeText(text);
+    uiStore.showToast('已複製引用', 'success', 1800);
+  } catch {
+    const area = document.createElement('textarea');
+    area.value = text; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0';
+    document.body.appendChild(area); area.select();
+    const copied = document.execCommand('copy'); area.remove();
+    if (copied) uiStore.showToast('已複製引用', 'success', 1800);
+    else uiStore.showToast('複製失敗，請手動複製引用文字', 'warning', 4000);
+  }
+}
+
+function applyDeepLink() {
+  const { time, sentenceId } = parseDeepLink(window.location.search);
+  if (time === null && !sentenceId) return;
+  const target = sentenceId ? playerStore.sentences.find((s) => s.id === sentenceId) : null;
+  const segment = target || (time === null ? null : resolveSegmentAtTime(playerStore.sentences.map((s) => ({ id: s.id, start: s.start_time, end: s.end_time })), time));
+  const targetTime = time ?? (segment ? playerStore.sentences.find((s) => s.id === segment.id)?.start_time : null);
+  if (targetTime === null || targetTime === undefined) return;
+  // A deep link must expose the linked sentence even when the reader was last
+  // left in the condensed teacher-only view.
+  scaffoldingReadingMode.value = 'full';
+  playerStore.updateTime(targetTime);
+  const audio = document.getElementById('audio-element') as HTMLAudioElement | null;
+  if (audio && activeMediaType.value === 'audio/mp3') {
+    try { audio.currentTime = targetTime; } catch { /* metadata may not be ready */ }
+  }
+  const id = segment?.id || target?.id;
+  if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+}
+
+function setFloatingActionsCollapsed(value: boolean) {
+  floatingActionsCollapsed.value = value;
+  localStorage.setItem(FLOATING_ACTIONS_KEY, JSON.stringify(value));
+}
+
+let deepLinkSyncTimer: ReturnType<typeof setTimeout> | null = null;
+watch(() => [playerStore.currentTime, playerStore.activeSentenceId], ([time, sentenceId]) => {
+  if (!isInitialMounted || !Number.isFinite(time) || time < 0) return;
+  if (deepLinkSyncTimer) clearTimeout(deepLinkSyncTimer);
+  deepLinkSyncTimer = setTimeout(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('t', String(Math.floor(Number(time))));
+    if (sentenceId) url.searchParams.set('segId', String(sentenceId));
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    deepLinkSyncTimer = null;
+  }, 500);
+});
+
 function seekParagraph(paragraph: any) {
   const firstSentence = paragraph.sentences?.[0];
   const targetTime = typeof paragraph.start === 'number'
@@ -2112,6 +2184,8 @@ onMounted(async () => {
     return;
   }
   await loadSession(targetId);
+  applyDeepLink();
+  try { floatingActionsCollapsed.value = JSON.parse(localStorage.getItem(FLOATING_ACTIONS_KEY) || 'false') === true; } catch { floatingActionsCollapsed.value = false; }
   if (!isReaderDisposed) isInitialMounted = true;
 });
 
@@ -3746,6 +3820,10 @@ if (typeof window !== 'undefined') {
   box-shadow: 0 0 0 2px #d97706;
 }
 
+.sentence-citation-btn { margin-left: 0.35rem; padding: 0 0.28rem; border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-muted); background: transparent; font-size: 0.72rem; cursor: pointer; opacity: 0.55; }
+.sentence-citation-btn:hover, .sentence-citation-btn:focus-visible { opacity: 1; color: var(--primary-color); }
+.audio-unavailable-banner { margin: 0.75rem 0; padding: 0.65rem 0.8rem; border: 1px solid #f2c078; border-radius: 8px; color: #7c4a03; background: #fff7e6; }
+
 /* 手動滾動狀態條 (對齊 V1) */
 .scroll-lock-indicator {
   position: fixed;
@@ -3786,6 +3864,9 @@ if (typeof window !== 'undefined') {
   z-index: 80;
   transition: transform var(--transition-fast);
 }
+
+.floating-reader-actions.collapsed { min-width: 0; }
+.floating-actions-collapse-control { margin-left: 0.4rem; text-decoration: underline; cursor: pointer; opacity: 0.8; }
 
 .floating-fab:hover {
   transform: scale(1.05);

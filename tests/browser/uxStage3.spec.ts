@@ -1,0 +1,31 @@
+import { test, expect } from '@playwright/test';
+import path from 'node:path';
+
+test('朝聖正行 session-22：Stage 3 深連結、引用與導讀證據', async ({ page }, testInfo) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://127.0.0.1:4173' });
+  await page.goto('?course=20261129-chaosheng-zhengxing&t=600#session-22', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.session-article-title')).toContainText('2026.12.12 印度朝聖法師開示');
+  await expect.poll(() => page.evaluate(() => (window as any).__TEST_API__?.getState()?.currentTime)).toBe(600);
+  await expect(page.locator('.sentence.active')).toBeVisible();
+
+  const copyButton = page.locator('.sentence.active .sentence-citation-btn').first();
+  await expect(copyButton).toBeVisible();
+  await copyButton.click();
+  const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+  expect(clipboard).toContain('朝聖正行');
+  expect(clipboard).toContain('?course=20261129-chaosheng-zhengxing');
+  expect(clipboard).not.toMatch(/\[(疑|存疑|待定|旁註|註)[：:]/);
+
+  const evidence = page.locator('.overview-evidence-link').first();
+  if (await evidence.count()) {
+    await evidence.click();
+    await expect(page.locator('.sentence.active')).toBeVisible();
+  }
+
+  const evidenceDir = process.env.UX_STAGE3_EVIDENCE_DIR;
+  const screenshotPath = evidenceDir
+    ? path.join(evidenceDir, `lee-session22-stage3-${testInfo.project.name}.png`)
+    : testInfo.outputPath(`lee-session22-stage3-${testInfo.project.name}.png`);
+  await page.screenshot({ path: screenshotPath, fullPage: false });
+  await testInfo.attach('stage3-session22', { path: screenshotPath, contentType: 'image/png' });
+});
