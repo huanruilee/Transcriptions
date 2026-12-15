@@ -21,16 +21,24 @@ n_rn = sum(1 for x in sents if x['reviewNeeded'])
 n_para = len(S['paragraphs'])
 qc = S['qualityReview']['typoCorrections']
 
+# 碎片併句揭露：由 session_24.json 的 _meta.reviewFlags.fragmentMerge 實值推導
+FM_TXT = '；'.join(
+    f"{d['span'][0]:.2f}–{d['span'][1]:.2f} 秒 "
+    f"{'／'.join('seg-%04d' % i for i in d['mergedSegmentSrcs'])} 為同一句 ASR 碎片，"
+    f"依併句原則併為 1 句 {d['sentenceId']}（時間取首末、rawText 為各段原文串接，原段全數記於 _meta）"
+    for d in S['_meta']['reviewFlags']['fragmentMerge'])
+
 DISCLOSURE = (
     f'{MARK}為待閱校版，{n_rn}／{n_sent} 句待聽核（{n_rn / n_sent * 100:.2f}%），未經人工逐句聽核；'
     '原始 ASR 64 段全數保留（未刪除）；362.46–367.18 秒連續 4 段同句（含 2 段 <1 秒）判為 ASR 重複輸出，'
-    f'併為 1 句（時間取首末，原段全數記於 _meta），讀者正文 {n_sent} 句／{n_para} 段；'
+    f'併為 1 句（時間取首末，原段全數記於 _meta）；{FM_TXT}；讀者正文 {n_sent} 句／{n_para} 段；'
     f'僅套用 {qc["ruleCount"]} 條具錨點名相／同音誤辨規則（{qc["ruleHits"]} 處），未使用模型改寫，逐條列於該講品質頁；'
     '偈頌以 CBETA B0052《緣起讚》第56頌對校，底本「捨身命」與 ASR「捨生命」差異未改字、已於品質頁揭露。'
 )
 NOTICE_24 = (
     f' {MARK}為待閱校版，{n_rn}／{n_sent} 句待聽核（{n_rn / n_sent * 100:.2f}%），未經人工聽核；'
     '原始 ASR 64 段全數保留；362.46–367.18 秒連續 4 段同句（含 2 段 <1 秒）判為 ASR 重複輸出，併為 1 句並於 _meta 揭露；'
+    f'{FM_TXT}；'
     f'僅套用具錨點規則 {qc["ruleCount"]} 條（{qc["ruleHits"]} 處）；偈頌底本「捨身命」與 ASR「捨生命」差異未改字。'
 )
 

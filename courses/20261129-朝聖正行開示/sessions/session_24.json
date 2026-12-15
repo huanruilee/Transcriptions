@@ -7,7 +7,7 @@
  "transcriptStatus": "candidate-review-required",
  "audioAvailable": true,
  "durationSec": 413.4,
- "sentencesFromSegments": 61,
+ "sentencesFromSegments": 58,
  "audioUrl": "https://gx10-2887.tail378c21.ts.net/audio/20261129-chaosheng-zhengxing/session_24.mp3",
  "paragraphs": [
   {
@@ -144,23 +144,12 @@
      "id": "seg-0010",
      "speaker": "如性法師",
      "start": 127.0,
-     "end": 138.0,
-     "text": "「願我在生生世世中，不論要付出什麼樣的代價。」",
-     "rawText": "\"願我在生生世世中,不論要付出什麼樣的代價。\"",
-     "reviewNeeded": false,
-     "srcs": [
-      10
-     ]
-    },
-    {
-     "id": "seg-0011",
-     "speaker": "如性法師",
-     "start": 138.0,
      "end": 157.0,
-     "text": "「為了世尊書上的教法，我們要想盡辦法，讓佛法住世，並且讓教法能夠弘揚。」",
-     "rawText": "\"為了世尊書上的教法,我們要想盡辦法,讓佛法注釋,並且讓教法能夠弘揚。\"",
+     "text": "「願我在生生世世中，不論要付出什麼樣的代價，為了世尊書上的教法，我們要想盡辦法，讓佛法住世，並且讓教法能夠弘揚。」",
+     "rawText": "\"願我在生生世世中,不論要付出什麼樣的代價。\"\"為了世尊書上的教法,我們要想盡辦法,讓佛法注釋,並且讓教法能夠弘揚。\"",
      "reviewNeeded": true,
      "srcs": [
+      10,
       11
      ]
     },
@@ -751,35 +740,13 @@
      "id": "seg-0060",
      "speaker": "如性法師",
      "start": 378.34,
-     "end": 392.02,
-     "text": "回去之後。",
-     "rawText": "回去之後",
-     "reviewNeeded": false,
-     "srcs": [
-      60
-     ]
-    },
-    {
-     "id": "seg-0061",
-     "speaker": "如性法師",
-     "start": 392.02,
-     "end": 393.66,
-     "text": "要牢牢記住。",
-     "rawText": "要牢牢記住",
-     "reviewNeeded": false,
-     "srcs": [
-      61
-     ]
-    },
-    {
-     "id": "seg-0062",
-     "speaker": "如性法師",
-     "start": 393.66,
      "end": 400.48,
-     "text": "我們今天在世尊的聖像前所發的這個大願。",
-     "rawText": "我們今天在世尊的聖像前所發的這個大願",
+     "text": "回去之後，要牢牢記住我們今天在世尊的聖像前所發的這個大願。",
+     "rawText": "回去之後要牢牢記住我們今天在世尊的聖像前所發的這個大願",
      "reviewNeeded": false,
      "srcs": [
+      60,
+      61,
       62
      ]
     },
@@ -810,14 +777,14 @@
    ]
   }
  ],
- "lastUpdated": "2026-12-15 01:16",
+ "lastUpdated": "2026-12-15 08:47",
  "qualityReview": {
   "reviewPage": "lecture_24_quality_review.html",
   "humanProofread": false,
   "humanListened": null,
-  "readerNotice": "本講逐字稿由本機 whisper.cpp（large-v3-turbo-q5_0-metal）轉寫，經 OpenCC s2twp 繁化後，僅套用具錨點的名相／同音誤辨規則（逐條 before/after/依據見品質頁），未經模型改寫、未經人工逐句聽核，屬待閱校版，請以音檔為準。本課無同講官方講記可對校；偈頌引文以 CBETA B0052《緣起讚》第56頌對校。原始 ASR 64 段全數保留；其中 362.46–367.18 秒連續 4 段同句（含 2 段 <1 秒，物理上不可能為完整一句）判為 ASR 重複輸出，併為 1 句、時間取首末，原段全數記於 _meta.reviewFlags.duplicateEmissionMerge，實際遍數未經人工聽核；讀者正文共 61 句、8 段。待聽核 12／61 句（19.67%）：seg-0001／seg-0002（「釋憲」「涅槃向」「信職遇教法」等辨識不清）、seg-0006（「多擔起世尊聖的聖恩」語意不清）、seg-0008（偈頌底本作「捨身命」、ASR 作「捨生命」，未依底本改字）、seg-0011（「世尊書上的教法」辨識不清）、seg-0037／seg-0038、seg-0046／seg-0047（連續同句重複段，保留 ASR 輸出次數與段界，實際遍數待核）、seg-0052／seg-0059（兩行偈頌併入同一 ASR 段，依段界不拆）、seg-0053（連續 4 段同句併為一句，實際遍數待聽核）。偈頌重複段（seg-0019–seg-0059）全段 ASR 一律作「捨生命」（底本作「捨身命」），未改字、未逐句重複標記，以品質頁統一揭露。原始 ASR 時間軸 ≥3 秒空隙 4 處（25.00–30.00 秒（5.00 秒）、55.00–58.00 秒（3.00 秒）、63.00–67.00 秒（4.00 秒）、71.00–80.00 秒（9.00 秒）），其聲音性質未經人工確認，不補文。",
+  "readerNotice": "本講逐字稿由本機 whisper.cpp（large-v3-turbo-q5_0-metal）轉寫，經 OpenCC s2twp 繁化後，僅套用具錨點的名相／同音誤辨規則（逐條 before/after/依據見品質頁），未經模型改寫、未經人工逐句聽核，屬待閱校版，請以音檔為準。本課無同講官方講記可對校；偈頌引文以 CBETA B0052《緣起讚》第56頌對校。原始 ASR 64 段全數保留；其中 362.46–367.18 秒連續 4 段同句（含 2 段 <1 秒，物理上不可能為完整一句）判為 ASR 重複輸出，併為 1 句、時間取首末，原段全數記於 _meta.reviewFlags.duplicateEmissionMerge，實際遍數未經人工聽核；127.00–157.00 秒 seg-0010／seg-0011 共 2 段（「願我在生生世世中，不論要付出什麼樣的代價。」、「為了世尊書上的教法，我們要想盡辦法，讓佛法注釋，並且讓教法能夠弘揚。」）為同一句連續語流的 ASR 碎片，依併句原則併為 1 句 seg-0010（時間取首末、rawText 為各段原文串接、標點依語意調整），原段全數記於 _meta.reviewFlags.fragmentMerge；378.34–400.48 秒 seg-0060／seg-0061／seg-0062 共 3 段（「回去之後」、「要牢牢記住」、「我們今天在世尊的聖像前所發的這個大願」）為同一句連續語流的 ASR 碎片，依併句原則併為 1 句 seg-0060（時間取首末、rawText 為各段原文串接、標點依語意調整），原段全數記於 _meta.reviewFlags.fragmentMerge；讀者正文共 58 句、8 段。待聽核 12／58 句（20.69%）：seg-0001／seg-0002（「釋憲」「涅槃向」「信職遇教法」等辨識不清）、seg-0006（「多擔起世尊聖的聖恩」語意不清）、seg-0008（偈頌底本作「捨身命」、ASR 作「捨生命」，未依底本改字）、seg-0010（併句；「世尊書上的教法」辨識不清）、seg-0037／seg-0038、seg-0046／seg-0047（連續同句重複段，保留 ASR 輸出次數與段界，實際遍數待核）、seg-0052／seg-0059（兩行偈頌併入同一 ASR 段，依段界不拆）、seg-0053（連續 4 段同句併為一句，實際遍數待聽核）。偈頌重複段（seg-0019–seg-0059）全段 ASR 一律作「捨生命」（底本作「捨身命」），未改字、未逐句重複標記，以品質頁統一揭露。原始 ASR 時間軸 ≥3 秒空隙 4 處（25.00–30.00 秒（5.00 秒）、55.00–58.00 秒（3.00 秒）、63.00–67.00 秒（4.00 秒）、71.00–80.00 秒（9.00 秒）），其聲音性質未經人工確認，不補文。",
   "typoCorrections": {
-   "appliedAt": "2026-12-15T01:16:40+08:00",
+   "appliedAt": "2026-12-15T08:47:20+08:00",
    "method": "只對具公開可查錨點（CBETA 偈頌底本、同課既有名相）且無歧義的誤辨套用規則；僅改 sentences[].text，rawText 保留 OpenCC 後 ASR 原聽。其餘辨識疑義不改字，標 reviewNeeded。",
    "ruleCount": 14,
    "ruleHits": 53,
@@ -1000,7 +967,7 @@
      "after": "住世",
      "hits": 1,
      "sentences": [
-      "seg-0011"
+      "seg-0010"
      ],
      "anchor": "B",
      "basis": "同課「住世」21 處；同音誤辨（注釋/住世）；本句「讓佛法住世，並且讓教法能夠弘揚」"
@@ -1052,7 +1019,8 @@
    "keptSegments": 64,
    "tailGapSec": 0.0,
    "mergedDuplicateSegments": 3,
-   "note": "原始 ASR 64 段全數保留、未刪除；362.46–367.18 秒連續 4 段同句（含 2 段 <1 秒）判為 ASR 重複輸出，併為 1 句（時間取首末），原段全數記於 reviewFlags.duplicateEmissionMerge。其餘一段對一句。"
+   "mergedFragmentSegments": 3,
+   "note": "原始 ASR 64 段全數保留、未刪除；362.46–367.18 秒連續 4 段同句（各段長度 0.30／2.94／1.06／0.42 秒，含 <1 秒段）判為 ASR 重複輸出，併為 1 句 seg-0053（時間取首末），原段全數記於 reviewFlags.duplicateEmissionMerge；127.00–157.00 秒 seg-0010／seg-0011 共 2 段為同一句 ASR 碎片，依 AGENTS.md 併句後再加句末標點，併為 1 句 seg-0010（時間取首末、rawText 為各段原文串接），原段全數記於 reviewFlags.fragmentMerge；378.34–400.48 秒 seg-0060／seg-0061／seg-0062 共 3 段為同一句 ASR 碎片，依 AGENTS.md 併句後再加句末標點，併為 1 句 seg-0060（時間取首末、rawText 為各段原文串接），原段全數記於 reviewFlags.fragmentMerge。其餘一段對一句。"
   },
   "ledgerFixes": 53,
   "ledgerRules": 14,
@@ -1112,7 +1080,7 @@
   "speakerMarking": null,
   "reviewFlags": {
    "reviewNeededSentences": 12,
-   "reviewNeededRatio": 0.1967,
+   "reviewNeededRatio": 0.2069,
    "reviewNeeded": [
     {
      "sentenceId": "seg-0001",
@@ -1131,7 +1099,7 @@
      "reason": "偈頌引文底本（CBETA B0052 第56頌）作「捨身命」，ASR 作「捨生命」，未依底本改字，待聽核"
     },
     {
-     "sentenceId": "seg-0011",
+     "sentenceId": "seg-0010",
      "reason": "「世尊書上的教法」辨識不清，無錨點未改字（同句「注釋→住世」已依錨點改字）"
     },
     {
@@ -1191,6 +1159,57 @@
      "note": "連續同句 ASR 重複輸出（含 <1 秒段），併為一句、時間取首末；原段文字相同，全部保留於 srcs 與 evidence。實際遍數未經人工聽核。"
     }
    ],
+   "fragmentMerge": [
+    {
+     "sentenceId": "seg-0010",
+     "mergedSegmentSrcs": [
+      10,
+      11
+     ],
+     "span": [
+      127.0,
+      157.0
+     ],
+     "segmentDurations": [
+      11.0,
+      19.0
+     ],
+     "rawTextSegments": [
+      "\"願我在生生世世中,不論要付出什麼樣的代價。\"",
+      "\"為了世尊書上的教法,我們要想盡辦法,讓佛法注釋,並且讓教法能夠弘揚。\""
+     ],
+     "rawText": "\"願我在生生世世中,不論要付出什麼樣的代價。\"\"為了世尊書上的教法,我們要想盡辦法,讓佛法注釋,並且讓教法能夠弘揚。\"",
+     "text": "「願我在生生世世中，不論要付出什麼樣的代價，為了世尊書上的教法，我們要想盡辦法，讓佛法住世，並且讓教法能夠弘揚。」",
+     "note": "同一句連續語流的 ASR 碎片（2 段），逐段加句號會切成殘句；依 AGENTS.md 併為一句後再加句末標點，rawText 為 2 段原文串接、時間取首末，原段全數保留於 srcs。",
+     "basis": "同一句連續語流的 ASR 碎片（「願我在生生世世中，不論要付出什麼樣的代價，為了世尊書上的教法…」：前段為未完成子句，後段才是行動內容）；依 repo AGENTS.md 併句後再加句末標點"
+    },
+    {
+     "sentenceId": "seg-0060",
+     "mergedSegmentSrcs": [
+      60,
+      61,
+      62
+     ],
+     "span": [
+      378.34,
+      400.48
+     ],
+     "segmentDurations": [
+      13.68,
+      1.64,
+      6.82
+     ],
+     "rawTextSegments": [
+      "回去之後",
+      "要牢牢記住",
+      "我們今天在世尊的聖像前所發的這個大願"
+     ],
+     "rawText": "回去之後要牢牢記住我們今天在世尊的聖像前所發的這個大願",
+     "text": "回去之後，要牢牢記住我們今天在世尊的聖像前所發的這個大願。",
+     "note": "同一句連續語流的 ASR 碎片（3 段），逐段加句號會切成殘句；依 AGENTS.md 併為一句後再加句末標點，rawText 為 3 段原文串接、時間取首末，原段全數保留於 srcs。",
+     "basis": "同一句連續語流的 ASR 碎片（「回去之後，要牢牢記住…大願」）；依 repo AGENTS.md 併句後再加句末標點"
+    }
+   ],
    "mergedVerseSegments": [
     "seg-0052",
     "seg-0059"
@@ -1210,9 +1229,9 @@
   "schemaVersion": 1,
   "status": "ai-reviewed",
   "sourceTranscriptId": "20261129-chaosheng-zhengxing/session_24",
-  "sourceDigest": "sha256:0c4ca2b00230620976cc23bfbacadcf01904c5abf02047e73ca3801ea3784dcf",
+  "sourceDigest": "sha256:963758cbedde2f48a6c38301dfafed4c199abfb72349cb8080506b4b878937d1",
   "generatedBy": "eNeural-DeepSeek-V4.1-Flash-1017",
-  "generatedAt": "2026-12-14T17:06:27.304Z",
+  "generatedAt": "2026-12-14T23:59:12.152Z",
   "mainPoints": [
    {
     "text": "迴向前的自問：應問自己要以什麼方式報答世尊的聖恩、承擔世尊的聖教。",
@@ -1269,12 +1288,8 @@
     "text": "離殿前的囑咐：要牢牢記住今天在世尊聖像前所發的這個大願，再緩緩起身。",
     "evidence": [
      {
-      "sentenceId": "seg-0061",
-      "quote": "要牢牢記住。"
-     },
-     {
-      "sentenceId": "seg-0062",
-      "quote": "我們今天在世尊的聖像前所發的這個大願。"
+      "sentenceId": "seg-0060",
+      "quote": "回去之後，要牢牢記住我們今天在世尊的聖像前所發的這個大願。"
      },
      {
       "sentenceId": "seg-0063",
@@ -1364,7 +1379,7 @@
      "group": "mainPoints",
      "index": 3,
      "verdict": "supported",
-     "reason": "seg-0061「要牢牢記住」、seg-0062「今天在世尊的聖像前所發的這個大願」、seg-0063「接下來可以緩緩地起身」。"
+     "reason": "seg-0060（併句）「回去之後，要牢牢記住我們今天在世尊的聖像前所發的這個大願。」、seg-0063「接下來可以緩緩地起身」。"
     },
     {
      "group": "discussionTopics",
@@ -1392,7 +1407,7 @@
     }
    ]
   },
-  "attemptCount": 3,
-  "revisionNote": "本講 contentOverview 由 eNeural DeepSeek-V4.1-Flash-1017 依候選正文起草（pipeline MiniMax-M3 初稿僅供參考、未採用），逐項回查 sentenceId 原文，引文與正文逐字相符；generatedBy／reviewedBy 反映此實際來源。未經人工聽核；referenceViews 以 CBETA B0052《緣起讚》第56頌為對校本，底本「捨身命」與 ASR「捨生命」差異未改字。"
+  "attemptCount": 1,
+  "revisionNote": "本講 contentOverview 由 eNeural DeepSeek-V4.1-Flash-1017 依候選正文起草（pipeline MiniMax-M3 初稿僅供參考、未採用），逐項回查 sentenceId 原文，引文與正文逐字相符；generatedBy／reviewedBy 反映此實際來源。未經人工聽核；referenceViews 以 CBETA B0052《緣起讚》第56頌為對校本，底本「捨身命」與 ASR「捨生命」差異未改字。正文於 2026-12-15 依 AGENTS.md 併句（seg-0010–0011、seg-0060–0062）後，sourceDigest 已依現行 sentences 重算。"
  }
 }
