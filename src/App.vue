@@ -1,5 +1,5 @@
 <template>
-  <div class="app-root" :class="{ 'video-mini-active': videoMode === 'mini', 'reader-scroll-locked': playerStore.isUserScrolling }" :style="{ '--font-scale': uiStore.fontSizeRatio, '--sidebar-width': `${sidebarWidth}px` }">
+  <div class="app-root" :class="{ 'video-mini-active': videoMode === 'mini', 'reader-scroll-locked': playerStore.isUserScrolling, 'hide-review-marks': !uiStore.showReviewMarks }" :style="{ '--font-scale': uiStore.fontSizeRatio, '--sidebar-width': `${sidebarWidth}px` }">
     <main v-if="isCourseChooserOpen" id="course-chooser" class="course-chooser">
       <button
         v-if="canResumeReading"
@@ -228,12 +228,13 @@
         <!-- 字級縮放 -->
         <div class="font-controls">
           <button class="small-btn" @click="zoomFont(-0.1)">A-</button>
-          <span class="font-ratio">{{ Math.round(uiStore.fontSizeRatio * 100) }}%</span>
+          <span class="font-ratio">{{ uiStore.fontSizeRatio.toFixed(1) }} 倍</span>
           <button class="small-btn" @click="zoomFont(0.1)">A+</button>
         </div>
       </div>
     </header>
 
+    <ViewsSheet />
     <!-- 手機閱讀設定列（字級／主題）；原假頁籤已刪除（UX Stage 1） -->
     <MobileReaderControls
       :theme="uiStore.theme"
@@ -288,6 +289,7 @@
             <div class="session-main">
               <span class="session-id">{{ s.displaySessionId || s.id }}</span>
               <span class="session-title">{{ s.title }}</span>
+              <TrustStatusLabel :tier="resolveTrustTier(s)" compact />
             </div>
             <div v-if="s.page" class="session-meta">
               <span class="page-tag">{{ s.page }}</span>
@@ -969,6 +971,7 @@ import TranscriptOverview from './components/TranscriptOverview.vue';
 import StudyGuideDrawer from './components/StudyGuideDrawer.vue';
 import SessionLoadError from './components/SessionLoadError.vue';
 import TrustStatusLabel from './components/TrustStatusLabel.vue';
+import ViewsSheet from './components/ViewsSheet.vue';
 import CopyrightNotice from './components/CopyrightNotice.vue';
 import MobileReaderControls from './components/MobileReaderControls.vue';
 import { resolveTrustTier } from './utils/trustStatus';
@@ -997,7 +1000,7 @@ import {
   type TranscriptOverview as TranscriptOverviewData,
 } from './composables/useTranscriptOverview';
 import { buildDeepLink, parseDeepLink, resolveSegmentAtTime } from './utils/deepLink';
-import { buildCitationText } from './utils/citation';
+import { formatSafeQuote } from './utils/citation';
 
 const playerStore = usePlayerStore();
 const courseStore = useCourseStore();
@@ -1273,7 +1276,7 @@ const audioUnavailableMessage = computed(() => isPrivateAudio.value
 );
 
 const currentTranscriptStatus = computed(() =>
-  currentSessionInfo.value?.transcriptStatus || currentPublicationState.value || 'unmarked'
+  currentSessionInfo.value?.transcriptStatus || currentSessionInfo.value?.status || currentSessionInfo.value?.publicationState || currentPublicationState.value || 'unmarked'
 );
 
 // UX Stage 1: one reader-facing status vocabulary via resolveTrustTier;
@@ -1531,7 +1534,7 @@ function handleExportNotes() {
     courseTitle: currentCourseTitle.value,
     sessionId: currentSessionId.value,
     sessionTitle: currentSessionInfo.value?.title || `第 ${currentSessionId.value} 講`,
-    pageRange: currentSessionInfo.value?.page || '',
+    pageRange: currentSessionInfo.value?.page || '', url: window.location.href,
   };
   const md = formatMarkdownNotes(
     meta,
@@ -1558,7 +1561,7 @@ function handleDownloadTranscript() {
       courseTitle: currentCourseTitle.value,
       sessionId: currentSessionId.value,
       sessionTitle,
-      pageRange: currentSessionInfo.value?.page || '',
+      pageRange: currentSessionInfo.value?.page || '', url: window.location.href,
       lastUpdated: currentLastUpdated.value,
       readerRebuiltAt: currentReaderRebuiltAt.value,
       transcriptStatus: currentTranscriptStatus.value,
@@ -1693,12 +1696,12 @@ async function handleCopyCitation(sentence: any) {
   const time = Number(sentence.start_time ?? sentence.start ?? 0);
   const relativeUrl = buildDeepLink(window.location.pathname + window.location.search, time, sentence.id) + window.location.hash;
   const url = new URL(relativeUrl, window.location.origin).toString();
-  const text = buildCitationText({
+  const text = formatSafeQuote({
     course: currentCourseTitle.value,
     session: currentSessionInfo.value?.displaySessionId || `第 ${currentSessionId.value} 講`,
     title: currentSessionInfo.value?.title,
     speaker: sentence.speaker || currentSpeaker.value,
-    time,
+    time, trustTier: currentTrustTier.value,
     text: sentence.text || '',
     url,
   });
@@ -2089,7 +2092,7 @@ function handleTouchEdit() {
 
 function handleTouchCopy() {
   if (touchMenu.value.sentence) {
-    navigator.clipboard?.writeText(touchMenu.value.sentence.text);
+    void handleCopyCitation(touchMenu.value.sentence);
   }
   touchMenu.value.visible = false;
 }
@@ -2286,7 +2289,7 @@ async function loadRealCourseData() {
         summary: s.summary || '',
         date: s.date || '',
         lastUpdated: s.lastUpdated || '',
-        transcriptStatus: s.transcriptStatus || s.status || '',
+        transcriptStatus: s.transcriptStatus, qualityTier: s.qualityTier, trustTier: s.trustTier, reviewStatus: s.reviewStatus, status: s.status, transcriptPublicationState: s.transcriptPublicationState, publicationState: s.publicationState,
         mediaType: s.mediaType || '',
         jsonUrl: s.jsonUrl,
         audioUrl: s.audioUrl,
