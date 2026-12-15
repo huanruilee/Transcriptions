@@ -103,6 +103,8 @@ describe('Reader UX Stage 2 contracts', () => {
     expect(appSource).toContain('loadedPlaybackIdentity');
     expect(appSource).toContain('youtubeRestoreStart');
     expect(appSource).toContain('e.target.seekTo(youtubeRestoreStart.value, true)');
+    expect(appSource).toContain('cancelPendingAudioRestore');
+    expect(appSource).toContain('e.target.setPlaybackRate(playerStore.playbackRate)');
     expect(appSource).toContain("window.addEventListener('pagehide', persistOnPageExit)");
     expect(appSource).toContain('persistCurrentPlaybackPosition();');
   });

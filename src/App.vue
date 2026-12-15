@@ -1314,6 +1314,7 @@ const mediaDuration = ref(0);
 const currentSpeaker = ref('');
 let lastPersistedPosition = -1;
 let loadedPlaybackIdentity: { courseId: string; sessionId: string } | null = null;
+let pendingAudioRestoreCleanup: (() => void) | null = null;
 // 課程沒有任何講次／逐字稿時為 true；此時閱讀區顯示空狀態而非載入不存在的講次。
 const hasEmptyTranscript = ref(false);
 let ytPlayer: any = null;
@@ -1367,9 +1368,16 @@ function persistOnPageExit() {
   persistCurrentPlaybackPosition(true);
 }
 
+function cancelPendingAudioRestore() {
+  pendingAudioRestoreCleanup?.();
+  pendingAudioRestoreCleanup = null;
+}
+
 function restoreAudioPosition(audio: HTMLAudioElement, position: number) {
+  cancelPendingAudioRestore();
   if (!Number.isFinite(position) || position <= 0) return;
   const apply = () => {
+    pendingAudioRestoreCleanup = null;
     const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : position;
     const restored = Math.min(position, duration);
     try { audio.currentTime = restored; } catch { return; }
@@ -1377,7 +1385,10 @@ function restoreAudioPosition(audio: HTMLAudioElement, position: number) {
     lastPersistedPosition = restored;
   };
   if (audio.readyState >= 1) apply();
-  else audio.addEventListener('loadedmetadata', apply, { once: true });
+  else {
+    audio.addEventListener('loadedmetadata', apply, { once: true });
+    pendingAudioRestoreCleanup = () => audio.removeEventListener('loadedmetadata', apply);
+  }
 }
 
 function toggleVerbatimParagraph(paraId: string) {
@@ -1784,6 +1795,9 @@ function setupYouTubePlayer() {
         if (youtubeRestoreStart.value !== null && typeof ytPlayer.seekTo === 'function') {
           ytPlayer.seekTo(youtubeRestoreStart.value, true);
         }
+        if (typeof ytPlayer.setPlaybackRate === 'function') {
+          ytPlayer.setPlaybackRate(playerStore.playbackRate);
+        }
         return;
       } catch (e) {
         console.warn('ytPlayer.cueVideoById 失敗，重新綁定:', e);
@@ -1821,6 +1835,9 @@ function setupYouTubePlayer() {
             onReady: (e: any) => {
               const dur = e.target.getDuration();
               if (dur && dur > 0) mediaDuration.value = dur;
+              if (typeof e.target.setPlaybackRate === 'function') {
+                try { e.target.setPlaybackRate(playerStore.playbackRate); } catch (error) {}
+              }
               if (youtubeRestoreStart.value !== null && typeof e.target.seekTo === 'function') {
                 try { e.target.seekTo(youtubeRestoreStart.value, true); } catch (error) {}
               }
@@ -2096,6 +2113,7 @@ onMounted(async () => {
 
 onUnmounted(() => {
   isReaderDisposed = true;
+  cancelPendingAudioRestore();
   persistCurrentPlaybackPosition(true);
   mediaSessionController.dispose();
   if (ytPlayerSetupTimeout !== null) {
@@ -2212,6 +2230,7 @@ watch(() => courseStore.currentCourseId, async (newCourseId, oldCourseId) => {
 async function loadSession(sessionId: string) {
   if (isReaderDisposed) return;
   persistCurrentPlaybackPosition(true);
+  cancelPendingAudioRestore();
   const targetCourseId = courseStore.currentCourseId;
   loadedPlaybackIdentity = null;
   const loadToken = ++sessionLoadToken;
