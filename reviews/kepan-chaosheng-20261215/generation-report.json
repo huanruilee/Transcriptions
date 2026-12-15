@@ -290,6 +290,25 @@
       "maxGap": 292.4,
       "nodeCount": 2
     },
+    "25": {
+      "status": "passed",
+      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "originalFormat": "1-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_25.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/a6/session_25.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.050859267321394966,"maxGap":1287.9500000000003,"nodeCount":12},
+        {"source":"judge-fix","task":"Codex A7","judgePacket":"/home/henry/kepan-chaosheng-20261215/judge-packets/session_25.md","changes":[{"id":"s25-k1","before":{"paragraphId":"p_0001","title":"朝聖結行與求知真相的出家路","kind":"lecture"},"after":{"paragraphId":"p_0001","title":"朝聖結行與各車提問","kind":"lecture"}},{"id":"s25-k6","before":{"paragraphId":"p_0044","title":"心得分享：四諦主軸與結行發願","kind":"lecture"},"after":{"paragraphId":"p_0042","title":"心得分享：邀伴學法與聽法期待","kind":"lecture"}},{"id":"s25-k11","before":{"paragraphId":"p_0091","title":"心得分享：念恩與學法融入生活","kind":"lecture"},"after":{"paragraphId":"p_0091","title":"善知識引導提問與心得書寫","kind":"lecture"}}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.050859267321394966,"maxGap":1287.9500000000003,"nodeCount":12}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.050859267321394966,
+      "maxGap": 1287.9500000000003,
+      "nodeCount": 12
+    },
     "01": {
       "status": "passed",
       "generatedBy": "MiniMax-M3",
