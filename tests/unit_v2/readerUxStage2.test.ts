@@ -47,6 +47,8 @@ describe('Reader UX Stage 2 contracts', () => {
 
     savePlaybackPosition('20261129-chaosheng-zhengxing', '22', 123.45, fakeStorage);
     expect(loadPlaybackPosition('20261129-chaosheng-zhengxing', '22', fakeStorage)).toBe(123.45);
+    savePlaybackPosition('20261129-chaosheng-zhengxing', '22', 0, fakeStorage);
+    expect(loadPlaybackPosition('20261129-chaosheng-zhengxing', '22', fakeStorage)).toBe(0);
     expect(loadPlaybackPosition('20261129-chaosheng-zhengxing', '21', fakeStorage)).toBe(0);
   });
 
@@ -105,6 +107,8 @@ describe('Reader UX Stage 2 contracts', () => {
     expect(appSource).toContain('e.target.seekTo(youtubeRestoreStart.value, true)');
     expect(appSource).toContain('cancelPendingAudioRestore');
     expect(appSource).toContain('e.target.setPlaybackRate(playerStore.playbackRate)');
+    expect(appSource).toContain('position < 0');
+    expect(appSource).toContain('top: var(--reader-header-height, var(--header-height))');
     expect(appSource).toContain("window.addEventListener('pagehide', persistOnPageExit)");
     expect(appSource).toContain('persistCurrentPlaybackPosition();');
   });

@@ -1315,6 +1315,7 @@ const currentSpeaker = ref('');
 let lastPersistedPosition = -1;
 let loadedPlaybackIdentity: { courseId: string; sessionId: string } | null = null;
 let pendingAudioRestoreCleanup: (() => void) | null = null;
+let explicitZeroSeek = false;
 // 課程沒有任何講次／逐字稿時為 true；此時閱讀區顯示空狀態而非載入不存在的講次。
 const hasEmptyTranscript = ref(false);
 let ytPlayer: any = null;
@@ -1357,7 +1358,7 @@ function updateMediaSessionPlayback() {
 function persistCurrentPlaybackPosition(force = false) {
   const position = playerStore.currentTime;
   const identity = loadedPlaybackIdentity;
-  if (!identity || !Number.isFinite(position) || position <= 0) return;
+  if (!identity || !Number.isFinite(position) || position < 0 || (position === 0 && !force)) return;
   if (!force && Math.abs(position - lastPersistedPosition) < 1) return;
   if (savePlaybackPosition(identity.courseId, identity.sessionId, position)) {
     lastPersistedPosition = position;
@@ -1365,6 +1366,7 @@ function persistCurrentPlaybackPosition(force = false) {
 }
 
 function persistOnPageExit() {
+  if (playerStore.currentTime === 0 && !explicitZeroSeek) return;
   persistCurrentPlaybackPosition(true);
 }
 
@@ -1677,6 +1679,8 @@ function seekRelative(deltaSeconds: number) {
 function seekToTime(time: number) {
   hasMediaEnded.value = false;
   playerStore.updateTime(time);
+  explicitZeroSeek = Number(time) === 0;
+  persistCurrentPlaybackPosition(true);
   if (activeMediaType.value === 'video/youtube') {
     youtubePendingStart.value = Math.max(0, Number(time) || 0);
   }
@@ -2255,6 +2259,7 @@ async function loadSession(sessionId: string) {
   youtubePendingStart.value = null;
   youtubeAutoplayStart.value = null;
   youtubeRestoreStart.value = null;
+  explicitZeroSeek = false;
   playerStore.setSentences([]);
   currentSessionId.value = sessionId;
   window.location.hash = `session-${sessionId}`;
@@ -2966,9 +2971,9 @@ if (typeof window !== 'undefined') {
   flex-direction: column;
   transition: transform var(--transition-smooth);
   position: sticky;
-  top: var(--header-height);
-  height: calc(100vh - var(--header-height) - var(--player-height));
-  max-height: calc(100vh - var(--header-height) - var(--player-height));
+  top: var(--reader-header-height, var(--header-height));
+  height: calc(100vh - var(--reader-header-height, var(--header-height)) - var(--player-height));
+  max-height: calc(100vh - var(--reader-header-height, var(--header-height)) - var(--player-height));
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -3101,7 +3106,7 @@ if (typeof window !== 'undefined') {
 
 .sticky-doctrinal-bar {
   position: sticky;
-  top: var(--header-height);
+  top: var(--reader-header-height, var(--header-height));
   z-index: 40;
   background-color: var(--bg-color);
   padding: 8px 12px;
@@ -3944,7 +3949,7 @@ if (typeof window !== 'undefined') {
   }
   .sidebar {
     position: fixed;
-    top: var(--header-height);
+    top: var(--reader-header-height, var(--header-height));
     bottom: var(--player-height);
     left: 0;
     height: auto;
