@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "courses": {
+    "20261129-chaosheng-zhengxing": [
+      {
+        "wrong": "樂壽", "correct": "樂受", "confidence": "unambiguous",
+        "negativeExamples": ["樂壽堂", "樂壽宮"],
+        "source": "courses/20261129-朝聖正行開示/sessions/session_07.json#seg-0056（同課三受對照）；https://agama.buddhason.org/SN/SN1054.htm（2026-12-15 查核，名相旁證，非本場聽核）"
+      },
+      {
+        "wrong": "苦壽", "correct": "苦受", "confidence": "unambiguous",
+        "source": "courses/20261129-朝聖正行開示/sessions/session_07.json#seg-0056；https://agama.buddhason.org/SN/SN1054.htm（2026-12-15 查核，名相旁證，非本場聽核）"
+      },
+      {
+        "wrong": "苦地", "correct": "苦諦", "confidence": "context-guarded",
+        "guardKeywords": ["四聖諦", "苦集滅道", "思維", "世尊"],
+        "negativeExamples": ["辛苦地", "痛苦地", "刻苦地"],
+        "source": "courses/20261129-朝聖正行開示/grounding.json#terminology；https://agama.buddhason.org/SA/SA0379.htm（2026-12-15 查核）"
+      },
+      {
+        "wrong": "醫師", "correct": "依止", "confidence": "context-guarded",
+        "guardKeywords": ["師長", "道次第", "正量", "證悟", "佛陀"],
+        "negativeExamples": ["看醫師", "醫師看", "醫生", "醫院", "治療", "醫師診"],
+        "source": "courses/20261129-朝聖正行開示/grounding.json#terminology（依止／醫治分流）；reviews/evidence/20261129-朝聖正行開示/consolidated-20261201/README.md（九處撤回舊全域師長替換）"
+      }
+    ]
+  }
+}

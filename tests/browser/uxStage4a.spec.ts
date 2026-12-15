@@ -1,0 +1,112 @@
+import {test,expect} from '@playwright/test';
+const entry='?course=20261129-chaosheng-zhengxing&adjudicate=1#session-07';
+test.beforeEach(async({page})=>{
+ await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(process.env.READER_BASE_URL || 'http://127.0.0.1:4173').origin});
+});
+test('Stage 4a: actual candidate sidecar, selection copy, persistence and explicit event export',async({page},info)=>{
+ if(info.project.name==='desktop')await page.setViewportSize({width:1280,height:800});
+ await page.goto(entry);
+ const note=page.locator('.transition-note').first();await expect(note).toBeVisible();
+ expect(await note.evaluate(el=>getComputedStyle(el,'::after').content)).toContain('[疑:樂受]');
+ await note.scrollIntoViewIfNeeded();
+ await note.evaluate(el=>{const range=document.createRange();range.selectNodeContents(el);const selection=window.getSelection()!;selection.removeAllRanges();selection.addRange(range);});
+ await page.keyboard.press('Control+c');
+ expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe('樂壽');
+ await page.evaluate(()=>window.getSelection()?.removeAllRanges());
+ await page.screenshot({path:info.outputPath('transition-notes.png')});
+ await page.getByRole('button',{name:'隱藏過渡旁註'}).click();await expect(page.locator('[data-note]')).toHaveCount(0);
+ await page.reload();await expect(page.getByRole('button',{name:'顯示過渡旁註'})).toBeVisible();await expect(page.locator('[data-note]')).toHaveCount(0);
+ await page.getByRole('button',{name:'顯示過渡旁註'}).click();await expect(page.locator('[data-note]').first()).toBeVisible();
+ const panel=page.getByRole('region',{name:'批次裁決面板'});await expect(panel).toBeVisible();
+ const rows=panel.locator('.adjudication-row');expect(await rows.count()).toBeGreaterThan(1);
+ const guarded=rows.filter({hasText:'須核對上下文'}).first();await expect(guarded.locator('input[type=checkbox]')).not.toBeChecked();
+ await panel.getByPlaceholder('請填姓名').fill('Lee');await panel.getByRole('button',{name:'勾選項全改',exact:true}).click();
+ await guarded.getByRole('button',{name:'待聽',exact:true}).click();
+ await panel.getByRole('button',{name:'產生事件 JSON'}).click();
+ const events=JSON.parse(await panel.locator('textarea').inputValue());
+ expect(events.some((e:any)=>e.decision==='pending-listen')).toBe(true);
+ expect(events.filter((e:any)=>e.decision==='change').length).toBeGreaterThan(0);
+ for(const e of events){expect(e.decidedBy).toBe('Lee');expect(e.expectedTextHash).toMatch(/^[a-f0-9]{64}$/);expect(e.sessionId).toBe('07');}
+ const downloadPromise=page.waitForEvent('download');await panel.getByRole('button',{name:'下載 JSON'}).click();
+ const download=await downloadPromise;await download.saveAs(info.outputPath('correction-events.json'));
+ await panel.getByRole('button',{name:'複製 JSON',exact:true}).click();expect(JSON.parse(await page.evaluate(()=>navigator.clipboard.readText()))).toEqual(events);
+ await page.screenshot({path:info.outputPath('adjudication-panel.png')});
+});
+for(const status of ['published','confirmed','unknown']){
+ test(`Stage 4a: ${status} never displays notes even with matching real sidecar`,async({page})=>{
+  await page.route('**/courses/*/course.json',async route=>{
+   const response=await route.fetch();const data=await response.json();
+   if(data.courseId==='20261129-chaosheng-zhengxing')for(const s of data.sessions){s.transcriptStatus=status;s.status=status;s.publicationState=status;}
+   await route.fulfill({response,json:data});
+  });
+  await page.goto(entry);await expect(page.locator('.session-article-title')).toBeVisible();
+  await expect(page.locator('.sentence').first()).toBeVisible();await expect(page.locator('[data-note]')).toHaveCount(0);
+  await expect(page.locator('.transition-note-toggle')).toHaveCount(0);
+ });
+}
+test('Stage 4a: real published lecture stays annotation-free',async({page})=>{
+ await page.goto('?course=shi-liang-lun-er#session-30');await expect(page.locator('.sentence').first()).toBeVisible();await expect(page.locator('[data-trust-tier="已發布"]').first()).toBeVisible();await expect(page.locator('[data-note]')).toHaveCount(0);await expect(page.getByRole('region',{name:'批次裁決面板'})).toHaveCount(0);
+});
+test('Stage 4a: audio adapter seeks and auto-stops at the media window (controlled clock)',async({page})=>{
+ await page.addInitScript(()=>{
+  const states=new WeakMap<HTMLMediaElement,{time:number;at:number;paused:boolean}>();
+  const state=(el:HTMLMediaElement)=>{if(!states.has(el))states.set(el,{time:0,at:performance.now(),paused:true});return states.get(el)!;};
+  const read=(el:HTMLMediaElement)=>{const s=state(el);return s.time+(s.paused?0:(performance.now()-s.at)/1000);};
+  Object.defineProperties(HTMLMediaElement.prototype,{
+   readyState:{get(){return 1;}},paused:{get(){return state(this).paused;}},
+   currentTime:{get(){return read(this);},set(value){const s=state(this);s.time=value;s.at=performance.now();(window as any).__auditionSeek=value;}},
+  });
+  HTMLMediaElement.prototype.load=function(){};
+  HTMLMediaElement.prototype.play=async function(){const s=state(this);s.at=performance.now();s.paused=false;(window as any).__auditionPlaying=true;};
+  HTMLMediaElement.prototype.pause=function(){const s=state(this);s.time=read(this);s.paused=true;(window as any).__auditionPlaying=false;};
+ });
+ await page.goto(entry);const panel=page.getByRole('region',{name:'批次裁決面板'});await expect(panel.locator('.adjudication-row').first()).toBeVisible();
+ const candidate=await panel.locator('.adjudication-row').first().getAttribute('data-candidate');
+ const sidecar=await (await page.request.get('adjudication/20261129-chaosheng-zhengxing.json')).json();
+ const c=sidecar.candidates.find((c:any)=>JSON.stringify([c.courseId,c.sessionId,c.sentenceId,c.wrong,c.correct])===candidate);
+ await panel.getByRole('button',{name:'試聽 3 秒',exact:true}).first().click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__auditionSeek)).toBe(Math.max(0,c.start-1));
+ await expect(panel.getByText('試聽已自動停止；裁決依據請自行選擇。',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>(window as any).__auditionPlaying)).toBe(false);
+});
+test('Stage 4a: unavailable audio reports failure without a listened claim',async({page})=>{
+ await page.route('**/sessions/session_07.json',async route=>{const response=await route.fetch();const data=await response.json();data.audioUrl='';await route.fulfill({response,json:data});});
+ await page.goto(entry);const panel=page.getByRole('region',{name:'批次裁決面板'});await panel.getByRole('button',{name:'試聽 3 秒',exact:true}).first().click();
+ await expect(panel.getByText('音檔不可用或 YouTube 尚未就緒，無法試聽。',{exact:true})).toBeVisible();
+});
+test('Stage 4a: YouTube adapter seeks and auto-stops (controlled player)',async({page})=>{
+ await page.addInitScript(()=>{
+  (window as any).YT={Player:class{
+   time=0;at=0;playing=false;options:any;
+   constructor(_id:any,options:any){this.options=options;(window as any).__ytAuditionReady=true;setTimeout(()=>options.events.onReady({target:this}),0);}
+   getDuration(){return 5000;}getPlayerState(){return this.playing?1:2;}
+   getCurrentTime(){return this.time+(this.playing?(performance.now()-this.at)/1000:0);}
+   seekTo(time:number){this.time=time;this.at=performance.now();(window as any).__ytAuditionSeek=time;}
+   playVideo(){this.playing=true;this.at=performance.now();this.options.events.onStateChange({data:1});}
+   pauseVideo(){this.time=this.getCurrentTime();this.playing=false;(window as any).__ytAuditionPaused=true;this.options.events.onStateChange({data:2});}
+   unMute(){}setPlaybackRate(){}
+  }};
+ });
+ await page.route('**/courses/*/course.json',async route=>{const response=await route.fetch();const data=await response.json();if(data.courseId==='20261129-chaosheng-zhengxing')for(const s of data.sessions)s.mediaType='video/youtube';await route.fulfill({response,json:data});});
+ await page.route('**/sessions/session_07.json',async route=>{const response=await route.fetch();const data=await response.json();data.youtubeVideoId='stage4atest';await route.fulfill({response,json:data});});
+ await page.route('https://www.youtube.com/**',route=>route.abort());
+ await page.goto(entry);await expect.poll(()=>page.evaluate(()=>(window as any).__ytAuditionReady)).toBe(true);
+ const panel=page.getByRole('region',{name:'批次裁決面板'});await panel.getByRole('button',{name:'試聽 3 秒',exact:true}).first().click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__ytAuditionSeek)).toBeGreaterThan(0);
+ await expect(panel.getByText('試聽已自動停止；裁決依據請自行選擇。',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>(window as any).__ytAuditionPaused)).toBe(true);
+});
+test('Stage 4a: all-course filter and cross-session audition retain existing verdicts',async({page})=>{
+ await page.route('**/sessions/session_*.json',async route=>{const response=await route.fetch();const data=await response.json();data.audioUrl='';await route.fulfill({response,json:data});});
+ await page.goto(entry);
+ const panel=page.getByRole('region',{name:'批次裁決面板'});await expect(panel.locator('.adjudication-row').first()).toBeVisible();
+ await panel.getByPlaceholder('請填姓名').fill('Lee');
+ await panel.locator('.adjudication-row').first().getByRole('button',{name:'不改',exact:true}).click();
+ await panel.getByLabel('講次',{exact:true}).selectOption('');
+ const other=panel.locator('.adjudication-row').filter({hasText:'第 10 講'}).first();await expect(other).toBeVisible();
+ await other.getByRole('button',{name:'試聽 3 秒',exact:true}).click();
+ await expect(page.locator('.session-article-title')).toContainText('2026.12.04 印度朝聖法師開示（第五次問答）');
+ await expect(panel.getByText('音檔不可用或 YouTube 尚未就緒，無法試聽。',{exact:true})).toBeVisible();
+ await panel.getByRole('button',{name:'產生事件 JSON'}).click();
+ const events=JSON.parse(await panel.locator('textarea').inputValue());expect(events).toHaveLength(1);expect(events[0].decision).toBe('keep');expect(events[0].sessionId).toBe('07');
+});

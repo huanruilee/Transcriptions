@@ -1,11 +1,13 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import { adjudicationSidecarPlugin } from './scripts/adjudication_sidecar.mjs';
 import path from 'path';
 import { generateCorrectionDates } from './scripts/course_correction_dates.mjs';
 
 export default defineConfig({
   plugins: [
     vue(),
+    adjudicationSidecarPlugin(),
     {
       name: 'course-correction-dates',
       apply: 'build',
