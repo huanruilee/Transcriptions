@@ -43,6 +43,10 @@
           />
         </div>
 
+        <div class="chooser-cross-search">
+          <button type="button" class="cross-search-open-btn" data-testid="cross-search-open-chooser" @click="isCrossSearchOpen = true">跨講搜尋</button>
+        </div>
+
         <div class="course-choice-grid">
           <button
             v-for="course in displayedCourses"
@@ -113,6 +117,15 @@
       </div>
 
       <div class="header-center">
+        <button
+          id="cross-search-btn"
+          class="cross-search-open-btn"
+          data-testid="cross-search-open"
+          title="跨課程、跨講次搜尋逐字稿段落"
+          @click="isCrossSearchOpen = true"
+        >
+          跨講搜尋
+        </button>
         <div class="search-box" data-testid="reader-search-box">
           <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg></span>
           <input
@@ -926,6 +939,7 @@
       </div>
     </Transition>
     </template>
+    <CrossSearchPanel v-if="isCrossSearchOpen" @close="isCrossSearchOpen = false" />
   </div>
 </template>
 
@@ -934,6 +948,7 @@ import { projectApprovedRebuild } from './utils/approvedRebuildReader.js';
 import { applyTimingOverlay } from './utils/audioCalibrationOverlay.js';
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import AdjudicationPanel from './components/AdjudicationPanel.vue';
+import CrossSearchPanel from './components/CrossSearchPanel.vue';
 import TransitionNote from './components/TransitionNote.vue';
 import { useAdjudication } from './composables/useAdjudication';
 import StudyScaffoldingPanel from './components/StudyScaffoldingPanel.vue';
@@ -1020,6 +1035,7 @@ const isAudioLoading = ref(false);
 const floatingActionsCollapsed = ref(false);
 const FLOATING_ACTIONS_KEY = 'transcriptions-reader:v1:floating-actions-collapsed';
 const isCourseChooserOpen = ref(false);
+const isCrossSearchOpen = ref(false);
 const isChoosingCourse = ref(false);
 
 // ── 課程選擇頁：搜尋與最近觀看 ────────────────────────────────
@@ -2942,10 +2958,34 @@ if (typeof window !== 'undefined') {
 .header-btn:hover {
   background: rgba(154, 52, 18, 0.08);
 }
+.cross-search-open-btn {
+  padding: 6px 10px;
+  min-height: 36px;
+  font-size: 0.82rem;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: inherit;
+  white-space: nowrap;
+}
+.chooser-cross-search {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0 4px;
+}
+.chooser-cross-search .cross-search-open-btn {
+  min-height: 44px;
+  padding: 8px 22px;
+  font-size: 0.95rem;
+}
 
 .header-center {
   min-width: 0;
   flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   max-width: 440px;
 }
 
