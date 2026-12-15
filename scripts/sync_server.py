@@ -25,6 +25,7 @@ if str(CURRENT_DIR) not in sys.path:
     sys.path.insert(0, str(CURRENT_DIR))
 
 import active_learning_manager as alm
+import adjudication_events as adjudication
 
 COURSES_DIR = CURRENT_DIR.parent / "courses"
 DEFAULT_COURSE_ROOT = COURSES_DIR / "入中論善顯密意疏"
@@ -114,11 +115,22 @@ class LocalSyncHandler(http.server.BaseHTTPRequestHandler):
     server_version = "TranscriptionsSyncServer/2.0"
 
     def _set_cors_headers(self):
+        if self.path.split("?")[0] == "/api/adjudication-events":
+            origin = self.headers.get("Origin")
+            if adjudication.authorized(self.client_address[0], origin):
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Vary", "Origin")
+                self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Adjudication-Events")
+            return
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With")
 
     def do_OPTIONS(self):
+        if self.path.split("?")[0] == "/api/adjudication-events" and not adjudication.authorized(self.client_address[0], self.headers.get("Origin")):
+            self._send_json(403, {"success": False, "error": "Loopback peer and allowed Origin required"})
+            return
         self.send_response(204)
         self._set_cors_headers()
         self.end_headers()
@@ -156,8 +168,28 @@ class LocalSyncHandler(http.server.BaseHTTPRequestHandler):
         else:
             self._send_json(404, {"error": "Not Found", "path": path})
 
+    def _adjudication_post(self):
+        if not adjudication.authorized(self.client_address[0], self.headers.get("Origin")) or self.headers.get("X-Adjudication-Events") != "1":
+            self._send_json(403, {"success": False, "results": [], "error": "Loopback peer, allowed Origin and X-Adjudication-Events: 1 required"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length <= 0 or length > adjudication.MAX_BYTES or self.headers.get("Transfer-Encoding"):
+                self._send_json(413, {"success": False, "results": [], "error": "Body must be 1..262144 bytes; chunked bodies unsupported"})
+                return
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+        except (ValueError, UnicodeError):
+            self._send_json(400, {"success": False, "results": [], "error": "Invalid JSON body or Content-Length"})
+            return
+        root = getattr(self.server, "adjudication_root", CURRENT_DIR.parent)
+        result = adjudication.process_events(root, body, apply=True)
+        self._send_json(200 if result["success"] else 422, result)
+
     def do_POST(self):
         path = self.path.split("?")[0]
+        if path == "/api/adjudication-events":
+            self._adjudication_post()
+            return
         content_length = int(self.headers.get("Content-Length", 0))
         raw_body = self.rfile.read(content_length).decode("utf-8") if content_length > 0 else "{}"
 
@@ -302,6 +334,7 @@ class LocalSyncHandler(http.server.BaseHTTPRequestHandler):
 def run_server(port=9091, host="0.0.0.0"):
     socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer((host, port), LocalSyncHandler) as httpd:
+        httpd.adjudication_root = Path(os.environ.get("ADJUDICATION_REPO_ROOT", CURRENT_DIR.parent)).resolve()
         print(f"=======================================================")
         print(f"🚀 Transcriptions Local Sync & Active Learning Server")
         print(f"=======================================================")

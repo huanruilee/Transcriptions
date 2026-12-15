@@ -34,3 +34,5 @@ READER_SMOKE_SCOPE=stage4a npm run test:reader-smoke
 ```
 
 瀏覽器測試在 build artifact 執行，桌機 1280×800、手機 390×844，包含實際候選資料、正常選取複製、隱藏重整保留、發布／定稿／未知 fail-closed、事件原生下載，以及 audio／YouTube 的受控時鐘整合測試。受控播放器證明接線與試聽窗，不代表外部音訊／影片當下可達或人工聽核。本期未 merge，不宣稱正式站已驗收。
+
+後續本機事件回寫見 [Stage 4b](UX_STAGE4B.md)。
