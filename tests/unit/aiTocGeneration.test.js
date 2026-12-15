@@ -18,7 +18,7 @@ test('spacing and short transition',()=>{let s=fixture();s.paragraphs[1].start=8
 test('mainPoints before first fails, missing warns',()=>{let s=fixture();s.paragraphs[0].start=100;s.contentOverview.mainPoints=[{evidence:[{sentenceId:'s-0'}]}];assert.match(validateNodes(nodes(),s,meta).errors.join(' '),/coverage/);s.contentOverview.mainPoints=[{evidence:[{sentenceId:'missing'}]}];assert.ok(validateNodes(nodes(),s,meta).warnings.some(w=>w.includes('evidence')))});
 test('short lecture permits one node near end',()=>{let s=fixture();s.paragraphs[0].start=390;s.contentOverview.mainPoints=[];assert.equal(validateNodes(nodes().slice(0,1),s,{...meta,durationSec:4000}).passed,false);s.paragraphs[0].start=35;assert.equal(validateNodes(nodes().slice(0,1),s,{...meta,durationSec:400}).passed,true)});
 test('contract and heading/text protection',()=>{let s=fixture(),n=nodes(),section=makeSection(n,s,meta);assert.equal(section.children[0].id,'s01-k1');assert.ok(!JSON.stringify(section).includes('end_time'));let updated=syncHeadings(s,section);assert.equal(updated.paragraphs[0].heading,n[0].title);assert.deepEqual(updated.paragraphs.map(p=>p.sentences),s.paragraphs.map(p=>p.sentences))});
-test('real course has 23 aligned sections and valid digests',()=>{const dir='courses/20261129-朝聖正行開示';assert.equal(JSON.parse(fs.readFileSync(`${dir}/toc.json`)).sections.length,23);assert.deepEqual(checkCourse(dir),[])});
+test('real course matches current session membership, display order and digests',()=>{const dir='courses/20261129-朝聖正行開示';const course=JSON.parse(fs.readFileSync(`${dir}/course.json`));const toc=JSON.parse(fs.readFileSync(`${dir}/toc.json`));assert.equal(toc.sections.length,course.sessions.length);assert.deepEqual(toc.sections.map(s=>s.sessionId),[...course.sessions].sort((a,b)=>(a.displayOrder??parseInt(a.sessionId,10))-(b.displayOrder??parseInt(b.sessionId,10))).map(s=>s.sessionId));assert.deepEqual(checkCourse(dir),[])});
 test('explicit start mismatch, forbidden end and long gaps',()=>{let n=nodes();n[0].start_time=3;n[0].end_time=9;assert.match(validateNodes(n,fixture(),meta).errors.join(' '),/start_time mismatch/);assert.match(validateNodes(n,fixture(),meta).errors.join(' '),/end_time/);let s=fixture();s.paragraphs[2].start=1750;assert.match(validateNodes(nodes(),s,meta).errors.join(' '),/duration-60/);s.paragraphs[1].start=1600;assert.match(validateNodes(nodes(),s,meta).errors.join(' '),/gap/)});
 test('QA length and lecture prefix',()=>{let n=nodes();n[0]={...n[0],kind:'qa',title:'問答：'+ '長'.repeat(13)};assert.match(validateNodes(n,fixture(),meta).errors.join(' '),/qa/);n[0]={...n[0],kind:'lecture',title:'問答：修行'};assert.match(validateNodes(n,fixture(),meta).errors.join(' '),/lecture/)});
 test('digest references only advance when matching old',()=>{let s=fixture();s.contentOverview.sourceDigest='old';s.contentOverview.review={sourceDigest:'old',untouched:true};s.qualityReview={tocProjection:{sourceDigest:'other'}};let out=syncHeadings(s,makeSection(nodes(),s,meta));assert.equal(out.contentOverview.review.sourceDigest,out.contentOverview.sourceDigest);assert.equal(out.qualityReview.tocProjection.sourceDigest,'other');assert.equal(out.contentOverview.review.untouched,true)});
@@ -115,4 +115,25 @@ test('token preserving replaces all digest paths while retaining nested decoys',
  assert.equal(result,raw.replace('[{}]','[{"heading": "新增"}]').replace('"sourceDigest":"old"','"sourceDigest":"new"').replace('"review":{"sourceDigest":"old"','"review":{"sourceDigest":"new"').replace('"tocProjection":{"sourceDigest":"old"','"tocProjection":{"sourceDigest":"new"'));
  const bad=structuredClone(updated);bad.decoy.heading='forbidden';assert.throws(()=>serializeSession(raw,bad),/unauthorized/);
  assert.throws(()=>serializeSession('{bad',updated),SyntaxError);
+});
+
+ test('display order is numeric, supports fractions and does not mutate metadata',async()=>{
+ const {orderedSessions}=await import('../../scripts/generate_ai_toc.mjs');
+ const input=[{sessionId:'11'},{sessionId:'24',displayOrder:15.5},{sessionId:'10'},{sessionId:'23',displayOrder:10.5},{sessionId:'16'},{sessionId:'15'},{sessionId:'02',displayOrder:0}];
+ const before=structuredClone(input);assert.deepEqual(orderedSessions(input).map(s=>s.sessionId),['02','10','23','11','15','24','16']);assert.deepEqual(input,before);
+ });
+ test('report compaction strips history nodes recursively and retains provenance and note',async()=>{
+ const {compactReport}=await import('../../scripts/generate_ai_toc.mjs');
+ const attempt={attempt:1,passed:false,errors:['quota'],warnings:[],nodeCount:3,model:'MiniMax-M3',nodes:nodes()};
+ const input={note:'quota fallback',generatedBy:'MiniMax-M3; Codex',sessions:{'01':{generatedBy:'Codex',history:[attempt]}},previousFailedRuns:[{sessions:{'01':{history:[attempt]}}}]};
+ const out=compactReport(input);assert.equal(JSON.stringify(out).includes('paragraphId'),false);assert.equal(out.note,input.note);assert.equal(out.generatedBy,input.generatedBy);assert.equal(out.sessions['01'].generatedBy,'Codex');
+ const {nodes:removed,...expected}=attempt;assert.deepEqual(out.sessions['01'].history[0],expected);assert.deepEqual(out.previousFailedRuns[0].sessions['01'].history[0],expected);assert.ok(input.sessions['01'].history[0].nodes);
+ });
+
+test('report serialization is lossless after compaction and bounded for archived runs',async()=>{
+ const {serializeReport,compactReport}=await import('../../scripts/generate_ai_toc.mjs');
+ const history=[{attempt:1,passed:false,errors:['quota'],warnings:[],nodeCount:0,model:'MiniMax-M3',nodes:nodes()}];
+ const sessions=Object.fromEntries(Array.from({length:24},(_,i)=>[String(i),{status:'failed',history}]));
+ const report={note:'quota fallback',sessions,previousFailedRuns:Array.from({length:5},()=>({sessions}))};
+ const text=serializeReport(report);assert.deepEqual(JSON.parse(text),compactReport(report));assert.ok(text.split('\n').length<1000);assert.equal(serializeReport(JSON.parse(text)),text);
 });

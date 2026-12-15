@@ -91,6 +91,32 @@ function writeSession(file,original,updated){
  const text=serializeSession(original,updated);
  fs.writeFileSync(`${file}.tmp`,text);fs.renameSync(`${file}.tmp`,file);
 }
+export function orderedSessions(sessions){return [...sessions].sort((a,b)=>(a.displayOrder??parseInt(a.sessionId,10))-(b.displayOrder??parseInt(b.sessionId,10)));}
+// Keep full candidate histories in external checkpoints, not the review summary.
+export function compactReport(report){
+ function compact(value){
+  if(Array.isArray(value))return value.map(compact);
+  if(!value||typeof value!=='object')return value;
+  return Object.fromEntries(Object.entries(value).map(([key,v])=>[key,key==='history'&&Array.isArray(v)?v.map(({nodes,...summary})=>compact(summary)):compact(v)]));
+ }
+ return compact(report);
+}
+export function serializeReport(report){
+ const compact=compactReport(report);
+ function render(value,p=[],depth=0){
+  // One line per attempt and archived session; preserve every remaining field.
+  if(p.at(-2)==='history'||(p.includes('previousFailedRuns')&&p.at(-2)==='sessions'))return JSON.stringify(value);
+  if(!value||typeof value!=='object')return JSON.stringify(value);
+  const array=Array.isArray(value),entries=Object.entries(value);
+  if(!entries.length)return array?'[]':'{}';
+  const indent='  '.repeat(depth+1),close='  '.repeat(depth);
+  return (array?'[':'{')+'\n'+entries.map(([k,v])=>indent+(array?'':JSON.stringify(k)+': ')+render(v,[...p,k],depth+1)).join(',\n')+'\n'+close+(array?']':'}');
+ }
+ return render(compact)+'\n';
+}
+function writeReport(file,report){
+ fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(`${file}.tmp`,serializeReport(report));fs.renameSync(`${file}.tmp`,file);
+}
 export function aggregateGeneratedBy(sections){return [...new Set(sections.map(s=>s.generatedBy))].join('; ');}
 function write(p,data,format={indent:2,newline:'\n'}){fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(`${p}.tmp`,serializeJson(data,format));fs.renameSync(`${p}.tmp`,p);}
 const round=x=>Math.round(x*100)/100;
@@ -157,7 +183,7 @@ export function checkCourse(dir){
  if(toc.courseId!==course.courseId||toc.courseTitle!==course.title||toc.generatedBy!==aggregateGeneratedBy(toc.sections)||toc.outlineSource!==flags.outlineSource||toc.reviewStatus!==flags.reviewStatus)errors.push('root contract mismatch');
  function noEnd(v){if(v&&typeof v==='object'){if(Object.hasOwn(v,'end_time'))errors.push('end_time forbidden');for(const x of Object.values(v))noEnd(x);}}noEnd(toc);
  if(toc.sections.length!==course.sessions.length)errors.push('sections count mismatch');
- if(JSON.stringify(toc.sections.map(s=>s.sessionId))!==JSON.stringify(course.sessions.map(s=>s.sessionId)))errors.push('sections order/membership mismatch');
+ if(JSON.stringify(toc.sections.map(s=>s.sessionId))!==JSON.stringify(orderedSessions(course.sessions).map(s=>s.sessionId)))errors.push('sections order/membership mismatch');
  for(const meta of course.sessions){
   const section=toc.sections.find(s=>s.sessionId===meta.sessionId),s=read(path.join(dir,'sessions',`session_${meta.sessionId}.json`));
   if(!section||section.sessionId!==meta.sessionId){errors.push(`missing session ${meta.sessionId}`);continue;}
@@ -232,17 +258,17 @@ async function main(){
     if(gate.passed){checkpoint={passed:true,sourceFingerprint:digest,nodes,attempts:attempt,history,generatedBy:'MiniMax-M3'};write(cp,checkpoint);break;}
    }catch(e){gate={passed:false,errors:[e.message],warnings:[]};history.push({attempt,...gate});}
    console.log(JSON.stringify(gate));
-   report.sessions[meta.sessionId]={status:'retrying',attempts:attempt,history};write(reportPath,report);
+   report.sessions[meta.sessionId]={status:'retrying',attempts:attempt,history};writeReport(reportPath,report);
    if(attempt<3)await new Promise(resolve=>setTimeout(resolve,attempt*2000));
   }
-  if(!checkpoint){failed=true;report.sessions[meta.sessionId]={status:'failed',attempts:history.length,nodeCount:history.at(-1)?.nodeCount??0,passed:false,errors:history.at(-1)?.errors??[],warnings:history.at(-1)?.warnings??[],history};write(reportPath,report);continue;}
+  if(!checkpoint){failed=true;report.sessions[meta.sessionId]={status:'failed',attempts:history.length,nodeCount:history.at(-1)?.nodeCount??0,passed:false,errors:history.at(-1)?.errors??[],warnings:history.at(-1)?.warnings??[],history};writeReport(reportPath,report);continue;}
   const generatedBy=checkpoint.generatedBy??'MiniMax-M3';
   const gate=validateNodes(checkpoint.nodes,session,meta),section=makeSection(checkpoint.nodes,session,meta,generatedBy),updated=syncHeadings(session,section);
   writeSession(file,original,updated);sections.set(meta.sessionId,section);
-  toc={courseId:course.courseId,courseTitle:course.title,...flags,generatedBy:aggregateGeneratedBy(course.sessions.map(s=>sections.get(s.sessionId)).filter(Boolean)),sections:course.sessions.map(s=>sections.get(s.sessionId)).filter(Boolean)};write(tocPath,toc);
+  toc={courseId:course.courseId,courseTitle:course.title,...flags,generatedBy:aggregateGeneratedBy(orderedSessions(course.sessions).map(s=>sections.get(s.sessionId)).filter(Boolean)),sections:orderedSessions(course.sessions).map(s=>sections.get(s.sessionId)).filter(Boolean)};write(tocPath,toc);
   report.sessions[meta.sessionId]={status:'passed',generatedBy,originalFormat,attempts:checkpoint.attempts,checkpoint:cp,history:checkpoint.history,...gate};report.generatedBy=aggregateGeneratedBy(toc.sections);
-  if(toc.sections.some(s=>s.generatedBy?.includes('quota fallback')))report.note='MiniMax Token Plan quota exhausted: HTTP 500 / 2056: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056) (original provider error; see previousFailedRuns). Remaining candidates generated by Codex under the same validateNodes gate; pending independent review.';
-  write(reportPath,report);
+  if(toc.sections.some(s=>s.generatedBy?.includes('quota fallback')))report.note??='MiniMax Token Plan quota exhausted: HTTP 500 / 2056: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056) (original provider error; see previousFailedRuns). Remaining candidates generated by Codex under the same validateNodes gate; pending independent review.';
+  writeReport(reportPath,report);
   console.log(`session ${meta.sessionId} PASS (${gate.nodeCount} nodes)`);
  }
  if(failed)process.exitCode=1;
