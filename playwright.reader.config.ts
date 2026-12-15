@@ -4,7 +4,7 @@ const FULL_MATCH = ['uxStage6.spec.ts', 'readerRelease.spec.ts', 'uxStage2.spec.
 const CORE_MATCH = ['uxStage4a.spec.ts', 'readerRelease.spec.ts', 'uxStage2.spec.ts', 'ruzhong01Release.spec.ts', 'ruzhong60aRelease.spec.ts'];
 export default defineConfig({
   testDir: './tests/browser',
-  testMatch: process.env.READER_SMOKE_SCOPE === 'stage6' ? ['uxStage6.spec.ts'] : process.env.READER_SMOKE_SCOPE === 'stage5a' ? ['uxStage5a.spec.ts'] : process.env.READER_SMOKE_SCOPE === 'stage4a' ? ['uxStage4a.spec.ts'] : process.env.READER_SMOKE_SCOPE === 'stage3' ? ['uxStage3.spec.ts'] : (process.env.READER_SMOKE_SCOPE === 'core' ? CORE_MATCH : [...FULL_MATCH, 'uxStage3.spec.ts', 'uxStage4a.spec.ts', 'uxStage5a.spec.ts']),
+  testMatch: process.env.READER_SMOKE_SCOPE === 'stage6' ? ['uxStage6.spec.ts'] : process.env.READER_SMOKE_SCOPE === 'stage5a' ? ['uxStage5a.spec.ts'] : process.env.READER_SMOKE_SCOPE === 'stage4a' ? ['uxStage4a.spec.ts'] : process.env.READER_SMOKE_SCOPE === 'stage3' ? ['uxStage3.spec.ts'] : (process.env.READER_SMOKE_SCOPE === 'core' ? CORE_MATCH : [...FULL_MATCH, 'readerNotice.spec.ts', 'uxStage3.spec.ts', 'uxStage4a.spec.ts', 'uxStage5a.spec.ts']),
   timeout: 45000,
   expect: {timeout: 15000},
   retries: phase === 'deployed' ? 1 : 0,
