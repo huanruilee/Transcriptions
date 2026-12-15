@@ -23,21 +23,22 @@ export function buildSyncPayload(
 
 export function parseHealthResponse(data: any): boolean {
   if (!data || typeof data !== 'object') return false;
-  return data.status === 'ok';
+  return data.status === 'ok' || (data.status === 'online' && data.online === true);
 }
 
 export async function probeSyncHealth(port = 9091): Promise<boolean> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 2000);
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2000);
     const res = await fetch(`http://127.0.0.1:${port}/api/health`, {
       signal: controller.signal,
     });
-    clearTimeout(timeoutId);
     if (!res.ok) return false;
     const json = await res.json();
     return parseHealthResponse(json);
   } catch {
     return false;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
