@@ -136,9 +136,9 @@ export const useCourseStore = defineStore('course', {
         master: '智善法師',
         path: 'courses/菩薩就是這樣成佛',
         mediaType: 'video/youtube',
-        sessionCount: 27,
+        sessionCount: 28,
         description:
-          '智善法師講述《菩薩就是這樣成佛》，共 27 講。從課本簡介、菩提心到福慧資糧，次第引導菩薩道修學。',
+          '智善法師講述《菩薩就是這樣成佛》，共 28 講。從課本簡介、菩提心到福慧資糧，次第引導菩薩道修學。',
       },
       {
         id: 'si-fa-yin',
