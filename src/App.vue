@@ -2076,7 +2076,7 @@ function handleTouchEdit() {
 
 function handleTouchCopy() {
   if (touchMenu.value.sentence) {
-    navigator.clipboard?.writeText(touchMenu.value.sentence.text);
+    void handleCopyCitation(touchMenu.value.sentence);
   }
   touchMenu.value.visible = false;
 }

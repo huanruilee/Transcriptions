@@ -52,3 +52,21 @@ it('preserves established review flags and editorial disclosures as structured b
  const body='正文【存疑】【編者註：原音仍待覆核。】';
  expect(sanitizeQuoteText(body)).toBe(body);
 });
+
+it('removes notes after HTML projection and maps raw UTF-16 search offsets',()=>{
+ for(const note of ['[<span>疑:秘</span>]','[ 疑:秘]','[疑 :秘]','[疑:秘]','［ 待定 ：秘］','【旁註 :秘】']){
+  const raw=`前😀甲${note}<span data-note="a>b">命中</span>乙後`;
+  expect(sanitizeQuoteText(raw)).toBe('前😀甲命中乙後');
+  const start=raw.indexOf('命中');
+  expect(buildSearchContext(raw,start,start+2,0)).toBe('命中');
+  expect(buildSearchContext(raw,start,start+2,1)).toBe('甲命中乙');
+  const inside=raw.indexOf('秘');
+  expect(buildSearchContext(raw,inside,inside+1,1)).toBe('甲命');
+ }
+});
+it('preserves literal angle brackets and removes tags with quoted greater-than attributes',()=>{
+ const body='  a < b > c；x < y；z > w\n😀【存疑】【待定】【編者註：來源揭露】';
+ expect(sanitizeQuoteText(body)).toBe(body);
+ expect(sanitizeQuoteText(`甲<span data-note="a>b">乙</span>丙`)).toBe('甲乙丙');
+ expect(sanitizeQuoteText("甲<span title='a>b'>乙</span>丙")).toBe('甲乙丙');
+});

@@ -9,7 +9,7 @@ test('Stage 6 views, list trust, safe clipboard and mobile scroll containment',a
  await page.route('**/sessions/session_07.json',async route=>{
   const response=await route.fetch();const data=await response.json();
   const sentences=data.sentences || data.paragraphs?.flatMap((p:any)=>p.sentences || []);
-  if(sentences?.length)sentences[0].reviewNeeded=true;
+  if(sentences?.length){sentences[0].reviewNeeded=true;sentences[0].text+='[疑:長按秘密]';}
   await route.fulfill({response,json:data});
  });
  await page.goto(entry);
@@ -32,7 +32,12 @@ test('Stage 6 views, list trust, safe clipboard and mobile scroll containment',a
  await page.keyboard.press('Tab');await expect(sheet.getByRole('button',{name:'關閉顯示設定'})).toBeFocused();
  await page.keyboard.press('Shift+Tab');await expect(sheet.getByLabel('主題',{exact:true})).toBeFocused();
  const scrollBefore=await page.evaluate(()=>({window:window.scrollY,reader:document.getElementById('transcript-container')!.scrollTop}));
- await page.mouse.move(5,100);await page.mouse.wheel(0,700);await page.waitForTimeout(250);
+ const readerBox=await page.locator('#transcript-container').boundingBox();
+ const sheetBox=await sheet.boundingBox();
+ expect(readerBox).not.toBeNull();expect(sheetBox).not.toBeNull();
+ const wheelPoint={x:readerBox!.x+10,y:readerBox!.y+20};
+ expect(wheelPoint.x<sheetBox!.x || wheelPoint.y<sheetBox!.y || wheelPoint.x>sheetBox!.x+sheetBox!.width || wheelPoint.y>sheetBox!.y+sheetBox!.height).toBe(true);
+ await page.mouse.move(wheelPoint.x,wheelPoint.y);await page.mouse.wheel(0,700);await page.waitForTimeout(250);
  expect(await page.evaluate(()=>({window:window.scrollY,reader:document.getElementById('transcript-container')!.scrollTop}))).toEqual(scrollBefore);
  if(info.project.name==='mobile'){
   const rect=await sheet.boundingBox();expect(Math.round(rect!.y+rect!.height)).toBe(844);
@@ -46,6 +51,8 @@ test('Stage 6 views, list trust, safe clipboard and mobile scroll containment',a
  }
  const shot=async(name:string)=>page.screenshot({path:evidence?`${evidence}/${info.project.name}-${name}.png`:info.outputPath(`${name}.png`)});
  await shot('sheet');await page.keyboard.press('Escape');await expect(sheet).toHaveCount(0);await expect(trigger).toBeFocused();
+ await page.mouse.move(wheelPoint.x,wheelPoint.y);await page.mouse.wheel(0,400);
+ await expect.poll(()=>page.evaluate(()=>window.scrollY+document.getElementById('transcript-container')!.scrollTop)).toBeGreaterThan(scrollBefore.window+scrollBefore.reader);
  await page.reload();await expect(page.locator('.sentence').first()).toBeVisible();await expect(page.locator('[data-note]')).toHaveCount(0);
  await expect(page.locator('.app-root')).toHaveClass(/hide-review-marks/);await expect(page.locator('body')).toHaveAttribute('data-theme','zen-dark');
  await trigger.click();await sheet.getByLabel('顯示待核標記',{exact:true}).check();await sheet.getByLabel('顯示過渡旁註（僅待閱校版）',{exact:true}).check();
@@ -60,6 +67,19 @@ test('Stage 6 views, list trust, safe clipboard and mobile scroll containment',a
  await expect(page.locator('.session-list progress,.session-list [role="progressbar"]')).toHaveCount(0);
  await shot('list-badges');
  if(info.project.name==='mobile')await page.locator('.sidebar-backdrop').click({position:{x:380,y:200}});
+ // Exercise the real long-press handler and menu copy event on the note fixture.
+ const touchSentence=page.locator('.sentence').first();
+ await touchSentence.scrollIntoViewIfNeeded();
+ await touchSentence.evaluate(el=>el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[new Touch({identifier:1,target:el,clientX:195,clientY:400})]})));
+ await expect(page.getByRole('button',{name:'複製文字'})).toBeVisible();
+ await touchSentence.dispatchEvent('touchend');
+ await page.evaluate(()=>navigator.clipboard.writeText(''));
+ await page.getByRole('button',{name:'複製文字'}).click();
+ await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toContain('版權屬原作者，此處僅自學參考用，禁止轉載。');
+ const touchClip=await page.evaluate(()=>navigator.clipboard.readText());
+ expect(touchClip).toContain('?t=');expect(touchClip).toContain('待閱校版，文字未定稿');
+ expect(touchClip).not.toContain('長按秘密');expect(touchClip).not.toContain('[疑:');
+ if(evidence)fs.writeFileSync(`${evidence}/${info.project.name}-touch-clipboard.txt`,touchClip);
  const sentence=page.locator('.sentence').filter({has:page.locator('[data-note]')}).first();
  await sentence.locator('.sentence-citation-btn').click({force:true});
  const clip=await page.evaluate(()=>navigator.clipboard.readText());
