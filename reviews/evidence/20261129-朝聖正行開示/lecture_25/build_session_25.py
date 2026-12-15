@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Local reproducible assembly. Never call an external model or rerun ASR.
+"""Initial source assembly, not the final publication. Apply the reviewed standard
+one-pass ranges with apply_standard_25.py before the overview/publication steps.
+Never call an external model or rerun ASR in this initial source assembly.
 Raw original strings and removed segments remain in raw_asr.json; rawText is
 exact concatenation (including Simplified characters), text is the reading track.
 The same-talk independent whisper.cpp draft supplies punctuation hints only.
