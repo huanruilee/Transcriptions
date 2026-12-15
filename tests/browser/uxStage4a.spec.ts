@@ -44,8 +44,8 @@ for(const status of ['published','confirmed','unknown']){
   await expect(page.locator('.transition-note-toggle')).toHaveCount(0);
  });
 }
-test('Stage 4a: real final lecture stays annotation-free',async({page})=>{
- await page.goto('?course=ru-zhong-lun#session-01');await expect(page.locator('.sentence').first()).toBeVisible();await expect(page.locator('[data-note]')).toHaveCount(0);await expect(page.getByRole('region',{name:'批次裁決面板'})).toHaveCount(0);
+test('Stage 4a: real published lecture stays annotation-free',async({page})=>{
+ await page.goto('?course=shi-liang-lun-er#session-30');await expect(page.locator('.sentence').first()).toBeVisible();await expect(page.locator('[data-trust-tier="已發布"]').first()).toBeVisible();await expect(page.locator('[data-note]')).toHaveCount(0);await expect(page.getByRole('region',{name:'批次裁決面板'})).toHaveCount(0);
 });
 test('Stage 4a: audio adapter seeks and auto-stops at the media window (controlled clock)',async({page})=>{
  await page.addInitScript(()=>{
