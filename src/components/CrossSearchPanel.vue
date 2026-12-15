@@ -74,6 +74,9 @@ async function loadManifest() {
       if (!res.ok) throw new Error(`manifest ${res.status}`);
       return res.json();
     });
+    // A failed load must not poison later retries: drop the cached
+    // rejected promise so the next submission fetches again.
+    manifestPromise.catch(() => { manifestPromise = null; });
   }
   const manifest = await manifestPromise;
   courses.value = manifest.courses || [];

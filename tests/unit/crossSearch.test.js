@@ -8,6 +8,7 @@ import {
   resolveMatchSentence,
   buildResultUrl,
   formatSearchTime,
+  snippetParts,
 } from '../../src/utils/crossSearchCore.js';
 import { generateSearchIndex } from '../../scripts/search_index.mjs';
 
@@ -87,4 +88,15 @@ test('generator: manifest and shards cover reader courses deterministically', ()
   assert.ok(shard);
   const expected = shard.records.filter(r => r.text.includes('菩提心')).length;
   assert.equal(queryShard(shard, '菩提心').length, expected);
+});
+
+test('snippet: normalized match highlights the actual span in original text', () => {
+  // Punctuation inside the phrase: first-char anchor would highlight 無
+  // in 勝義無 instead of the matching 無、自性 span.
+  const parts = snippetParts('於勝義無及自性非有，故說無、自性。', '無自性');
+  assert.equal(parts.match, '無、自性');
+  // Variant folding: query 裏面 matches 裡面 in the original.
+  assert.equal(snippetParts('這裡面有道理', '裏面').match, '裡面');
+  // No normalized match: no highlight.
+  assert.equal(snippetParts('緣起性空', '不存在').match, '');
 });

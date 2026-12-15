@@ -123,13 +123,29 @@ export function formatSearchTime(totalSec) {
 export function snippetParts(originalText, term, radius = 42) {
   const text = String(originalText ?? '');
   const needle = String(term ?? '').trim();
-  let at = needle ? text.indexOf(needle) : -1;
-  let length = needle.length;
-  if (at < 0 && needle) {
-    // Fall back to the first character so variant/punctuation matches still
-    // show context around a plausible anchor.
-    at = text.indexOf([...needle][0]);
-    length = 1;
+  // Build the normalized text with a map back to original offsets, so a
+  // match that only exists after punctuation removal / variant folding
+  // highlights the actual matched span, not a first-character anchor.
+  const query = normalizeSearchText(needle);
+  let at = -1;
+  let length = 0;
+  if (query) {
+    let normalized = '';
+    const origins = []; // per normalized code point: [origStart, origEnd]
+    let origIndex = 0;
+    for (const ch of text) {
+      const folded = normalizeSearchText(ch);
+      for (const _ of folded) origins.push([origIndex, origIndex + ch.length]);
+      normalized += folded;
+      origIndex += ch.length;
+    }
+    const hit = normalized.indexOf(query);
+    if (hit >= 0) {
+      const hitCp = [...normalized.slice(0, hit)].length;
+      const queryCp = [...query].length;
+      at = origins[hitCp][0];
+      length = origins[hitCp + queryCp - 1][1] - at;
+    }
   }
   if (at < 0) return { before: text.slice(0, radius * 2), match: '', after: text.length > radius * 2 ? '…' : '' };
   const start = Math.max(0, at - radius);
