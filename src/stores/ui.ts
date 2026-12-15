@@ -7,6 +7,7 @@ export const useUIStore = defineStore('ui', {
   state: () => ({
     theme: 'parchment' as ThemeId,
     fontSizeRatio: 1.0,
+    autoFollow: true,
     mobileVideoMode: 'audio-only' as MobileVideoMode,
     isMobileDrawerOpen: false,
     isTOCSheetOpen: false,
@@ -26,6 +27,14 @@ export const useUIStore = defineStore('ui', {
 
     setFontSizeRatio(ratio: number) {
       this.fontSizeRatio = Math.max(0.8, Math.min(1.5, ratio));
+    },
+
+    setAutoFollow(enabled: boolean) {
+      this.autoFollow = Boolean(enabled);
+    },
+
+    toggleAutoFollow() {
+      this.autoFollow = !this.autoFollow;
     },
 
     toggleMobileVideoMode() {

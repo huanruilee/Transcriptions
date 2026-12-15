@@ -1,5 +1,5 @@
 <template>
-  <div class="app-root" :class="{ 'video-mini-active': videoMode === 'mini' }" :style="{ '--font-scale': uiStore.fontSizeRatio, '--sidebar-width': `${sidebarWidth}px` }">
+  <div class="app-root" :class="{ 'video-mini-active': videoMode === 'mini', 'reader-scroll-locked': playerStore.isUserScrolling }" :style="{ '--font-scale': uiStore.fontSizeRatio, '--sidebar-width': `${sidebarWidth}px` }">
     <main v-if="isCourseChooserOpen" id="course-chooser" class="course-chooser">
       <button
         v-if="canResumeReading"
@@ -87,7 +87,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" /></svg>
     </button>
     <!-- 頂部 3 段式導航欄 (Sticky Header) -->
-    <header class="app-header">
+    <header class="app-header mobile-reader-header">
       <div class="header-left">
         <button
           id="sidebar-toggle"
@@ -108,13 +108,13 @@
           title="開啟 219 講全景大網格總覽"
           @click="isOverviewModalOpen = true"
         >
-          🗂️ 總覽
+          總覽
         </button>
       </div>
 
       <div class="header-center">
-        <div class="search-box">
-          <span class="search-icon">🔍</span>
+        <div class="search-box" data-testid="reader-search-box">
+          <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg></span>
           <input
             id="search-input"
             ref="searchInputRef"
@@ -141,7 +141,7 @@
           title="本機校勘同步 (Port 9091)"
           @click="isSyncModalOpen = true"
         >
-          ⚡ 同步
+          同步
         </button>
 
         <button
@@ -150,7 +150,7 @@
           title="匯出當講校勘修訂與研讀心得為 Markdown 檔案"
           @click="handleExportNotes"
         >
-          📥 筆記
+          筆記
         </button>
 
         <button
@@ -160,7 +160,7 @@
           :disabled="isLoading || paragraphs.length === 0"
           @click="handleDownloadTranscript"
         >
-          📄 逐字稿
+          逐字稿
         </button>
 
         <button
@@ -169,7 +169,7 @@
           title="講次品質評分（僅存本機，尚未送出）"
           @click="isReviewModalOpen = true"
         >
-          ⭐ 評分
+          評分
         </button>
 
         <a
@@ -178,7 +178,7 @@
           class="header-btn review-center-link"
           title="開啟 AI 審核控制台"
         >
-          🛡️ 審核
+          審核
         </a>
 
         <!-- 主題切換 (紙墨雅緻 / 靜慮夜讀 / 貝葉古卷) -->
@@ -190,7 +190,7 @@
             title="紙墨雅緻 (預設)"
             @click="setTheme('parchment')"
           >
-            📜
+            紙
           </button>
           <button
             id="theme-zen-btn"
@@ -199,7 +199,7 @@
             title="靜慮夜讀"
             @click="setTheme('zen-dark')"
           >
-            🌙
+            夜
           </button>
           <button
             id="theme-sepia-btn"
@@ -208,7 +208,7 @@
             title="貝葉古卷"
             @click="setTheme('sepia')"
           >
-            🍂
+            秋
           </button>
         </div>
 
@@ -225,8 +225,10 @@
     <MobileReaderControls
       :theme="uiStore.theme"
       :font-size-ratio="uiStore.fontSizeRatio"
+      :auto-follow="uiStore.autoFollow"
       @set-theme="setTheme"
       @zoom-font="zoomFont"
+      @toggle-auto-follow="toggleAutoFollow"
     />
 
     <!-- 主體佈局容器 -->
@@ -301,7 +303,7 @@
       <main id="transcript-container" class="main-reader">
         <!-- 麵包屑導航 -->
         <nav class="reader-breadcrumb">
-          <span class="crumb-home" @click="isOverviewModalOpen = true">🏠 {{ currentCourseTitle }}</span>
+          <span class="crumb-home" @click="isOverviewModalOpen = true">{{ currentCourseTitle }}</span>
           <span class="crumb-sep">/</span>
           <span class="crumb-current">{{ currentSessionInfo?.displaySessionId || currentSessionId }} {{ currentSessionInfo?.title || '' }}</span>
         </nav>
@@ -323,7 +325,7 @@
 
         <!-- 動態即時科判祖先鏈 (Sticky Doctrinal Bar) -->
         <div v-if="!hasEmptyTranscript" class="sticky-doctrinal-bar">
-          <span class="breadcrumb-icon">📑</span>
+          <span class="breadcrumb-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z" /><path d="M15 3v4h4M9 12h6M9 16h6" /></svg></span>
           <span
             v-for="(node, idx) in activeTOCChain"
             :key="node.id"
@@ -425,7 +427,7 @@
                 :disabled="isLoading || paragraphs.length === 0"
                 @click="handleDownloadTranscript"
               >
-                📄 下載逐字稿
+                下載逐字稿
               </button>
               <button
                 v-if="hasAnyVerbatim"
@@ -534,7 +536,7 @@
               class="toc-anchor-card"
               :aria-label="'科判節點：' + p.tocAnchorNode.title"
             >
-              <span class="toc-anchor-icon">📌</span>
+              <span class="toc-anchor-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m15 3 6 6-3 3-3-3-5 5-2-2 5-5-3-3z" /><path d="m9 15-5 5" /></svg></span>
               <span class="toc-anchor-title">{{ p.tocAnchorNode.title }}</span>
               <span v-if="p.tocAnchorNode.page" class="toc-anchor-page">p.{{ p.tocAnchorNode.page }}</span>
               <span class="toc-anchor-ts">{{ formatTime(p.tocAnchorNode.timestamp) }}</span>
@@ -704,41 +706,34 @@
       </main>
     </div>
 
-    <!-- 手動滾動狀態條 (對齊 V1 #scroll-lock-indicator) -->
-    <div
-      v-if="playerStore.isUserScrolling"
-      id="scroll-lock-indicator"
-      class="scroll-lock-indicator visible"
-      title="點擊恢復跟隨播放進度"
-      @click="returnToPlaying"
-    >
-      🎯 手動滾動中（點擊恢復自動跟隨進度）
+    <!-- 滾動操作統一進入單一安全區堆疊，避免手機互相遮擋正文。 -->
+    <div v-if="playerStore.isUserScrolling" class="floating-reader-actions" data-testid="floating-reader-actions">
+      <button
+        id="scroll-lock-indicator"
+        class="scroll-lock-indicator"
+        type="button"
+        title="點擊恢復跟隨播放進度"
+        @click="returnToPlaying"
+      >手動滾動中・恢復跟隨</button>
+      <button
+        id="fab-return-playing"
+        class="floating-fab"
+        data-testid="floating-return-playing"
+        type="button"
+        aria-label="回到目前播放處"
+        title="回到目前播放處"
+        @click="returnToPlaying"
+      >回到播放處</button>
+      <button
+        id="fab-open-toc-position"
+        class="floating-fab floating-fab-toc"
+        data-testid="floating-open-toc"
+        type="button"
+        aria-label="展開目錄並跳到目前提綱位置"
+        title="展開目錄並跳到目前提綱位置"
+        @click="openCurrentTOCPosition"
+      >跳到提綱位置</button>
     </div>
-
-    <!-- 浮動 FAB (回到播放處) -->
-    <button
-      v-if="playerStore.isUserScrolling"
-      id="fab-return-playing"
-      class="floating-fab"
-      type="button"
-      aria-label="回到目前播放處"
-      title="回到目前播放處"
-      @click="returnToPlaying"
-    >
-      🎯 回到播放處
-    </button>
-
-    <button
-      v-if="playerStore.isUserScrolling"
-      id="fab-open-toc-position"
-      class="floating-fab floating-fab-toc"
-      type="button"
-      aria-label="展開目錄並跳到目前提綱位置"
-      title="展開目錄並跳到目前提綱位置"
-      @click="openCurrentTOCPosition"
-    >
-      📑 跳到提綱位置
-    </button>
 
     <CopyrightNotice />
 
@@ -757,7 +752,7 @@
           title="上一講"
           @click="goToPrevSession"
         >
-          ⏮️
+          上一講
         </button>
 
         <!-- YouTube 影音控制器 (當課程為 video/youtube 時顯示) -->
@@ -771,7 +766,7 @@
             :title="isMediaPlaying ? '暫停' : '播放'"
             @click="toggleMediaPlay"
           >
-            {{ isMediaPlaying ? '⏸️' : '▶️' }}
+            {{ isMediaPlaying ? '暫停' : '播放' }}
           </button>
           <button
             id="media-rewind-10-btn"
@@ -828,7 +823,7 @@
           title="下一講"
           @click="goToNextSession"
         >
-          ⏭️
+          下一講
         </button>
 
         <button
@@ -846,7 +841,7 @@
           title="查看科判大綱"
           @click="uiStore.openTOCSheet"
         >
-          📑 科判
+          科判
         </button>
       </div>
     </footer>
@@ -962,6 +957,14 @@ import { handleGlobalKeyDown } from './composables/useKeyboardShortcuts';
 import { splitVerseText, type VerseAnnotation } from './composables/useVerseHighlight';
 import { selectVerseAnnotations } from './utils/verseAnnotations';
 import { seekAndPlayAudio } from './js/audioPlayback.js';
+import { createMediaSessionController, type MediaSessionController } from './utils/mediaSession';
+import {
+  loadPlaybackPosition,
+  loadReaderPreferences,
+  savePlaybackPosition,
+  saveReaderPreferences,
+} from './utils/readerPersistence';
+import { createJsonResourceCache } from './utils/jsonResourceCache';
 import {
   buildTranscriptOverview,
   type TranscriptOverview as TranscriptOverviewData,
@@ -971,6 +974,23 @@ const playerStore = usePlayerStore();
 const courseStore = useCourseStore();
 const uiStore = useUIStore();
 const annotationStore = useAnnotationStore();
+const resourceCache = createJsonResourceCache((url) => fetch(url, { cache: 'no-store' }));
+const initialReaderPreferences = loadReaderPreferences();
+uiStore.$patch({
+  theme: initialReaderPreferences.theme,
+  fontSizeRatio: initialReaderPreferences.fontSizeRatio,
+  autoFollow: initialReaderPreferences.autoFollow,
+});
+playerStore.playbackRate = initialReaderPreferences.playbackRate;
+
+const mediaSessionController: MediaSessionController = createMediaSessionController({
+  callbacks: {
+    onPlay: () => { void playMedia(); },
+    onPause: () => { pauseMedia(); },
+    onSeekBy: (delta) => { seekRelative(delta); },
+    onSeekTo: (time) => { seekToTime(time); },
+  },
+});
 
 const isSidebarCollapsed = ref(false);
 const searchQuery = ref('');
@@ -1288,6 +1308,8 @@ const sessionLoadError = ref<string | null>(null);
 let sessionLoadToken = 0;
 const isMediaPlaying = ref(false);
 const mediaDuration = ref(0);
+const currentSpeaker = ref('');
+let lastPersistedPosition = -1;
 // 課程沒有任何講次／逐字稿時為 true；此時閱讀區顯示空狀態而非載入不存在的講次。
 const hasEmptyTranscript = ref(false);
 let ytPlayer: any = null;
@@ -1307,6 +1329,47 @@ const isAllVerbatimExpanded = computed(() => {
   );
   return withVerbatim.length > 0 && withVerbatim.every((p) => Boolean(expandedVerbatimParagraphs.value[p.id]));
 });
+
+function updateMediaSessionMetadata() {
+  const session = currentSessionInfo.value;
+  if (!session) return;
+  mediaSessionController.setMetadata({
+    title: session.title || `第 ${currentSessionId.value} 講`,
+    course: currentCourseTitle.value,
+    speaker: currentSpeaker.value || currentCourseMaster.value,
+  });
+}
+
+function updateMediaSessionPlayback() {
+  mediaSessionController.updatePlayback({
+    state: isMediaPlaying.value ? 'playing' : 'paused',
+    currentTime: playerStore.currentTime,
+    duration: mediaDuration.value,
+    playbackRate: playerStore.playbackRate,
+  });
+}
+
+function persistCurrentPlaybackPosition(force = false) {
+  const position = playerStore.currentTime;
+  if (!currentSessionId.value || !Number.isFinite(position) || position <= 0) return;
+  if (!force && Math.abs(position - lastPersistedPosition) < 1) return;
+  if (savePlaybackPosition(courseStore.currentCourseId, currentSessionId.value, position)) {
+    lastPersistedPosition = position;
+  }
+}
+
+function restoreAudioPosition(audio: HTMLAudioElement, position: number) {
+  if (!Number.isFinite(position) || position <= 0) return;
+  const apply = () => {
+    const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : position;
+    const restored = Math.min(position, duration);
+    try { audio.currentTime = restored; } catch { return; }
+    playerStore.updateTime(restored);
+    lastPersistedPosition = restored;
+  };
+  if (audio.readyState >= 1) apply();
+  else audio.addEventListener('loadedmetadata', apply, { once: true });
+}
 
 function toggleVerbatimParagraph(paraId: string) {
   expandedVerbatimParagraphs.value = {
@@ -1948,15 +2011,24 @@ function isEventInsideSidebar(e?: Event): boolean {
 
 function onUserScroll(e?: Event) {
   if (isEventInsideSidebar(e)) return;
+  if (!uiStore.autoFollow) return;
   if (isAutoScrollFrozen()) return;
   playerStore.handleUserScroll(4000);
 }
 
+function syncReaderHeaderHeight() {
+  const header = document.querySelector('.mobile-reader-header');
+  if (header) document.documentElement.style.setProperty('--reader-header-height', `${header.getBoundingClientRect().height}px`);
+}
+
 onMounted(async () => {
+  document.body.setAttribute('data-theme', uiStore.theme);
+  syncReaderHeaderHeight();
   setupKeyboardShortcuts();
   window.addEventListener('scroll', onUserScroll, { passive: true });
   window.addEventListener('wheel', onUserScroll, { passive: true });
   window.addEventListener('touchmove', onUserScroll, { passive: true });
+  window.addEventListener('resize', syncReaderHeaderHeight);
   window.addEventListener('message', onYouTubeMessage);
 
   // 支援 URL 參數 ?course=shi-liang-lun-er
@@ -2002,6 +2074,8 @@ onMounted(async () => {
 
 onUnmounted(() => {
   isReaderDisposed = true;
+  persistCurrentPlaybackPosition(true);
+  mediaSessionController.dispose();
   if (ytPlayerSetupTimeout !== null) {
     clearTimeout(ytPlayerSetupTimeout);
     ytPlayerSetupTimeout = null;
@@ -2009,6 +2083,7 @@ onUnmounted(() => {
   window.removeEventListener('scroll', onUserScroll);
   window.removeEventListener('wheel', onUserScroll);
   window.removeEventListener('touchmove', onUserScroll);
+  window.removeEventListener('resize', syncReaderHeaderHeight);
   window.removeEventListener('message', onYouTubeMessage);
   stopYTTracker();
   if (ytPlayerInitInterval) {
@@ -2040,9 +2115,11 @@ async function loadRealCourseData() {
   const baseUrl = import.meta.env.BASE_URL || '/';
   const cPath = courseStore.currentCoursePath;
   try {
-    const resCourse = await fetch(`${baseUrl}${cPath}/course.json`, { cache: 'no-store' });
-    if (resCourse.ok) {
-      const data = await resCourse.json();
+    const [data, tocData] = await Promise.all([
+      resourceCache.get<any>(`${baseUrl}${cPath}/course.json`),
+      resourceCache.get<any>(`${baseUrl}${cPath}/toc.json`).catch(() => null),
+    ]);
+    if (data) {
       currentPublicationState.value = data.transcriptPublicationState || '';
       currentCourseStudyGuides.value = Array.isArray(data.studyGuides) ? data.studyGuides : null;
       const sessions = [
@@ -2075,12 +2152,7 @@ async function loadRealCourseData() {
       }));
       courseStore.setSessions(sessions);
     }
-
-    const resTOC = await fetch(`${baseUrl}${cPath}/toc.json`);
-    if (resTOC.ok) {
-      const tocData = await resTOC.json();
-      courseStore.setTOC(tocData);
-    }
+    if (tocData) courseStore.setTOC(tocData);
   } catch (err) {
     console.error('載入課程基本資料失敗:', err);
     sessionLoadError.value = '課程資料載入失敗，未顯示其他課程內容。請檢查網路後重試。';
@@ -2116,6 +2188,7 @@ watch(() => courseStore.currentCourseId, async (newCourseId, oldCourseId) => {
 
 async function loadSession(sessionId: string) {
   if (isReaderDisposed) return;
+  persistCurrentPlaybackPosition(true);
   const loadToken = ++sessionLoadToken;
   sessionLoadError.value = null;
   // UX Stage 1 (Q1): never keep the previous session's text on screen
@@ -2131,6 +2204,7 @@ async function loadSession(sessionId: string) {
   currentReaderNotice.value = '';
   currentReaderRebuiltAt.value = '';
   currentVerbatimLabel.value = '';
+  currentSpeaker.value = '';
   currentQualityReviewUrl.value = '';
   hasMediaEnded.value = false;
   stopYTTracker();
@@ -2150,6 +2224,7 @@ async function loadSession(sessionId: string) {
     verseAnnotations.value = {};
     currentAudioUrl.value = pendingSession.audioUrl || '';
     currentYoutubeVideoId.value = pendingSession.youtubeVideoId || '';
+    currentSpeaker.value = currentCourseMaster.value;
     currentLastUpdated.value = pendingSession.lastUpdated || '';
     currentAgentReviewStatus.value = '';
     currentAgentReviewedCount.value = 0;
@@ -2159,6 +2234,9 @@ async function loadSession(sessionId: string) {
     paragraphs.value = [];
     mediaDuration.value = 0;
     isMediaPlaying.value = false;
+    const pendingPosition = loadPlaybackPosition(courseStore.currentCourseId, sessionId);
+    if (pendingPosition > 0) playerStore.updateTime(pendingPosition);
+    updateMediaSessionMetadata();
     annotationStore.loadSessionAnnotations(sessionId);
     isLoading.value = false;
     if (pendingSession.mediaType === 'video/youtube') {
@@ -2167,17 +2245,21 @@ async function loadSession(sessionId: string) {
     return;
   }
 
-  const baseUrl = import.meta.env.BASE_URL || '/';
-  const cPath = courseStore.currentCoursePath;
-  try {
-    const url = `${baseUrl}${cPath}/sessions/session_${sessionId}.json`;
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    if (loadToken !== sessionLoadToken) return;
-
+    const baseUrl = import.meta.env.BASE_URL || '/';
+    const cPath = courseStore.currentCoursePath;
+    try {
+      const url = `${baseUrl}${cPath}/sessions/session_${sessionId}.json`;
     const useRebuild = currentSessionInfo.value?.sourceRebuildInReader && currentRebuildUrl.value;
-    const sourceText = useRebuild ? await res.text() : null;
-    let data = sourceText !== null ? JSON.parse(sourceText) : await res.json();
+    const sourceText = useRebuild
+      ? await fetch(url, { cache: 'no-store' }).then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      : null;
+    let data = sourceText !== null
+      ? JSON.parse(sourceText)
+      : await resourceCache.get<any>(url);
+    if (loadToken !== sessionLoadToken) return;
     let rebuildFailed = false;
     if (useRebuild) {
       try {
@@ -2201,30 +2283,28 @@ async function loadSession(sessionId: string) {
       }
     }
     currentReaderRebuiltAt.value = data.readerRebuiltAt || '';
-    sourceOutline.value = null;
-    if (data.sourceOutlineId) {
-      try {
-        const outlineRes = await fetch(`${baseUrl}${cPath}/source_outlines/${data.sourceOutlineId}.json`);
-        if (outlineRes.ok) sourceOutline.value = await outlineRes.json();
-      } catch (outlineError) {
+    const outlinePromise = data.sourceOutlineId
+      ? resourceCache.get<any>(`${baseUrl}${cPath}/source_outlines/${data.sourceOutlineId}.json`).catch((outlineError) => {
         console.warn('原始課程提綱載入失敗，保留逐字稿顯示:', outlineError);
-      }
-    }
-    verseAnnotations.value = {};
-    try {
-      const verseRes = await fetch(`${baseUrl}${cPath}/verse_annotations.json`);
-      if (verseRes.ok) {
-        const verseData = await verseRes.json();
-        const annotations = selectVerseAnnotations(verseData, sessionId);
-        for (const item of annotations) {
-          (verseAnnotations.value[item.sentenceId] ||= []).push(item);
-        }
-      }
-    } catch (verseError) {
+        return null;
+      })
+      : Promise.resolve(null);
+    const versePromise = resourceCache.get<any>(`${baseUrl}${cPath}/verse_annotations.json`).catch((verseError) => {
       console.warn('偈頌標註載入失敗，保留一般逐字稿顯示:', verseError);
+      return null;
+    });
+    const [outlineData, verseData] = await Promise.all([outlinePromise, versePromise]);
+    sourceOutline.value = outlineData;
+    verseAnnotations.value = {};
+    if (verseData) {
+      const annotations = selectVerseAnnotations(verseData, sessionId);
+      for (const item of annotations) {
+        (verseAnnotations.value[item.sentenceId] ||= []).push(item);
+      }
     }
     currentAudioUrl.value = data.audioUrl || '';
     currentYoutubeVideoId.value = data.youtubeVideoId || '';
+    currentSpeaker.value = data.paragraphs?.find((p: any) => p.speaker)?.speaker || currentCourseMaster.value;
     currentLastUpdated.value = data.lastUpdated || '';
     currentAgentReviewStatus.value = data._meta?.agentReviewStatus || '';
     currentAgentReviewedCount.value = data._meta?.agentReviewTotalSentences
@@ -2322,13 +2402,18 @@ async function loadSession(sessionId: string) {
 
     isMediaPlaying.value = false;
     stopYTTracker();
+    const savedPosition = loadPlaybackPosition(courseStore.currentCourseId, sessionId);
+    if (savedPosition > 0) playerStore.updateTime(savedPosition);
+    updateMediaSessionMetadata();
 
     const audioEl = document.getElementById('audio-element') as HTMLAudioElement;
     if (audioEl) {
       audioEl.pause();
       if (activeMediaType.value === 'audio/mp3' && currentAudioUrl.value && currentAudioUrl.value.startsWith('http')) {
         audioEl.src = currentAudioUrl.value;
+        audioEl.playbackRate = playerStore.playbackRate;
         audioEl.load();
+        restoreAudioPosition(audioEl, savedPosition);
       } else {
         audioEl.removeAttribute('src');
         audioEl.load();
@@ -2417,10 +2502,18 @@ function toggleSidebar() {
 function setTheme(theme: any) {
   uiStore.setTheme(theme);
   document.body.setAttribute('data-theme', theme);
+  saveReaderPreferences({ theme });
 }
 
 function zoomFont(delta: number) {
   uiStore.setFontSizeRatio(uiStore.fontSizeRatio + delta);
+  saveReaderPreferences({ fontSizeRatio: uiStore.fontSizeRatio });
+}
+
+function toggleAutoFollow() {
+  uiStore.toggleAutoFollow();
+  saveReaderPreferences({ autoFollow: uiStore.autoFollow });
+  if (uiStore.autoFollow) returnToPlaying();
 }
 
 function selectSession(id: string) {
@@ -2439,7 +2532,7 @@ function freezeAutoScroll(durationMs = 600) {
 }
 
 function isAutoScrollFrozen(): boolean {
-  return Date.now() < autoScrollFrozenUntil;
+  return !uiStore.autoFollow || Date.now() < autoScrollFrozenUntil;
 }
 
 // 單擊立即跳播 (保留瀏覽器 User Activation 用戶手勢，防止被 Autoplay 策略攔截) vs 雙擊編輯
@@ -2500,6 +2593,8 @@ function onNativeTimeUpdate(e: any) {
   const audio = e.target as HTMLAudioElement;
   if (audio) {
     playerStore.updateTime(audio.currentTime);
+    persistCurrentPlaybackPosition();
+    updateMediaSessionPlayback();
   }
 }
 
@@ -2507,10 +2602,13 @@ function onNativePlay() {
   hasMediaEnded.value = false;
   isAudioLoading.value = false;
   isMediaPlaying.value = true;
+  updateMediaSessionPlayback();
 }
 
 function onNativePause() {
   isMediaPlaying.value = false;
+  persistCurrentPlaybackPosition(true);
+  updateMediaSessionPlayback();
 }
 
 function onNativeAudioError() {
@@ -2521,6 +2619,10 @@ function onNativeAudioError() {
 
 function returnToPlaying() {
   playerStore.resetScrollLock();
+  if (!uiStore.autoFollow) {
+    uiStore.setAutoFollow(true);
+    saveReaderPreferences({ autoFollow: true });
+  }
   if (playerStore.activeSentenceId) {
     const el = document.getElementById(playerStore.activeSentenceId);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2539,6 +2641,8 @@ function formatTime(secs: number): string {
 
 // 監聽播放倍率變更
 watch(() => playerStore.playbackRate, (rate) => {
+  saveReaderPreferences({ playbackRate: rate });
+  updateMediaSessionPlayback();
   if (activeMediaType.value === 'video/youtube') {
     if (ytPlayer && typeof ytPlayer.setPlaybackRate === 'function') {
       try {
@@ -2556,6 +2660,23 @@ watch(() => playerStore.playbackRate, (rate) => {
     const audio = document.getElementById('audio-element') as HTMLAudioElement;
     if (audio) audio.playbackRate = rate;
   }
+});
+
+watch(() => uiStore.theme, (theme) => {
+  if (typeof document !== 'undefined') document.body.setAttribute('data-theme', theme);
+  saveReaderPreferences({ theme });
+});
+
+watch(() => uiStore.fontSizeRatio, (fontSizeRatio) => {
+  saveReaderPreferences({ fontSizeRatio });
+});
+
+watch(() => uiStore.autoFollow, (autoFollow) => {
+  saveReaderPreferences({ autoFollow });
+});
+
+watch(() => [playerStore.currentTime, mediaDuration.value, isMediaPlaying.value], () => {
+  updateMediaSessionPlayback();
 });
 
 // 暴露 CLI / API 測試介面 (供純文字 CLI 驗收，零截圖 Token 消耗)
@@ -3819,7 +3940,7 @@ if (typeof window !== 'undefined') {
 /* 全域 Toast Banner 樣式 */
 .global-toast-banner {
   position: fixed;
-  top: calc(var(--header-height, 56px) + 16px);
+  top: calc(var(--reader-header-height, var(--header-height, 56px)) + 8px);
   right: 20px;
   z-index: 9999;
   display: flex;
@@ -4143,11 +4264,153 @@ if (typeof window !== 'undefined') {
 @media (max-width: 768px) {
   .glass-back-reader {
     display: flex;
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    right: max(8px, env(safe-area-inset-right, 0px));
+    z-index: 140;
   }
 
   .youtube-player-container.is-floating {
     width: min(240px, 60vw);
     right: 10px;
+  }
+}
+
+/* Stage 2 mobile safety rails: keep the header/search and reader actions in
+   separate, reserved regions so fixed controls cannot cover key text. */
+.search-icon svg,
+.breadcrumb-icon svg,
+.toc-anchor-icon svg {
+  display: block;
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.toc-anchor-icon svg { width: 1em; height: 1em; }
+
+.floating-reader-actions {
+  position: fixed;
+  right: 24px;
+  bottom: calc(var(--player-height, 80px) + 16px);
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.floating-reader-actions > * {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  margin: 0;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.floating-reader-actions .scroll-lock-indicator {
+  background-color: var(--primary-color);
+  padding: 8px 14px;
+  border-radius: 20px;
+  color: #fff;
+  /* Keep the status chip visible without blocking sentence taps underneath it. */
+  pointer-events: none;
+}
+
+.floating-reader-actions .floating-fab,
+.floating-reader-actions .floating-fab-toc {
+  bottom: auto;
+  right: auto;
+  padding: 8px 16px;
+}
+
+.rate-btn,
+.toc-trigger-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .app-header.mobile-reader-header {
+    height: auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "header-left" "header-search";
+    align-items: stretch;
+    gap: 8px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 64px 8px 10px;
+  }
+
+  .mobile-reader-header .header-left {
+    grid-area: header-left;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .mobile-reader-header .header-left .overview-trigger-btn,
+  .mobile-reader-header .header-right {
+    display: none;
+  }
+
+  .mobile-reader-header .brand,
+  .mobile-reader-header .brand-title {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-reader-header .header-center {
+    grid-area: header-search;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .mobile-reader-header .search-box {
+    width: 100%;
+    max-width: none;
+    min-height: 42px;
+    box-sizing: border-box;
+  }
+
+  .floating-reader-actions {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(var(--player-height, 80px) + env(safe-area-inset-bottom, 0px) + 12px);
+    max-width: calc(100vw - 24px);
+    align-items: stretch;
+  }
+
+  .floating-reader-actions > * {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: 0.78rem;
+  }
+
+  .fixed-player {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .global-toast-banner {
+    top: calc(var(--reader-header-height, var(--header-height, 56px)) + env(safe-area-inset-top, 0px) + 8px);
+    left: 12px;
+    right: 12px;
+    max-width: none;
   }
 }
 

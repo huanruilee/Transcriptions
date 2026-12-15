@@ -15,30 +15,38 @@
         :class="{ active: theme === 'parchment' }"
         aria-label="紙墨雅緻主題"
         @click="$emit('set-theme', 'parchment')"
-      >📜</button>
+      >紙</button>
       <button
         type="button"
         data-testid="mobile-theme-zen"
         :class="{ active: theme === 'zen-dark' }"
         aria-label="靜慮夜讀主題"
         @click="$emit('set-theme', 'zen-dark')"
-      >🌙</button>
+      >夜</button>
       <button
         type="button"
         data-testid="mobile-theme-sepia"
         :class="{ active: theme === 'sepia' }"
         aria-label="貝葉古卷主題"
         @click="$emit('set-theme', 'sepia')"
-      >🍂</button>
+      >秋</button>
     </div>
+    <button
+      type="button"
+      class="mobile-follow-toggle"
+      data-testid="mobile-auto-follow"
+      :aria-pressed="autoFollow"
+      @click="$emit('toggle-auto-follow')"
+    >跟隨 {{ autoFollow ? '開' : '關' }}</button>
   </nav>
 </template>
 
 <script setup lang="ts">
-defineProps<{ theme: string; fontSizeRatio: number }>();
+defineProps<{ theme: string; fontSizeRatio: number; autoFollow: boolean }>();
 defineEmits<{
   (e: 'set-theme', theme: string): void;
   (e: 'zoom-font', delta: number): void;
+  (e: 'toggle-auto-follow'): void;
 }>();
 </script>
 
@@ -66,6 +74,22 @@ defineEmits<{
     font-size: 0.9rem;
   }
   .mobile-control-group button.active {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    font-weight: 700;
+  }
+  .mobile-follow-toggle {
+    min-height: 36px;
+    padding: 0 9px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm, 6px);
+    background: var(--card-bg);
+    color: var(--text-main);
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 0.78rem;
+  }
+  .mobile-follow-toggle[aria-pressed="true"] {
     border-color: var(--accent-color);
     color: var(--accent-color);
     font-weight: 700;
