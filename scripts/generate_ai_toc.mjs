@@ -48,12 +48,12 @@ function jsonTokens(text){
  }
  value([]);return {spans,objects};
 }
-const mutablePath=p=>(p.length===3&&p[0]==='paragraphs'&&Number.isInteger(p[1])&&p[2]==='heading')||
+const mutablePath=p=>(p.length===1&&p[0]==='lastUpdated')||(p.length===3&&p[0]==='paragraphs'&&Number.isInteger(p[1])&&p[2]==='heading')||
  JSON.stringify(p)===JSON.stringify(['contentOverview','sourceDigest'])||
  JSON.stringify(p)===JSON.stringify(['contentOverview','review','sourceDigest'])||
  JSON.stringify(p)===JSON.stringify(['qualityReview','tocProjection','sourceDigest']);
 function withoutMutable(data){
- const copy=structuredClone(data);
+ const copy=structuredClone(data);delete copy.lastUpdated;
  for(const p of copy.paragraphs||[])delete p.heading;
  if(copy.contentOverview){delete copy.contentOverview.sourceDigest;if(copy.contentOverview.review)delete copy.contentOverview.review.sourceDigest;}
  if(copy.qualityReview?.tocProjection)delete copy.qualityReview.tocProjection.sourceDigest;
@@ -165,8 +165,13 @@ export function makeSection(nodes,session,meta,generatedBy='MiniMax-M3'){
  const children=nodes.map((n,i)=>({id:`s${meta.sessionId}-k${i+1}`,title:n.title,sessionId:meta.sessionId,paragraphId:n.paragraphId,start_time:round(session.paragraphs.find(p=>p.id===n.paragraphId).start),kind:n.kind,...flags}));
  return {id:`s${meta.sessionId}`,title:meta.title,sessionId:meta.sessionId,start_time:children[0].start_time,...flags,generatedBy,children};
 }
-export function syncHeadings(session,section){
+export function taipeiTimestamp(now=new Date()){
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(p=>[p.type,p.value]));
+ return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
+}
+export function syncHeadings(session,section,lastUpdated=taipeiTimestamp()){
  const out=structuredClone(session),titles=new Map(section.children.map(n=>[n.paragraphId,n.title]));
+ out.lastUpdated=lastUpdated;
  const old=session.contentOverview?.sourceDigest;
  for(const p of out.paragraphs){if(Object.hasOwn(p,'heading'))p.heading=null;if(titles.has(p.id))p.heading=titles.get(p.id);}
  if(out.contentOverview){const next=computeSourceDigest(out);out.contentOverview.sourceDigest=next;
@@ -190,7 +195,9 @@ export function checkCourse(dir){
   if(typeof section.generatedBy!=='string'||!section.generatedBy.trim())errors.push(`${meta.sessionId}: missing generatedBy`);
   const gate=validateNodes(section.children,s,meta);errors.push(...gate.errors.map(e=>`${meta.sessionId}: ${e}`));
   if(JSON.stringify(section)!==JSON.stringify(makeSection(section.children,s,meta,section.generatedBy)))errors.push(`${meta.sessionId}: section contract mismatch`);
-  const expected=syncHeadings(s,section);
+  if(!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(s.lastUpdated||''))errors.push(`${meta.sessionId}: invalid lastUpdated`);
+  if(meta.lastUpdated!==undefined&&meta.lastUpdated!==s.lastUpdated)errors.push(`${meta.sessionId}: course lastUpdated mismatch`);
+  const expected=syncHeadings(s,section,s.lastUpdated);
   if(JSON.stringify(s)!==JSON.stringify(expected))errors.push(`${meta.sessionId}: heading/digest mismatch`);
   if(s.contentOverview?.sourceDigest!==computeSourceDigest(s))errors.push(`${meta.sessionId}: digest missing/stale`);
  }
@@ -203,7 +210,30 @@ export function buildPrompt(session,meta){
 const instructions=`你是繁體中文佛法講記科判編輯。只輸出 JSON：{"nodes":[{"paragraphId":"p-001","title":"...","kind":"lecture"}]}，不要 markdown fence。
 標題繁體中文 ≤18 字，忠實於該段起的新話題，不編造逐字稿沒有的內容；邊界選新話題／新提問的起點段。QA 講次每個獨立提問一條「問答：<核心問題>」，核心問題1..12字（例如「問答：如何依止師長」，請用短詞組，不能整句照搬長問題），同題追問合併，開示段落用 lecture；kind 僅 lecture 或 qa。開場稱念／集合等儀式行政可併入第一節或獨立一節但不要多節；結尾迴向／行政通知可獨立一節。
 硬閘門：短講 duration<900 時1..2節（目標2，純儀式允許1）；其餘3..12節（標題含問答上限15），duration/節數須420..780秒。首節點start<=duration*0.10，且每條mainPoint至少一個evidence須在首節點之後，所以優先從首段開始。節點時間取paragraph.start四捨五入2位，依時間嚴格遞增，相鄰間距90..1500秒，尾距<=1500秒，長講末節點<=duration-60（短講豁免）。不得重複paragraphId。除首節點外，邊界段文字至少40字或段時長>=20秒。請自行檢查並符合所有硬閘門。`;
-function fingerprint(s,meta){const source=structuredClone(s);for(const p of source.paragraphs)delete p.heading;delete source.contentOverview;delete source.qualityReview;return createHash('sha256').update(JSON.stringify({source,meta,mainPoints:s.contentOverview?.mainPoints})).digest('hex');}
+function legacyFingerprint(s,meta){const source=structuredClone(s);for(const p of source.paragraphs)delete p.heading;delete source.contentOverview;delete source.qualityReview;return createHash('sha256').update(JSON.stringify({source,meta,mainPoints:s.contentOverview?.mainPoints})).digest('hex');}
+export function fingerprint(s,meta){
+ const source=structuredClone(s),metadata={...meta};delete source.lastUpdated;delete metadata.lastUpdated;
+ return legacyFingerprint(source,metadata);
+}
+// Replace existing scalar tokens without changing whitespace, key order or number spellings.
+export function serializeCourse(original,updated){
+ const before=JSON.parse(original),{spans}=jsonTokens(original),edits=[];
+ const allowed=p=>(p.length===1&&['updatedAt','lastCorrectionDate'].includes(p[0]))||
+  (p.length===3&&p[0]==='sessions'&&Number.isInteger(p[1])&&p[2]==='lastUpdated');
+ function walk(a,b,p=[]){
+  if(isDeepStrictEqual(a,b))return;
+  if(allowed(p)){
+   const span=spans.get(JSON.stringify(p));if(!span)throw Error('missing course timestamp token; refusing write');
+   edits.push({...span,text:JSON.stringify(b)});return;
+  }
+  if(!a||!b||typeof a!=='object'||typeof b!=='object')throw Error('unauthorized course change; refusing write');
+  for(const k of new Set([...Object.keys(a),...Object.keys(b)]))walk(a[k],b[k],[...p,Array.isArray(b)?Number(k):k]);
+ }
+ walk(before,updated);let result=original;
+ for(const e of edits.sort((a,b)=>b.start-a.start))result=result.slice(0,e.start)+e.text+result.slice(e.end);
+ if(!isDeepStrictEqual(JSON.parse(result),updated))throw Error('course token-preserving verification failed');
+ return result;
+}
 function backup(dir,reportDir){
  const p=path.join(reportDir,'old-headings-backup.json');
  if(fs.existsSync(p)){const rows=read(p);if(!Array.isArray(rows)||!rows.length||rows.some(r=>!['18','19','20'].includes(r.sessionId)||!r.paragraphId||typeof r.heading!=='string'||!Number.isFinite(r.start)))throw Error('invalid original heading backup; refusing overwrite');return;} // immutable original backup
@@ -237,12 +267,13 @@ async function main(){
  if(Object.keys(priorFailures).length){report.previousFailedRuns??=[];report.previousFailedRuns.push({recordedAt:new Date().toISOString(),sessions:priorFailures});}
  if(course.courseId==='20261129-chaosheng-zhengxing')backup(dir,reportDir);
  const sections=new Map((toc.sections||[]).map(s=>[s.sessionId,s]));let failed=false;
+ const timestamp=taipeiTimestamp(),coursePath=path.join(dir,'course.json');
  for(const meta of course.sessions){
   if(selected&&!selected.includes(meta.sessionId))continue;
   const file=path.join(dir,'sessions',`session_${meta.sessionId}.json`),original=fs.readFileSync(file,'utf8'),session=JSON.parse(original);
   const format=detectJsonFormat(original,session),originalFormat=`${format.indent?format.indent+'-space':'compact'}${format.newline?' + final newline':' without final newline'}${format.fallback?' (token-preserving)':''}`;
   const digest=fingerprint(session,meta),cp=path.join(checkpointDir,`session_${meta.sessionId}.json`);let checkpoint;
-  if(!args.includes('--force')&&fs.existsSync(cp)){const c=read(cp);if(c.passed&&c.sourceFingerprint===digest&&validateNodes(c.nodes,session,meta).passed)checkpoint=c;}
+  if(!args.includes('--force')&&fs.existsSync(cp)){const c=read(cp);if(c.passed&&(c.sourceFingerprint===digest||c.sourceFingerprint===legacyFingerprint(session,meta))&&validateNodes(c.nodes,session,meta).passed)checkpoint=c;}
   if(candidateDir){const c=candidates.get(meta.sessionId);checkpoint={passed:true,sourceFingerprint:digest,nodes:c.nodes,attempts:1,generatedBy:c.generatedBy,history:[{attempt:1,source:c.source,generatedBy:c.generatedBy,...validateNodes(c.nodes,session,meta)}]};write(cp,checkpoint);}
   if(!checkpoint&&args.includes('--checkpoint-only'))throw Error(`session ${meta.sessionId}: valid checkpoint required; provider calls disabled`);
   const history=[];
@@ -262,9 +293,14 @@ async function main(){
    if(attempt<3)await new Promise(resolve=>setTimeout(resolve,attempt*2000));
   }
   if(!checkpoint){failed=true;report.sessions[meta.sessionId]={status:'failed',attempts:history.length,nodeCount:history.at(-1)?.nodeCount??0,passed:false,errors:history.at(-1)?.errors??[],warnings:history.at(-1)?.warnings??[],history};writeReport(reportPath,report);continue;}
+  checkpoint.sourceFingerprint=digest;write(cp,checkpoint);
   const generatedBy=checkpoint.generatedBy??'MiniMax-M3';
-  const gate=validateNodes(checkpoint.nodes,session,meta),section=makeSection(checkpoint.nodes,session,meta,generatedBy),updated=syncHeadings(session,section);
-  writeSession(file,original,updated);sections.set(meta.sessionId,section);
+  const gate=validateNodes(checkpoint.nodes,session,meta),section=makeSection(checkpoint.nodes,session,meta,generatedBy),updated=syncHeadings(session,section,timestamp);
+  writeSession(file,original,updated);
+  meta.lastUpdated=updated.lastUpdated;course.updatedAt=timestamp;course.lastCorrectionDate=timestamp.slice(0,10);
+  const courseText=serializeCourse(fs.readFileSync(coursePath,'utf8'),course);
+  fs.writeFileSync(`${coursePath}.tmp`,courseText);fs.renameSync(`${coursePath}.tmp`,coursePath);
+  sections.set(meta.sessionId,section);
   toc={courseId:course.courseId,courseTitle:course.title,...flags,generatedBy:aggregateGeneratedBy(orderedSessions(course.sessions).map(s=>sections.get(s.sessionId)).filter(Boolean)),sections:orderedSessions(course.sessions).map(s=>sections.get(s.sessionId)).filter(Boolean)};write(tocPath,toc);
   report.sessions[meta.sessionId]={status:'passed',generatedBy,originalFormat,attempts:checkpoint.attempts,checkpoint:cp,history:checkpoint.history,...gate};report.generatedBy=aggregateGeneratedBy(toc.sections);
   if(toc.sections.some(s=>s.generatedBy?.includes('quota fallback')))report.note??='MiniMax Token Plan quota exhausted: HTTP 500 / 2056: 已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056) (original provider error; see previousFailedRuns). Remaining candidates generated by Codex under the same validateNodes gate; pending independent review.';

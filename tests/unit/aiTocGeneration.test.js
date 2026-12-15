@@ -37,6 +37,9 @@ test('check detects id, heading, digest, and end_time tampering locally',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ai-toc-check-'));const write=(p,v)=>fs.writeFileSync(path.join(dir,p),JSON.stringify(v));
  try{fs.mkdirSync(path.join(dir,'sessions'));const s=fixture(),section=makeSection(nodes(),s,meta);const synced=syncHeadings(s,section);const toc={courseId:'fixture',courseTitle:'測試',outlineSource:'ai-generated',reviewStatus:'pending-review',generatedBy:'MiniMax-M3',sections:[section]};
  write('course.json',{courseId:'fixture',title:'測試',sessions:[meta]});write('toc.json',toc);write('sessions/session_01.json',synced);assert.deepEqual(checkCourse(dir),[]);
+ const saved=synced.lastUpdated;synced.lastUpdated='2000-01-01 00:00';write('sessions/session_01.json',synced);assert.deepEqual(checkCourse(dir),[]);
+ synced.lastUpdated='invalid';write('sessions/session_01.json',synced);assert.match(checkCourse(dir).join(' '),/invalid lastUpdated/);
+ synced.lastUpdated=saved;write('sessions/session_01.json',synced);
  section.children[0].id='wrong';section.end_time=1800;write('toc.json',toc);assert.match(checkCourse(dir).join(' '),/contract mismatch/);assert.match(checkCourse(dir).join(' '),/end_time/);
  delete section.end_time;section.children[0].id='s01-k1';write('toc.json',toc);synced.paragraphs[0].heading='舊標題';synced.contentOverview.sourceDigest='stale';write('sessions/session_01.json',synced);assert.match(checkCourse(dir).join(' '),/heading\/digest mismatch/);assert.match(checkCourse(dir).join(' '),/digest missing\/stale/);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
@@ -136,4 +139,29 @@ test('report serialization is lossless after compaction and bounded for archived
  const sessions=Object.fromEntries(Array.from({length:24},(_,i)=>[String(i),{status:'failed',history}]));
  const report={note:'quota fallback',sessions,previousFailedRuns:Array.from({length:5},()=>({sessions}))};
  const text=serializeReport(report);assert.deepEqual(JSON.parse(text),compactReport(report));assert.ok(text.split('\n').length<1000);assert.equal(serializeReport(JSON.parse(text)),text);
+});
+
+ test('heading sync bumps Taipei lastUpdated and preserves source fingerprint',async()=>{
+ const {fingerprint,taipeiTimestamp}=await import('../../scripts/generate_ai_toc.mjs');
+ const s=fixture();s.lastUpdated='2020-01-01 00:00';const m={...meta,lastUpdated:s.lastUpdated};
+ const stamp=taipeiTimestamp(new Date('2026-12-15T00:03:00Z'));
+ assert.equal(stamp,'2026-12-15 08:03');
+ const out=syncHeadings(s,makeSection(nodes(),s,m),stamp);
+ assert.equal(out.lastUpdated,stamp);assert.equal(s.lastUpdated,'2020-01-01 00:00');
+ assert.equal(fingerprint(s,m),fingerprint(out,{...m,lastUpdated:stamp}));
+ out.paragraphs[0].sentences[0].text+='變更';assert.notEqual(fingerprint(s,m),fingerprint(out,m));
+ });
+ test('mixed token serialization replaces only top-level lastUpdated',async()=>{
+ const {serializeSession}=await import('../../scripts/generate_ai_toc.mjs');
+ const raw=' {"lastUpdated":"2020-01-01 00:00", "paragraphs":[],"decoy":{"lastUpdated":"keep"},"number":1.50}';
+ const out=JSON.parse(raw);out.lastUpdated='2026-12-15 08:03';
+ assert.equal(serializeSession(raw,out),raw.replace('2020-01-01 00:00',out.lastUpdated));
+ });
+
+test('course timestamp serialization retains all unrelated tokens',async()=>{
+ const {serializeCourse}=await import('../../scripts/generate_ai_toc.mjs');
+ const raw=' {"updatedAt":"old", "lastCorrectionDate":"old", "sessions":[{"sessionId":"01","lastUpdated":"old","durationSec":1.50}]}';
+ const out=JSON.parse(raw);out.updatedAt=out.sessions[0].lastUpdated='2026-12-15 08:03';out.lastCorrectionDate='2026-12-15';
+ assert.equal(serializeCourse(raw,out),raw.replace('"updatedAt":"old"','"updatedAt":"2026-12-15 08:03"').replace('"lastCorrectionDate":"old"','"lastCorrectionDate":"2026-12-15"').replace('"lastUpdated":"old"','"lastUpdated":"2026-12-15 08:03"'));
+ out.sessions[0].durationSec=2;assert.throws(()=>serializeCourse(raw,out),/unauthorized/);
 });
