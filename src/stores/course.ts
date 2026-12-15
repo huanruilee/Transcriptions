@@ -164,7 +164,7 @@ export const useCourseStore = defineStore('course', {
         sessionCount: 25,
         updatedAt: '2026-12-15',
         description:
-          '如性法師 2026 印度朝聖正行開示：行程中各處開示錄音，逐字稿由本機 Whisper ASR 轉寫，屬待閱校版。二十五講音檔由 GX10 自托管串流，不進 Git。',
+          '如性法師 2026 印度朝聖正行開示：行程中各處開示錄音，逐字稿由本機 Whisper ASR 轉寫，屬待閱校版。二十五講音檔由 GX10 自托管串流，不進 Git。第 22 講為法師指導與結行心得分享-2，第 25 講為法師指導與結行心得分享-1。',
       },
       {
         id: 'chao-sheng-qian-xing-2026',
