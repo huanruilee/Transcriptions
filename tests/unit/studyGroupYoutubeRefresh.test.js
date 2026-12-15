@@ -110,7 +110,7 @@ test('historical prototype-44 evidence is explicitly remapped to current playlis
 
 test('reader has an explicit transcript-pending state for video-only sessions', () => {
   const app = fs.readFileSync(path.join(ROOT, 'src/App.vue'), 'utf8');
-  assert.match(app, /'not-transcribed':\s*'🎬 影片已上架・逐字稿待製作'/);
+  assert.match(app, /currentTranscriptStatus\.value === 'not-transcribed'[\s\S]*?🎬 逐字稿待製作/);
   assert.match(app, /currentTranscriptStatus === 'not-transcribed'/);
   assert.match(app, /此影片已上架，逐字稿尚待製作/);
 });

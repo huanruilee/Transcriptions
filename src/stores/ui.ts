@@ -1,14 +1,12 @@
 import { defineStore } from 'pinia';
 import { type ThemeId } from '../styles/themeTokens';
 
-export type MobileTab = 'transcript' | 'canonical' | 'pinned-split';
 export type MobileVideoMode = 'audio-only' | 'sticky-video';
 
 export const useUIStore = defineStore('ui', {
   state: () => ({
     theme: 'parchment' as ThemeId,
     fontSizeRatio: 1.0,
-    mobileActiveTab: 'transcript' as MobileTab,
     mobileVideoMode: 'audio-only' as MobileVideoMode,
     isMobileDrawerOpen: false,
     isTOCSheetOpen: false,
@@ -28,10 +26,6 @@ export const useUIStore = defineStore('ui', {
 
     setFontSizeRatio(ratio: number) {
       this.fontSizeRatio = Math.max(0.8, Math.min(1.5, ratio));
-    },
-
-    setMobileActiveTab(tab: MobileTab) {
-      this.mobileActiveTab = tab;
     },
 
     toggleMobileVideoMode() {
