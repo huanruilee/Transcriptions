@@ -2,7 +2,7 @@
 
 Task：STAGE5-SEARCH-POC；日期：2026-12-15；分支：`poc/stage5-pagefind-search`。
 
-PR：待建立（僅開 PR，不合併、不部署）。
+PR：[huanruilee/Transcriptions#645](https://github.com/huanruilee/Transcriptions/pull/645)（僅開 PR，不合併、不部署）。
 
 Outcome：Pagefind 段落 micro recall **96.4965%**，達到 95% 門檻；建議採用 **靜態分片 2-gram 倒排索引＋異體字正規化**。
 
