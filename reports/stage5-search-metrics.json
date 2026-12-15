@@ -1,0 +1,1058 @@
+{
+  "sourceSha": "13781048e7d53135c9853253bfe6326bc2daadc1",
+  "inputDigest": "27b7602dd1e86afa2f309e0f5f7e5c06a616c14f447e8e33b6b4b636a9f7513f",
+  "sessions": 421,
+  "paragraphs": 73230,
+  "termsPresent": 32,
+  "termHits": 32,
+  "termHitRate": 1,
+  "expected": 13358,
+  "truePositive": 12890,
+  "recall": 0.9649648150920797,
+  "macroRecall": 0.9366055374363036,
+  "indexBytes": 56679454,
+  "indexFiles": 74076,
+  "buildMs": 114534.39563500001,
+  "details": [
+    {
+      "term": "緣起性空",
+      "expected": 49,
+      "returned": 102,
+      "truePositive": 49,
+      "falsePositive": 53,
+      "recall": 1,
+      "queryMs": 182,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"27A\",\"p_175\"]",
+          "text": "全部都會走向石油空。對 所以我們一般緣起 即性空 即性空 即緣起 要把它這樣看 OK 緣起即性空。"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"68A\",\"p_21\"]",
+          "text": "乖巧還是聰明一點的話 性空的反面 其實要說反面 不能說反面了 另一種想法的話。其實會變成緣起 緣起故而性空 性空所以是緣起 這個就是。"
+        }
+      ],
+      "falseNegativeExamples": []
+    },
+    {
+      "term": "菩提心",
+      "expected": 858,
+      "returned": 858,
+      "truePositive": 858,
+      "falsePositive": 0,
+      "recall": 1,
+      "queryMs": 291.20000000298023,
+      "falsePositiveExamples": [],
+      "falseNegativeExamples": []
+    },
+    {
+      "term": "空正見",
+      "expected": 114,
+      "returned": 152,
+      "truePositive": 106,
+      "falsePositive": 46,
+      "recall": 0.9298245614035088,
+      "queryMs": 52.1000000089407,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"99A\",\"p_166\"]",
+          "text": "正倒不一定要正空性。沒有正空性就沒有辦法到見道，沒有見道就不是道，道啊，道地。OK，OK，很好，厲害厲害。"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"13B\",\"p_113\"]",
+          "text": "那怎樣的話，無明則不生，對不對？要怎樣呢？見真之法空。所以反正就是要懂空性的意思了，可是見真之空性。"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"50\",\"p_0037\"]",
+          "text": "昨天有討論到一種是那個菩提心相關的或是布施等等相關的。就是可以透過這些方式而累積廣大的福德。那這些福德的目的是為了也要生起空正見所使用的。所以昨天除了淨罪那個部分，剛剛有同學提到的懺悔，那也有提到那個積資的部分。就是昨天宗族有討論到的。那另外就是昨天也有做個整個大的分類啦。就是有第一種就是，單純是為了要希求、解脫、調整自己的動機的那一種。比如說思維輪迴、思維煩惱、苦等等這一些的。特包我們想要祈求解"
+        },
+        {
+          "id": "[\"san-zhu-yao-dao\",\"02\",\"p-18\"]",
+          "text": "以智慧攝持方便，就是這個意思。以智慧攝持方便，指的是什麼？它當下，修持的是方便分，例如慈心，悲心，菩提心。但它在修的過程當中，是被智慧攝持的，是被空正見所攝持的。所以它在修慈心，悲心，菩提心的期間，"
+        }
+      ]
+    },
+    {
+      "term": "道次第",
+      "expected": 249,
+      "returned": 266,
+      "truePositive": 243,
+      "falsePositive": 23,
+      "recall": 0.9759036144578314,
+      "queryMs": 89.8999999910593,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"12A\",\"p_15\"]",
+          "text": "一個道的次第，或者是方向，就講得很清楚的感覺。好了，反正總之就是變成。"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"96B\",\"p_17\"]",
+          "text": "下當廣說，接下來第二家說法不對，因為「超越」，古譯指的是次第錯亂，這樣可以嗎？次第錯亂，講的就是說跳著吧，我們不是有那個見道跟頓悟嗎？對不對？"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"05\",\"p_0363\"]",
+          "text": "鑽牛角尖的題目上面好像反覆的辯論去證成之後然後可以提出什麼有力的修行工具不是啊。真正的修行是你需要有那個輪廓。所以為什麼修道次第的人師長都會要求弟子們把科判背下來。就是你的心中需要有輪廓"
+        },
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"21\",\"p_0198\"]",
+          "text": "就是他又要講道次第。又要讓學員能夠從基礎打起又要具悲鳴又要對市長感恩不止一種德項。所以你當然會那個風險的當然降低了很大的風險。好沒關係"
+        }
+      ]
+    },
+    {
+      "term": "出離心",
+      "expected": 259,
+      "returned": 19,
+      "truePositive": 15,
+      "falsePositive": 4,
+      "recall": 0.05791505791505792,
+      "queryMs": 16.900000005960464,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"pusa-jiu-shi-zhe-yang-cheng-fo\",\"08\",\"p_58\"]",
+          "text": "「積財雖千億，貪著心不捨，智者說此人，在世恆貧苦。」「彼雖無一物，安住捨離心，智者說斯人，世間最富貴。」那接下來就是它的白話解釋。那白話解釋呢？你們自己看，但是呢，我現在就要講說白話解釋的意思呢，我們可以領會出一個觀念就是說：這個是佛所說的《大寶積經》，所以是佛說的。我們現在常常會說，現在常常會有一句話，其實這句話是從佛法來的。"
+        },
+        {
+          "id": "[\"四念住\",\"session_02\",\"p_58\"]",
+          "text": "你這樣觀察的時候，就要清淨自己，清淨自己的心。不再這種瘦、樂受、苦受、不樂受上面。只能生起煩惱。這樣觀察好。調伏自己也不生煩惱。亦當勸導親修此法。做事觀察，恆住受念。不隨受轉。做事觀這底下。前面只是觀受是苦。令你生厭離心。不要貪求這個樂受。不要生貪心。但是究竟怎樣觀呢？這裡面沒有明白地說出來。在下面這個地方，透露出來一點。"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"06\",\"p_0409\"]",
+          "text": "第二個角度的話如果是真心需求解脫的話，那麼這個人他一定是有出離心。那麼那個出離心的標準是，講到的是對於世界的輪迴的生死他一定都不會需求。連一剎那的希望都不會申請"
+        },
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"13\",\"p_0560\"]",
+          "text": "我建議同學們多思考。這個是一個能否生起出離心的關鍵問題。如果無始以來我們的心中就有煩惱。這代表什麼？這代表無始以來。我們就在輪迴當中流轉"
+        }
+      ]
+    },
+    {
+      "term": "菩薩行",
+      "expected": 70,
+      "returned": 204,
+      "truePositive": 67,
+      "falsePositive": 137,
+      "recall": 0.9571428571428572,
+      "queryMs": 72.40000000596046,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"79A\",\"p_89\"]",
+          "text": "他一日的航程 類似這樣 佛指 菩薩菩薩一復如是。聚集廣大三根 子兩 乘大 勝的船 到菩薩 航海嗎 還是行海 行海 於念群。"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"104B\",\"p_150\"]",
+          "text": "瞭解吧 所以你到底要問什麼 問就是說 出地菩薩 他的行佈施 那是行佈施的時候。"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"22\",\"p_0474\"]",
+          "text": "他們會不會想要問的是說那怎麼去證明說這個菩薩行者他真的有生起大悲心因為要一切的有情，光他想他們就會說那只是他想的"
+        },
+        {
+          "id": "[\"pusa-jiu-shi-zhe-yang-cheng-fo\",\"09\",\"p_27\"]",
+          "text": "但是我們在特別做這件事情的時候，在布施這裡，我們就講到說：如果你是供養菩薩的話，那菩薩本來就是有那個願要來救度你的，那你現在又藉由供養他，又跟他結下更濃、更深厚的緣；那麼以後，他一定會來做什麼？他如果遇到你，他一定會來救度你，然後來教導你。然後在修持菩薩道的這個，道途中來幫助你、來幫忙你。那接下來呢，這邊就引了一部經：《郁伽羅越問菩薩行經》。"
+        }
+      ]
+    },
+    {
+      "term": "六度",
+      "expected": 232,
+      "returned": 338,
+      "truePositive": 232,
+      "falsePositive": 106,
+      "recall": 1,
+      "queryMs": 116.29999999701977,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"pusa-jiu-shi-zhe-yang-cheng-fo\",\"08\",\"p_2\"]",
+          "text": "對於財物的執著，對不對？還有一個是什麼？對親人跟家宅的執著。所以，這兩個其實就是我們說一剛開始你想要修行，你可能會被這兩件事所綑綁著。那這個可以透過什麼？可以透過布施跟持戒來對治。那布施當然我們剛剛說的就是，去給予，然後去分享你的財物。所以它就能夠直接的對治我們對於自己財物的執著。然後第二個持戒，它是提到說藉由持守出家戒，能夠減輕什麼？"
+        },
+        {
+          "id": "[\"pusa-jiu-shi-zhe-yang-cheng-fo\",\"08\",\"p_69\"]",
+          "text": "有，那我們就默默地去幫助他。或者是在你幫助他的時候，你不要在人前去幫助他，你就是照顧一下他的自尊心。是有這樣的情況發生的。所以這裡就講說：你即使在做布施這件事情，你要照顧到很多方面，你也要照顧被布施者的心；你要照顧他的自尊心。比如說，剛剛講的乞丐，你不要用丟的，他也會不高興啊！你會傷害到他的自尊心。你不要說：「乞丐都生活有困難了，你還照顧他的自尊心？」"
+        }
+      ],
+      "falseNegativeExamples": []
+    },
+    {
+      "term": "般若",
+      "expected": 413,
+      "returned": 521,
+      "truePositive": 413,
+      "falsePositive": 108,
+      "recall": 1,
+      "queryMs": 161.79999999701977,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"pusa-jiu-shi-zhe-yang-cheng-fo\",\"24\",\"p_8\"]",
+          "text": "但是，唯識學派或者我們說唯識學派，它是什麼道次第的？引導乃至於裡面的很多的細節，還有什麼，譬如說我們說《瑜伽師地論》又叫做「佛教小百科」。一個小百科，所以就代表說什麼？它把三界六道的眾生，的任何一種形態，它裡面有什麼特色，都講得一清二楚。這個大家不曉得還有沒有印象？我們在從卷一開始講的時候，卷一講到三界，講到說天人的歲數大概有多少，還有講到什麼？"
+        },
+        {
+          "id": "[\"pusa-jiu-shi-zhe-yang-cheng-fo\",\"23\",\"p_12\"]",
+          "text": "而這些都是靠聖者、靠佛菩薩告訴我們的。總之，包含了現見、或者是不現見，今生或來世，都是以智慧為最重要，所以而說慧是一切的功德本。接著，《菩提道次第廣論》又引了什麼？馬鳴菩薩。我們翻過來看。馬鳴菩薩引了這一段話來講。其實這一段話看起來比較多字，其實就是指什麼？不管是佛的所有功德，或者是說我們世間的一些，一些學術，或者是一些功德，乃至於出世間的這些，這些證法，或者是說這些差別法的建立，那還有很多很多的"
+        }
+      ],
+      "falseNegativeExamples": []
+    },
+    {
+      "term": "唯識",
+      "expected": 419,
+      "returned": 419,
+      "truePositive": 418,
+      "falsePositive": 1,
+      "recall": 0.9976133651551312,
+      "queryMs": 212.59999999403954,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"27\",\"p_0243\"]",
+          "text": "如果是失去雙眼這件事情作為巨聲源的話會有什麼問題。會有什麼問題。就會變成。我覺得之所以要說不是因。是因為我們想要避免一個果。就會從消滅它的因下手。可是我們根本就不可能"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"102A\",\"p_70\"]",
+          "text": "而起執著，對，這樣理解好了。有事及有事，有事有點像是，我們在學唯識的時候，不是講，像瓶跟瓶的。"
+        }
+      ]
+    },
+    {
+      "term": "中觀",
+      "expected": 748,
+      "returned": 881,
+      "truePositive": 680,
+      "falsePositive": 201,
+      "recall": 0.9090909090909091,
+      "queryMs": 297.20000000298023,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"37A\",\"p_22\"]",
+          "text": "翻到第 116 頁，這是一段至關緊要的宗義分水嶺，大家必須聚精會神：「此中所言觀不觀察，是說觀不觀察真實義。此復了知齊何觀察是觀察真實義，最為切要，故當略說。」上面說「不應觀察」，到底是指哪種觀察？"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"101B\",\"p_92\"]",
+          "text": "瞭解吧？OK 反正你看 我們要這樣講 為大聖 為宗觀中 為中聖 為什麼 什麼見。"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"06\",\"p_0218\"]",
+          "text": "當我們把種子丟到火堆裡面，我們在說種子有生苗的能力時，這件事情是不是也要關帶眾多的因緣？我覺得這是一個重要的問題。從中觀的角度，有時候我們會覺得種子有生苗的能力，這是他本身與生俱來的。但真的是這樣嗎？"
+        },
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"43\",\"p_0073\"]",
+          "text": "所以我覺得，在中觀的論著裡面，前前後後，反覆強調，我們要認識所破。我們要認識我，也就是我們到底是怎麼想著我的，必須把這個問題弄清楚。而這個問題最剛開始，應該就是從想著我跟想著我的身心，到底有什麼差別，開始著手。不然我發現很多同學搞不太清楚，想著我跟想著我的身體有什麼不一樣。其實這不太一樣啊。就像我們剛剛說的，量身高體重的時候，你如果是在量身高，這時候你就會把焦點放在自己的身高上面。身高就是身體的高"
+        }
+      ]
+    },
+    {
+      "term": "應成派",
+      "expected": 274,
+      "returned": 259,
+      "truePositive": 251,
+      "falsePositive": 8,
+      "recall": 0.916058394160584,
+      "queryMs": 96,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"20B\",\"p_72\"]",
+          "text": "應該成無義，已有自身故。這樣，所以他就覺得，就是說，這個就是他那個，怎麼講。對，對峙那個，經部派的時候，就會說什麼什麼，唯有法，應成無義，已有自身故。"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"71A\",\"p_3\"]",
+          "text": "總之人無我法無我，反正就是說在應成這邊來說的話，就是有過進步。直到唯識自續派，都是從內容上面去區分。"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"04A\",\"p_103\"]",
+          "text": "這應成派來說，它是一個現證空性，就是變成。就是說，出世間道第一出世間道。"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"06A\",\"p_291\"]",
+          "text": "如直瓶子的眼是所現的存在，瓶子是這樣，這樣一個狀態，這樣可以嗎？對，所以按照應成派來說，這個其實已經是實有了。"
+        }
+      ]
+    },
+    {
+      "term": "自續派",
+      "expected": 287,
+      "returned": 285,
+      "truePositive": 269,
+      "falsePositive": 16,
+      "recall": 0.9372822299651568,
+      "queryMs": 85.29999999701977,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"08B\",\"p_47\"]",
+          "text": "當成基本款了，應成派的話，就是破的是自相有，應成派要破的就是自相有。破了自相有，就是應成派，反正就是這兩個，就是這樣。可是問題是說，自續的話。"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"96A\",\"p_41\"]",
+          "text": "主修是一體空，這樣。那到了自續的時候，就分兩家，有一派的話，就是說聲聞、獨覺。都主修獨立自主我空，大聖修的是十有空。有一派的話，就是聲聞修的是獨立自主我空。"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"04A\",\"p_108\"]",
+          "text": "在自續派以下來說，滅盡地其實不是地，滅盡地是一種不相應定地。對，那這邊的話，不只是定地，而且是根本地，對，所以滅盡地指的就是我們通常講的類似。"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"06A\",\"p_143\"]",
+          "text": "為是屬有。該怎麼講 總之 在自續派來說 就是非有。"
+        }
+      ]
+    },
+    {
+      "term": "量論",
+      "expected": 389,
+      "returned": 498,
+      "truePositive": 386,
+      "falsePositive": 112,
+      "recall": 0.9922879177377892,
+      "queryMs": 215.20000000298023,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"02B\",\"p_110\"]",
+          "text": "依定量，就是說依量，量式的師父，依量式的師父所造，反正就是依於他。龍樹菩薩，或者是依於他的所造的諸論，這樣來講，則能夠無倒解釋，這樣。"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"30A\",\"p_207\"]",
+          "text": "但是問題是說，直瓶子的那個限量，對，因為它會是那種遠離一切戲論的一個量式。對，所以它不會瞭解它的有、空性，這樣可以嗎？總之直瓶子的量。"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"08\",\"p_0218\"]",
+          "text": "師尊的例子但是如果放在《思量論》第二評的脈絡是一個想要一個希求解脫的人他在選擇歸一師尊前想先了解是聖地是否有誤"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"62A\",\"p_61\"]",
+          "text": "那個就是同體關係。所以就變成 食量論會講三種 對不對 講那個。"
+        }
+      ]
+    },
+    {
+      "term": "現量",
+      "expected": 113,
+      "returned": 334,
+      "truePositive": 106,
+      "falsePositive": 228,
+      "recall": 0.9380530973451328,
+      "queryMs": 111.20000000298023,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"08A\",\"p_6\"]",
+          "text": "不錯亂，所以也就不錯亂，所以也就變成量，對不對，所以很多事其實對自己的所現是錯亂了。如果是談為事的話，那就限量也好，平量也好，對所現幾乎都會錯亂。"
+        },
+        {
+          "id": "[\"shi-liang-lun-er\",\"10\",\"p_20\"]",
+          "text": "蔽分，所以提到「量知不現義」。這當中的「知」是了知的意思，而且是現前了知，簡稱「現證」；「不現義」指的是隱蔽分。所以以自宗的角度，遍智必須要能現證所有的隱蔽分。"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"21\",\"p_0401\"]",
+          "text": "那純絕就是本能的一個反應。那如果說你要修成把大悲心修成完全是本能的反應。基本上它已經是一個現量的狀態他完全不需要分別之類的作意所以前後兩者一描述起來我覺得好像前面描述的是一個"
+        },
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"21\",\"p_0404\"]",
+          "text": "那其實大悲心其實他應該也是分別之他應該還是不是到現量的狀態所以他用後面那個比喻。他其實想要講的就是任運。那任運不一定就是一定是現量的狀態你分別之"
+        }
+      ]
+    },
+    {
+      "term": "比量",
+      "expected": 292,
+      "returned": 341,
+      "truePositive": 261,
+      "falsePositive": 80,
+      "recall": 0.8938356164383562,
+      "queryMs": 86.09999999403954,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"28A\",\"p_273\"]",
+          "text": "所以就是變成為能夠。為能量妄法之名言量，這樣可以嗎？所以就又又談到名言量，所行，比境中所得之義。"
+        },
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"23\",\"p_0210\"]",
+          "text": "那當然是六道所以可以比出大小，對同樣都是無量的可以比出大小雖然他們兩個的出水量都是無量假設有無限量的水"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"03\",\"p_0002\"]",
+          "text": "好大家晚安這第二講是講如何探究真相上半部分為三個部分第一個部分是瞭解真相的管道為何第二部分是說明比量的鎖一正因公式第三部分是這裡是探究真相的主要一頻第一個部分了解真相的管道為何藉由我們的認知去了解真相瞭解真相指的是正德真相通達真相"
+        },
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"09\",\"p_0533\"]",
+          "text": "必須要其他人和他不斷的辯論講解他心中才慢慢認同這種想法。是不是可以類比這個例子？差不多就是這個意思。自證之可以證得。他心中所生起的那個比量的這種認知自證知識會證得。那是因為當事人有感受"
+        }
+      ]
+    },
+    {
+      "term": "自利",
+      "expected": 68,
+      "returned": 68,
+      "truePositive": 68,
+      "falsePositive": 0,
+      "recall": 1,
+      "queryMs": 23.200000002980232,
+      "falsePositiveExamples": [],
+      "falseNegativeExamples": []
+    },
+    {
+      "term": "利他",
+      "expected": 222,
+      "returned": 222,
+      "truePositive": 222,
+      "falsePositive": 0,
+      "recall": 1,
+      "queryMs": 58.5,
+      "falsePositiveExamples": [],
+      "falseNegativeExamples": []
+    },
+    {
+      "term": "迴向",
+      "expected": 184,
+      "returned": 184,
+      "truePositive": 184,
+      "falsePositive": 0,
+      "recall": 1,
+      "queryMs": 64.90000000596046,
+      "falsePositiveExamples": [],
+      "falseNegativeExamples": []
+    },
+    {
+      "term": "皈依",
+      "expected": 310,
+      "returned": 1516,
+      "truePositive": 310,
+      "falsePositive": 1206,
+      "recall": 1,
+      "queryMs": 548.7000000029802,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"07\",\"p_0070\"]",
+          "text": "應該只是形式上的那後續如果遇到疑惑或者是說更大的挑戰那先前龜一的那個心很容易就被動搖，對所以我不程許一那程許二是說"
+        },
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"07\",\"p_0047\"]",
+          "text": "那我們先請共波德吉師兄好。法師各位師兄晚上好。我程式第二個沒有因為如果是如果還沒有去學法"
+        }
+      ],
+      "falseNegativeExamples": []
+    },
+    {
+      "term": "業果",
+      "expected": 164,
+      "returned": 385,
+      "truePositive": 153,
+      "falsePositive": 232,
+      "recall": 0.9329268292682927,
+      "queryMs": 128.3999999910593,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"39B\",\"study39B-p10\"]",
+          "text": "業與果之間可以隔幾百劫，但善不善業能生苦樂果，是佛教上下諸部共同承許。若業從造下以後，到未生果以前一直原樣安住，就成常法；常法沒有作用，不能感果，從業生果就不合理。如果造業第二剎那就滅，從那時到生果之前，已經沒有那個業；若再把滅理解成無事、常法，那業怎麼能生後果？這是要回答的困難。"
+        },
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"42\",\"p_0165\"]",
+          "text": "這個業正常應該是在天道感果那如果他這個業造得很強大又不斷地積累的這個善業那他的這個業的主體是會在天道感果那天道的部分他要來世在感果但是由於這個業力很強"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"22\",\"p_0497\"]",
+          "text": "第三題請問該如何從彼此的共通點來思惟傷害我的怨敵而把對方和自己看成是平等的，光虎一從業果的角度我之所以受到他的傷害就表示我也曾經"
+        },
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"22\",\"p_0529\"]",
+          "text": "那種仇視對方不滿對方的感覺應該會降低。那如果沒有想到位只是表面上面想過去的話你內心應該會有很多聲音冒出來即便從業果的角度從被煩惱束縛的角度從真愛自己的角度"
+        }
+      ]
+    },
+    {
+      "term": "輪迴",
+      "expected": 887,
+      "returned": 887,
+      "truePositive": 887,
+      "falsePositive": 0,
+      "recall": 1,
+      "queryMs": 292.20000000298023,
+      "falsePositiveExamples": [],
+      "falseNegativeExamples": []
+    },
+    {
+      "term": "涅槃",
+      "expected": 470,
+      "returned": 470,
+      "truePositive": 470,
+      "falsePositive": 0,
+      "recall": 1,
+      "queryMs": 159.20000000298023,
+      "falsePositiveExamples": [],
+      "falseNegativeExamples": []
+    },
+    {
+      "term": "煩惱",
+      "expected": 2687,
+      "returned": 2687,
+      "truePositive": 2686,
+      "falsePositive": 1,
+      "recall": 0.9996278377372534,
+      "queryMs": 963.5999999940395,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"84A\",\"p_201\"]",
+          "text": "應該是了。對，有時候也不需要自己有錢，就是他有辦法找到有錢人這樣，基本上就可以創宗。"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"pusa-jiu-shi-zhe-yang-cheng-fo\",\"19\",\"p_21\"]",
+          "text": "否則，譬如說你常常去行布施，人家就會稱呼你什麼？大菩薩。「大功德主、大菩薩」，這些都是什麼？這都是場面話。自己呢？你如果被場面話所拐去的話，你自己真的認為自己是大菩薩的話，這句話就要畫重點、畫下來說：其實，我如果真的要確保自己的行為，跟佛法相應的話，這才是一個菩薩的基本色。否則的話，我自己煩惱很多──不要說八風了；八風吹不動，真的八風吹不動，你才叫菩薩。"
+        }
+      ]
+    },
+    {
+      "term": "無明",
+      "expected": 635,
+      "returned": 635,
+      "truePositive": 635,
+      "falsePositive": 0,
+      "recall": 1,
+      "queryMs": 186.1000000089407,
+      "falsePositiveExamples": [],
+      "falseNegativeExamples": []
+    },
+    {
+      "term": "我執",
+      "expected": 1588,
+      "returned": 1588,
+      "truePositive": 1587,
+      "falsePositive": 1,
+      "recall": 0.9993702770780857,
+      "queryMs": 386,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"shi-liang-lun-er\",\"30\",\"p_46\"]",
+          "text": "首先，我們看到偈頌，自宗對於這一點是怎麼回答的？「若由現在苦，厭離是瞋彼」，這當中的「現在」可以將它解釋為「當下」；「彼」指的是苦。受苦的當下被苦逼惱所生的厭離，那只是與瞋相應的心或是生起瞋念的因，而不是離貪。這一點能認同嗎？"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"45\",\"p_0083\"]",
+          "text": "他也是有這種可能性。但是這樣子的狀況之下，他沒有便激我執。他在憲政無我的時候，他斷除的應該是他，就是無始以來可能在他心中有一些便激我執的種子，或者是說，就是在他那個每一次，"
+        }
+      ]
+    },
+    {
+      "term": "法執",
+      "expected": 57,
+      "returned": 447,
+      "truePositive": 48,
+      "falsePositive": 399,
+      "recall": 0.8421052631578947,
+      "queryMs": 104,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"71A\",\"p_27\"]",
+          "text": "人我執跟法我執 可能會這樣講 人我執跟法我執的話 就是會談到分別人我執。跟俱生的人我執 法我執也是一樣的 談那個分別人我執的時候 其實就是藏於自在的我執啦。"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"13B\",\"p_85\"]",
+          "text": "反正無明生十二支嘛，對不對？可是無明裡面有人我執、法我執，人我執裡面又有。我執和我所執這兩種，總之整體上，法我執是不是生了人我執。"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"17\",\"p_0020\"]",
+          "text": "需要具備眾多的因緣。把它的因緣都列出來之後設法執行。這樣才能留下好的燈瘤。接著如果時候我們還是在輪迴的狀態。多生多節都是在被夜和煩惱的束縛狀態下"
+        },
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"20\",\"p_0385\"]",
+          "text": "而且是現在就有辦法執行的把它做一個整理。那你平常就用這樣的方式去祈求。久了之後你就會習慣。然後拿掉原本的那些奇奇怪怪的想法。希望三寶對我做什麼事情。希望我身體健康。全家平安"
+        }
+      ]
+    },
+    {
+      "term": "二諦",
+      "expected": 277,
+      "returned": 377,
+      "truePositive": 251,
+      "falsePositive": 126,
+      "recall": 0.9061371841155235,
+      "queryMs": 103.69999998807907,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"26A\",\"p_3\"]",
+          "text": "那是這樣勝義諦跟世俗諦 那勝義諦分個二空四空十六十二十什麼之類的。世俗諦的話就是說針對世間來說的。"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"28A\",\"p_256\"]",
+          "text": "第一個叫做勝義，第一個叫做世俗諦，指的是這個了，和二句明的是所分的體。勝義一句明勝義諦，說慧一句明世俗諦，嗯。"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"02A\",\"p_179\"]",
+          "text": "得住滅盡定，有沒有？得住滅盡定，事實上前面也有了，出第二諦三第四諦。其實都有住滅盡定，可是那個滅盡定跟這個滅盡定不一樣，這樣可以嗎？"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"04B\",\"p_5\"]",
+          "text": "那再說了，不是那樣的話，超越定就不能從第二諦開始講嗎？嗯，這個我覺得就是變成。超越定的正定是從第六地得到，所以是不是這樣的原因，我不太知道。"
+        }
+      ]
+    },
+    {
+      "term": "勝義諦",
+      "expected": 353,
+      "returned": 400,
+      "truePositive": 353,
+      "falsePositive": 47,
+      "recall": 1,
+      "queryMs": 116.1000000089407,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"28A\",\"p_120\"]",
+          "text": "就講的就是上面所說的，怎麼講，世俗與勝義，許此為二諦，這邊有看到嗎？世俗與勝義，許此為二諦。"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"28A\",\"p_254\"]",
+          "text": "就談到世俗跟勝義，嗯，這個許為二諦，這樣，總之這個講的是二諦，分為勝義跟世俗。接下來談到的是他的定義，勝義非慧境，因為慧是，說慧是那個世俗這樣。"
+        }
+      ],
+      "falseNegativeExamples": []
+    },
+    {
+      "term": "世俗諦",
+      "expected": 549,
+      "returned": 655,
+      "truePositive": 546,
+      "falsePositive": 109,
+      "recall": 0.994535519125683,
+      "queryMs": 152.09999999403954,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"30B\",\"p_4\"]",
+          "text": "對，什麼樣的世俗前是諦。什麼樣的世俗前不是諦。這個剛才講過嘛。因為世俗有兩個了。所以什麼世俗前面它是諦。什麼另外的那個世俗前面。"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"31B\",\"p_84\"]",
+          "text": "是世俗，所以不是諦，這樣講的，對不對？唯世俗不是諦，這樣，可是不要說。這三人了，資糧道前面，他也是唯世俗不是諦，所有懂空性的人前面，他都唯世俗不是諦。"
+        }
+      ],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"80A\",\"p_111\"]",
+          "text": "他所知的內容改換的時候 你談到說 他兩知 世俗諦那一塊的時候 就會有這個問題啊。我覺得不會有什麼問題 瞭解吧 對 你只是在一直在怕 如所有知 跟近所有知。"
+        },
+        {
+          "id": "[\"pusa-jiu-shi-zhe-yang-cheng-fo\",\"02\",\"p_44\"]",
+          "text": "你就把它變成你的願望名單的第一個：「我願意發菩提心。」那就開始什麼？開始做了一個啟動。行菩提心就是指，你不僅是在口頭上說說而已，你還要去實踐它。所以叫行菩提心。這個行菩提心，其實就是指六度了。它都是什麼？它有一些身語意的造作。那願，當然也是有這個意業的造作。所以這些有身語意的造作，它都是屬於什麼？它還是屬於在世俗諦層面的。"
+        }
+      ]
+    },
+    {
+      "term": "依他起",
+      "expected": 99,
+      "returned": 191,
+      "truePositive": 99,
+      "falsePositive": 92,
+      "recall": 1,
+      "queryMs": 55.70000000298023,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"60B\",\"p_86\"]",
+          "text": "比方說像對維士 這樣的時候 維士會聽到的是依因緣起來 亦是緣起故。他會聽到的是依因緣起故 你要想希望他了解 只分緣起 唯名安立的緣起。"
+        },
+        {
+          "id": "[\"shi-liang-lun-study-group-2025\",\"18\",\"p_0068\"]",
+          "text": "所以我覺得應該會分成兩類。有一類人他可能就是他要先生起空正見了他才會生起出離心然後有一類人他可能覺得我只要稍微學一下我大概知道這個方向應該沒錯。那他就可以依此反覆反覆串息"
+        }
+      ],
+      "falseNegativeExamples": []
+    },
+    {
+      "term": "遍計所執",
+      "expected": 18,
+      "returned": 35,
+      "truePositive": 18,
+      "falsePositive": 17,
+      "recall": 1,
+      "queryMs": 23.400000005960464,
+      "falsePositiveExamples": [
+        {
+          "id": "[\"san-zhu-yao-dao\",\"19\",\"p-37\"]",
+          "text": "這個時候我們心中所執持的那個我是獨立自主的我這表示執著獨立自主的我這種認知有可能出現俱生值有可能出現俱生值但並不是所有執著獨立自主的我的認知都是俱生值也有可能出現遍計執什麼時候會出現遍計執就比方如果你問一個外道既然你程式"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"48A\",\"study48A-p6\"]",
+          "text": "按那種講法，世間依他起像夢，完全不真實，真實的是如來藏。可是中觀、唯識原本都在依他起上談執著：像瓶子被執實有，或自相有，所執是遍計，依他起被它空是圓成實。像繩被當蛇，繩不是蛇，是被蛇空；要捨的是那個錯執，所修是依他起上沒有遍計執。宗大師講唯識，一直修的是這個。"
+        }
+      ],
+      "falseNegativeExamples": []
+    },
+    {
+      "term": "圓成實",
+      "expected": 24,
+      "returned": 19,
+      "truePositive": 19,
+      "falsePositive": 0,
+      "recall": 0.7916666666666666,
+      "queryMs": 12.899999991059303,
+      "falsePositiveExamples": [],
+      "falseNegativeExamples": [
+        {
+          "id": "[\"ru-zhong-lun\",\"46B\",\"study46B-p18\"]",
+          "text": "【編者註・底本對讀】依官方影印本第146頁補列本段讀誦或討論課文，非逐字聽核的講者引文。若謂此經是說，依他起性由異體二取之徧計執自性空，故無過失。計此是真空，不應道理，《楞伽經》說：「大慧，於一法無一法之空性，是一切空之性最下者。」【底本對讀結束】唯識會說，這個經是在說依他起由異體二取的遍計執自性空，所以沒有過失，不能像你那樣解釋。如果把依他起無那個遍計執、這樣的圓成實說成真空，這裡說不應道理。《"
+        },
+        {
+          "id": "[\"ru-zhong-lun\",\"47A\",\"study47A-p8\"]",
+          "text": "按他的講法，圓成實是實有，自己沒辦法自空，就談被依他起所空；依他起自性空，則說自空。我們想淨光明、俱淨光明這些，若處理不好，似乎也會出現這種概念。用我們所說光明心的概念，照他這個方式處理，好像可以走出一條路，應該是吧。大概這個概念大家能了解，只是它很重要。"
+        }
+      ]
+    }
+  ],
+  "fallback": {
+    "required": true,
+    "shards": [
+      {
+        "course": "20261129-chaosheng-zhengxing",
+        "paragraphs": 1616,
+        "bytes": 3945024,
+        "gzipBytes": 1114895
+      },
+      {
+        "course": "chao-sheng-qian-xing-2026",
+        "paragraphs": 275,
+        "bytes": 1081059,
+        "gzipBytes": 314922
+      },
+      {
+        "course": "jin-gang-jing-1999",
+        "paragraphs": 828,
+        "bytes": 2567149,
+        "gzipBytes": 754911
+      },
+      {
+        "course": "pusa-jiu-shi-zhe-yang-cheng-fo",
+        "paragraphs": 1810,
+        "bytes": 4356216,
+        "gzipBytes": 1239774
+      },
+      {
+        "course": "ru-zhong-lun",
+        "paragraphs": 38079,
+        "bytes": 36946969,
+        "gzipBytes": 9295622
+      },
+      {
+        "course": "san-zhu-yao-dao",
+        "paragraphs": 1738,
+        "bytes": 3384922,
+        "gzipBytes": 881220
+      },
+      {
+        "course": "shi-liang-lun-er",
+        "paragraphs": 2292,
+        "bytes": 5352573,
+        "gzipBytes": 1417608
+      },
+      {
+        "course": "shi-liang-lun-study-group-2025",
+        "paragraphs": 25068,
+        "bytes": 32652368,
+        "gzipBytes": 7774876
+      },
+      {
+        "course": "si-fa-yin",
+        "paragraphs": 665,
+        "bytes": 1778238,
+        "gzipBytes": 489206
+      },
+      {
+        "course": "四念住",
+        "paragraphs": 859,
+        "bytes": 2018860,
+        "gzipBytes": 595603
+      }
+    ],
+    "details": [
+      {
+        "term": "緣起性空",
+        "expected": 49,
+        "returned": 49,
+        "truePositive": 49,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "菩提心",
+        "expected": 858,
+        "returned": 858,
+        "truePositive": 858,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "空正見",
+        "expected": 114,
+        "returned": 114,
+        "truePositive": 114,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "道次第",
+        "expected": 249,
+        "returned": 249,
+        "truePositive": 249,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "出離心",
+        "expected": 259,
+        "returned": 259,
+        "truePositive": 259,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "菩薩行",
+        "expected": 70,
+        "returned": 70,
+        "truePositive": 70,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "六度",
+        "expected": 232,
+        "returned": 232,
+        "truePositive": 232,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "般若",
+        "expected": 413,
+        "returned": 413,
+        "truePositive": 413,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "唯識",
+        "expected": 419,
+        "returned": 419,
+        "truePositive": 419,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "中觀",
+        "expected": 748,
+        "returned": 748,
+        "truePositive": 748,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "應成派",
+        "expected": 274,
+        "returned": 274,
+        "truePositive": 274,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "自續派",
+        "expected": 287,
+        "returned": 287,
+        "truePositive": 287,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "量論",
+        "expected": 389,
+        "returned": 389,
+        "truePositive": 389,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "現量",
+        "expected": 113,
+        "returned": 113,
+        "truePositive": 113,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "比量",
+        "expected": 292,
+        "returned": 292,
+        "truePositive": 292,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "自利",
+        "expected": 68,
+        "returned": 68,
+        "truePositive": 68,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "利他",
+        "expected": 222,
+        "returned": 222,
+        "truePositive": 222,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "迴向",
+        "expected": 184,
+        "returned": 184,
+        "truePositive": 184,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "皈依",
+        "expected": 310,
+        "returned": 310,
+        "truePositive": 310,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "業果",
+        "expected": 164,
+        "returned": 164,
+        "truePositive": 164,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "輪迴",
+        "expected": 887,
+        "returned": 887,
+        "truePositive": 887,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "涅槃",
+        "expected": 470,
+        "returned": 470,
+        "truePositive": 470,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "煩惱",
+        "expected": 2687,
+        "returned": 2687,
+        "truePositive": 2687,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "無明",
+        "expected": 635,
+        "returned": 635,
+        "truePositive": 635,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "我執",
+        "expected": 1588,
+        "returned": 1588,
+        "truePositive": 1588,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "法執",
+        "expected": 57,
+        "returned": 57,
+        "truePositive": 57,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "二諦",
+        "expected": 277,
+        "returned": 277,
+        "truePositive": 277,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "勝義諦",
+        "expected": 353,
+        "returned": 353,
+        "truePositive": 353,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "世俗諦",
+        "expected": 549,
+        "returned": 549,
+        "truePositive": 549,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "依他起",
+        "expected": 99,
+        "returned": 99,
+        "truePositive": 99,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "遍計所執",
+        "expected": 18,
+        "returned": 18,
+        "truePositive": 18,
+        "falsePositive": 0,
+        "recall": 1
+      },
+      {
+        "term": "圓成實",
+        "expected": 24,
+        "returned": 24,
+        "truePositive": 24,
+        "falsePositive": 0,
+        "recall": 1
+      }
+    ],
+    "buildMs": 9917.354646,
+    "recall": 1,
+    "falsePositive": 0,
+    "totalBytes": 94083378,
+    "gzipBytes": 23878637
+  },
+  "toolingSha256": {
+    "scripts/lib/stage5_search.mjs": "370a052674cc8801a1e12c137312634c59afa8bcdc70f478bd5b61135e9c0a69",
+    "scripts/lib/stage5_fallback.mjs": "acfe4c2a43307d7764dcd998569341e1050e3d88cf755107ef50d7493eb858ea",
+    "scripts/stage5_search_poc.mjs": "46e9b779081c255585b5d965c7086caed21e025b730d970c3cf6e952c8eca7ed",
+    "tests/unit/stage5Search.test.js": "e1729e1eb9006708e263d5baeed58c435695673cec8dcd162ca786bee4324c9f"
+  }
+}
