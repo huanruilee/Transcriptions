@@ -1,0 +1,313 @@
+{
+  "schema": "pusa27-boundary-evidence/v1",
+  "source": "local retained reasr27/fragments_fixed.json (973 fragments); no new ASR",
+  "humanListened": false,
+  "fragmentFileSha256": "fff54d794271e9e6b4ee3290c73eb85b80401923bd5e0645b74787bb52d30298",
+  "fragments": [
+    {
+      "start": 615.66,
+      "end": 618.16,
+      "text": "所以既然是要关带他"
+    },
+    {
+      "start": 618.16,
+      "end": 620.14,
+      "text": "我们就回到刚刚讲的那一句"
+    },
+    {
+      "start": 620.14,
+      "end": 621.96,
+      "text": "既然是要关带他者"
+    },
+    {
+      "start": 621.96,
+      "end": 624.6,
+      "text": "一切法其实都是要关带因缘而有"
+    },
+    {
+      "start": 625.0,
+      "end": 628.5,
+      "text": "所以它就不是独立存在或者是自信有的成立"
+    },
+    {
+      "start": 1187.3,
+      "end": 1188.8,
+      "text": "讲者上来"
+    },
+    {
+      "start": 1188.8,
+      "end": 1191.78,
+      "text": "就坐在这个讲者的座位上"
+    },
+    {
+      "start": 1191.78,
+      "end": 1193.66,
+      "text": "所以等无间缘是这样"
+    },
+    {
+      "start": 1680.0,
+      "end": 1712.29,
+      "text": "有杯子的空性。因為你不能只有說空性。你要說我觀察杯子它必須是依賴很多因緣條件而有的。所以我知道這裡這個是什麼?有杯子的空性。所以我在講說眼鏡有很多的製作過程。它有很多的條件因素。所以眼鏡它也是空性的。"
+    }
+  ],
+  "decisions": [
+    {
+      "ids": [
+        "seg-0023",
+        "seg-0024"
+      ],
+      "boundary": 618.16,
+      "method": "original fragment boundary"
+    },
+    {
+      "ids": [
+        "seg-0044",
+        "seg-0045"
+      ],
+      "boundary": 1191.78,
+      "method": "original fragment boundary"
+    },
+    {
+      "ids": [
+        "seg-0063",
+        "seg-0064"
+      ],
+      "boundary": 1682.26,
+      "method": "character proportional interpolation in original 1680–1712.29 source segment; not measured audio boundary"
+    }
+  ],
+  "rawTextCorrection": {
+    "id": "seg-0005",
+    "reason": "removed unsupported suffix 的難題, restoring raw_asr segment 8; all other concatenated rawText preserved"
+  },
+  "alternativeASR": {
+    "window": [
+      1010,
+      1115
+    ],
+    "timeBase": "clip-relative; add1010 once",
+    "sourceFile": "reasr27/w_1010_1115.json",
+    "sha256": "4786e528d14b33ff3217b1499be3cfa45905d03087885838b92bcc98608859ad",
+    "requestScript": "reasr27/re_asr.py; POST uses initial_prompt, condition_on_previous_text=false, vad_filter=true, beam_size=10, temperature=0",
+    "humanListened": false,
+    "response": {
+      "duration": 105.0,
+      "language": "zh",
+      "rtf": 1.1759125927999516,
+      "segments": [
+        {
+          "end": 30.42,
+          "id": 0,
+          "start": 0.0,
+          "text": "方案身體是一般可能沒有學習佛法的人,他們會很注重身體的存在感,但是我們學習佛法一段時間的人,我們反而會很容易把心當成是我,那如果你真的把心當成是我,來作為無我的一個坐墊。"
+        },
+        {
+          "end": 31.54,
+          "id": 1,
+          "start": 30.42,
+          "text": "现在无我一下子"
+        },
+        {
+          "end": 32.46,
+          "id": 2,
+          "start": 31.54,
+          "text": "什么通通都没有"
+        },
+        {
+          "end": 33.84,
+          "id": 3,
+          "start": 32.46,
+          "text": "这样坐下去"
+        },
+        {
+          "end": 34.9,
+          "id": 4,
+          "start": 33.84,
+          "text": "天气冷不是"
+        },
+        {
+          "end": 36.82,
+          "id": 5,
+          "start": 34.9,
+          "text": "这个屁股冰冰的吗"
+        },
+        {
+          "end": 39.34,
+          "id": 6,
+          "start": 36.82,
+          "text": "那我先来练一下什么东西"
+        },
+        {
+          "end": 40.96,
+          "id": 7,
+          "start": 39.34,
+          "text": "你可能把你的执着"
+        },
+        {
+          "end": 42.16,
+          "id": 8,
+          "start": 40.96,
+          "text": "放在那个心事"
+        },
+        {
+          "end": 45.29,
+          "id": 9,
+          "start": 42.16,
+          "text": "就是我自己当初"
+        },
+        {
+          "end": 46.55,
+          "id": 10,
+          "start": 45.29,
+          "text": "对于那个心事"
+        },
+        {
+          "end": 48.24,
+          "id": 11,
+          "start": 46.55,
+          "text": "要放不放的"
+        },
+        {
+          "end": 51.9,
+          "id": 12,
+          "start": 48.24,
+          "text": "我会觉得我很难说服自己"
+        },
+        {
+          "end": 53.84,
+          "id": 13,
+          "start": 51.9,
+          "text": "那这个时候呢"
+        },
+        {
+          "end": 56.11,
+          "id": 14,
+          "start": 53.84,
+          "text": "尤其如果"
+        },
+        {
+          "end": 57.81,
+          "id": 15,
+          "start": 56.11,
+          "text": "我们都有学过为师"
+        },
+        {
+          "end": 59.21,
+          "id": 16,
+          "start": 57.81,
+          "text": "那学为师如果"
+        },
+        {
+          "end": 62.62,
+          "id": 17,
+          "start": 59.21,
+          "text": "没有一点点这个中观的这个"
+        },
+        {
+          "end": 65.42,
+          "id": 18,
+          "start": 62.62,
+          "text": "我们说调和的话"
+        },
+        {
+          "end": 68.0,
+          "id": 19,
+          "start": 65.42,
+          "text": "你真的还会把那个心事"
+        },
+        {
+          "end": 69.78,
+          "id": 20,
+          "start": 68.0,
+          "text": "看得非常非常的重"
+        },
+        {
+          "end": 72.5,
+          "id": 21,
+          "start": 69.78,
+          "text": "可能你自己都已经把它实有化"
+        },
+        {
+          "end": 73.44,
+          "id": 22,
+          "start": 72.5,
+          "text": "你不自觉"
+        },
+        {
+          "end": 76.1,
+          "id": 23,
+          "start": 73.44,
+          "text": "但是现在这里我们来看"
+        },
+        {
+          "end": 77.42,
+          "id": 24,
+          "start": 76.1,
+          "text": "他说举例而言"
+        },
+        {
+          "end": 79.9,
+          "id": 25,
+          "start": 77.42,
+          "text": "他现在就要告诉你心"
+        },
+        {
+          "end": 85.63,
+          "id": 26,
+          "start": 79.9,
+          "text": "心它也是什么"
+        },
+        {
+          "end": 87.91,
+          "id": 27,
+          "start": 85.63,
+          "text": "它也是非独立存在"
+        },
+        {
+          "end": 89.65,
+          "id": 28,
+          "start": 87.91,
+          "text": "非自信有的"
+        },
+        {
+          "end": 91.59,
+          "id": 29,
+          "start": 89.65,
+          "text": "因为他提出一个点"
+        },
+        {
+          "end": 93.62,
+          "id": 30,
+          "start": 91.59,
+          "text": "这个点当然就是我们"
+        },
+        {
+          "end": 96.2,
+          "id": 31,
+          "start": 93.62,
+          "text": "我们一直要去注意"
+        },
+        {
+          "end": 99.94,
+          "id": 32,
+          "start": 96.2,
+          "text": "就是我们不太会忽略到"
+        },
+        {
+          "end": 102.54,
+          "id": 33,
+          "start": 99.94,
+          "text": "但是我们也有时候会忘记"
+        },
+        {
+          "end": 103.72,
+          "id": 34,
+          "start": 102.54,
+          "text": "就是关带"
+        }
+      ],
+      "server_elapsed_s": 123.47082224399492,
+      "task": "transcribe"
+    }
+  }
+}
