@@ -1346,6 +1346,7 @@ body.dark-mode .toc-anchor-ts { background: rgba(197, 155, 39, 0.12); color: #c5
   cursor: pointer;
   transition: background 0.2s;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 .session-nav-btn:hover {
   background: var(--sidebar-hover, #334155);
@@ -2193,4 +2194,3 @@ body.dark-mode .toc-anchor-ts { background: rgba(197, 155, 39, 0.12); color: #c5
     border-left-width: 3px;
   }
 }
-

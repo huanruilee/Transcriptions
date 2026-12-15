@@ -1,9 +1,18 @@
 export interface TranscriptOverview {
-  mainPoints: string[];
-  discussionTopics: string[];
-  referenceViews: string[];
+  mainPoints: Array<string | OverviewItem>;
+  discussionTopics: Array<string | OverviewItem>;
+  referenceViews: Array<string | OverviewItem>;
   source: 'reviewed' | 'ai-reviewed' | 'derived';
+  evidenceByText?: Record<string, { sentenceId?: string; quote?: string }>;
 }
+
+export interface OverviewItem {
+  text: string;
+  sentenceId?: string;
+  quote?: string;
+}
+const evidenceRegistry = new WeakMap<object, Record<string, { sentenceId?: string; quote?: string }>>();
+export function getOverviewEvidence(overview: TranscriptOverview, text: string) { return evidenceRegistry.get(toRaw(overview))?.[text]; }
 
 interface EvidenceBearingOverviewItem {
   text?: string;
@@ -41,7 +50,7 @@ interface SessionOverviewMeta {
 const MAX_ITEMS = 5;
 const MAX_MAIN_POINTS = 4;
 
-function normalizeItems(values: unknown[], limit = MAX_ITEMS): string[] {
+function normalizeItems(values: unknown[], limit = MAX_ITEMS, evidenceByText?: Record<string, { sentenceId?: string; quote?: string }>): string[] {
   const seen = new Set<string>();
   const result: string[] = [];
 
@@ -53,6 +62,10 @@ function normalizeItems(values: unknown[], limit = MAX_ITEMS): string[] {
     const text = rawText.replace(/\s+/g, ' ').trim();
     if (!text || seen.has(text)) continue;
     seen.add(text);
+    const evidence = value && typeof value === 'object' ? value as EvidenceBearingOverviewItem : {};
+    const sentenceId = evidence.evidence?.[0]?.sentenceId;
+    const quote = evidence.evidence?.[0]?.quote;
+    if (sentenceId || quote) evidenceByText && (evidenceByText[text] = { sentenceId, quote });
     result.push(text);
     if (result.length >= limit) break;
   }
@@ -95,6 +108,7 @@ export function buildTranscriptOverview(
   session: SessionOverviewMeta = {},
 ): TranscriptOverview | null {
   const explicit = data.contentOverview;
+  const evidenceByText: Record<string, { sentenceId?: string; quote?: string }> = {};
   const questions = Array.isArray(data.discussionQuestions) ? data.discussionQuestions : [];
   const paragraphs = Array.isArray(data.paragraphs) ? data.paragraphs : [];
   const headings = normalizeItems(
@@ -114,9 +128,9 @@ export function buildTranscriptOverview(
   ]);
   const summary = cleanSummary(data.summary || session.summary || '');
 
-  const explicitMain = normalizeItems(explicit?.mainPoints || []);
-  const explicitTopics = normalizeItems(explicit?.discussionTopics || []);
-  const explicitViews = normalizeItems(explicit?.referenceViews || []);
+  const explicitMain = normalizeItems(explicit?.mainPoints || [], MAX_ITEMS, evidenceByText);
+  const explicitTopics = normalizeItems(explicit?.discussionTopics || [], MAX_ITEMS, evidenceByText);
+  const explicitViews = normalizeItems(explicit?.referenceViews || [], MAX_ITEMS, evidenceByText);
   const hasCompleteExplicit = explicitMain.length > 0
     && explicitTopics.length > 0
     && explicitViews.length > 0;
@@ -133,7 +147,7 @@ export function buildTranscriptOverview(
 
   if (mainPoints.length + discussionTopics.length + referenceViews.length === 0) return null;
 
-  return {
+  const result: TranscriptOverview = {
     mainPoints,
     discussionTopics,
     referenceViews,
@@ -141,4 +155,7 @@ export function buildTranscriptOverview(
       ? (explicit?.status === 'ai-reviewed' ? 'ai-reviewed' : 'reviewed')
       : 'derived',
   };
+  evidenceRegistry.set(result, evidenceByText);
+  return result;
 }
+import { toRaw } from 'vue';
