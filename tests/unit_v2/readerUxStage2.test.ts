@@ -98,4 +98,12 @@ describe('Reader UX Stage 2 contracts', () => {
     expect(b).toEqual({ ok: true });
     expect(fetcher).toHaveBeenCalledOnce();
   });
+
+  it('播放持久化應綁定已載入課程，且 YouTube 恢復位置不得自動播放', () => {
+    expect(appSource).toContain('loadedPlaybackIdentity');
+    expect(appSource).toContain('youtubeRestoreStart');
+    expect(appSource).toContain('e.target.seekTo(youtubeRestoreStart.value, true)');
+    expect(appSource).toContain("window.addEventListener('pagehide', persistOnPageExit)");
+    expect(appSource).toContain('persistCurrentPlaybackPosition();');
+  });
 });

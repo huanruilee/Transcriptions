@@ -1286,15 +1286,18 @@ const currentVerbatimLabel = ref('');
 const currentQualityReviewUrl = ref('');
 const currentYoutubeVideoId = ref('');
 const youtubeAutoplayStart = ref<number | null>(null);
+const youtubeRestoreStart = ref<number | null>(null);
 const youtubePendingStart = ref<number | null>(null);
 const originUrl = computed(() => (typeof window !== 'undefined' ? window.location.origin : ''));
 const youtubeIframeSrc = computed(() => {
   const params = new URLSearchParams({ enablejsapi: '1', origin: originUrl.value });
-  const start = youtubeAutoplayStart.value;
+  const start = youtubeAutoplayStart.value ?? youtubeRestoreStart.value;
   if (start !== null) {
-    params.set('autoplay', '1');
     params.set('start', String(start));
-    params.set('mute', '0');
+    if (youtubeAutoplayStart.value !== null) {
+      params.set('autoplay', '1');
+      params.set('mute', '0');
+    }
   }
   return `https://www.youtube.com/embed/${currentYoutubeVideoId.value}?${params.toString()}`;
 });
@@ -1310,6 +1313,7 @@ const isMediaPlaying = ref(false);
 const mediaDuration = ref(0);
 const currentSpeaker = ref('');
 let lastPersistedPosition = -1;
+let loadedPlaybackIdentity: { courseId: string; sessionId: string } | null = null;
 // 課程沒有任何講次／逐字稿時為 true；此時閱讀區顯示空狀態而非載入不存在的講次。
 const hasEmptyTranscript = ref(false);
 let ytPlayer: any = null;
@@ -1351,11 +1355,16 @@ function updateMediaSessionPlayback() {
 
 function persistCurrentPlaybackPosition(force = false) {
   const position = playerStore.currentTime;
-  if (!currentSessionId.value || !Number.isFinite(position) || position <= 0) return;
+  const identity = loadedPlaybackIdentity;
+  if (!identity || !Number.isFinite(position) || position <= 0) return;
   if (!force && Math.abs(position - lastPersistedPosition) < 1) return;
-  if (savePlaybackPosition(courseStore.currentCourseId, currentSessionId.value, position)) {
+  if (savePlaybackPosition(identity.courseId, identity.sessionId, position)) {
     lastPersistedPosition = position;
   }
+}
+
+function persistOnPageExit() {
+  persistCurrentPlaybackPosition(true);
 }
 
 function restoreAudioPosition(audio: HTMLAudioElement, position: number) {
@@ -1772,6 +1781,9 @@ function setupYouTubePlayer() {
             '*'
           );
         }
+        if (youtubeRestoreStart.value !== null && typeof ytPlayer.seekTo === 'function') {
+          ytPlayer.seekTo(youtubeRestoreStart.value, true);
+        }
         return;
       } catch (e) {
         console.warn('ytPlayer.cueVideoById 失敗，重新綁定:', e);
@@ -1809,6 +1821,9 @@ function setupYouTubePlayer() {
             onReady: (e: any) => {
               const dur = e.target.getDuration();
               if (dur && dur > 0) mediaDuration.value = dur;
+              if (youtubeRestoreStart.value !== null && typeof e.target.seekTo === 'function') {
+                try { e.target.seekTo(youtubeRestoreStart.value, true); } catch (error) {}
+              }
             },
             onStateChange: (e: any) => {
               // 1: PLAYING, 2: PAUSED, 0: ENDED
@@ -1850,7 +1865,10 @@ function startYTTracker() {
       try {
         const t = ytPlayer.getCurrentTime();
         if (typeof t === 'number' && !isNaN(t)) {
-          if (acceptYoutubeTime(t)) playerStore.updateTime(t);
+          if (acceptYoutubeTime(t)) {
+            playerStore.updateTime(t);
+            persistCurrentPlaybackPosition();
+          }
         }
         const d = ytPlayer.getDuration();
         if (d && !isNaN(d) && d > 0) {
@@ -1876,7 +1894,10 @@ function onYouTubeMessage(event: MessageEvent) {
     if (!data) return;
     if (data.event === 'infoDelivery' && data.info) {
       if (typeof data.info.currentTime === 'number') {
-        if (acceptYoutubeTime(data.info.currentTime)) playerStore.updateTime(data.info.currentTime);
+        if (acceptYoutubeTime(data.info.currentTime)) {
+          playerStore.updateTime(data.info.currentTime);
+          persistCurrentPlaybackPosition();
+        }
       }
       if (typeof data.info.duration === 'number' && data.info.duration > 0) {
         mediaDuration.value = data.info.duration;
@@ -2030,6 +2051,7 @@ onMounted(async () => {
   window.addEventListener('touchmove', onUserScroll, { passive: true });
   window.addEventListener('resize', syncReaderHeaderHeight);
   window.addEventListener('message', onYouTubeMessage);
+  window.addEventListener('pagehide', persistOnPageExit);
 
   // 支援 URL 參數 ?course=shi-liang-lun-er
   if (typeof window !== 'undefined') {
@@ -2085,6 +2107,7 @@ onUnmounted(() => {
   window.removeEventListener('touchmove', onUserScroll);
   window.removeEventListener('resize', syncReaderHeaderHeight);
   window.removeEventListener('message', onYouTubeMessage);
+  window.removeEventListener('pagehide', persistOnPageExit);
   stopYTTracker();
   if (ytPlayerInitInterval) {
     clearInterval(ytPlayerInitInterval);
@@ -2189,6 +2212,8 @@ watch(() => courseStore.currentCourseId, async (newCourseId, oldCourseId) => {
 async function loadSession(sessionId: string) {
   if (isReaderDisposed) return;
   persistCurrentPlaybackPosition(true);
+  const targetCourseId = courseStore.currentCourseId;
+  loadedPlaybackIdentity = null;
   const loadToken = ++sessionLoadToken;
   sessionLoadError.value = null;
   // UX Stage 1 (Q1): never keep the previous session's text on screen
@@ -2210,6 +2235,7 @@ async function loadSession(sessionId: string) {
   stopYTTracker();
   youtubePendingStart.value = null;
   youtubeAutoplayStart.value = null;
+  youtubeRestoreStart.value = null;
   playerStore.setSentences([]);
   currentSessionId.value = sessionId;
   window.location.hash = `session-${sessionId}`;
@@ -2234,8 +2260,12 @@ async function loadSession(sessionId: string) {
     paragraphs.value = [];
     mediaDuration.value = 0;
     isMediaPlaying.value = false;
-    const pendingPosition = loadPlaybackPosition(courseStore.currentCourseId, sessionId);
+    const pendingPosition = loadPlaybackPosition(targetCourseId, sessionId);
     if (pendingPosition > 0) playerStore.updateTime(pendingPosition);
+    loadedPlaybackIdentity = { courseId: targetCourseId, sessionId };
+    youtubeRestoreStart.value = pendingSession.mediaType === 'video/youtube' && pendingPosition > 0
+      ? pendingPosition : null;
+    youtubePendingStart.value = youtubeRestoreStart.value;
     updateMediaSessionMetadata();
     annotationStore.loadSessionAnnotations(sessionId);
     isLoading.value = false;
@@ -2402,8 +2432,12 @@ async function loadSession(sessionId: string) {
 
     isMediaPlaying.value = false;
     stopYTTracker();
-    const savedPosition = loadPlaybackPosition(courseStore.currentCourseId, sessionId);
+    const savedPosition = loadPlaybackPosition(targetCourseId, sessionId);
     if (savedPosition > 0) playerStore.updateTime(savedPosition);
+    loadedPlaybackIdentity = { courseId: targetCourseId, sessionId };
+    youtubeRestoreStart.value = activeMediaType.value === 'video/youtube' && savedPosition > 0
+      ? savedPosition : null;
+    youtubePendingStart.value = youtubeRestoreStart.value;
     updateMediaSessionMetadata();
 
     const audioEl = document.getElementById('audio-element') as HTMLAudioElement;
@@ -2676,6 +2710,7 @@ watch(() => uiStore.autoFollow, (autoFollow) => {
 });
 
 watch(() => [playerStore.currentTime, mediaDuration.value, isMediaPlaying.value], () => {
+  persistCurrentPlaybackPosition();
   updateMediaSessionPlayback();
 });
 
