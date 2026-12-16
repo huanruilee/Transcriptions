@@ -1,0 +1,236 @@
+{
+ "round": "round-1400",
+ "at": "2026-12-16 (Asia/Taipei)",
+ "branch": "fix/chaosheng-session07-repair-20261215",
+ "scope": "session_07（龍洞）修復重建；批1 修文後重跑（gate_summary 補寫）",
+ "numbers": {
+  "sentences": 280,
+  "paragraphs": 51,
+  "reviewNeeded": 66,
+  "maxLen": 130,
+  "rawTextConcat": 9871,
+  "closureCheck": {
+   "baselineFlagged": 92,
+   "resolved": 34,
+   "keptFlaggedBase": 58,
+   "splitFlaggedExtraSentences": 5,
+   "newlyFlaggedThisRoundSentences": 3,
+   "total": 66,
+   "flaggedSentences": 66,
+   "closed": true
+  },
+  "modes": {
+   "revert-forced": 16,
+   "revert-lexical": 111,
+   "model": 144
+  },
+  "splitMethods": {
+   "pause": 7,
+   "subsegment-passA": 1,
+   "subsegment-2pass": 1
+  },
+  "fillers": {},
+  "substantiveRows": 0,
+  "rules": null,
+  "ruleHits": {
+   "苦地→苦諦": 5,
+   "樂壽→樂受": 26,
+   "苦壽→苦受": 18,
+   "壞壽→壞苦": 1,
+   "上吐下洩→上吐下瀉": 3,
+   "升起→生起": 7,
+   "分別假例→分別假立": 6,
+   "醫護→依怙": 5,
+   "孕體→蘊體": 4,
+   "辛苦→行苦": 3,
+   "佈施→布施": 3,
+   "目見年→目犍連": 2,
+   "升不起→生不起": 2,
+   "木屆年→目犍連": 2,
+   "痴人說夢→癡人說夢": 1,
+   "木劍年→目犍連": 1,
+   "惡鬼→餓鬼": 1,
+   "心緒→心續": 2,
+   "四聖地→四聖諦": 2,
+   "俠滿→暇滿": 1,
+   "難得意大→難得義大": 1
+  },
+  "ruleSentences": {
+   "苦地→苦諦": [
+    "seg-0001",
+    "seg-0003",
+    "seg-0179",
+    "seg-0182"
+   ],
+   "樂壽→樂受": [
+    "seg-0003",
+    "seg-0004",
+    "seg-0006",
+    "seg-0007",
+    "seg-0008",
+    "seg-0017",
+    "seg-0018",
+    "seg-0019",
+    "seg-0021",
+    "seg-0022",
+    "seg-0023",
+    "seg-0035",
+    "seg-0036",
+    "seg-0041",
+    "seg-0042",
+    "seg-0045",
+    "seg-0047",
+    "seg-0048"
+   ],
+   "苦壽→苦受": [
+    "seg-0003",
+    "seg-0006",
+    "seg-0008",
+    "seg-0017",
+    "seg-0018",
+    "seg-0019",
+    "seg-0021",
+    "seg-0027",
+    "seg-0035",
+    "seg-0038",
+    "seg-0041",
+    "seg-0045",
+    "seg-0046",
+    "seg-0048"
+   ],
+   "壞壽→壞苦": [
+    "seg-0004"
+   ],
+   "上吐下洩→上吐下瀉": [
+    "seg-0018",
+    "seg-0022",
+    "seg-0023"
+   ],
+   "升起→生起": [
+    "seg-0036",
+    "seg-0045",
+    "seg-0046",
+    "seg-0167",
+    "seg-0168",
+    "seg-0170",
+    "seg-0172"
+   ],
+   "分別假例→分別假立": [
+    "seg-0056",
+    "seg-0057",
+    "seg-0058",
+    "seg-0061"
+   ],
+   "醫護→依怙": [
+    "seg-0062-2",
+    "seg-0063",
+    "seg-0064"
+   ],
+   "孕體→蘊體": [
+    "seg-0073",
+    "seg-0074",
+    "seg-0075"
+   ],
+   "辛苦→行苦": [
+    "seg-0149",
+    "seg-0153",
+    "seg-0196"
+   ],
+   "佈施→布施": [
+    "seg-0161",
+    "seg-0162"
+   ],
+   "目見年→目犍連": [
+    "seg-0165",
+    "seg-0167"
+   ],
+   "升不起→生不起": [
+    "seg-0172",
+    "seg-0173-2"
+   ],
+   "木屆年→目犍連": [
+    "seg-0172"
+   ],
+   "痴人說夢→癡人說夢": [
+    "seg-0173-2"
+   ],
+   "木劍年→目犍連": [
+    "seg-0179"
+   ],
+   "惡鬼→餓鬼": [
+    "seg-0180"
+   ],
+   "心緒→心續": [
+    "seg-0181",
+    "seg-0261"
+   ],
+   "四聖地→四聖諦": [
+    "seg-0227",
+    "seg-0228"
+   ],
+   "俠滿→暇滿": [
+    "seg-0269-2"
+   ],
+   "難得意大→難得義大": [
+    "seg-0269-2"
+   ]
+  }
+ },
+ "gates": [
+  {
+   "gate": "check-session-strict",
+   "exit": 0,
+   "log": "check-session-strict.log"
+  },
+  {
+   "gate": "reading-quality",
+   "exit": 0,
+   "log": "reading-quality.log"
+  },
+  {
+   "gate": "summaries-audit",
+   "exit": 0,
+   "log": "summaries-audit.log"
+  },
+  {
+   "gate": "preflight",
+   "exit": 0,
+   "log": "preflight.log"
+  },
+  {
+   "gate": "npm-test",
+   "exit": 0,
+   "log": "npm-test.log"
+  },
+  {
+   "gate": "test-v2",
+   "exit": 0,
+   "log": "test-v2.log"
+  },
+  {
+   "gate": "build-v2",
+   "exit": 0,
+   "log": "build-v2.log"
+  },
+  {
+   "gate": "human-review",
+   "exit": 0,
+   "log": "human-review.log"
+  },
+  {
+   "gate": "verify-build",
+   "exit": 0,
+   "log": "verify-build.log"
+  },
+  {
+   "gate": "npm test counts",
+   "exit": 0,
+   "evidence": {
+    "tests": 1264,
+    "pass": 1259,
+    "fail": 0,
+    "skipped": 5
+   }
+  }
+ ]
+}

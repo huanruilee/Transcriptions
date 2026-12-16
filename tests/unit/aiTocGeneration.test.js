@@ -23,7 +23,7 @@ test('explicit start mismatch, forbidden end and long gaps',()=>{let n=nodes();n
 test('QA length and lecture prefix',()=>{let n=nodes();n[0]={...n[0],kind:'qa',title:'問答：'+ '長'.repeat(13)};assert.match(validateNodes(n,fixture(),meta).errors.join(' '),/qa/);n[0]={...n[0],kind:'lecture',title:'問答：修行'};assert.match(validateNodes(n,fixture(),meta).errors.join(' '),/lecture/)});
 test('digest references only advance when matching old',()=>{let s=fixture();s.contentOverview.sourceDigest='old';s.contentOverview.review={sourceDigest:'old',untouched:true};s.qualityReview={tocProjection:{sourceDigest:'other'}};let out=syncHeadings(s,makeSection(nodes(),s,meta));assert.equal(out.contentOverview.review.sourceDigest,out.contentOverview.sourceDigest);assert.equal(out.qualityReview.tocProjection.sourceDigest,'other');assert.equal(out.contentOverview.review.untouched,true)});
 test('missing heading fields remain absent unless selected',()=>{let s=fixture();s.paragraphs.push({id:'unused',start:1700,end:1720,sentences:[]});let out=syncHeadings(s,makeSection(nodes(),s,meta));assert.equal(Object.hasOwn(out.paragraphs.at(-1),'heading'),false)});
-test('QA sessions permit 15 nodes while lecture limit is 12',()=>{const s={paragraphs:Array.from({length:15},(_,i)=>({id:`p-${i}`,start:i*500,end:i*500+50,sentences:[{id:`s-${i}`,start:i*500,text:'修行'.repeat(25)}]}))};const n=s.paragraphs.map(p=>({paragraphId:p.id,title:'問答：修行次第',kind:'qa'}));assert.equal(validateNodes(n,s,{...meta,title:'第十次問答',durationSec:7500}).passed,true);assert.match(validateNodes(n,s,{...meta,durationSec:7500}).errors.join(' '),/count/)});
+test('QA sessions permit 15 nodes while lecture limit is 14',()=>{const s={paragraphs:Array.from({length:15},(_,i)=>({id:`p-${i}`,start:i*500,end:i*500+50,sentences:[{id:`s-${i}`,start:i*500,text:'修行'.repeat(25)}]}))};const n=s.paragraphs.map(p=>({paragraphId:p.id,title:'問答：修行次第',kind:'qa'}));assert.equal(validateNodes(n,s,{...meta,title:'第十次問答',durationSec:7500}).passed,true);assert.match(validateNodes(n,s,{...meta,durationSec:7500}).errors.join(' '),/count/)});
 test('tail upper bound and initial coverage',()=>{let s=fixture();assert.match(validateNodes(nodes(),s,{...meta,durationSec:4000}).errors.join(' '),/tail gap/);s.paragraphs[0].start=181;assert.match(validateNodes(nodes(),s,meta).errors.join(' '),/first/)});
 test('selected paragraph gains heading; unselected existing is cleared',()=>{let s=fixture();delete s.paragraphs[0].heading;s.paragraphs.push({id:'unused',heading:'舊標題',start:1700,end:1750,sentences:[]});const out=syncHeadings(s,makeSection(nodes(),s,meta));assert.equal(out.paragraphs[0].heading,'修行次第');assert.equal(out.paragraphs.at(-1).heading,null)});
 
@@ -164,4 +164,58 @@ test('course timestamp serialization retains all unrelated tokens',async()=>{
  const out=JSON.parse(raw);out.updatedAt=out.sessions[0].lastUpdated='2026-12-15 08:03';out.lastCorrectionDate='2026-12-15';
  assert.equal(serializeCourse(raw,out),raw.replace('"updatedAt":"old"','"updatedAt":"2026-12-15 08:03"').replace('"lastCorrectionDate":"old"','"lastCorrectionDate":"2026-12-15"').replace('"lastUpdated":"old"','"lastUpdated":"2026-12-15 08:03"'));
  out.sessions[0].durationSec=2;assert.throws(()=>serializeCourse(raw,out),/unauthorized/);
+});
+
+// Lee's six-rule kepan authorization: allow 13-14 nodes without merging distinct topics.
+test('lecture permits 13 and 14 nodes but still rejects 15; QA remains capped at 15',()=>{
+ const s={paragraphs:Array.from({length:16},(_,i)=>({id:`p-${i}`,start:i*500,end:i*500+100,sentences:[{id:`s-${i}`,start:i*500,text:'修行'.repeat(25)}]}))};
+ const n=s.paragraphs.map(p=>({paragraphId:p.id,title:'修行次第',kind:'lecture'}));
+ for(const count of [13,14])assert.equal(validateNodes(n.slice(0,count),s,{...meta,durationSec:count*500}).passed,true);
+ assert.match(validateNodes(n.slice(0,15),s,{...meta,durationSec:7500}).errors.join(' '),/count/);
+ assert.equal(validateNodes(n.slice(0,15),s,{...meta,title:'第十次問答',durationSec:7500}).passed,true);
+ assert.match(validateNodes(n,s,{...meta,title:'第十次問答',durationSec:8000}).errors.join(' '),/count/);
+});
+
+// Independent questions must not be merged solely to satisfy average density.
+test('QA-majority sessions permit bounded 360..420 density without weakening other gates',()=>{
+ const s={paragraphs:Array.from({length:11},(_,i)=>({id:`p-${i}`,start:i*390,end:i*390+100,sentences:[{id:`s-${i}`,start:i*390,text:'修行'.repeat(25)}]}))};
+ const n=s.paragraphs.map((p,i)=>({paragraphId:p.id,title:i<8?'問答：修行次第':'修行次第',kind:i<8?'qa':'lecture'}));
+ const m={...meta,title:'第五次問答',durationSec:4365};
+ assert.equal(validateNodes(n,s,m).passed,true);
+ assert.ok(validateNodes(n,s,m).warnings.some(w=>w.includes('QA density exception')));
+ assert.match(validateNodes(n,s,{...m,title:'開示'}).errors.join(' '),/density/);
+ const fewQA=structuredClone(n);fewQA[0]={...fewQA[0],title:'修行次第',kind:'lecture'};
+ assert.match(validateNodes(fewQA,s,m).errors.join(' '),/density/);
+ assert.match(validateNodes(n,s,{...m,durationSec:3959}).errors.join(' '),/density/);
+ const bad=structuredClone(s);bad.paragraphs[1].start=80;
+ assert.match(validateNodes(n,bad,m).errors.join(' '),/gap/);
+ const badTitle=structuredClone(n);badTitle[0].title='問答：'+'長'.repeat(13);
+ assert.match(validateNodes(badTitle,s,m).errors.join(' '),/qa title/);
+});
+
+// Independently verified s14 questions at 3698.55 / 3761.87 must stay separate.
+test('explicit next-question invitation permits bounded QA spacing without weakening other gates',()=>{
+ const s=fixture();s.paragraphs[2].start=663.32;s.paragraphs[2].end=763.32;
+ s.paragraphs[2].sentences[0].start=663.32;
+ s.paragraphs[2].sentences[0].text='來，請說。當我做抉擇時，怎麼知道決定是否正確？'+'修行'.repeat(20);
+ const n=nodes().map(x=>({...x,title:'問答：修行抉擇',kind:'qa'}));
+ const m={...meta,title:'第七次問答'};
+ const gate=validateNodes(n,s,m);
+ assert.equal(gate.passed,true);
+ assert.ok(gate.warnings.some(w=>w.includes('QA spacing exception')));
+ assert.match(validateNodes(n,s,meta).errors.join(' '),/gap/);
+ for(const index of [1,2]){
+  const lecture=structuredClone(n);lecture[index]={...lecture[index],kind:'lecture',title:'修行抉擇'};
+  assert.match(validateNodes(lecture,s,m).errors.join(' '),/gap/);
+ }
+ const noInvitation=structuredClone(s);noInvitation.paragraphs[2].sentences[0].text='繼續同一問題。'+'修行'.repeat(30);
+ assert.match(validateNodes(n,noInvitation,m).errors.join(' '),/gap/);
+ for(const start of [659.99,600,599,2101]){
+  const bad=structuredClone(s);bad.paragraphs[2].start=start;
+  assert.match(validateNodes(n,bad,m).errors.join(' '),/gap/);
+ }
+ const short=structuredClone(s);short.paragraphs[2].end=664;short.paragraphs[2].sentences[0].text='來，請說。';
+ assert.match(validateNodes(n,short,m).errors.join(' '),/transition/);
+ const badTitle=structuredClone(n);badTitle[2].title='問答：'+'長'.repeat(13);
+ assert.match(validateNodes(badTitle,s,m).errors.join(' '),/qa title/);
 });

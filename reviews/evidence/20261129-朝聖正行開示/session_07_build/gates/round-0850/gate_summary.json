@@ -1,0 +1,107 @@
+{
+ "round": "round-0850",
+ "at": "2026-12-16 08:5x (Asia/Taipei)",
+ "branch": "fix/chaosheng-session07-repair-20261215",
+ "base": "origin/main f9d8e19（未再前進；未 force-push）",
+ "scope": "session_07（龍洞）修復重建；Codex 批1 round-2 findings 修法後重跑",
+ "note": "五處修法：seg-0001/0008/0066/0075/0086 加入 REVERT_IDS；seg-0069/0075 保留明確歧義註記；readerNotice 兩處措辭改為與實測一致（規則命中句待核比例、未定讀法群組措辭）；revisions reason 與 PENDING 段落改由 reconciliation 現值推導。",
+ "numbers": {
+  "sentences": 279,
+  "paragraphs": 51,
+  "headings": 8,
+  "reviewNeeded": 134,
+  "pct": 48.03,
+  "maxLen": 124,
+  "rawTextConcat": 9871,
+  "rules": 12,
+  "ruleHits": 51,
+  "ruleSentenceHits": 35,
+  "modes": {
+   "model": 232,
+   "revert-rewrite": 39
+  },
+  "splits": 8,
+  "revertForced": 16
+ },
+ "gates": [
+  {
+   "gate": "check_session --strict",
+   "exit": 0,
+   "evidence": [
+    "totalSentences 279",
+    "headingsCount 8",
+    "rawTextDiffCount 0",
+    "qualityFlags 全 0"
+   ],
+   "log": "check-session-strict.log"
+  },
+  {
+   "gate": "audit:reading-quality",
+   "exit": 0,
+   "evidence": [
+    "session_07 PASS"
+   ],
+   "log": "reading-quality.log"
+  },
+  {
+   "gate": "summaries:audit",
+   "exit": 0,
+   "evidence": [
+    "valid 422/422、missing 0、invalid 0、complete true"
+   ],
+   "log": "summaries-audit.log"
+  },
+  {
+   "gate": "transcript-publish-preflight",
+   "command": "--base HEAD --head INDEX --strict-sessions",
+   "exit": 0,
+   "log": "preflight.log"
+  },
+  {
+   "gate": "npm test",
+   "exit": 0,
+   "evidence": [
+    "tests 1263 / pass 1258 / fail 0 / skipped 5"
+   ],
+   "log": "npm-test.log"
+  },
+  {
+   "gate": "test:v2",
+   "exit": 0,
+   "evidence": [
+    "Test Files 54 passed",
+    "Tests 214 passed"
+   ],
+   "log": "test-v2.log"
+  },
+  {
+   "gate": "test:human-review",
+   "exit": 0,
+   "evidence": [
+    "11 pass / 0 fail"
+   ],
+   "log": "human-review.log"
+  },
+  {
+   "gate": "build:v2",
+   "exit": 0,
+   "log": "build-v2.log"
+  },
+  {
+   "gate": "verify_build.py",
+   "exit": 0,
+   "evidence": [
+    "fails=[]"
+   ],
+   "log": null
+  },
+  {
+   "gate": "sync_session07_public.py",
+   "exit": 0,
+   "evidence": [
+    "sync_report allChecksPassed true（12 項）"
+   ],
+   "log": null
+  }
+ ]
+}
