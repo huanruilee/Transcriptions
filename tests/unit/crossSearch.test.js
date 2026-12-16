@@ -110,3 +110,17 @@ test('snippet: normalized match highlights the actual span in original text', ()
   // No normalized match: no highlight.
   assert.equal(snippetParts('緣起性空', '不存在').match, '');
 });
+
+test('bundle emits only manifest and cached gzip; session metadata is a safe whitelist',async()=>{
+ const {searchIndexPlugin}=await import('../../scripts/search_index.mjs');
+ const assets=[];await searchIndexPlugin().generateBundle.call({emitFile:a=>assets.push(a)});
+ assert.deepEqual(assets.filter(a=>a.fileName.endsWith('.json')).map(a=>a.fileName),['search-index/manifest.json']);
+ const manifest=JSON.parse(assets.find(a=>a.fileName.endsWith('manifest.json')).source);
+ const allowed=['sessionId','title','trustTier','qualityTier','transcriptStatus','reviewStatus','status','transcriptPublicationState','publicationState'];
+ for(const c of manifest.courses){
+  for(const s of c.sessionList)for(const key of Object.keys(s))assert.ok(allowed.includes(key),key);
+  for(const part of c.shards)assert.equal(assets.find(a=>a.fileName===part.path+'.gz.bin').source.length,part.gzipBytes);
+ }
+ const {projectSearchSession}=await import('../../scripts/search_index.mjs');
+ assert.deepEqual(projectSearchSession({sessionId:'01',title:'甲[旁註:秘密]',summary:'秘密',dateBasis:'秘密',extra:{secret:true},status:'candidate'},{}),{sessionId:'01',title:'甲',status:'candidate'});
+});

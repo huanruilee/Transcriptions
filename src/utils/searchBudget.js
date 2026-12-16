@@ -1,4 +1,4 @@
-export const SEARCH_BUDGET = Object.freeze({requestShards:2,requestBytes:4*1024*1024,cacheShards:4,cacheBytes:8*1024*1024});
+export const SEARCH_BUDGET = Object.freeze({maxExpandedBytes:32*1024*1024,requestShards:2,requestBytes:4*1024*1024,cacheShards:4,cacheBytes:8*1024*1024});
 export function planBatch(shards,start=0) {
   const targets=[];let bytes=0,index=start;
   while(index<shards.length && targets.length<SEARCH_BUDGET.requestShards) {
@@ -26,4 +26,9 @@ export async function readBounded(stream,limit) {
   const reader=stream.getReader(),chunks=[];let received=0;
   while(true){const {done,value}=await reader.read();if(done)break;received+=value.length;if(received>limit){await reader.cancel();throw new Error('索引流量超出預算');}chunks.push(value);}
   return new Blob(chunks);
+}
+
+export function expandedLimit(target) {
+  if (!Number.isSafeInteger(target.bytes) || target.bytes <= 0 || target.bytes > SEARCH_BUDGET.maxExpandedBytes) throw new Error('索引解壓大小超出預算');
+  return Math.min(target.bytes, SEARCH_BUDGET.maxExpandedBytes);
 }

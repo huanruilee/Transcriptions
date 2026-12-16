@@ -3,10 +3,10 @@ import {paragraphRecord,buildShard,queryShard} from '../../src/utils/crossSearch
 import {SearchBudgetCache,planBatch} from '../../src/utils/searchBudget.js';
 
 describe('Stage 8a structured index and hard budgets',()=>{
- it('removes whole notes before indexing, maps normalized body offsets and fields',()=>{
+ it('removes whole notes before indexing, stores compact body and searchable fields',()=>{
   const record=paragraphRecord({sessionId:'01',sessionTitle:'標題因明',paragraph:{id:'p',start:2,heading:'科判正理',outline:'廣論科判',nodeIds:['n'],sentences:[{id:'s',start:2,text:'甲[旁註:秘密]無、自性😀乙'}]}});
   expect(record.originalText).toBe('甲無、自性😀乙');
-  expect(record.offsets.slice(1,4)).toEqual([[1,2],[3,4],[4,5]]);
+  expect(record).not.toHaveProperty('offsets');
   const shard=buildShard({courseId:'c',records:[record]});
   expect(shard.version).toBe(2);
   expect(queryShard(shard,'秘密')).toEqual([]);
@@ -80,4 +80,39 @@ it('uses validated lecture projection just as the reader, rejects stale projecti
  expect(sessionSearchNodes(toc,document,'01').map(n=>n.title)).toEqual(['本講節點']);
  document.qualityReview.tocProjection.sourceDigest='stale';
  expect(sessionSearchNodes(toc,document,'01').map(n=>n.title)).toEqual(['課程節點']);
+});
+
+import {SEARCH_BUDGET,expandedLimit} from '../../src/utils/searchBudget.js';
+it('rejects untrusted expanded sizes independently of compressed size',()=>{
+ expect(SEARCH_BUDGET.maxExpandedBytes).toBe(32*1024*1024);
+ for(const bytes of [0,-1,NaN,Infinity,1.5,32*1024*1024+1])expect(()=>expandedLimit({bytes})).toThrow();
+ expect(expandedLimit({bytes:1024})).toBe(1024);
+});
+it('partial status is announced directly and stale Worker replies cannot replace latest results',async()=>{
+ let worker:any;const messages:any[]=[];
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({version:2,courses:[]})}));
+ vi.stubGlobal('Worker',class {onmessage:any;constructor(){worker=this;}postMessage(m:any){messages.push(m);}terminate(){}});
+ const wrapper=mount(CrossSearchPanel);await flushPromises();
+ await wrapper.get('input').setValue('甲');await wrapper.get('form').trigger('submit');await flushPromises();
+ const old=messages.filter(m=>!m.cancel).at(-1).id;
+ await wrapper.get('input').setValue('乙');await wrapper.get('form').trigger('submit');await flushPromises();
+ const id=messages.filter(m=>!m.cancel).at(-1).id;
+ worker.onmessage({data:{id,results:[{key:'new',snippet:{},tier:'初稿'}],total:1,next:2,complete:false}});await flushPromises();
+ expect(wrapper.get('[role="status"]').text()).toContain('目前已查範圍共 1 段');
+ expect(wrapper.get('.cross-search-continue').text()).toBe('繼續搜尋下一批');
+ worker.onmessage({data:{id:old,results:[],total:900,complete:true}});await flushPromises();
+ expect(wrapper.get('[role="status"]').text()).toContain('目前已查範圍共 1 段');
+ worker.onmessage({data:{id,results:[],total:0,complete:false}}); // New request below clears accumulated results.
+ await wrapper.get('input').setValue('丙');await wrapper.get('form').trigger('submit');await flushPromises();
+ worker.onmessage({data:{id:messages.filter(m=>!m.cancel).at(-1).id,results:[],total:0,complete:false}});await flushPromises();
+ expect(wrapper.get('[role="status"]').text()).toContain('目前已查範圍沒有找到');wrapper.unmount();
+});
+
+it('Worker refuses oversized manifest before fetching or allocating a decompression stream',async()=>{
+ const postMessage=vi.fn(),fetch=vi.fn();
+ const workerSelf:any={location:{origin:'http://localhost'},postMessage};
+ vi.stubGlobal('self',workerSelf);vi.stubGlobal('fetch',fetch);
+ await import('../../src/utils/searchWorker');
+ await workerSelf.onmessage({data:{id:1,targets:[{bytes:SEARCH_BUDGET.maxExpandedBytes+1,gzipBytes:10}],start:0,term:'甲',filters:{},baseUrl:'/'}});
+ expect(fetch).not.toHaveBeenCalled();expect(postMessage).toHaveBeenCalledWith({id:1,error:'索引解壓大小超出預算'});
 });

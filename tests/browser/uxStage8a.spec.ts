@@ -7,7 +7,7 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
  const cdp=await context.newCDPSession(page);
  if(info.project.name==='mobile')await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
  const requests:string[]=[],allRequests:string[]=[],responseBytes:Record<string,number>={};let workers=0;
- context.on('response',async response=>{if(response.url().endsWith('.gz.bin'))responseBytes[response.url()]=Number(await response.headerValue('content-length'));});
+ context.on('response',async response=>{if(response.url().endsWith('.gz.bin')){ const length=Number(await response.headerValue('content-length'));if(Number.isSafeInteger(length)&&length>0)responseBytes[response.url()]=length; }});
  context.on('request',r=>{allRequests.push(r.url());if(r.url().includes('/search-index/'))requests.push(r.url());});
  page.on('worker',()=>workers++);
  await page.goto('');await page.getByTestId('cross-search-open-chooser').click();
@@ -42,6 +42,9 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
  if(evidence){fs.mkdirSync(evidence,{recursive:true});fs.writeFileSync(`${evidence}/metrics-${info.project.name}.json`,JSON.stringify(result,null,2));await page.screenshot({path:`${evidence}/stage8a-${info.project.name}.png`});}
  expect(p95).toBeLessThan(info.project.name==='desktop'?300:800);
  expect(Math.max(0,...longTasks)).toBeLessThanOrEqual(50);
+ const manifest=await (await context.request.get(new URL('search-index/manifest.json',page.url()).href)).json();
+ const declaredBytes:Record<string,number>={};
+ for(const course of manifest.courses)for(const shard of course.shards)declaredBytes[new URL(shard.path+'.gz.bin',new URL('/Transcriptions/',page.url())).href]=shard.gzipBytes;
  // Separate cold/warm stress across courses, including the two largest corpora.
  const stress=[];
  for(let i=0;i<20;i++){
@@ -54,8 +57,9 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
   expect(Number(await panel.getAttribute('data-cache-bytes'))).toBeLessThanOrEqual(8*1024*1024);
   const fetched=requests.slice(requestStart).filter(u=>u.endsWith('.gz.bin'));expect(fetched.length).toBeLessThanOrEqual(2);
   expect(fetched.every(u=>new URL(u).origin===new URL(page.url()).origin)).toBe(true);
-  const gzipBytes=fetched.reduce((n,u)=>n+responseBytes[u],0);expect(gzipBytes).toBeLessThanOrEqual(4*1024*1024);expect(Number.isFinite(gzipBytes)).toBe(true);
-  stress.push({course,requests:fetched.length,gzipBytes,cacheBytes:Number(await panel.getAttribute('data-cache-bytes')),cacheSize:Number(await panel.getAttribute('data-cache-size'))});
+  const gzipBytes=fetched.reduce((n,u)=>n+declaredBytes[u],0);expect(gzipBytes).toBeLessThanOrEqual(4*1024*1024);expect(Number.isFinite(gzipBytes)).toBe(true);
+  if(fetched.length)expect(gzipBytes).toBeGreaterThan(0);
+  stress.push({measurement:"manifest gzipBytes per fetched asset, including revalidation/cache responses; logical compressed bytes, not wire bytes",course,requests:fetched.length,gzipBytes,cacheBytes:Number(await panel.getAttribute('data-cache-bytes')),cacheSize:Number(await panel.getAttribute('data-cache-size'))});
  }
  expect(allRequests.filter(u=>u.includes('/sessions/'))).toHaveLength(0);
  const stressLongTasks=await page.evaluate(()=>(window as any).__longTasks);
@@ -71,4 +75,6 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
  await panel.getByRole('button',{name:'清除篩選'}).click();await expect(panel.getByTestId('cross-search-course')).toHaveValue('');
  await input.fill('絕不存在xyz');await submit.click();await expect(submit).toBeEnabled();
  await expect(panel).toContainText('尚未搜尋完整範圍');
+ await expect(panel.getByRole('status')).toContainText('目前已查範圍沒有找到');
+ expect((await panel.getByRole('button',{name:'繼續搜尋下一批'}).boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });

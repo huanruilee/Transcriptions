@@ -45,22 +45,12 @@ export function paragraphRecord({ sessionId, sessionTitle, paragraph }) {
     segId: paragraph.id ?? '',
     startSec: Math.floor(paragraph.start),
     text,
-    offsets: normalizedOffsets(originalText),
     heading: sanitizeQuoteText(paragraph.heading ?? ''),
     nodeIds: paragraph.nodeIds ?? [],
     outline: sanitizeQuoteText(paragraph.outline ?? ''),
     originalText,
     sentences: sentenceIndex,
   };
-}
-
-export function normalizedOffsets(text) {
-  const offsets = []; let index = 0;
-  for (const char of text) {
-    for (const _ of normalizeSearchText(char)) offsets.push([index,index + char.length]);
-    index += char.length;
-  }
-  return offsets;
 }
 
 const fields = {body: r => r.text, title: r => normalizeSearchText(r.sessionTitle), heading: r => normalizeSearchText(r.heading), outline: r => normalizeSearchText(r.outline)};

@@ -9,7 +9,7 @@ Task：UX-STAGE8A-20261216。基準 main：`5c57d35f60d45c6d2dd8a342ef7691d0cfae
 
 manifest `version: 2`，每課 `shards` 含 path、sha256（解壓後 JSON）、bytes、gzipBytes、sessionIds、nodeIds。sessionList 保留信任狀態，nodeList 記錄來源節點及時間區間。每片 `version: 2`，`records` 與 `fieldPostings.body/title/heading/outline`。postings 為片內 record ordinal；先交集，再完整子字串驗證，詞序不符不命中。查詢核心仍讀得懂 v1 正文 postings，UI 要求 manifest v2，混版不靜默使用。
 
-record 包含淨化正文 originalText、正規化 text、正文 normalized code-point → 淨化正文 UTF-16 `[start,end)` offsets、句級 normalized offsets／時間／句 ID、sessionTitle、heading、outline、nodeIds。旁註先完整移除才計算 offsets，含跨句旁註。正文、標題、小標、科判各自建 postings；段落為召回單位，跨句可匹配、跨段不匹配。
+record 包含淨化正文 originalText、正規化 text、句級 normalized offsets／時間／句 ID、sessionTitle、heading、outline、nodeIds。不儲存正文 offsets；snippet 在二次淨化後即時計算 normalized code-point → UTF-16 映射，高亮沿用同一實作。旁註先完整移除才計算句級 offsets，含跨句旁註。正文、標題、小標、科判各自建 postings；段落為召回單位，跨句可匹配、跨段不匹配。
 
 科判優先使用閱讀器同一驗證函式通過的本講 qualityReview.tocProjection，否則使用課程 toc 的既有定時節點。這些節點使用 `講次:來源樹路徑:原始ID` 作衍生 nodeId，sourceId 與 sourcePath 可追溯，缺 ID 不改原檔。無 end 的節點以後續同級或上級節點推定結束；父節點包含子節點。以段落起始時間決定歸屬；段落橫跨節點邊界不拆正文。只有課程講次清單、缺少有效時間或標題者不假造科判；該範圍停用節點選單。
 
@@ -29,7 +29,7 @@ record 包含淨化正文 originalText、正規化 text、正文 normalized code
 
 ## 傳輸與記憶體
 
-每片最多 2 MiB gzip；單次最多兩片、4 MiB gzip。產生 gzip 內容的 `.json.gz.bin` 資產，避免伺服器對 `.gz` 自動加 Content-Encoding 後讓瀏覽器預先解壓，Worker 無法核算原位元組。Worker 限制壓縮與解壓串流大小，再驗 sha256、JSON schema 版號；混版／超預算誠實報錯。JSON 與 gzip 資產皆由生成器決定性重建，衍生檔不 commit。
+每片最多 2 MiB gzip；單次最多兩片、4 MiB gzip。產生 gzip 內容的 `.json.gz.bin` 資產，避免伺服器對 `.gz` 自動加 Content-Encoding 後讓瀏覽器預先解壓，Worker 無法核算原位元組。Worker 限制壓縮與解壓串流大小，再驗 sha256、JSON schema 版號；混版／超預算誠實報錯。正式 build 僅輸出 manifest.json 與 gzip 分片，不輸出未壓縮分片；CLI 僅在 --debug-json 時另輸出 JSON。同一壓縮 Buffer 用於 manifest 大小與實體輸出。資產皆由生成器決定性重建，衍生檔不 commit。
 
 Worker 執行下載、解壓、JSON parse、倒排交集與 snippet。LRU 同時限制四片與 8 MiB gzip，先達界限先逐出；以內容雜湊為快取鍵。此為壓縮權重預算，並非 JavaScript heap 上限；物件與解壓暫存另佔記憶體。主執行緒只持 manifest、篩選及有限結果。手機採本機 Chromium viewport 與 CPU 模擬，實機與跨瀏覽器結果不可由此推定。
 
@@ -41,3 +41,9 @@ Worker 執行下載、解壓、JSON parse、倒排交集與 snippet。LRU 同時
 - `READER_SMOKE_SCOPE=stage8a npm run test:reader-smoke`；`STAGE8A_EVIDENCE` 可指定雙端截圖及量測 JSON 目錄。Stage 4a、4b、5a、6、7 原 spec 另跑回歸。
 
 本機量測與已知限制見 repo 外 `~/stage8a-20261216/stage8a-report.md`。通過本機驗收不等於已發布；本任務停在本機 commit，不 push、不開 PR、不 merge。
+
+manifest sessionList 白名單：sessionId、淨化 title（選單），以及 trustTier、qualityTier、transcriptStatus、reviewStatus、status、transcriptPublicationState、publicationState（resolveTrustTier 依序消費）。不輸出 summary、dateBasis 或其他來源 metadata。
+
+解壓另有獨立 32 MiB 硬上限；宣告大小非正整數或超限時在下載前拒絕，串流以宣告大小與硬上限較小值攔截。
+
+同源字型範圍為現代閱讀器；legacy src/css/main.css 的 Google Fonts import 仍存在，本輪未修改 legacy 頁面字型。

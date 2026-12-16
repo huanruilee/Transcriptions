@@ -42,12 +42,12 @@
       <p v-if="loading" role="status" class="cross-search-status">載入索引中…（首次搜尋需下載分片，之後快取重用）</p>
       <p v-else-if="error" role="alert" class="cross-search-status cross-search-error">{{ error }}</p>
       <p v-else-if="searched && !results.length" role="status" class="cross-search-status">
-        沒有找到「{{ lastQuery }}」的段落。請換個詞，或確認課程範圍。
+        {{ !complete ? '目前已查範圍沒有找到' : '沒有找到' }}「{{ lastQuery }}」的段落。請換個詞，或確認課程範圍。
       </p>
       <p v-else-if="searched" role="status" class="cross-search-status">
-        共 {{ total }} 段{{ total > results.length ? `，先顯示前 ${results.length} 段` : '' }}。點結果跳到該講對應時間。
+        {{ !complete ? '目前已查範圍共' : '共' }} {{ total }} 段{{ total > results.length ? `，先顯示前 ${results.length} 段` : '' }}。點結果跳到該講對應時間。
       </p>
-      <p v-if="searched && !complete" class="cross-search-status">目前僅搜尋部分分片，尚未搜尋完整範圍。<button type="button" :disabled="loading" @click="runSearch(true)">繼續搜尋下一批</button></p>
+      <p v-if="searched && !complete" class="cross-search-status">目前僅搜尋部分分片，尚未搜尋完整範圍。<button type="button" class="cross-search-continue" :disabled="loading" @click="runSearch(true)">繼續搜尋下一批</button></p>
       <p class="cross-search-copyright">{{ COPYRIGHT_LINE }}</p>
       <ul v-if="results.length" class="cross-search-results">
         <li v-for="r in results" :key="r.key">
@@ -148,6 +148,7 @@ onMounted(async()=>{await nextTick();inputRef.value?.focus();});
   cursor: pointer;
 }
 .cross-search-submit:disabled { opacity: 0.6; cursor: wait; }
+.cross-search-continue { min-height: 44px; padding: 10px 14px; margin: 8px; border: 1px solid currentColor; border-radius: 6px; }
 .cross-search-status { color: var(--text-muted, #64748b); margin: 12px 0 4px; }
 .cross-search-error { color: #b91c1c; }
 .cross-search-results {
