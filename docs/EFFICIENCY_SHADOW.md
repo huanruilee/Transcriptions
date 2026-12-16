@@ -8,7 +8,7 @@ node scripts/transcript_pipeline.mjs --batch --course 20261129-chaosheng-zhengxi
 node scripts/transcript_pipeline.mjs --finalize --course 20261129-chaosheng-zhengxing --base HEAD --head HEAD --out-dir /tmp/fresh-shadow
 ```
 
-兩模式都從固定 Git commit 讀取來源及 baseline。batch 必須指定 session 清單或含端點的零填充 range，只驗該範圍，不生成或改彙總；finalize 驗整課，使用現有 renderArtifacts（quality 模板、renderCorrectionDates），日期彙總從每講 SSOT 生成，不手改。傳入 base/head 時也委派既有 strict publish preflight，保留 blocking／legacy 語義。baseline 不可取得即失敗，新講無舊檔允許新原始軌。rawText 沿用 structural 模式的 concat 原始軌守衛；本入口不宣稱驗證人工來源映射。
+兩模式都從固定 Git commit 讀取來源及 baseline。batch 必須指定 session 清單或含端點的零填充 range，只讀取／解析該範圍的 session，不生成或改彙總；finalize 驗整課，使用現有 renderArtifacts（quality 模板、renderCorrectionDates），日期彙總從每講 SSOT 生成，不手改。finalize 傳入 base/head 時也委派既有 strict publish preflight，保留 blocking／legacy 語義。baseline 不可取得即失敗，新講無舊檔允許新原始軌。rawText 沿用 structural 模式的 concat 原始軌守衛；本入口不宣稱驗證人工來源映射。
 
 finalize 所有輸入通過才生成，純函式先把所有產物生成到記憶體，再寫同一父目錄的臨時目錄，最後 rename 成全新外部目的目錄；任何輸入／生成失敗移除臨時輸出。拒絕已存在目的地及指向 worktree 的 alias，不做逐檔覆蓋。此為外部影子目錄的原子發布，不提供正式 courses 寫入模式。日期表排序沿用既有確定性 renderArtifacts，fixture 驗同輸入兩次 byte 全等。
 

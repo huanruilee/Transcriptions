@@ -44,3 +44,11 @@ test('batch summary schema has exact frozen JSON at a controlled clock',()=>{
  const summary=runPipeline({mode:'batch',course:JSON.parse(fs.readFileSync('tests/fixtures/efficiency/course.json')),sessions:fixture(),baselines:fixture(),selected:['01'],clock:()=>0});
  assert.deepEqual(summary,JSON.parse(fs.readFileSync('tests/fixtures/efficiency/batch-summary.json')));
 });
+test('batch snapshot does not parse an unrelated broken session',async()=>{
+ const {loadSnapshot}=await import('../../scripts/transcript_pipeline.mjs');const {execFileSync}=await import('node:child_process');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'batch-scope-'));
+ try{const base=path.join(root,'courses/synthetic');fs.mkdirSync(path.join(base,'sessions'),{recursive:true});fs.writeFileSync(path.join(base,'course.json'),JSON.stringify({courseId:'synthetic'}));fs.writeFileSync(path.join(base,'sessions/session_01.json'),JSON.stringify(fixture()['01']));fs.writeFileSync(path.join(base,'sessions/session_02.json'),'{broken');
+ const git=(...args)=>execFileSync('git',args,{cwd:root});git('init','-q');git('add','.');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','-c','commit.gpgsign=false','commit','-qm','synthetic');
+ assert.deepEqual(Object.keys(loadSnapshot('HEAD','synthetic',['01'],root).sessions),['01']);assert.throws(()=>loadSnapshot('HEAD','synthetic',null,root));
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});

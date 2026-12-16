@@ -57,11 +57,12 @@ export function runPipeline({mode,course,sessions,baselines,selected=Object.keys
  return {schemaVersion:1,mode,course:course.courseId??null,sessions:ids,pass:!errors.length,checks,counts,errors,results,outputs,durationMs:Math.max(0,clock()-started)};
 }
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:40*1024*1024,stdio:['ignore','pipe','pipe']});
-export function loadSnapshot(ref,course){
+export function loadSnapshot(ref,course,selected=null,root=process.cwd()){
+ const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:40*1024*1024,stdio:['ignore','pipe','pipe']});
  const sha=git('rev-parse','--verify','--end-of-options',`${ref}^{commit}`).trim(),prefix=`courses/${course}/`;
  const files=git('ls-tree','-r','--name-only','-z',sha,'--',prefix).split('\0').filter(Boolean);
  const read=f=>JSON.parse(git('show',`${sha}:${f}`));
- const sessions=Object.fromEntries(files.filter(f=>/^sessions\/session_\d+[A-Z]?\.json$/.test(f.slice(prefix.length))).map(f=>[path.basename(f).slice(8,-5),read(f)]));
+ const sessions=Object.fromEntries(files.filter(f=>/^sessions\/session_\d+[A-Z]?\.json$/.test(f.slice(prefix.length))&&(!selected||selected.includes(path.basename(f).slice(8,-5)))).map(f=>[path.basename(f).slice(8,-5),read(f)]));
  return {sha,course:read(prefix+'course.json'),sessions};
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){
@@ -70,12 +71,12 @@ if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.m
  const {values:v}=parseArgs({options:{batch:{type:'boolean'},finalize:{type:'boolean'},course:{type:'string'},session:{type:'string'},range:{type:'string'},base:{type:'string',default:'HEAD'},head:{type:'string',default:'HEAD'},'out-dir':{type:'string'},json:{type:'string'}}});
  if(Boolean(v.batch)===Boolean(v.finalize))throw Error('Choose exactly one of --batch / --finalize');
  if(![COURSE,'20261129-chaosheng-zhengxing'].includes(v.course))throw Error('Only the existing foundation shadow course is supported');
- const a=loadSnapshot(v.base,COURSE),b=loadSnapshot(v.head,COURSE);
  let selected=v.session?.split(',');
- if(v.range){if(selected)throw Error('Choose session or range');const bounds=v.range.split(':');if(bounds.length!==2||bounds.some(x=>!/^\d+[A-Z]?$/.test(x)))throw Error('Invalid range');selected=Object.keys(b.sessions).sort().filter(id=>id>=bounds[0]&&id<=bounds[1]);}
+ if(v.range){if(selected)throw Error('Choose session or range');const bounds=v.range.split(':');if(bounds.length!==2||bounds.some(x=>!/^\d+[A-Z]?$/.test(x)))throw Error('Invalid range');selected=git('ls-tree','-r','--name-only','-z',v.head,'--',`courses/${COURSE}/sessions/`).split('\0').map(f=>path.basename(f).match(/^session_(\d+[A-Z]?)\.json$/)?.[1]).filter(Boolean).sort().filter(id=>id>=bounds[0]&&id<=bounds[1]);}
  if(v.batch&&!selected)throw Error('batch requires --session or --range');
+ const a=loadSnapshot(v.base,COURSE,v.batch?selected:null),b=loadSnapshot(v.head,COURSE,v.batch?selected:null);
  let preflight;
- try{preflight=JSON.parse(execFileSync(process.execPath,['scripts/transcript-publish-preflight.mjs','--base',a.sha,'--head',b.sha,'--strict-sessions'],{encoding:'utf8',maxBuffer:40*1024*1024}));}catch(e){if(e.status===1)preflight=JSON.parse(e.stdout);else throw e;}
+ if(v.finalize)try{preflight=JSON.parse(execFileSync(process.execPath,['scripts/transcript-publish-preflight.mjs','--base',a.sha,'--head',b.sha,'--strict-sessions'],{encoding:'utf8',maxBuffer:40*1024*1024}));}catch(e){if(e.status===1)preflight=JSON.parse(e.stdout);else throw e;}
  summary=runPipeline({mode:v.batch?'batch':'finalize',course:b.course,sessions:b.sessions,baselines:a.sessions,selected,outDir:v['out-dir'],preflight});summary.sourceSha=b.sha;summary.baseSha=a.sha;
  if(v.json){
  const parent=fs.realpathSync(path.dirname(path.resolve(v.json))),root=fs.realpathSync(process.cwd());

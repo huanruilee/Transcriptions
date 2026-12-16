@@ -66,6 +66,8 @@ test('selects a deterministic risk-stratified sample across every course', () =>
   }
   for (const [courseId, items] of Object.entries(courseCounts)) {
     assert.ok(items.length >= 1, `${courseId} must be sampled`);
+    assert.ok(items.length <= Math.max(3, Math.ceil(perCourse.get(courseId) * 0.1)), `${courseId} must respect the sampling budget`);
+    assert.ok(items.length <= perCourse.get(courseId), `${courseId} cannot sample more than its source inventory`);
     if ((perCourse.get(courseId) ?? 0) >= 3) {
       assert.ok(items.length >= 3, `${courseId} must reach the per-course floor`);
     }
