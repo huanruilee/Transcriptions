@@ -1,0 +1,108 @@
+{
+ "round": "round-0450",
+ "at": "2026-12-16 04:50 (Asia/Taipei)",
+ "branch": "fix/chaosheng-session07-repair-20261215",
+ "scope": "session_07（龍洞）修復重建；僅此講",
+ "gates": [
+  {
+   "gate": "audit:reading-quality",
+   "command": "node scripts/audit_reading_quality.mjs courses/20261129-朝聖正行開示 07",
+   "exit": 0,
+   "evidence": [
+    "[PASS] session_07.json (sents=278, noPunct=0.0%, short=0.0%, maxPara=15, warnings=15)"
+   ],
+   "log": "reading-quality.log"
+  },
+  {
+   "gate": "check_session --strict",
+   "command": "node scripts/check_session.mjs courses/20261129-朝聖正行開示 session_07.json --strict",
+   "exit": 0,
+   "evidence": [
+    "\"totalSentences\": 278,",
+    "\"headingsCount\": 8,",
+    "\"rawTextDiffCount\": 0,",
+    "\"qualityFlags\": {\"speakers\":[],\"emptyParas\":0,\"missingParaIds\":0,\"missingReviewNeeded\":0,\"simplifiedChars\":0,\"curlyQuotes\":0,\"possibleNameLeaks\":0},"
+   ],
+   "log": "check-session-strict.log"
+  },
+  {
+   "gate": "summaries:audit",
+   "command": "npm run summaries:audit",
+   "exit": 0,
+   "evidence": [
+    "\"valid\": 422,",
+    "\"missing\": 0,",
+    "\"invalid\": 0,",
+    "\"complete\": true"
+   ],
+   "log": "summaries-audit.log"
+  },
+  {
+   "gate": "npm test (first run)",
+   "command": "npm test",
+   "exit": 1,
+   "evidence": [
+    "not ok 74 - production lexicon vetoes all doctrinal negative examples and is deterministic",
+    "# tests 1256",
+    "# pass 1250",
+    "# fail 1"
+   ],
+   "log": "npm-test.log",
+   "note": "tests/unit/adjudicationSidecar.test.js 斷言「本課仍有 unambiguous sidecar 候選」失效：本輪把 unambiguous 規則套入正文後 session_07 候選 35→0（實測）。"
+  },
+  {
+   "gate": "npm test (after fix)",
+   "command": "npm test",
+   "exit": 0,
+   "evidence": [
+    "# tests 1256",
+    "# pass 1251",
+    "# fail 0",
+    "# skipped 5"
+   ],
+   "log": "npm-test-rerun.log"
+  },
+  {
+   "gate": "test:v2",
+   "command": "npm run test:v2",
+   "exit": 0,
+   "evidence": [
+    "Test Files  50 passed (50)",
+    "Tests  196 passed (196)"
+   ],
+   "log": "test-v2.log"
+  },
+  {
+   "gate": "build:v2",
+   "command": "npm run build:v2",
+   "exit": 0,
+   "evidence": [
+    "dist/adjudication/20261129-chaosheng-zhengxing.json    7.25 kB │ gzip:  2.96 kB",
+    "✓ built in 1.11s"
+   ],
+   "log": "build-v2.log"
+  },
+  {
+   "gate": "test:human-review",
+   "command": "npm run test:human-review",
+   "exit": 0,
+   "evidence": [
+    "# pass 11",
+    "# fail 0"
+   ],
+   "log": "human-review.log"
+  },
+  {
+   "gate": "transcript-publish-preflight",
+   "command": "node scripts/transcript-publish-preflight.mjs --base HEAD --head INDEX --strict-sessions",
+   "exit": 0,
+   "evidence": [
+    "blocking 全空（preflight.log 逐檔）"
+   ],
+   "log": "preflight.log"
+  }
+ ],
+ "notes": [
+  "gates/round-0450 的 npm-test*.log 與 test-v2.log 為完整 TAP，超過 Codex 終審單批 256000 bytes 上限，不納入版控；本摘要與 preflight.log 收錄 exit code 與關鍵行。"
+ ]
+}

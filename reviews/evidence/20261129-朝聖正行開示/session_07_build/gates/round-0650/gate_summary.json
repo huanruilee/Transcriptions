@@ -1,0 +1,102 @@
+{
+ "round": "round-0650",
+ "at": "2026-12-16 07:0x (Asia/Taipei)",
+ "branch": "fix/chaosheng-session07-repair-20261215",
+ "base": "origin/main f9d8e19（ff merge 同步；upstream 35 檔與本任務 6 檔零重疊、無衝突、未 force-push）",
+ "scope": "session_07（龍洞）修復重建；僅此講",
+ "note": "前輪 05:03 中斷於 build 後、sync 前；本輪重跑 build_session_07.py＋verify_build.py＋sync_session07_public.py 收斂，並修 evidence 上限、sync 對帳與 README 數字。",
+ "gates": [
+  {
+   "gate": "check_session --strict",
+   "command": "node scripts/check_session.mjs courses/20261129-朝聖正行開示 session_07.json --strict",
+   "exit": 0,
+   "evidence": [
+    "totalSentences 278",
+    "headingsCount 8",
+    "rawTextDiffCount 0"
+   ],
+   "log": "check-session-strict.log"
+  },
+  {
+   "gate": "audit:reading-quality",
+   "command": "node scripts/audit_reading_quality.mjs courses/20261129-朝聖正行開示 07",
+   "exit": 0,
+   "log": "reading-quality.log"
+  },
+  {
+   "gate": "summaries:audit",
+   "command": "npm run summaries:audit",
+   "exit": 0,
+   "evidence": [
+    "valid 422/422、missing 0、invalid 0、complete true"
+   ],
+   "log": "summaries-audit.log"
+  },
+  {
+   "gate": "transcript-publish-preflight",
+   "command": "node scripts/transcript-publish-preflight.mjs --base HEAD --head INDEX --strict-sessions",
+   "exit": 0,
+   "log": "preflight.log"
+  },
+  {
+   "gate": "npm test",
+   "command": "npm test",
+   "exit": 0,
+   "evidence": [
+    "tests 1263 / pass 1258 / fail 0 / skipped 5"
+   ],
+   "log": "npm-test.log"
+  },
+  {
+   "gate": "test:v2",
+   "command": "npm run test:v2",
+   "exit": 0,
+   "evidence": [
+    "Test Files 54 passed",
+    "Tests 214 passed"
+   ],
+   "log": "test-v2.log"
+  },
+  {
+   "gate": "build:v2",
+   "command": "npm run build:v2",
+   "exit": 0,
+   "log": "build-v2.log"
+  },
+  {
+   "gate": "test:human-review",
+   "command": "npm run test:human-review",
+   "exit": 0,
+   "evidence": [
+    "pass 11 / fail 0"
+   ],
+   "log": "human-review.log"
+  }
+ ],
+ "fixes": [
+  "build_session_07.py：contentOverview 拆句 -2 句補入 evidence 時加上 item 上限 3（content_overview_pipeline.mjs 的 INVALID_EVIDENCE_COUNT），修 summaries:audit invalid=1。",
+  "sync_session07_public.py：待核檢查由硬編 56 改為與 build_report.stats.reviewNeeded 對帳（現行 139）；revisions 改冪等，重跑不堆積。",
+  "README.md：待聽核 139、術語規則 9 條 40 次（16 句）。"
+ ],
+ "numbers": {
+  "sentences": 278,
+  "paragraphs": 51,
+  "headings": 8,
+  "reviewNeeded": 139,
+  "rules": 9,
+  "ruleHits": 40,
+  "ruleSentences": 16,
+  "modes": {
+   "model": 248,
+   "revert-rewrite": 23
+  },
+  "fillers": {
+   "嗯": 2
+  },
+  "splits": 7,
+  "rawTextConcat": 9871
+ },
+ "notes": [
+  "gates/round-0650 的 npm-test.log 與 test-v2.log 為完整 TAP，超過 Codex 終審單批 256000 bytes 上限，不納入版控。"
+ ]
+}

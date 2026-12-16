@@ -1,0 +1,112 @@
+{
+ "round": "round-1010",
+ "at": "2026-12-16 10:1x (Asia/Taipei)",
+ "branch": "fix/chaosheng-session07-repair-20261215",
+ "base": "origin/main f9d8e19（未再前進；未 force-push）",
+ "scope": "session_07（龍洞）修復重建；Codex 批1 round-5 findings（規則帳／切分方法揭露／註記定位／版本敘述）修法後重跑",
+ "note": "修法：anchored_2pass 改 startswith('subsegment')；ledger 新增 baseSideRuleHits，規則帳改基線側＋採用側聯集；新增 (B4) 拆句後 reviewNote 重新定位；PENDING 切點段落改由 split_ledger 推導。",
+ "numbers": {
+  "sentences": 280,
+  "paragraphs": 51,
+  "headings": 8,
+  "reviewNeeded": 65,
+  "pct": 23.21,
+  "maxLen": 130,
+  "rawTextConcat": 9871,
+  "rules": 21,
+  "ruleHits": 96,
+  "ruleSentences": 51,
+  "ruleSentenceHits": 76,
+  "modes": {
+   "model": 144,
+   "revert-lexical": 111,
+   "revert-forced": 16
+  },
+  "splits": 9,
+  "splitMethods": {
+   "subsegment-passA": 1,
+   "subsegment-2pass": 1,
+   "pause": 7
+  },
+  "fillers": {
+   "嗯": 3
+  },
+  "substantiveRows": 0
+ },
+ "gates": [
+  {
+   "gate": "check_session --strict",
+   "exit": 0,
+   "evidence": [
+    "totalSentences 280",
+    "headingsCount 8",
+    "rawTextDiffCount 0"
+   ],
+   "log": "check-session-strict.log"
+  },
+  {
+   "gate": "audit:reading-quality",
+   "exit": 0,
+   "evidence": [
+    "session_07 PASS（sents=280、warnings 9、無 RED）"
+   ],
+   "log": "reading-quality.log"
+  },
+  {
+   "gate": "summaries:audit",
+   "exit": 0,
+   "evidence": [
+    "valid 422/422、complete true"
+   ],
+   "log": "summaries-audit.log"
+  },
+  {
+   "gate": "transcript-publish-preflight",
+   "command": "--base HEAD --head INDEX --strict-sessions",
+   "exit": 0,
+   "log": "preflight.log"
+  },
+  {
+   "gate": "npm test",
+   "exit": 0,
+   "evidence": [
+    "tests 1263 / pass 1258 / fail 0 / skipped 5"
+   ],
+   "log": "npm-test.log"
+  },
+  {
+   "gate": "test:v2",
+   "exit": 0,
+   "log": "test-v2.log"
+  },
+  {
+   "gate": "test:human-review",
+   "exit": 0,
+   "evidence": [
+    "11 pass / 0 fail"
+   ],
+   "log": "human-review.log"
+  },
+  {
+   "gate": "build:v2",
+   "exit": 0,
+   "log": "build-v2.log"
+  },
+  {
+   "gate": "verify_build.py",
+   "exit": 0,
+   "evidence": [
+    "fails=[]"
+   ],
+   "log": "verify-build.log"
+  },
+  {
+   "gate": "sync_session07_public.py",
+   "exit": 0,
+   "evidence": [
+    "sync_report allChecksPassed true"
+   ],
+   "log": null
+  }
+ ]
+}

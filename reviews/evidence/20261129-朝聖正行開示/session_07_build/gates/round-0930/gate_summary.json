@@ -1,0 +1,113 @@
+{
+ "round": "round-0930",
+ "at": "2026-12-16 09:5x (Asia/Taipei)",
+ "branch": "fix/chaosheng-session07-repair-20261215",
+ "base": "origin/main f9d8e19（未再前進；未 force-push）",
+ "scope": "session_07（龍洞）修復重建；Codex 批1 round-4 findings（標記／證據一致性）修法後重跑",
+ "note": "修法：strip_fillers 相鄰標點收斂（seg-0270）；EXTRA_REVIEW_NOTES 保留句內其他未定疑義（seg-0169／0179）；ledger 記 baseNorm／finalNorm，substantive 改比對兩者（11→0）；SPLIT_OVERRIDES 加文字相符條件＋evidence 寫實際切點文字（seg-0062 降級為 subsegment-passA）；公開描述統一為政策敘述。",
+ "numbers": {
+  "sentences": 280,
+  "paragraphs": 51,
+  "headings": 8,
+  "reviewNeeded": 65,
+  "pct": 23.21,
+  "maxLen": 130,
+  "rawTextConcat": 9871,
+  "rules": 19,
+  "ruleHits": 82,
+  "modes": {
+   "model": 144,
+   "revert-lexical": 111,
+   "revert-forced": 16
+  },
+  "splits": 9,
+  "substantiveRows": 0,
+  "fillers": {
+   "嗯": 3
+  },
+  "flagComposition": {
+   "keptFlaggedBase": 54,
+   "splitFlaggedExtraSentences": 4,
+   "groupHitIds": 7
+  }
+ },
+ "gates": [
+  {
+   "gate": "check_session --strict",
+   "exit": 0,
+   "evidence": [
+    "totalSentences 280",
+    "headingsCount 8",
+    "rawTextDiffCount 0"
+   ],
+   "log": "check-session-strict.log"
+  },
+  {
+   "gate": "audit:reading-quality",
+   "exit": 0,
+   "evidence": [
+    "session_07 PASS（sents=280、warnings 9、無 RED）"
+   ],
+   "log": "reading-quality.log"
+  },
+  {
+   "gate": "summaries:audit",
+   "exit": 0,
+   "evidence": [
+    "valid 422/422、missing 0、invalid 0、complete true"
+   ],
+   "log": "summaries-audit.log"
+  },
+  {
+   "gate": "transcript-publish-preflight",
+   "command": "--base HEAD --head INDEX --strict-sessions",
+   "exit": 0,
+   "log": "preflight.log"
+  },
+  {
+   "gate": "npm test",
+   "exit": 0,
+   "evidence": [
+    "tests 1263 / pass 1258 / fail 0 / skipped 5"
+   ],
+   "log": "npm-test.log"
+  },
+  {
+   "gate": "test:v2",
+   "exit": 0,
+   "evidence": [
+    "54 files / 214 tests passed"
+   ],
+   "log": "test-v2.log"
+  },
+  {
+   "gate": "test:human-review",
+   "exit": 0,
+   "evidence": [
+    "11 pass / 0 fail"
+   ],
+   "log": "human-review.log"
+  },
+  {
+   "gate": "build:v2",
+   "exit": 0,
+   "log": "build-v2.log"
+  },
+  {
+   "gate": "verify_build.py",
+   "exit": 0,
+   "evidence": [
+    "G.flawsAnchored 改為時間錨定＋evidence 含切點文字"
+   ],
+   "log": "verify-build.log"
+  },
+  {
+   "gate": "sync_session07_public.py",
+   "exit": 0,
+   "evidence": [
+    "sync_report allChecksPassed true"
+   ],
+   "log": null
+  }
+ ]
+}
