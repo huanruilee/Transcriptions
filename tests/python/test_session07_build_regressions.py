@@ -6,6 +6,7 @@
 R1（切點優先序）文字比對的音窗子段界必須優先於「比例最接近的靜音停頓」。
    seg-0179 的切點後文字「不會有改變的」在 windows.json passA 為 2823.97s；
    舊邏輯會取 pause 2826.51s（下一子句已開始），點擊新句會跳過開頭幾字。
+   fixture 使用繁簡一致的文字，故在有／無 OpenCC 的環境都成立（CI 無 OpenCC）。
 
 R2（缺 OpenCC 必須 fail-closed）沒有 opencc（繁簡對齊）時，重建必須停止，
    不得寫出錯位時間錨點（舊行為會靜默續跑並把 seg-0269 寫成 3600.79s）。
@@ -20,7 +21,6 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import os
 import subprocess
 import sys
 import unittest
@@ -41,20 +41,44 @@ def load_build_module():
 
 
 class R1AnchorPriority(unittest.TestCase):
-    def test_text_matched_subsegment_beats_pause(self):
-        mod = load_build_module()
-        text = "他說我不會有改變的因為那是必然的"
-        cut = text.index("不會有改變的")
+    """文字比對錨點優先於 pause 比例停頓。"""
+
+    # 繁簡一致的切點後文字（「所以那是必然的」在 t2s 前後同形），
+    # 使 fixture 在有／無 OpenCC 的環境都測得到同一行為。
+    TEXT = "他說我不會有改變的所以那是必然的結果"
+    CUT_AT = "所以那是必然的"
+    SEG_TEXT = "所以那是必然的結果"
+
+    def _fixture(self):
+        text = self.TEXT
+        cut = text.index(self.CUT_AT)
         parent = {"start": 100.0, "end": 200.0}
         windows = {"seg-0179": {"start": 2800.0, "passA": {"segments": [
-            {"start": 23.97, "text": "不会有改变的因"}]}}}
+            {"start": 23.97, "text": self.SEG_TEXT}]}}}
         splits = {"seg-0179": {"pauses": [
             {"time": 2826.51, "len": 1.35, "ratio": 0.6503}]}}
+        return text, cut, parent, splits, windows
+
+    def _assert_subsegment_anchor(self, mod):
+        text, cut, parent, splits, windows = self._fixture()
         t, method, evidence = mod.anchor_for_split(
             "seg-0179", text, cut, parent, splits, windows, [])
         self.assertTrue(method.startswith("subsegment"), method)
         self.assertAlmostEqual(t, 2823.97, places=2)
         self.assertIn("2823.97", evidence)
+
+    def test_text_matched_subsegment_beats_pause(self):
+        self._assert_subsegment_anchor(load_build_module())
+
+    def test_text_matched_subsegment_beats_pause_without_opencc(self):
+        """CI 未安裝 opencc 時（_T2S=None）行為仍須一致。"""
+        mod = load_build_module()
+        original = mod._T2S
+        try:
+            mod._T2S = None
+            self._assert_subsegment_anchor(mod)
+        finally:
+            mod._T2S = original
 
     def test_committed_split_ledger_uses_text_anchor(self):
         led = json.loads((BUILD / "split_ledger.json").read_text(encoding="utf-8"))
@@ -66,14 +90,13 @@ class R1AnchorPriority(unittest.TestCase):
 class R2OpenccFailClosed(unittest.TestCase):
     def test_build_stops_without_opencc(self):
         blocker = """
-import importlib.abc, importlib.machinery, sys
+import importlib.abc, importlib.machinery, importlib.util, sys
 class Block(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
         if fullname == 'opencc':
             raise ModuleNotFoundError("blocked for regression test")
         return None
 sys.meta_path.insert(0, Block())
-sys.path.insert(0, %r)
 spec = importlib.util.spec_from_file_location('build_session_07_under_test', %r)
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
@@ -84,7 +107,7 @@ except SystemExit as exc:
     sys.exit(0)
 print('NO_EXIT')
 sys.exit(3)
-""" % (str(BUILD_SCRIPT), str(BUILD_SCRIPT))
+""" % (str(BUILD_SCRIPT),)
         proc = subprocess.run([sys.executable, "-c", blocker], capture_output=True,
                               text=True, cwd=str(ROOT))
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)

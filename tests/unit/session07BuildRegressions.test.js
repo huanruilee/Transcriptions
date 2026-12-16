@@ -8,5 +8,5 @@ const result = spawnSync('python3', ['-m', 'unittest', 'discover', '-s', 'tests/
 
 test('session_07 build regressions pass', () => {
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stderr, /Ran 6 tests/);
+  assert.match(result.stderr, /Ran 7 tests/);
 });
