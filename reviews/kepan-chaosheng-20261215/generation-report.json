@@ -1,5 +1,5 @@
 {
-  "generatedBy": "Codex (kepan review fix 2026-12-16); Codex gpt-6.1-sol (MiniMax quota fallback); MiniMax-M3",
+  "generatedBy": "Codex (kepan review fix 2026-12-16); Codex gpt-6.1-sol (MiniMax quota fallback)",
   "sessions": {
     "10": {
       "status": "passed",
@@ -22,14 +22,12 @@
     },
     "11": {
       "status": "passed",
-      "generatedBy": "MiniMax-M3",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
       "originalFormat": "2-space + final newline",
-      "attempts": 2,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_11.json",
+      "attempts": 1,
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_11.json",
       "history": [
-        {"attempt":1,"passed":false,"errors":["qa title format p-005: \"追問我是否真實\"; core length 4, requires prefix 問答： and 1..12 code points"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.04279493616200691,"maxGap":826.74,"nodeCount":5,"model":"MiniMax-M3","usage":{"input_tokens":4926,"output_tokens":110,"total_tokens":5036,"input_tokens_details":{"cached_tokens":512}}},
-        {"attempt":2,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.04279493616200691,"maxGap":826.74,"nodeCount":5,"model":"MiniMax-M3","usage":{"input_tokens":5069,"output_tokens":110,"total_tokens":5179,"input_tokens_details":{"cached_tokens":160}}},
-        {"attempt":"judge-fix","note":"s11-k2: {\"paragraphId\":\"p-005\",\"title\":\"問答：我是否真實\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-005\",\"title\":\"剖析我是否真實\",\"kind\":\"lecture\"}；核對原文：此為法師設問開示而非問答；建議去掉「問答：」，改為「剖析我是否真實」。\ns11-k3: {\"paragraphId\":\"p-013\",\"title\":\"無我與緣起性空\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-014\",\"title\":\"緣起性空教授珍貴\",\"kind\":\"lecture\"}；核對原文：p-013續p-012且標題過泛；建議移至p-014改「緣起性空教授珍貴」。\ns11-k4: {\"paragraphId\":\"p-017\",\"title\":\"珍惜學習無我之緣\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-018\",\"title\":\"珍惜學習無我之緣\",\"kind\":\"lecture\"}；核對原文：p-017承接p-016「目前現狀」舉例；建議將邊界移至p-018。\ns11-k5: {\"paragraphId\":\"p-021\",\"title\":\"觀想世尊並實踐\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-021\",\"title\":\"靈鷲山發願與引導思惟無我\",\"kind\":\"lecture\"}；核對原文：標題漏掉發願與後三段主軸思惟無我；建議改「靈鷲山發願與引導思惟無我」。"}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_11.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.04279493616200691,"maxGap":769.770833,"nodeCount":6}
       ],
       "passed": true,
       "errors": [],
@@ -37,29 +35,27 @@
         "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
       ],
       "firstNodePercent": 0.04279493616200691,
-      "maxGap": 941.7,
-      "nodeCount": 5
+      "maxGap": 769.770833,
+      "nodeCount": 6
     },
     "12": {
       "status": "passed",
-      "generatedBy": "MiniMax-M3",
-      "originalFormat": "2-space + final newline",
-      "attempts": 2,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_12.json",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
+      "originalFormat": "2-space + final newline (token-preserving)",
+      "attempts": 1,
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_12.json",
       "history": [
-        {"attempt":1,"passed":false,"errors":["qa title format p-001: \"決定與我執\"; core length 2, requires prefix 問答： and 1..12 code points","qa title format p-014: \"破我所應有的反應\"; core length 5, requires prefix 問答： and 1..12 code points","qa title format p-022: \"空性正見與卡點\"; core length 4, requires prefix 問答： and 1..12 code points","qa title format p-032: \"師長間的心理距離\"; core length 5, requires prefix 問答： and 1..12 code points"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.006858375964588052,"maxGap":803.1999999999998,"nodeCount":8,"model":"MiniMax-M3","usage":{"input_tokens":9170,"output_tokens":164,"total_tokens":9334,"input_tokens_details":{"cached_tokens":512}}},
-        {"attempt":2,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.006858375964588052,"maxGap":803.1999999999998,"nodeCount":8,"model":"MiniMax-M3","usage":{"input_tokens":9470,"output_tokens":172,"total_tokens":9642,"input_tokens_details":{"cached_tokens":160}}},
-        {"attempt":"judge-fix","note":"s12-k4: {\"paragraphId\":\"p-014\",\"title\":\"問答：破我所的反應\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-014\",\"title\":\"問答：破除所破的反應\",\"kind\":\"qa\"}；核對原文：專名誤用：文中談破「所破」非「我所」，建議改為「問答：破除所破的反應」。\ns12-k5: {\"paragraphId\":\"p-022\",\"title\":\"問答：空性正見卡點\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-022\",\"title\":\"問答：掌控身心之我的卡點\",\"kind\":\"qa\"}；核對原文：「空性正見」屬前段尾聲，本問答實談思維「掌控身心之我」卡點，宜改標題。\ns12-k7: {\"paragraphId\":\"p-039\",\"title\":\"依師與師承感恩\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-045\",\"title\":\"依師與師承感恩\",\"kind\":\"lecture\"}；核對原文：p-039延續前段距離感且未談依師，宜併入前節或移邊界至p-045。\ns12-k8: {\"paragraphId\":\"p-046\",\"title\":\"依師與聞法次第\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-046\",\"title\":\"學法次第與向師長聊天請益\",\"kind\":\"lecture\"}；核對原文：標題僅取段首承前之依師結語，漏掉後段至p-049與師長聊天請益，宜改標題。"},
-        {"attempt":"judge-fix2","note":"依第二輪爭議小卡與原文核對後修訂科判；不改正文。","changes":[{"id":"s12-k7","before":{"paragraphId":"p-045","title":"依師與師承感恩","kind":"lecture"},"after":null}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.006858375964588052,"maxGap":1101.3600000000001,"nodeCount":7}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_12.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary.","QA density exception: independent questions, >=2/3 QA nodes, average >=360 seconds"],"firstNodePercent":0.006858375964588052,"maxGap":619.9500000000003,"nodeCount":10}
       ],
       "passed": true,
       "errors": [],
       "warnings": [
-        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary.",
+        "QA density exception: independent questions, >=2/3 QA nodes, average >=360 seconds"
       ],
       "firstNodePercent": 0.006858375964588052,
-      "maxGap": 1101.3600000000001,
-      "nodeCount": 7
+      "maxGap": 619.9500000000003,
+      "nodeCount": 10
     },
     "13": {
       "status": "passed",
@@ -255,13 +251,12 @@
     },
     "23": {
       "status": "passed",
-      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
       "originalFormat": "1-space + final newline",
       "attempts": 1,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_23.json",
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_23.json",
       "history": [
-        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/a4/session_23.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0020496829482092942,"maxGap":901.69,"nodeCount":5},
-        {"attempt":"judge-fix2","note":"依第二輪爭議小卡與原文核對後修訂科判；不改正文。","changes":[{"id":"s23-k2","before":{"paragraphId":"p_0010","title":"感念傳承並承擔弘法","kind":"lecture"},"after":{"paragraphId":"p_0010","title":"得傳承後承擔弘法","kind":"lecture"}}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0020496829482092942,"maxGap":901.69,"nodeCount":5}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_23.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0020496829482092942,"maxGap":634.0600000000002,"nodeCount":6}
       ],
       "passed": true,
       "errors": [],
@@ -269,8 +264,8 @@
         "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
       ],
       "firstNodePercent": 0.0020496829482092942,
-      "maxGap": 901.69,
-      "nodeCount": 5
+      "maxGap": 634.0600000000002,
+      "nodeCount": 6
     },
     "24": {
       "status": "passed",
