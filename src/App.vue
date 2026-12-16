@@ -352,6 +352,7 @@
         </div>
 
         <!-- 雙視角科判手風琴 (對齊 V1) -->
+        <BookmarkPanel :loading="isLoading" :course-id="courseStore.currentCourseId" :session-id="currentSessionId" :sentences="paragraphs.flatMap(p => p.sentences || [])" @seek="seekToTime" />
         <TOCAccordion
           v-if="!hasEmptyTranscript && currentTocTree.length > 0"
           ref="tocAccordionRef"
@@ -613,6 +614,7 @@
                 ><TransitionNote :text="segment.text" :candidates="annotationStore.corrections[s.id] ? [] : (adjudication.sentenceMap.value.get(s.id) || [])" :tier="currentTrustTier" :hidden="adjudication.hidden.value" /></span>
               </template>
               <button type="button" class="sentence-citation-btn" :aria-label="`複製 ${s.id} 引用`" title="複製引用" @click.stop="handleCopyCitation(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v12H8z"/><path d="M5 16H3V4h12v2"/></svg></button>
+              <BookmarkButton :key="`${courseStore.currentCourseId}-${currentSessionId}-${s.id}`" :sentence="s" :course-id="courseStore.currentCourseId" :session-id="currentSessionId" :course-title="currentCourseTitle" :session-title="currentSessionInfo?.title" :text-status="currentTrustTier" />
               <!-- 待核定徽章 (對齊 V1) -->
               <span
                 v-if="s.reviewNeeded || s.uncertainty || (s.text && (s.text.includes('【存疑】') || s.text.includes('【待定】')))"
@@ -998,6 +1000,8 @@ import {
   type TranscriptOverview as TranscriptOverviewData,
 } from './composables/useTranscriptOverview';
 import { buildDeepLink, parseDeepLink, resolveSegmentAtTime } from './utils/deepLink';
+import BookmarkPanel from './components/BookmarkPanel.vue';
+import BookmarkButton from './components/BookmarkButton.vue';
 import { formatSafeQuote } from './utils/citation';
 
 const playerStore = usePlayerStore();
