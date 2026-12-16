@@ -19,11 +19,13 @@ import hashlib
 import sys
 from pathlib import Path
 
-REPO = Path("/home/henry/.gx10/projects/chaosheng-07-repair-20261215/wt")
+REPO = Path(__file__).resolve().parents[4]  # repo root
 BUILD = REPO / "reviews/evidence/20261129-朝聖正行開示/session_07_build"
 REL = "courses/20261129-朝聖正行開示/sessions/session_07.json"
 
-base = json.loads(subprocess.run(["git", "-C", str(REPO), "show", f"origin/main:{REL}"],
+snap = REPO / ".git-baseline-session07.json"
+base = json.loads(snap.read_text(encoding="utf-8")) if snap.exists() else json.loads(
+    subprocess.run(["git", "-C", str(REPO), "show", f"origin/main:{REL}"],
                                 capture_output=True, text=True, check=True).stdout)
 new = json.loads((REPO / REL).read_text(encoding="utf-8"))
 

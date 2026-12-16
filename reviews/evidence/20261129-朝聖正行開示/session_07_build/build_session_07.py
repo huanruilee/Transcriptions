@@ -72,7 +72,7 @@ SPLIT_OVERRIDES = {
     },
 }
 
-REPO = Path("/home/henry/.gx10/projects/chaosheng-07-repair-20261215/wt")
+REPO = Path(__file__).resolve().parents[4]  # repo root（worktree 無關；任何 checkout 皆可重現）
 BUILD = REPO / "reviews/evidence/20261129-朝聖正行開示/session_07_build"
 SESSION = REPO / "courses/20261129-朝聖正行開示/sessions/session_07.json"
 CLEANED = REPO / "reviews/evidence/20261129-朝聖正行開示/raw_asr/session_07.cleaned_asr.json"
@@ -524,12 +524,19 @@ def raw_cut_position(raw_text, text, cut):
 
 # ---------------------------------------------------------------- 主流程
 def main():
-    # 基線一律取自 git origin/main（可重跑、不受上一次輸出污染）
+    # 基線取自本批入庫之快照 .git-baseline-session07.json（固定、可重現）；
+    # 快照不存在時才退回 git origin/main（舊 checkout 相容路徑）。
     import subprocess
     rel = str(SESSION.relative_to(REPO))
-    session = json.loads(subprocess.run(
-        ["git", "-C", str(REPO), "show", f"origin/main:{rel}"],
-        capture_output=True, text=True, check=True).stdout)
+    snap = REPO / ".git-baseline-session07.json"
+    if snap.exists():
+        session = json.loads(snap.read_text(encoding="utf-8"))
+        BASELINE_SOURCE = f"snapshot:{snap.name}"
+    else:
+        session = json.loads(subprocess.run(
+            ["git", "-C", str(REPO), "show", f"origin/main:{rel}"],
+            capture_output=True, text=True, check=True).stdout)
+        BASELINE_SOURCE = "git:origin/main"
     cleaned = json.loads(CLEANED.read_text(encoding="utf-8"))
     cleaned_segs = cleaned["segments"]
     windows = json.loads((BUILD / "audio_windows/windows.json").read_text(encoding="utf-8"))
