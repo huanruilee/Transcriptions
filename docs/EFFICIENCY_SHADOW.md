@@ -1,0 +1,48 @@
+# 測試分層、兩模式與 CI 分級（影子）
+
+本入口為 opt-in；舊 CLI 與三個 acceptance jobs 維持原行為。不要求第 2／7 講換管線。不覆寫任何課程檔案，影子未通過不得切換或 merge。依 [第一期範圍](FOUNDATION_PHASE1.md) 只支援朝聖正行既有 quality 01／02 與整課 correction-dates。其他產物尚未納管，遇到未知範圍跑 full。
+
+```sh
+node scripts/transcript_pipeline.mjs --batch --course 20261129-chaosheng-zhengxing --session 01,02 --base HEAD --head HEAD
+node scripts/transcript_pipeline.mjs --batch --course 20261129-chaosheng-zhengxing --range 01:02 --base HEAD --head HEAD
+node scripts/transcript_pipeline.mjs --finalize --course 20261129-chaosheng-zhengxing --base HEAD --head HEAD --out-dir /tmp/fresh-shadow
+```
+
+兩模式都從固定 Git commit 讀取來源及 baseline。batch 必須指定 session 清單或含端點的零填充 range，只驗該範圍，不生成或改彙總；finalize 驗整課，使用現有 renderArtifacts（quality 模板、renderCorrectionDates），日期彙總從每講 SSOT 生成，不手改。傳入 base/head 時也委派既有 strict publish preflight，保留 blocking／legacy 語義。baseline 不可取得即失敗，新講無舊檔允許新原始軌。rawText 沿用 structural 模式的 concat 原始軌守衛；本入口不宣稱驗證人工來源映射。
+
+finalize 所有輸入通過才生成，純函式先把所有產物生成到記憶體，再寫同一父目錄的臨時目錄，最後 rename 成全新外部目的目錄；任何輸入／生成失敗移除臨時輸出。拒絕已存在目的地及指向 worktree 的 alias，不做逐檔覆蓋。此為外部影子目錄的原子發布，不提供正式 courses 寫入模式。日期表排序沿用既有確定性 renderArtifacts，fixture 驗同輸入兩次 byte 全等。
+
+## 摘要 schema v1
+
+stdout 最後一行是單行 JSON，可加 `--json /外部/全新檔.json`。成功 exit 0，任一 fail exit 1。呼叫／讀取錯誤亦輸出 fail envelope。
+
+| 欄位 | 型別／定義 |
+| --- | --- |
+| schemaVersion | 整數 1 |
+| mode | batch 或 finalize；呼叫失敗 null |
+| course | SSOT courseId；呼叫失敗 null |
+| sessions | 實際選取、去重並排序的講次字串陣列 |
+| pass | 無 errors 為 true |
+| checks | `{session?: string, name: string, pass: boolean}`；structure/rawText/sentenceId/disclosure 逐講列出，另列 preflight/generation/selection/invocation |
+| counts | `{sessions, sentences, reviewNeeded}` 從實際陣列計算 |
+| errors | `{file, check, reason}` 陣列，檔案及原因，無錯為空 |
+| results | 每講 `{session, checks, counts:{sentences,reviewNeeded,reviewRatio},errors}`；比例為 0..1，空分母為 0 |
+| outputs | finalize 實際生成的相對路徑，batch 為空 |
+| durationMs | 非負數；測試注入固定 clock，精確比對完整 JSON |
+| sourceSha/baseSha | CLI 成功讀取快照後附解析過的 commit SHA |
+
+未知缺文數 null 保持未知，不能當作 0；既有非 null 計數必須與陣列相等。待核句數只解析明示「其中／仍有／有 N 句標記／明示／待…」的語句，不把全文總句數或其他歷史數字誤當待核數。結構、原始軌、ID／引文及揭露失敗均阻擋 finalize，不以重生衍生物掩蓋過期 metadata。
+
+## CI 白名單與啟用狀態
+
+`ci_change_classifier.mjs` 接受 JSON `{status,path,oldPath?}[]` 或 `--name-status file`（Git `--name-status -z --no-renames`）。輸出 `{tier,reason,sessions}`，sessions 是排序的 `courses/<course>/session_<id>`。
+
+light 僅允許 A/M、相同課程與講次的下列路徑全部成立：
+
+- `courses/<course>/sessions/session_<數字><可選大寫字母>.json`
+- `courses/<course>/publications/lecture_<id>.txt` 或 `.md`
+- 同上的 `lecture_<id>_reading.txt` 或 `.md`
+
+HTML 是可執行文件，品質頁／彙總、course.json、未知／程式／設定／workflow、跨講、跨課、空輸入、格式損壞、缺 status、刪除、rename/copy 一律 full；拒絕空路徑節、點、上層跳脫及反斜線。理由按字元排序，避免輸入順序影響結果。
+
+workflow 在 foundation job 內記錄分類，另執行 light 候選的本地影子檢查（不使用 ffmpeg/browser）；**所有既有 full 步驟仍無條件執行**。沒有開關讓 PR 自行跳過必要 gate。影子結果不是已切換 CI，<2 分鐘僅為 light 本地執行目標，非遠端 CI 已達成的證明。
