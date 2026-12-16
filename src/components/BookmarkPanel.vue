@@ -12,10 +12,14 @@ function jump(b:Bookmark){
  else {const url=new URL(bookmarkUrl(b,window.location.href));url.searchParams.set('bookmarkId',b.id);window.location.assign(url.toString());}
 }
 watch(()=>[props.courseId,props.sessionId,props.sentences,props.loading],()=>{
- const id=new URL(window.location.href).searchParams.get('bookmarkId');
- if(!id||props.loading||!props.sentences.length)return;
+ const target=new URL(window.location.href),id=target.searchParams.get('bookmarkId');
+ if(!id||props.loading)return;
+ if(target.searchParams.get('course')!==props.courseId||target.hash!=='#session-'+props.sessionId)return;
  const b=bookmarks.items.value.find(b=>b.id===id&&b.courseId===props.courseId&&b.sessionId===props.sessionId);
- if(!b)return;
+ if(!b||!props.sentences.length){
+  const url=new URL(window.location.href);url.searchParams.delete('bookmarkId');history.replaceState(null,'',url.toString());
+  open.value=true;message.value='找不到對應書籤，改依連結時間開啟。';return;
+ }
  open.value=true;message.value=drift(b);
  history.replaceState(null,'',bookmarkUrl(b,window.location.href));emit('seek',b.tStart);
 },{immediate:true});
@@ -29,13 +33,13 @@ async function restore(event:Event){const input=event.target as HTMLInputElement
   <p v-if="bookmarks.error.value" role="alert">{{bookmarks.error.value}}</p>
   <div v-if="open">
    <p>書籤只存在此瀏覽器。Safari 可能清除本機儲存資料，建議定期匯出 JSON 備份。</p>
-   <div class="bookmark-actions"><button @click="backup">匯出 JSON 備份</button><label>匯入 JSON 備份<input type="file" accept=".json,application/json" @change="restore"></label><button :disabled="!bookmarks.items.value.length" @click="markdown(bookmarks.items.value)">匯出全部書籤至 Obsidian</button><button :disabled="!chosen.length" @click="markdown(chosen)">匯出選定書籤至 Obsidian</button></div>
+   <div class="bookmark-actions"><button type="button" @click="backup">匯出 JSON 備份</button><label>匯入 JSON 備份<input type="file" accept=".json,application/json" @change="restore"></label><button type="button" :disabled="!bookmarks.items.value.length" @click="markdown(bookmarks.items.value)">匯出全部書籤至 Obsidian</button><button type="button" :disabled="!chosen.length" @click="markdown(chosen)">匯出選定書籤至 Obsidian</button></div>
    <p role="status">{{message}}</p>
    <p v-if="!bookmarks.items.value.length">尚無書籤，請用句旁「存書籤」。</p>
    <ol><li v-for="b in bookmarks.items.value" :key="b.id">
     <label><input v-model="selected" type="checkbox" :value="b.id" :aria-label="`選取書籤 ${b.sentenceId}`">{{b.courseTitle||b.courseId}}／{{b.sessionId}} {{b.sessionTitle}}</label>
     <p>{{b.quoteSnapshot}}</p><p v-if="b.note">{{b.note}}</p><p v-if="drift(b)" class="bookmark-drift">{{drift(b)}}</p>
-    <button @click="jump(b)">跳至 {{Math.floor(b.tStart)}} 秒並播放</button><button :aria-label="`刪除書籤 ${b.sentenceId}`" @click="bookmarks.remove(b.id)">刪除</button>
+    <button type="button" @click="jump(b)">跳至 {{Math.floor(b.tStart)}} 秒並播放</button><button type="button" :aria-label="`刪除書籤 ${b.sentenceId}`" @click="bookmarks.remove(b.id)">刪除</button>
    </li></ol>
   </div>
  </section>

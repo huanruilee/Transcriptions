@@ -24,7 +24,8 @@ function cleanBookmark(value:any):Bookmark {
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.id)||!/^[a-zA-Z0-9_:.-]+$/.test(value.sentenceId)||!/^fnv1a-[0-9a-f]{8}$/.test(value.transcriptVersionHash))return fail();
  if(!/^[a-zA-Z0-9_-]+$/.test(value.courseId)||!/^[a-zA-Z0-9_-]+$/.test(value.sessionId)||!Number.isFinite(value.tStart)||value.tStart<0||!Number.isFinite(value.tEnd)||value.tEnd<value.tStart||!Number.isFinite(Date.parse(value.createdAt)))return fail();
  for(const key of ['note','courseTitle','sessionTitle'])if(value[key]!==undefined&&typeof value[key]!=='string')return fail();
- const b:Bookmark={schemaVersion:1,id:value.id,courseId:value.courseId,sessionId:value.sessionId,sentenceId:value.sentenceId,tStart:value.tStart,tEnd:value.tEnd,quoteSnapshot:buildBookmarkExcerpt(value.quoteSnapshot),transcriptVersionHash:value.transcriptVersionHash,textStatusAtSave:sanitizeQuoteText(value.textStatusAtSave),createdAt:value.createdAt};
+ const b:Bookmark={schemaVersion:1,id:value.id,courseId:value.courseId,sessionId:value.sessionId,sentenceId:value.sentenceId,tStart:value.tStart,tEnd:value.tEnd,quoteSnapshot:buildBookmarkExcerpt(value.quoteSnapshot),transcriptVersionHash:value.transcriptVersionHash,textStatusAtSave:sanitizeQuoteText(value.textStatusAtSave),createdAt:new Date(value.createdAt).toISOString()};
+ if(!b.quoteSnapshot.trim()||!b.textStatusAtSave.trim())return fail();
  for(const key of ['note','courseTitle','sessionTitle'] as const)if(value[key]!==undefined)b[key]=sanitizeQuoteText(value[key]);
  return b;
 }
@@ -103,8 +104,10 @@ export class BookmarkStore {
   if(this.blocked)this.error='本機資料損毀，已載入備份供本次使用；原始儲存資料保留，請匯出備份。';
  }
 }
+// Escape Markdown only at export; annotation removal stays in the shared sanitizer.
+const markdownText=(text:string)=>sanitizeQuoteText(text).replace(/[\r\n\u2028\u2029]+/g,' ').replace(/[\\`*_{}\[\]()<>!#|~-]/g,'\\$&');
 export function markdownBookmarks(items:Bookmark[],base:string,date=new Date()):string {
- const blocks=items.map(cleanBookmark).map(b=>formatSafeQuote({course:b.courseTitle||b.courseId,session:b.sessionId,title:b.sessionTitle,time:b.tStart,text:b.quoteSnapshot,url:bookmarkUrl(b,base),trustTier:b.textStatusAtSave as TrustTier})+(b.note?'\n個人筆記：'+sanitizeQuoteText(b.note):''));
+ const blocks=items.map(cleanBookmark).map(b=>formatSafeQuote({course:markdownText(b.courseTitle||b.courseId),session:b.sessionId,title:b.sessionTitle?markdownText(b.sessionTitle):undefined,time:b.tStart,text:markdownText(b.quoteSnapshot),url:bookmarkUrl(b,base),trustTier:b.textStatusAtSave as TrustTier})+(b.note?'\n個人筆記：'+markdownText(b.note):''));
  return `---\ndate: ${date.toISOString().slice(0,10)}\nsource: ${JSON.stringify(new URL(base).origin+new URL(base).pathname)}\n---\n\n# 研讀書籤片段\n\n`+blocks.join('\n\n---\n\n')+'\n';
 }
 export function downloadBookmarkFile(name:string,body:string,type:string){const url=URL.createObjectURL(new Blob([body],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}

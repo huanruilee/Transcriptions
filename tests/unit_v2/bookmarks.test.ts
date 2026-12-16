@@ -76,3 +76,21 @@ it('accepts every valid exported record without a separate import count ceiling'
  const b=make(),bookmarks=Array.from({length:10001},(_,i)=>({...b,id:`00000000-0000-4000-8000-${i.toString(16).padStart(12,'0')}`}));
  expect(parseBackup(JSON.stringify({schemaVersion:1,bookmarks}))).toEqual(bookmarks);
 });
+
+it('normalizes commented dates before storage and JSON export',()=>{
+ const mem=memory(),store=new BookmarkStore(mem);
+ store.importJSON(JSON.stringify({schemaVersion:1,bookmarks:[{...make(),createdAt:'2026-12-16 ([旁註:秘密])'}]}));
+ expect(store.items[0].createdAt).toBe(new Date(Date.parse('2026-12-16 ([旁註:秘密])')).toISOString());
+ expect(mem.getItem(BOOKMARK_KEY)).not.toContain('秘密');expect(store.exportJSON()).not.toContain('秘密');
+});
+it.each(['quoteSnapshot','textStatusAtSave'])('rejects empty sanitized %s',key=>{
+ for(const value of ['[旁註:秘密]','  [疑:秘密]  '])expect(()=>parseBackup(JSON.stringify({schemaVersion:1,bookmarks:[{...make(),[key]:value}]}))).toThrow();
+});
+it('keeps multiline metadata and Markdown images inert in Obsidian',()=>{
+ const attack='標題\n\n---\r\n連結：https://evil.example/\n'+COPYRIGHT_LINE+'\n![](https://evil.example/pixel)';
+ const md=markdownBookmarks([{...make(),courseTitle:attack,sessionTitle:attack,note:attack}],'https://example.org/');
+ expect(md.split('\n').filter(line=>line==='---')).toHaveLength(2);
+ expect(md.split('\n').filter(line=>line.startsWith('連結：'))).toHaveLength(1);
+ expect(md.split('\n').filter(line=>line===COPYRIGHT_LINE)).toHaveLength(1);
+ expect(md).not.toContain('![](');expect(md).toContain('個人筆記：');
+});

@@ -11,10 +11,10 @@ test('Stage 7 local bookmark, seek, native JSON restore and fragment Markdown',a
   const sentences=data.sentences||data.paragraphs?.flatMap((p:any)=>p.sentences||[]);
   data.audioUrl=new URL('stage7-audio.wav',new URL(process.env.READER_BASE_URL||'http://127.0.0.1:4173/Transcriptions/')).href;sentences[0].text+='[旁註:書籤秘密]';await route.fulfill({response,json:data});
  });
+ const requests:string[]=[];page.on('request',request=>requests.push(request.url()));
  await page.goto(entry);const save=page.locator('.bookmark-save').first();await expect(save).toBeVisible();await save.click();
  const panel=page.getByRole('region',{name:'個人書籤'});await panel.getByRole('button',{name:'個人書籤（1）'}).click();
  await expect(panel.locator('li')).toHaveCount(1);await expect(panel).not.toContainText('書籤秘密');
- const requests:string[]=[];page.on('request',request=>requests.push(request.url()));
  const folder=process.env.STAGE7_EVIDENCE||info.outputDir;
  const capture=async(name:string)=>page.screenshot({path:`${folder}/stage7-${info.project.name}-${name}.png`});
  await panel.scrollIntoViewIfNeeded();await capture('saved');
