@@ -1,0 +1,53 @@
+{
+  "comparisonHead": "ac00542b9c5ae5e0b6cdf2941840b30b17b203f3",
+  "round": "round-agy-fix-20261216",
+  "exitCodes": {
+    "check-session-strict": 0,
+    "reading-quality": 0,
+    "summaries-audit": 0,
+    "preflight": 0,
+    "npm-test": 0,
+    "test-v2": 0,
+    "build-v2": 0,
+    "human-review": 0,
+    "verify-build": 0
+  },
+  "logs": {
+    "build-v2.log": "292e8e855edcb4cc06197ce1c15f30a645258b6336ff8a5233f7ed3b0584f603",
+    "check-session-strict.log": "2ea417e9e2e13f7102ab50158a02c9a901d92451903e9df6bbd915ffb96a1cce",
+    "human-review.log": "a7e6dfe8af8d5731d883b3d65970921f68692824ccdc5466e148230aa8636a2c",
+    "npm-test.log": "e87cb62d76c3008184e05abdcb4739a845b8d5e0b17d6c3b81269f11a3254c01",
+    "preflight.log": "9816ce2d4acce73374e20dcb3c4afdc78602e886b72b4f09d3f3fca8f8b674ef",
+    "reading-quality.log": "6370b79305aa97e126a8e3cd9f8cc2b336ad6d07aebfc848903257da255a2410",
+    "summaries-audit.log": "0446718f535dedaa966f7b998f6990facbec5538475fd199a183bc4a9c367579",
+    "test-v2.log": "0d7759336f7a4bb3d6bbdcefc2e82bfd5bc61fcdf26a80b0004be9cb135fc076",
+    "verify-build.log": "bbd8c82d5e723892b98df1d37ad984e26375a7be63401142c98a5c96d5816902"
+  },
+  "allFinalGatesPassed": true,
+  "npmTest": {
+    "tests": 1269,
+    "pass": 1264,
+    "fail": 0,
+    "skipped": 5
+  },
+  "invariants": {
+    "comparisonHead": "ac00542b9c5ae5e0b6cdf2941840b30b17b203f3",
+    "sentences": 280,
+    "rawTextDiffs": 0,
+    "textDiffs": 0,
+    "reviewNeeded": 33,
+    "groupKeywords": [
+      "那個底",
+      "至高點"
+    ],
+    "groupHitIds": [
+      "seg-0075",
+      "seg-0186",
+      "seg-0187"
+    ],
+    "rawTextSha256": "6c8da02a9fc603f5ac3704743874f8cecbd93d7f6d0867e383fea28a47374025",
+    "disclosureChecks": "PASS"
+  },
+  "rawFullLogs": "/tmp/session07-agy-fix-full-gate-logs-20261216",
+  "publication": "Local only; not pushed, merged, or deployed"
+}

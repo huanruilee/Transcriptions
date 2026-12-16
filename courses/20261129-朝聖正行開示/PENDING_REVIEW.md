@@ -176,13 +176,13 @@ cleaned ASR 有而正文未收的段落共 0 段，逐段列於 ledger `removedS
 
 ## A. 句級待人工聽核（33 句）
 
-基線 92 句待核中，63 句因術語規則命中（規則採用結果，非來源核定）或音窗切點證據而解除標記，29 句保留為待核父句（其中 2 句因長句切分各成兩句，多出 1 句），另有基線未標、本輪因未定讀法群組或指定需聽核而新標 3 句（seg-0116、seg-0186、seg-0187）。對帳：29＋1＋3＝33 句（全文 280 句，11.79%；來源 build_report.reconciliation.closureCheck）。逐句疑點見 `sessions/session_07.json` 各句 `reviewNote` 與 `publications/lecture_07_quality_review.html`。
+基線 92 句待核中，63 句因術語規則命中（規則採用結果，非來源核定）或音窗切點證據而解除標記，29 句保留為待核父句（其中 2 句屬長句切分：seg-0173 兩半皆待核、seg-0269 僅後半待核，共多出 1 句），另有基線未標、本輪因未定讀法群組或指定需聽核而新標 3 句（seg-0116、seg-0186、seg-0187）。對帳：29＋1＋3＝33 句（全文 280 句，11.79%；來源 build_report.reconciliation.closureCheck）。逐句疑點見 `sessions/session_07.json` 各句 `reviewNote` 與 `publications/lecture_07_quality_review.html`。
 
 2026-12-16 依 Lee 指示親校高信心同音錯字約35處（實際 38 條具 seg 錨定規則、56 次替換、46 句）；未經人工聽核（humanProofread=false、humanListened=null），需聽核7處保留待核（seg-0004、0031、0061、0065、0075、0116、0196；七處不是全部待核句數）。前版66句待核，本輪解除 34 句，補標原版漏標的 seg-0116（只標記、不改字），現行 33 句。授權校字造成 ledger baseNorm／finalNorm 實詞差異 46 列，屬本輪指定校字，非模型新增改寫；未將 baseNorm 改成 finalNorm 來抹除差異。
 
 未定讀法群組：
 
-- 未定讀法 3 句（3 類群組，seg-0075、seg-0186、seg-0187）：「那個底」、「你憂不憂」、「至高點」多次定點重辨識結果互斥或同音未定，保留 ASR 原樣，未代改。其中基線未標、本輪新標者 3 句（seg-0116、seg-0186、seg-0187）。
+- 未定讀法 3 句（2 類群組，seg-0075、seg-0186、seg-0187）：「那個底」、「至高點」多次定點重辨識結果互斥或同音未定，保留 ASR 原樣，未代改。其中基線未標、本輪新標者 3 句（seg-0116、seg-0186、seg-0187）。
 - 最終正文（含 Lee 授權校字）與基線（修復前已發布稿，271 句）比對：去標點正規化後有實詞增刪者 46 句（其中基線未標者新標待核 0 句；比對式＝correction_ledger.json 每列的 baseNorm vs finalNorm，全 271 列逐句計算，非抽樣）。三者區分：模型候選文字＝One-Pass 單趟產出（採用 144 句）；基線＝修復前已發布稿；最終正文＝基線＋規則＋採用之模型文字＋本輪 Lee 指定校字。改寫超出冗詞授權而強制退回基線者 16 句（seg-0001、seg-0008、seg-0010、seg-0012、seg-0016、seg-0056、seg-0061、seg-0066、seg-0069、seg-0070、seg-0075、seg-0086、seg-0132、seg-0172、seg-0229、seg-0233），其中 seg-0069／seg-0075 保留明確歧義註記；逐筆 before/after 見 correction_ledger.json。
 
 ## B. 長句切分與時間錨點

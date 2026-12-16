@@ -142,7 +142,7 @@ def apply_build_overlay():
                  newlyFlaggedThisRound=sorted({parent(s['id']) for s in newly}), newlyFlaggedThisRoundSentences=len(newly),
                  newlyFlaggedReasons={parent(s['id']):s['reviewNote'] for s in newly},
                  groupHitIds=[i for i in recon['groupHitIds'] if any(parent(s['id']) == i for s in flagged)],
-                 groupKeywords=['那個底','你憂不憂','至高點'])
+                 groupKeywords=['那個底','至高點'])
     recon['closureCheck'] = dict(baselineFlagged=len(base_flags), resolved=len(resolved), keptFlaggedBase=len(kept),
         splitFlaggedExtraSentences=extra, newlyFlaggedThisRoundSentences=len(newly), total=len(kept)+extra+len(newly),
         flaggedSentences=len(flagged), closed=len(kept)+extra+len(newly)==len(flagged))

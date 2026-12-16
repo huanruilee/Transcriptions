@@ -124,9 +124,9 @@ def main():
     if closure:
         newly_txt = ("；本輪新標（基線未標、因未定讀法群組或本輪指定需聽核而標記）%s 句：%s。"
                      % (closure.get("newlyFlaggedThisRoundSentences", 0),
-                        "、".join(newly) or "—")) if newly else ""
+                        "、".join(newly) or "—")) if newly else "。"
         closure_html = ('<p>待聽核 %d 句的對帳：基線 %s 句待核中，解除 %s 句、保留 %s 句；'
-                        '其中 %s 句因長句切分各成兩句（多出 %s 句）。%s'
+                        '其中 %s 句屬長句切分（seg-0173 兩半皆待核、seg-0269 僅後半待核），共多出 %s 句%s'
                         '故 %s＋%s＋%s＝%d 句（來源 build_report.reconciliation.closureCheck）。</p>'
                         % (n, closure.get("baselineFlagged", 0), closure.get("resolved", 0),
                            closure.get("keptFlaggedBase", 0),
