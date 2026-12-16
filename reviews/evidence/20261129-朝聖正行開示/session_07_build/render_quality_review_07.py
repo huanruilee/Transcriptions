@@ -122,7 +122,7 @@ def main():
     newly = recon.get("newlyFlaggedThisRound") or []
     closure_html = ""
     if closure:
-        newly_txt = ("；本輪新標（基線未標、因未定讀法群組而標記）%s 句：%s。"
+        newly_txt = ("；本輪新標（基線未標、因未定讀法群組或本輪指定需聽核而標記）%s 句：%s。"
                      % (closure.get("newlyFlaggedThisRoundSentences", 0),
                         "、".join(newly) or "—")) if newly else ""
         closure_html = ('<p>待聽核 %d 句的對帳：基線 %s 句待核中，解除 %s 句、保留 %s 句；'

@@ -1,0 +1,93 @@
+{
+  "base": "3e28ea6e1d29e913b7644a8384618f43dd13ac27",
+  "rounds": {
+    "round-proofread-20261216": {
+      "exitCodes": {
+        "check-session-strict": 0,
+        "reading-quality": 0,
+        "summaries-audit": 0,
+        "preflight": 0,
+        "npm-test": 1,
+        "test-v2": 0,
+        "build-v2": 0,
+        "human-review": 0,
+        "verify-build": 0
+      },
+      "logs": {
+        "test-v2.log": "805d29bb37645b3397bd55648e2bf64e5f881aad30dc7c27cb749b4e27ab88aa",
+        "npm-test.log": "7f2930c9cae6aa876f2bdfc0c075006269aefe5f68c82ef148b8bc0cf32983a5",
+        "build-v2.log": "87696c575fdf959e3440fbf7bc33e0e21e7cb31fab3fef119c39249082a2c8d6",
+        "check-session-strict.log": "2ea417e9e2e13f7102ab50158a02c9a901d92451903e9df6bbd915ffb96a1cce",
+        "human-review.log": "c82770fc77eb1b3ded59b971c6adfc7d6e9bd35025961dc03edfc8b49f736760",
+        "summaries-audit.log": "0446718f535dedaa966f7b998f6990facbec5538475fd199a183bc4a9c367579",
+        "reading-quality.log": "6370b79305aa97e126a8e3cd9f8cc2b336ad6d07aebfc848903257da255a2410",
+        "preflight.log": "0a2c5ac68e5e5d627aa95f0fd64fc7316ceadfa6c74f0ea0ab5b92a3475a3838",
+        "verify-build.log": "77df2f316f8cfb2c014f1e87ea18d4d7307c8098bcfe2f6dc953e684e7d13e0e"
+      }
+    },
+    "round-proofread-20261216-retry1": {
+      "exitCodes": {
+        "check-session-strict": 0,
+        "reading-quality": 0,
+        "summaries-audit": 0,
+        "preflight": 0,
+        "npm-test": 1,
+        "test-v2": 0,
+        "build-v2": 0,
+        "human-review": 0,
+        "verify-build": 0
+      },
+      "logs": {
+        "test-v2.log": "1a90071b3e093f47485742d87e0925fa3c79b667fdc6d237ded1f423fe52d46c",
+        "npm-test.log": "19d67a40c284825979b46a86694c051383eb2f168a484ec14aed5359cae4e62d",
+        "build-v2.log": "3e622438baa48371f9032526fae12a651ee31a29034b5fc322ff62b0e99aef44",
+        "check-session-strict.log": "2ea417e9e2e13f7102ab50158a02c9a901d92451903e9df6bbd915ffb96a1cce",
+        "human-review.log": "5b78ffabb147d26379424713852ae6ac649ce4f7e48f85d7983d22afa878abfa",
+        "summaries-audit.log": "0446718f535dedaa966f7b998f6990facbec5538475fd199a183bc4a9c367579",
+        "reading-quality.log": "6370b79305aa97e126a8e3cd9f8cc2b336ad6d07aebfc848903257da255a2410",
+        "preflight.log": "0a2c5ac68e5e5d627aa95f0fd64fc7316ceadfa6c74f0ea0ab5b92a3475a3838",
+        "verify-build.log": "77df2f316f8cfb2c014f1e87ea18d4d7307c8098bcfe2f6dc953e684e7d13e0e"
+      }
+    },
+    "round-proofread-20261216-retry2": {
+      "exitCodes": {
+        "check-session-strict": 0,
+        "reading-quality": 0,
+        "summaries-audit": 0,
+        "preflight": 0,
+        "npm-test": 0,
+        "test-v2": 0,
+        "build-v2": 0,
+        "human-review": 0,
+        "verify-build": 0
+      },
+      "logs": {
+        "test-v2.log": "f778b48156824cf13f7b68cb0f8ab883fe6c229794516b283f386ddf5fcbd4d3",
+        "npm-test.log": "ad7f6d99be5bd8da66df4e319b1a3f364778140d300a4815c04304520da2e124",
+        "build-v2.log": "f8e10212c532ffa45a453b205f5fca11e96044544e292fe42b2dd5411bb58060",
+        "check-session-strict.log": "2ea417e9e2e13f7102ab50158a02c9a901d92451903e9df6bbd915ffb96a1cce",
+        "human-review.log": "e995e8ce90a405902e64fbddecb98d752643f131f4fd20024753edcfbf393085",
+        "summaries-audit.log": "0446718f535dedaa966f7b998f6990facbec5538475fd199a183bc4a9c367579",
+        "reading-quality.log": "6370b79305aa97e126a8e3cd9f8cc2b336ad6d07aebfc848903257da255a2410",
+        "preflight.log": "0a2c5ac68e5e5d627aa95f0fd64fc7316ceadfa6c74f0ea0ab5b92a3475a3838",
+        "verify-build.log": "77df2f316f8cfb2c014f1e87ea18d4d7307c8098bcfe2f6dc953e684e7d13e0e"
+      }
+    }
+  },
+  "allFinalGatesPassed": true,
+  "diagnostics": {
+    "first": "缺少 node_modules（jsdom/opencc-js 等）＋既有包裝測試固定7項；npm ci --ignore-scripts 安裝 lockfile 依賴",
+    "retry1": "只剩 session07 包裝測試計數7→9的 fixture 同步；保留原斷言",
+    "retry2": "全部9 gates exit 0；未再重跑完整 gates"
+  },
+  "npmTest": {
+    "tests": 1269,
+    "pass": 1264,
+    "fail": 0,
+    "skipped": 5
+  },
+  "pythonUnitTests": 9,
+  "rawFullLogs": "/tmp/session07-proofread-full-gate-logs-20261216",
+  "publication": "Not pushed, merged, or deployed; no independent terminal review receipt",
+  "capacityProbe": "BLOCKED_CAPACITY: earlier staged diff 577510 bytes > 256000; no formal review claim"
+}

@@ -1025,8 +1025,11 @@ def main():
                               "rawTextConcat": sum(len(s["rawText"]) for s in flat)}},
                    ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
+    from proofread_20261216 import apply_build_overlay
+    apply_build_overlay()
+
     print(json.dumps({
-        "sentences": total, "paragraphs": len(paragraphs),
+        "historicalBuildSentences": total, "paragraphs": len(paragraphs),
         "reviewNeeded": review_needed, "resolved": len(resolved), "kept": len(kept),
         "maxLen": max(len(s["text"]) for s in flat),
         "modes": dict(Counter(x["mode"] for x in ledger)),
