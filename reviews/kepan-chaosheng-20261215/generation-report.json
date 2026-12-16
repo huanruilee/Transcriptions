@@ -1,5 +1,5 @@
 {
-  "generatedBy": "Codex (kepan review fix 2026-12-16); Codex gpt-6.1-sol (MiniMax quota fallback)",
+  "generatedBy": "Codex (kepan review fix 2026-12-16)",
   "sessions": {
     "10": {
       "status": "passed",
@@ -204,12 +204,12 @@
     },
     "21": {
       "status": "passed",
-      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
       "originalFormat": "2-space + final newline (token-preserving)",
       "attempts": 1,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_21.json",
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_21.json",
       "history": [
-        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_21.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.03770896589815548,"maxGap":713.0870000000002,"nodeCount":5}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_21.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.03770896589815548,"maxGap":713.0870000000002,"nodeCount":5}
       ],
       "passed": true,
       "errors": [],
@@ -222,14 +222,12 @@
     },
     "22": {
       "status": "passed",
-      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
       "originalFormat": "2-space + final newline (token-preserving)",
       "attempts": 1,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_22.json",
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_22.json",
       "history": [
-        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_22.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.03507437944590162,"maxGap":912.9,"nodeCount":9},
-        {"attempt":"judge-fix","note":"s22-k5: {\"paragraphId\":\"p_0033\",\"title\":\"隨師長事業迴向一切善業\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p_0032\",\"title\":\"隨師長事業迴向一切善業\",\"kind\":\"lecture\"}；核對原文：p_0033承接前段講稿，師長事業始於p_0032，建議邊界移至p_0032。\ns22-k7: {\"paragraphId\":\"p_0045\",\"title\":\"學員分享從外求轉向思維\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p_0044\",\"title\":\"學員分享從外求轉向思維\",\"kind\":\"lecture\"}；核對原文：p_0044已是該學員分享起點，p_0045屬延續，建議邊界移至p_0044。\ns22-k8: {\"paragraphId\":\"p_0050\",\"title\":\"學員感念師長教法與同行\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p_0049\",\"title\":\"學員感念師長教法與學經願\",\"kind\":\"lecture\"}；核對原文：未提同行，宜改感念師長教法與學經願；新分享起於p_0049，應前移邊界。"},
-        {"attempt":"judge-fix2","note":"依第二輪爭議小卡與原文核對後修訂科判；不改正文。","changes":[{"id":"s22-k2","before":{"paragraphId":"p_0014","title":"情緒低落先調心再修法","kind":"lecture"},"after":{"paragraphId":"p_0013","title":"情緒低落先調心再修法","kind":"lecture"}},{"id":"s22-k3","before":{"paragraphId":"p_0022","title":"學員反思人生與朝聖目標","kind":"lecture"},"after":{"paragraphId":"p_0022","title":"學員藉朝聖反思人生與發願","kind":"lecture"}}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.03507437944590162,"maxGap":889.11,"nodeCount":9}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_22.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.03507437944590162,"maxGap":889.11,"nodeCount":8}
       ],
       "passed": true,
       "errors": [],
@@ -238,7 +236,7 @@
       ],
       "firstNodePercent": 0.03507437944590162,
       "maxGap": 889.11,
-      "nodeCount": 9
+      "nodeCount": 8
     },
     "23": {
       "status": "passed",
@@ -278,13 +276,12 @@
     },
     "25": {
       "status": "passed",
-      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
       "originalFormat": "1-space + final newline",
       "attempts": 1,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_25.json",
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_25.json",
       "history": [
-        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/a6/session_25.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.050859267321394966,"maxGap":1287.9500000000003,"nodeCount":12},
-        {"source":"judge-fix","task":"Codex A7","judgePacket":"/home/henry/kepan-chaosheng-20261215/judge-packets/session_25.md","changes":[{"id":"s25-k1","before":{"paragraphId":"p_0001","title":"朝聖結行與求知真相的出家路","kind":"lecture"},"after":{"paragraphId":"p_0001","title":"朝聖結行與各車提問","kind":"lecture"}},{"id":"s25-k6","before":{"paragraphId":"p_0044","title":"心得分享：四諦主軸與結行發願","kind":"lecture"},"after":{"paragraphId":"p_0042","title":"心得分享：邀伴學法與聽法期待","kind":"lecture"}},{"id":"s25-k11","before":{"paragraphId":"p_0091","title":"心得分享：念恩與學法融入生活","kind":"lecture"},"after":{"paragraphId":"p_0091","title":"善知識引導提問與心得書寫","kind":"lecture"}}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.050859267321394966,"maxGap":1287.9500000000003,"nodeCount":12}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_25.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.050859267321394966,"maxGap":1287.9500000000003,"nodeCount":14}
       ],
       "passed": true,
       "errors": [],
@@ -293,7 +290,7 @@
       ],
       "firstNodePercent": 0.050859267321394966,
       "maxGap": 1287.9500000000003,
-      "nodeCount": 12
+      "nodeCount": 14
     },
     "01": {
       "status": "passed",
