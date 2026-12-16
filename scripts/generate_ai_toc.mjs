@@ -124,7 +124,7 @@ const round=x=>Math.round(x*100)/100;
 const simplified=/[这学习说为无与国发经观实应从时问见听体觉对归开关门众圣义师讲论书转处来过还让认种现爱乐气万东会觉难层数术证识断灭愿]/u;
 export function validateNodes(nodes,session,meta){
  const errors=[],warnings=['Traditional Chinese: basic common simplified-only character list; not a complete dictionary.'];
- const d=meta.durationSec,short=d<900,max=meta.title.includes('問答')?15:12;
+ const d=meta.durationSec,short=d<900,max=meta.title.includes('問答')?15:14;
  if(!Number.isFinite(d)||d<=0)errors.push('invalid duration');
  if(!Array.isArray(nodes))return {passed:false,errors:['nodes must be an array'],warnings};
  if(short ? nodes.length<1||nodes.length>2 : nodes.length<3||nodes.length>max)errors.push(`count must be ${short?'1..2':`3..${max}`}`);
@@ -204,12 +204,12 @@ export function checkCourse(dir){
  return errors;
 }
 export function buildPrompt(session,meta){
- const target=meta.durationSec<900?2:Math.max(3,Math.min(meta.title.includes('問答')?15:12,Math.round(meta.durationSec/(meta.title.includes('問答')?540:600))));
+ const target=meta.durationSec<900?2:Math.max(3,Math.min(meta.title.includes('問答')?15:14,Math.round(meta.durationSec/(meta.title.includes('問答')?540:600))));
  return {title:meta.title,durationSec:meta.durationSec,targetNodeCount:target,mainPoints:(session.contentOverview?.mainPoints||[]).map(p=>p.text),paragraphs:session.paragraphs.map(p=>{const text=(p.sentences||[]).map(s=>s.text).join('');return {id:p.id,start:round(p.start),end:p.end,speaker:p.speaker,text:[...text].slice(0,800).join('')+([...text].length>800?'【本段超過800字，已截斷】':'')};})};
 }
 const instructions=`你是繁體中文佛法講記科判編輯。只輸出 JSON：{"nodes":[{"paragraphId":"p-001","title":"...","kind":"lecture"}]}，不要 markdown fence。
-標題繁體中文 ≤18 字，忠實於該段起的新話題，不編造逐字稿沒有的內容；邊界選新話題／新提問的起點段。QA 講次每個獨立提問一條「問答：<核心問題>」，核心問題1..12字（例如「問答：如何依止師長」，請用短詞組，不能整句照搬長問題），同題追問合併，開示段落用 lecture；kind 僅 lecture 或 qa。開場稱念／集合等儀式行政可併入第一節或獨立一節但不要多節；結尾迴向／行政通知可獨立一節。
-硬閘門：短講 duration<900 時1..2節（目標2，純儀式允許1）；其餘3..12節（標題含問答上限15），duration/節數須420..780秒。首節點start<=duration*0.10，且每條mainPoint至少一個evidence須在首節點之後，所以優先從首段開始。節點時間取paragraph.start四捨五入2位，依時間嚴格遞增，相鄰間距90..1500秒，尾距<=1500秒，長講末節點<=duration-60（短講豁免）。不得重複paragraphId。除首節點外，邊界段文字至少40字或段時長>=20秒。請自行檢查並符合所有硬閘門。`;
+標題繁體中文 ≤18 字，忠實於該段起的新話題，不編造逐字稿沒有的內容；邊界選新話題／新提問的起點段。僅學員獨立提問標 qa，每個獨立提問一條「問答：<核心問題>」，核心問題1..12字（例如「問答：如何依止師長」，請用短詞組，不能整句照搬長問題），同題追問合併；法師自問、追問與延伸開示用 lecture；心得分享一人一節，僅相鄰且皆約2–3分鐘內可合併；不為湊上限合併不同主題或不同人分享，13–14節須有全文驗證理由；kind 僅 lecture 或 qa。開場稱念／集合等儀式行政可併入第一節或獨立一節但不要多節；結尾迴向／行政通知可獨立一節。
+硬閘門：短講 duration<900 時1..2節（目標2，純儀式允許1）；其餘3..14節（標題含問答上限15），duration/節數須420..780秒。首節點start<=duration*0.10，且每條mainPoint至少一個evidence須在首節點之後，所以優先從首段開始。節點時間取paragraph.start四捨五入2位，依時間嚴格遞增，相鄰間距90..1500秒，尾距<=1500秒，長講末節點<=duration-60（短講豁免）。不得重複paragraphId。除首節點外，邊界段文字至少40字或段時長>=20秒。請自行檢查並符合所有硬閘門。`;
 function legacyFingerprint(s,meta){const source=structuredClone(s);for(const p of source.paragraphs)delete p.heading;delete source.contentOverview;delete source.qualityReview;return createHash('sha256').update(JSON.stringify({source,meta,mainPoints:s.contentOverview?.mainPoints})).digest('hex');}
 export function fingerprint(s,meta){
  const source=structuredClone(s),metadata={...meta};delete source.lastUpdated;delete metadata.lastUpdated;

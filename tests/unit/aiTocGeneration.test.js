@@ -23,7 +23,7 @@ test('explicit start mismatch, forbidden end and long gaps',()=>{let n=nodes();n
 test('QA length and lecture prefix',()=>{let n=nodes();n[0]={...n[0],kind:'qa',title:'問答：'+ '長'.repeat(13)};assert.match(validateNodes(n,fixture(),meta).errors.join(' '),/qa/);n[0]={...n[0],kind:'lecture',title:'問答：修行'};assert.match(validateNodes(n,fixture(),meta).errors.join(' '),/lecture/)});
 test('digest references only advance when matching old',()=>{let s=fixture();s.contentOverview.sourceDigest='old';s.contentOverview.review={sourceDigest:'old',untouched:true};s.qualityReview={tocProjection:{sourceDigest:'other'}};let out=syncHeadings(s,makeSection(nodes(),s,meta));assert.equal(out.contentOverview.review.sourceDigest,out.contentOverview.sourceDigest);assert.equal(out.qualityReview.tocProjection.sourceDigest,'other');assert.equal(out.contentOverview.review.untouched,true)});
 test('missing heading fields remain absent unless selected',()=>{let s=fixture();s.paragraphs.push({id:'unused',start:1700,end:1720,sentences:[]});let out=syncHeadings(s,makeSection(nodes(),s,meta));assert.equal(Object.hasOwn(out.paragraphs.at(-1),'heading'),false)});
-test('QA sessions permit 15 nodes while lecture limit is 12',()=>{const s={paragraphs:Array.from({length:15},(_,i)=>({id:`p-${i}`,start:i*500,end:i*500+50,sentences:[{id:`s-${i}`,start:i*500,text:'修行'.repeat(25)}]}))};const n=s.paragraphs.map(p=>({paragraphId:p.id,title:'問答：修行次第',kind:'qa'}));assert.equal(validateNodes(n,s,{...meta,title:'第十次問答',durationSec:7500}).passed,true);assert.match(validateNodes(n,s,{...meta,durationSec:7500}).errors.join(' '),/count/)});
+test('QA sessions permit 15 nodes while lecture limit is 14',()=>{const s={paragraphs:Array.from({length:15},(_,i)=>({id:`p-${i}`,start:i*500,end:i*500+50,sentences:[{id:`s-${i}`,start:i*500,text:'修行'.repeat(25)}]}))};const n=s.paragraphs.map(p=>({paragraphId:p.id,title:'問答：修行次第',kind:'qa'}));assert.equal(validateNodes(n,s,{...meta,title:'第十次問答',durationSec:7500}).passed,true);assert.match(validateNodes(n,s,{...meta,durationSec:7500}).errors.join(' '),/count/)});
 test('tail upper bound and initial coverage',()=>{let s=fixture();assert.match(validateNodes(nodes(),s,{...meta,durationSec:4000}).errors.join(' '),/tail gap/);s.paragraphs[0].start=181;assert.match(validateNodes(nodes(),s,meta).errors.join(' '),/first/)});
 test('selected paragraph gains heading; unselected existing is cleared',()=>{let s=fixture();delete s.paragraphs[0].heading;s.paragraphs.push({id:'unused',heading:'舊標題',start:1700,end:1750,sentences:[]});const out=syncHeadings(s,makeSection(nodes(),s,meta));assert.equal(out.paragraphs[0].heading,'修行次第');assert.equal(out.paragraphs.at(-1).heading,null)});
 
@@ -164,4 +164,14 @@ test('course timestamp serialization retains all unrelated tokens',async()=>{
  const out=JSON.parse(raw);out.updatedAt=out.sessions[0].lastUpdated='2026-12-15 08:03';out.lastCorrectionDate='2026-12-15';
  assert.equal(serializeCourse(raw,out),raw.replace('"updatedAt":"old"','"updatedAt":"2026-12-15 08:03"').replace('"lastCorrectionDate":"old"','"lastCorrectionDate":"2026-12-15"').replace('"lastUpdated":"old"','"lastUpdated":"2026-12-15 08:03"'));
  out.sessions[0].durationSec=2;assert.throws(()=>serializeCourse(raw,out),/unauthorized/);
+});
+
+// Lee's six-rule kepan authorization: allow 13-14 nodes without merging distinct topics.
+test('lecture permits 13 and 14 nodes but still rejects 15; QA remains capped at 15',()=>{
+ const s={paragraphs:Array.from({length:16},(_,i)=>({id:`p-${i}`,start:i*500,end:i*500+100,sentences:[{id:`s-${i}`,start:i*500,text:'修行'.repeat(25)}]}))};
+ const n=s.paragraphs.map(p=>({paragraphId:p.id,title:'修行次第',kind:'lecture'}));
+ for(const count of [13,14])assert.equal(validateNodes(n.slice(0,count),s,{...meta,durationSec:count*500}).passed,true);
+ assert.match(validateNodes(n.slice(0,15),s,{...meta,durationSec:7500}).errors.join(' '),/count/);
+ assert.equal(validateNodes(n.slice(0,15),s,{...meta,title:'第十次問答',durationSec:7500}).passed,true);
+ assert.match(validateNodes(n,s,{...meta,title:'第十次問答',durationSec:8000}).errors.join(' '),/count/);
 });

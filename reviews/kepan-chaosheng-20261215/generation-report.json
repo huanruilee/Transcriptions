@@ -401,14 +401,12 @@
     },
     "06": {
       "status": "passed",
-      "generatedBy": "MiniMax-M3",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
       "originalFormat": "2-space + final newline (token-preserving)",
-      "attempts": 2,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_06.json",
+      "attempts": 1,
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_06.json",
       "history": [
-        {"attempt":1,"passed":false,"errors":["count must be 3..12","gap 66.19000000000005 must be 90..1500 (strictly increasing)"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0019084722550378947,"maxGap":1142.93,"nodeCount":14,"model":"MiniMax-M3","usage":{"input_tokens":15224,"output_tokens":317,"total_tokens":15541,"input_tokens_details":{"cached_tokens":0}}},
-        {"attempt":2,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0019084722550378947,"maxGap":1142.93,"nodeCount":12,"model":"MiniMax-M3","usage":{"input_tokens":15570,"output_tokens":273,"total_tokens":15843,"input_tokens_details":{"cached_tokens":0}}},
-        {"attempt":"judge-fix","note":"s06-k3: {\"paragraphId\":\"p-028\",\"title\":\"問答：前行如背誦\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-028\",\"title\":\"問答：實修如背誦怎麼辦\",\"kind\":\"qa\"}；核對原文：內文指前行過熟致實修如背誦，非前行本身如背誦，宜改「問答：實修如背誦怎麼辦」\ns06-k11: {\"paragraphId\":\"p-077\",\"title\":\"問答：供養思維範圍\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-076\",\"title\":\"問答：禮敬界線與供養\",\"kind\":\"qa\"}；核對原文：提問始於p-076宜前移；標題混淆禮敬界線與供養，宜改「問答：禮敬界線與供養」"}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_06.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0019084722550378947,"maxGap":1154.19,"nodeCount":14}
       ],
       "passed": true,
       "errors": [],
@@ -416,20 +414,17 @@
         "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
       ],
       "firstNodePercent": 0.0019084722550378947,
-      "maxGap": 1142.93,
-      "nodeCount": 12
+      "maxGap": 1154.19,
+      "nodeCount": 14
     },
     "07": {
       "status": "passed",
-      "generatedBy": "MiniMax-M3",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
       "originalFormat": "compact + final newline",
       "attempts": 1,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_07.json",
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_07.json",
       "history": [
-        {"attempt":1,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.07633038803617229,"maxGap":915.04,"nodeCount":8,"model":"MiniMax-M3","usage":{"input_tokens":9491,"output_tokens":174,"total_tokens":9665,"input_tokens_details":{"cached_tokens":160}}},
-        {"attempt":"judge-fix","note":"s07-k2: {\"paragraphId\":\"p-008\",\"title\":\"短暫安樂夾雜痛苦\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-006\",\"title\":\"短暫安樂夾雜痛苦\",\"kind\":\"lecture\"}；核對原文：p-008承接p-007皮膚病喻中段，非新話題起點，建議移邊界至p-006\ns07-k3: {\"paragraphId\":\"p-013\",\"title\":\"轉變觀看苦樂角度\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-012\",\"title\":\"轉變觀看苦樂角度\",\"kind\":\"lecture\"}；核對原文：p-013承接p-012末句，轉變角度始於p-012，建議移邊界至p-012\ns07-k4: {\"paragraphId\":\"p-016\",\"title\":\"自己才是自己的醫護\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-016\",\"title\":\"離苦得樂由自己作主\",\"kind\":\"lecture\"}；核對原文：標題「醫護」為語音同音誤植，佛法專名應改為「依怙」（自己才是自己的依怙）\ns07-k5: {\"paragraphId\":\"p-019\",\"title\":\"行苦為苦苦根源\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-019\",\"title\":\"行苦為苦苦壞苦根源\",\"kind\":\"lecture\"}；核對原文：原文稱行苦是苦苦與壞苦根源，標題漏壞苦，建議改為「行苦為苦苦壞苦根源」"},
-        {"attempt":"judge-fix2","note":"依第二輪爭議小卡與原文核對後修訂科判；不改正文。","changes":[{"id":"s07-k3","before":{"paragraphId":"p-012","title":"轉變觀看苦樂角度","kind":"lecture"},"after":{"paragraphId":"p-010","title":"轉變觀看苦樂角度","kind":"lecture"}}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.07633038803617229,"maxGap":915.04,"nodeCount":8},
-        {"attempt":"judge-fix3","note":"title p-006 -> 以抓癢喻世間安樂皆苦 per agy spot re-judge"}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_07.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.07633038803617229,"maxGap":830.7470000000003,"nodeCount":8}
       ],
       "passed": true,
       "errors": [],
@@ -437,7 +432,7 @@
         "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
       ],
       "firstNodePercent": 0.07633038803617229,
-      "maxGap": 915.04,
+      "maxGap": 830.7470000000003,
       "nodeCount": 8
     },
     "08": {
