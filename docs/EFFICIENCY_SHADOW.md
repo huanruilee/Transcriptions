@@ -46,3 +46,7 @@ light 僅允許 A/M、相同課程與講次的下列路徑全部成立：
 HTML 是可執行文件，品質頁／彙總、course.json、未知／程式／設定／workflow、跨講、跨課、空輸入、格式損壞、缺 status、刪除、rename/copy 一律 full；拒絕空路徑節、點、上層跳脫及反斜線。理由按字元排序，避免輸入順序影響結果。
 
 workflow 在 foundation job 內記錄分類，另執行 light 候選的本地影子檢查（不使用 ffmpeg/browser）；**所有既有 full 步驟仍無條件執行**。沒有開關讓 PR 自行跳過必要 gate。影子結果不是已切換 CI，<2 分鐘僅為 light 本地執行目標，非遠端 CI 已達成的證明。
+
+## 歷史快照與現行揭露
+
+`qualityReview.consolidatedReview` 是帶時間戳的歷史 provenance 快照；其句數保留該次審查事件的狀態，不以現行句數覆寫，也不作現行揭露阻擋。現行揭露 SSOT 為逐句 `reviewNeeded === true` 與 `qualityReview.readerNotice` 明示句數。除既有檢查外，`本版 X／Y 句待…`（亦接受 `/`）必須符合 X＝現行待核句數、Y＝現行總句數；`待聽核句（X 句）`（亦接受半形括號）必須符合現行待核句數，每次出現均校驗。session_11 的 2026-12-07 快照 141 句／30 待核保留，現行 123 句／29 待核以逐句標記及 readerNotice 驗證。

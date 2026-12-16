@@ -52,3 +52,31 @@ test('batch snapshot does not parse an unrelated broken session',async()=>{
  assert.deepEqual(Object.keys(loadSnapshot('HEAD','synthetic',['01'],root).sessions),['01']);assert.throws(()=>loadSnapshot('HEAD','synthetic',null,root));
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
+
+const historicalFixture=()=>{
+ const s=fixture()['01'];
+ s.qualityReview.consolidatedReview={at:'2026-12-07 16:00',sentenceCount:10,reviewNeededCount:2};
+ s.qualityReview.readerNotice='待閱校。本版 1／1 句待聽核。待聽核句（1 句）。';
+ return s;
+};
+test('historical consolidatedReview counts do not override current disclosure',()=>{
+ const s=historicalFixture();assert.deepEqual(validateSession(s,s,'synthetic').errors,[]);
+});
+for(const [name,mutate] of [
+ ['numerator',s=>s.qualityReview.readerNotice='待閱校。本版 2／1 句待聽核。'],
+ ['denominator',s=>s.qualityReview.readerNotice='待閱校。本版 1／2 句待聽核。'],
+ ['list count',s=>s.qualityReview.readerNotice='待閱校。待聽核句（2 句）。'],
+ ['existing count',s=>s.qualityReview.readerNotice='待閱校，其中 2 句待核。'],
+ ['missing candidate wording',s=>s.qualityReview.readerNotice='全文 1 句。'],
+ ['claimed human listening',s=>s.qualityReview.humanListened=true],
+ ['gap count',s=>s._meta={speakerMarking:{untranscribedGapCount:2,untranscribedGaps:[]}}],
+])test(`current disclosure rejects ${name} independently of historical snapshot`,()=>{
+ const s=historicalFixture();delete s.qualityReview.consolidatedReview;mutate(s);
+ const r=validateSession(s,s,'synthetic');assert.equal(r.checks.find(c=>c.name==='disclosure').pass,false);assert.ok(r.errors.some(e=>e.check==='disclosure'));
+});
+test('current disclosure accepts ASCII fraction and parentheses and checks every occurrence',()=>{
+ const s=historicalFixture();s.qualityReview.readerNotice='候選。本版 1 / 1 句待核。待聽核句( 1 句)。';
+ assert.deepEqual(validateSession(s,s,'synthetic').errors,[]);
+ s.qualityReview.readerNotice+='本版 2／1 句待核。待聽核句（2 句）。';
+ assert.equal(validateSession(s,s,'synthetic').checks.at(-1).pass,false);
+});

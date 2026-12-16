@@ -22,8 +22,9 @@ export function validateSession(session,baseline,file){
  const qr=session?.qualityReview;
  if(!qr||typeof qr.readerNotice!=='string'||!qr.readerNotice.trim())disclosure.push('Missing readerNotice');
  if(n&&(!/待|候選/.test(qr?.readerNotice??'')||qr?.humanListened===true))disclosure.push('Unresolved review requires candidate disclosure without claimed listening approval');
- if(qr?.consolidatedReview?.reviewNeededCount!==undefined&&qr.consolidatedReview.reviewNeededCount!==n)disclosure.push('reviewNeededCount differs from sentences');
  for(const match of (qr?.readerNotice??'').matchAll(/(?:其中|仍有|有)\s*(\d+)\s*句(?:標記|明示|待)/g))if(Number(match[1])!==n)disclosure.push('readerNotice sentence count differs from unresolved sentences');
+ for(const match of (qr?.readerNotice??'').matchAll(/本版\s*(\d+)\s*[／/]\s*(\d+)\s*句待/g))if(Number(match[1])!==n||Number(match[2])!==ss.length)disclosure.push('readerNotice review fraction differs from current sentences');
+ for(const match of (qr?.readerNotice??'').matchAll(/待聽核句[（(]\s*(\d+)\s*句[）)]/g))if(Number(match[1])!==n)disclosure.push('readerNotice review list count differs from unresolved sentences');
  const mark=session?._meta?.speakerMarking;
  if(mark?.untranscribedGapCount!=null&&mark.untranscribedGapCount!==(mark.untranscribedGaps??[]).length)disclosure.push('untranscribedGapCount differs from intervals');
  check('disclosure',disclosure);
