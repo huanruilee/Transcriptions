@@ -121,6 +121,14 @@ def main():
     pause_splits = [s["id"] for s in splits if s.get("method") == "pause"]
     proportional = [s for s in splits if "proportional" in str(s.get("method", ""))]
 
+    proof = report.get("proofread20261216") or {}
+    proof_notice = (f"2026-12-16 依 Lee 指示親校高信心同音錯字約35處（實際 {proof.get('ruleCount', 0)} 條具 seg 錨定規則、"
+                    f"{proof.get('occurrences', 0)} 次替換、{proof.get('changedSentences', 0)} 句）；"
+                    "未經人工聽核（humanProofread=false、humanListened=null），需聽核7處保留待核"
+                    "（seg-0004、0031、0061、0065、0075、0116、0196；七處不是全部待核句數）。"
+                    f"前版66句待核，本輪解除 {len(proof.get('removedReviewIds') or [])} 句，補標原版漏標的 seg-0116（只標記、不改字），現行 {n_flag} 句。"
+                    f"授權校字造成 ledger baseNorm／finalNorm 實詞差異 {recon.get('authorizedProofreadSubstantiveRows', 0)} 列，"
+                    "屬本輪指定校字，非模型新增改寫；未將 baseNorm 改成 finalNorm 來抹除差異。")
     pct = round(100.0 * n_flag / total, 2)
 
     # ------------------------------------------------------------ session json
@@ -160,7 +168,7 @@ def main():
               f"（{modes.get('revert-lexical', 0)} 句因實詞增刪退回、"
               f"{modes.get('revert-forced', 0)} 句因超出授權強制退回），")
     )
-    qr["readerNotice"] = (
+    qr["readerNotice"] = proof_notice + (
         "本講為本機 Whisper ASR（large-v3-turbo）轉寫的待閱校版，未經人工逐句聽核，請以音檔為準。"
         "本課無同講官方講記可對校；正文以清理後 ASR 段為底，另經 LLM 單趟逐句校訂句讀與用詞"
         "（One-Pass v2 prompt；證據見 reviews/evidence/20261129-朝聖正行開示/session_07_build/onepass/；"
@@ -182,7 +190,7 @@ def main():
         f"模型改寫超出冗詞授權、而證據不足以選定讀法者一律退回基線文字＋規則，"
         f"本輪強制退回 {len(revert_forced)} 句"
         f"（{'、'.join(revert_forced)}；見 build_report.reconciliation.revertForcedIds），"
-        "例如「由禁決定」不改「由業決定」、「那個底」不改「那個底子」、"
+        "例如「由禁決定」本輪依 Lee 指示校為「由境決定」，未改「由業決定」、「那個底」不改「那個底子」、"
         "「不是，怪自己」不改「這不是怪自己」、「甘願忍受。這個問題需要思考」不改成以「這個問題」承接前句。"
         f"已套規則者（如「樂壽」→「樂受」）共 {len(rule_sents)} 句："
         f"{len(rule_flagged)} 句因另有疑點或語意未定仍列待聽核；"
@@ -196,8 +204,8 @@ def main():
         f"待聽核對帳（build_report.reconciliation.closureCheck）：基線 {recon.get('baselineFlagged', 92)} 句待聽核中，"
         f"{recon.get('resolved', 0)} 句因規則命中（規則採用結果，非來源核定）或音窗切點證據而解除標記；"
         f"{recon.get('keptFlaggedBase', 0)} 句保留為待核父句，"
-        f"其中 {len(recon.get('splitKeptIds') or [])} 句因長句切分各成兩句（多出 {recon.get('splitFlaggedExtraSentences', 0)} 句）；"
-        f"另有基線未標、本輪因未定讀法群組而新標 {recon.get('newlyFlaggedThisRoundSentences', 0)} 句"
+        f"其中 {len(recon.get('splitKeptIds') or [])} 句屬長句切分（seg-0173 兩半皆待核、seg-0269 僅後半待核），共多出 {recon.get('splitFlaggedExtraSentences', 0)} 句；"
+        f"另有基線未標、本輪因未定讀法群組或指定需聽核而新標 {recon.get('newlyFlaggedThisRoundSentences', 0)} 句"
         f"（{'、'.join(recon.get('newlyFlaggedThisRound') or []) or '—'}）；"
         f"故 {recon.get('keptFlaggedBase', 0)}＋{recon.get('splitFlaggedExtraSentences', 0)}"
         f"＋{recon.get('newlyFlaggedThisRoundSentences', 0)}＝{n_flag} 句現行待聽核（{pct}%）。"
@@ -237,7 +245,7 @@ def main():
             "substantiveAlreadyFlagged": recon.get("substantiveAlreadyFlagged"),
             "groupHitIds": recon.get("groupHitIds"),
             "note": ("待聽核句組成＝「基線保留待核父句」＋「長句切分後半句」＋「本輪新標（基線未標、"
-                     "因未定讀法群組而標記）」；"
+                     "因未定讀法群組或本輪指定需聽核而標記）」；"
                      f"本輪 {recon.get('keptFlaggedBase', 0)}＋{recon.get('splitFlaggedExtraSentences', 0)}"
                      f"＋{recon.get('newlyFlaggedThisRoundSentences', 0)}＝{n_flag} 句"
                      "（build_report.reconciliation.closureCheck）。"
@@ -294,7 +302,7 @@ def main():
                   f"（強制 {modes.get('revert-forced', 0)}／實詞增刪 {modes.get('revert-lexical', 0)}／"
                   f"僅標點差異未達門檻 {modes.get('revert-punct', 0)}）；"
                   f"三者區分（Codex 批2 round-4 finding）：模型候選文字＝One-Pass 單趟產出（採用 {modes.get('model', 0)} 句）；"
-                  f"基線＝修復前已發布稿（{len(ledger)} 句）；最終正文＝基線＋規則＋採用之模型文字。"
+                  f"基線＝修復前已發布稿（{len(ledger)} 句）；最終正文＝基線＋規則＋採用之模型文字＋本輪 Lee 指定校字。"
                   f"「基線套規則後文字 vs 最終正文」去標點正規化後有實詞增刪者 {recon.get('substantiveRows', 0)} 句"
                   f"（新標待核 {recon.get('substantiveNewlyFlagged', 0)} 句；比對式＝ledger 的 baseNorm／finalNorm，全 {len(ledger)} 句逐句計算，非抽樣）；"
                   f"本輪新標待核 {recon.get('newlyFlaggedThisRoundSentences', 0)} 句"
@@ -305,6 +313,11 @@ def main():
         "authorization": "Lee 修復佇列（2/7 先行、最多 2 講並行、不插隊）；reader 可刪口語冗詞、rawText 全保留",
         "methodDeviation": "保留基線 271 個句 id（不併句）與前輪候選稿的 234 句併句方法不同，於 PR 說明供 Lee merge 裁決。",
     })
+    meta["textNormalization"] += proof_notice
+    rev[:] = [r for r in rev if r.get("kind") != "lee-proofread-20261216"]
+    rev.append({"kind": "lee-proofread-20261216", "revision": ts + " 第7講親校小修", "actor": "Codex",
+                "authorization": proof.get("authorization"), "reason": proof_notice,
+                "removedReviewIds": proof.get("removedReviewIds"), "evidence": "proofread_20261216.json"})
     session["lastUpdated"] = ts
     SESSION.write_text(json.dumps(session, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
@@ -316,7 +329,7 @@ def main():
     new_clause = (f"第七講（2026.12.03 龍洞）{n_flag}／{total} 句標記待聽核（{pct}%）；"
                   f"正文以清理後 ASR 為底經 LLM 單趟逐句校訂（{modes.get('model', 0)} 句採用模型文字、"
                   f"{revert_total} 句退回基線＋規則），套用 {len(rules)} 條具錨定術語規則"
-                  f"（{rule_hits_total} 次）、刪 {sum(fillers.values())} 個口語冗詞，"
+                  f"（{rule_hits_total} 次；依 Lee 指示親校高信心同音錯字約35處，需聽核7處保留）、刪 {sum(fillers.values())} 個口語冗詞，"
                   f"{len(splits)} 處長句切分全部取真實音窗／停頓錨點；rawText 保留原樣，其餘疑義未代改，未經人工聽核。")
     notice2, cnt = re.subn(r"第七講（2026\.12\.03 龍洞）[^。]*。", new_clause, notice)
     assert cnt == 1, f"course.json readerNotice 第七講句未唯一命中（{cnt}）"
@@ -331,10 +344,10 @@ def main():
              "多次定點重辨識結果互斥或同音未定，保留 ASR 原樣，未代改。"
              f"其中基線未標、本輪新標者 {recon.get('newlyFlaggedThisRoundSentences', 0)} 句"
              f"（{'、'.join(recon.get('newlyFlaggedThisRound') or []) or '—'}）。",
-             f"模型逐句改寫與基線（修復前已發布稿，{len(ledger)} 句）比對：去標點正規化後有實詞增刪者 {recon.get('substantiveRows', 0)} 句"
+             f"最終正文（含 Lee 授權校字）與基線（修復前已發布稿，{len(ledger)} 句）比對：去標點正規化後有實詞增刪者 {recon.get('substantiveRows', 0)} 句"
              f"（其中基線未標者新標待核 {recon.get('substantiveNewlyFlagged', 0)} 句；"
              f"比對式＝correction_ledger.json 每列的 baseNorm vs finalNorm，全 {len(ledger)} 列逐句計算，非抽樣）。"
-             "三者區分：模型候選文字＝One-Pass 單趟產出（採用 %d 句）；基線＝修復前已發布稿；最終正文＝基線＋規則＋採用之模型文字。"
+             "三者區分：模型候選文字＝One-Pass 單趟產出（採用 %d 句）；基線＝修復前已發布稿；最終正文＝基線＋規則＋採用之模型文字＋本輪 Lee 指定校字。"
              % modes.get('model', 0) +
              f"改寫超出冗詞授權而強制退回基線者 {len(revert_forced)} 句"
              f"（{'、'.join(revert_forced)}），其中 seg-0069／seg-0075 保留明確歧義註記；"
@@ -344,15 +357,15 @@ def main():
         f"## A. 句級待人工聽核（{n_flag} 句）\n\n"
         f"基線 {recon.get('baselineFlagged', 92)} 句待核中，{len(report.get('resolved') or [])} 句因術語規則命中（規則採用結果，非來源核定）或音窗切點證據而解除標記，"
         f"{len(report.get('kept') or [])} 句保留為待核父句"
-        f"（其中 {len(recon.get('splitKeptIds') or [])} 句因長句切分各成兩句，多出 {recon.get('splitFlaggedExtraSentences', 0)} 句），"
-        f"另有基線未標、本輪因未定讀法群組而新標 {recon.get('newlyFlaggedThisRoundSentences', 0)} 句"
+        f"（其中 {len(recon.get('splitKeptIds') or [])} 句屬長句切分：seg-0173 兩半皆待核、seg-0269 僅後半待核，共多出 {recon.get('splitFlaggedExtraSentences', 0)} 句），"
+        f"另有基線未標、本輪因未定讀法群組或指定需聽核而新標 {recon.get('newlyFlaggedThisRoundSentences', 0)} 句"
         f"（{'、'.join(recon.get('newlyFlaggedThisRound') or []) or '—'}）。"
         f"對帳：{recon.get('keptFlaggedBase', 0)}＋{recon.get('splitFlaggedExtraSentences', 0)}"
         f"＋{recon.get('newlyFlaggedThisRoundSentences', 0)}＝{n_flag} 句"
         f"（全文 {total} 句，{pct}%；來源 build_report.reconciliation.closureCheck）。"
         f"逐句疑點見 `sessions/session_07.json` 各句 `reviewNote` 與 "
         "`publications/lecture_07_quality_review.html`。\n\n"
-        "未定讀法群組：\n\n" + "".join(f"- {x}\n" for x in still) + "\n"
+        + proof_notice + "\n\n未定讀法群組：\n\n" + "".join(f"- {x}\n" for x in still) + "\n"
         f"## B. 長句切分與時間錨點\n\n"
         f"全文 {len(splits)} 處長句（>130 字）切為兩句，切點一律取自真實錨點：\n\n"
         + "".join(f"- `{s['id']}` {s.get('method')} @ {s['t']}s（{s.get('evidence')}）\n" for s in splits)

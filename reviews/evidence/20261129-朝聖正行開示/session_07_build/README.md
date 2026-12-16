@@ -4,7 +4,7 @@
 授權：Lee 修復佇列（2/7 先行、最多 2 講並行、不插隊）；reader 可刪口語冗詞、rawText 全保留。
 範圍僅 session_07，不碰第二講。
 
-## 結果（實測）
+## 前版修復重建結果（歷史：本輪校字前）
 
 | 項 | 基線（main） | 本輪 |
 |---|---|---|
@@ -46,7 +46,7 @@
 ## 重現步驟
 
 ```sh
-cd /home/henry/.gx10/projects/chaosheng-07-repair-20261215/wt
+cd /home/henry/.gx10/projects/chaosheng-07-proofread-20261216/wt
 export PATH=$HOME/.local/bin:$PATH
 python3 reviews/evidence/20261129-朝聖正行開示/session_07_build/build_session_07.py
 python3 reviews/evidence/20261129-朝聖正行開示/session_07_build/verify_build.py
@@ -55,3 +55,13 @@ node scripts/check_session.mjs courses/20261129-朝聖正行開示 session_07.js
 ```
 
 `build_session_07.py` 需要 `onepass/corrected_*.txt`（模型輸出）與 `audio_windows/*.json`（音窗與停頓）。
+
+## 2026-12-16 Lee 指定親校小修（現行）
+
+正文只套用 `proofread_20261216.py` 的具 seg 錨定規則，build 完成後自動執行，避免影響既有切點。
+未經人工聽核，humanProofread=false、humanListened=null 不變。
+本輪 38 條規則、56 次替換、46 句；待核前版66→現行33句（解除34句，補標 seg-0116 原版漏標1句）。
+現行合併規則 59 條、152 次。七處指定需聽核原文全部保留且標待核。
+seg-0069 另有否定範圍疑義，校「宿世」後仍待核；seg-0179-2 原註記只指向前半句已修錯字，故一併解除。
+逐項 before/after 見 `proofread_20261216.json`；correction_ledger 的 baseNorm 未變，finalNorm 如實反映校字。
+新測試先重現缺少校字持久化及 gates 指向舊工作樹，再修復；`run_gates.sh` 現以自身 Git 工作樹為根。

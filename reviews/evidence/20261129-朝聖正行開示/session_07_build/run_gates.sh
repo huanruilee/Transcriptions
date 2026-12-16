@@ -2,7 +2,7 @@
 # gates runner — session_07（龍洞）；每次以 round-NNNN 目錄收集 rc＋log
 # 用法：sh run_gates.sh round-1200
 set -u
-REPO=/home/henry/.gx10/projects/chaosheng-07-repair-20261215/wt
+REPO=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 BUILD=$REPO/reviews/evidence/20261129-朝聖正行開示/session_07_build
 ROUND="${1:-round-1200}"
 OUT=$BUILD/gates/$ROUND
