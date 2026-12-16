@@ -1,0 +1,130 @@
+{
+ "round": "round-0905",
+ "at": "2026-12-16 09:2x (Asia/Taipei)",
+ "branch": "fix/chaosheng-session07-repair-20261215",
+ "base": "origin/main f9d8e19（未再前進；未 force-push）",
+ "scope": "session_07（龍洞）修復重建；Codex 批1 round-3 findings → 收斂為一致政策後重跑",
+ "note": "round-3 五 findings 的收斂修法：模型改寫在套用規則與刪冗詞後與基線仍有實詞增刪者一律退回基線（lexicalSameAsBaseline 寫入 ledger）；mode 細分 model／revert-lexical／revert-forced；methodNote、revisions、typoCorrections.method、engineDetail、PENDING 的計數全部改由現值推導。",
+ "numbers": {
+  "sentences": 280,
+  "paragraphs": 51,
+  "headings": 8,
+  "reviewNeeded": 70,
+  "pct": 25.0,
+  "maxLen": 130,
+  "maxLenId": "seg-0033",
+  "rawTextConcat": 9871,
+  "rules": 19,
+  "ruleHits": 82,
+  "ruleSentences": 40,
+  "ruleSentenceHits": 63,
+  "modes": {
+   "model": 144,
+   "revert-lexical": 111,
+   "revert-forced": 16
+  },
+  "splits": 9,
+  "splitIds": [
+   "seg-0032",
+   "seg-0062",
+   "seg-0065",
+   "seg-0066",
+   "seg-0173",
+   "seg-0174",
+   "seg-0179",
+   "seg-0180",
+   "seg-0269"
+  ],
+  "fillers": {
+   "嗯": 3
+  },
+  "fillerSentenceIds": [
+   "seg-0006",
+   "seg-0011",
+   "seg-0270"
+  ],
+  "baselineFlagged": 92,
+  "resolved": 38,
+  "keptFlaggedBase": 54
+ },
+ "gates": [
+  {
+   "gate": "check_session --strict",
+   "exit": 0,
+   "evidence": [
+    "totalSentences 280",
+    "headingsCount 8",
+    "rawTextDiffCount 0"
+   ],
+   "log": "check-session-strict.log"
+  },
+  {
+   "gate": "audit:reading-quality",
+   "exit": 0,
+   "evidence": [
+    "session_07 PASS（sents=280、noPunct 0.0%、short 0.0%、maxPara 15、warnings 9、無 RED）"
+   ],
+   "log": "reading-quality.log"
+  },
+  {
+   "gate": "summaries:audit",
+   "exit": 0,
+   "evidence": [
+    "valid 422/422、missing 0、invalid 0、complete true"
+   ],
+   "log": "summaries-audit.log"
+  },
+  {
+   "gate": "transcript-publish-preflight",
+   "command": "--base HEAD --head INDEX --strict-sessions",
+   "exit": 0,
+   "log": "preflight.log"
+  },
+  {
+   "gate": "npm test",
+   "exit": 0,
+   "evidence": [
+    "tests 1263 / pass 1258 / fail 0 / skipped 5"
+   ],
+   "log": "npm-test.log"
+  },
+  {
+   "gate": "test:v2",
+   "exit": 0,
+   "evidence": [
+    "Test Files 54 passed",
+    "Tests 214 passed"
+   ],
+   "log": "test-v2.log"
+  },
+  {
+   "gate": "test:human-review",
+   "exit": 0,
+   "evidence": [
+    "11 pass / 0 fail"
+   ],
+   "log": "human-review.log"
+  },
+  {
+   "gate": "build:v2",
+   "exit": 0,
+   "log": "build-v2.log"
+  },
+  {
+   "gate": "verify_build.py",
+   "exit": 0,
+   "evidence": [
+    "fails=[]"
+   ],
+   "log": "verify-build.log"
+  },
+  {
+   "gate": "sync_session07_public.py",
+   "exit": 0,
+   "evidence": [
+    "sync_report allChecksPassed true（12 項）"
+   ],
+   "log": null
+  }
+ ]
+}

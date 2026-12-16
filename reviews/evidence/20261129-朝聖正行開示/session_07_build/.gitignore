@@ -1,0 +1,11 @@
+build_candidate_v2_prev.py
+prev_build_report.json
+probe_*.py
+gates/round-0450/npm-test*.log
+gates/round-0450/test-v2.log
+
+# 多 MB 之 gate TAP／log 不入庫（僅留 gate_summary.json／rc.txt／verify_build.json）
+gates/round-*/*.log
+# superseded 產物與 probe
+probes_*.py
+__pycache__/
