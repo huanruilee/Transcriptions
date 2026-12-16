@@ -132,13 +132,12 @@
     },
     "17": {
       "status": "passed",
-      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
       "originalFormat": "2-space + final newline",
       "attempts": 1,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_17.json",
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_17.json",
       "history": [
-        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_17.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":862.7600000000002,"nodeCount":13},
-        {"attempt":"judge-fix","note":"s17-k2: {\"paragraphId\":\"p-008\",\"title\":\"貪著現世與求解脫的衝突\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-006\",\"title\":\"貪著現世與求解脫的衝突\",\"kind\":\"lecture\"}；核對原文：p-008係回答前段為何不留宮之問，非話題起點，建議前移至p-006或更前"}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_17.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":862.7600000000002,"nodeCount":12}
       ],
       "passed": true,
       "errors": [],
@@ -147,17 +146,16 @@
       ],
       "firstNodePercent": 0,
       "maxGap": 862.7600000000002,
-      "nodeCount": 13
+      "nodeCount": 12
     },
     "18": {
       "status": "passed",
-      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
       "originalFormat": "2-space + final newline",
       "attempts": 1,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_18.json",
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_18.json",
       "history": [
-        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_18.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":772.4100000000001,"nodeCount":4},
-        {"attempt":"judge-fix","note":"s18-k1: {\"paragraphId\":\"p-001\",\"title\":\"從佛陀誕生反思暇滿身\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-001\",\"title\":\"反思見苦無感與修行習氣\",\"kind\":\"lecture\"}；核對原文：僅擷取p-002開頭，漏掉對苦無感與習氣主軸；建議改標題涵蓋見苦反思。\ns18-k3: {\"paragraphId\":\"p-012\",\"title\":\"主動提升自己與增上生\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-011\",\"title\":\"主動提升自己與增上生\",\"kind\":\"lecture\"}；核對原文：p-012承接前段悉達多找解法，非起點；建議將邊界前移至p-011。\ns18-k4: {\"paragraphId\":\"p-020\",\"title\":\"找到並跨出自己的東門\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-019\",\"title\":\"找到並跨出自己的東門\",\"kind\":\"lecture\"}；核對原文：p-020直答p-019末句東門提問，非起點；建議將邊界前移至p-019。"}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_18.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0,"maxGap":787.7900000000002,"nodeCount":4}
       ],
       "passed": true,
       "errors": [],
@@ -165,7 +163,7 @@
         "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
       ],
       "firstNodePercent": 0,
-      "maxGap": 722.5800000000002,
+      "maxGap": 787.7900000000002,
       "nodeCount": 4
     },
     "19": {
