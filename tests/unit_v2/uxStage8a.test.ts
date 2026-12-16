@@ -1,0 +1,83 @@
+import {describe,it,expect} from 'vitest';
+import {paragraphRecord,buildShard,queryShard} from '../../src/utils/crossSearchCore.js';
+import {SearchBudgetCache,planBatch} from '../../src/utils/searchBudget.js';
+
+describe('Stage 8a structured index and hard budgets',()=>{
+ it('removes whole notes before indexing, maps normalized body offsets and fields',()=>{
+  const record=paragraphRecord({sessionId:'01',sessionTitle:'標題因明',paragraph:{id:'p',start:2,heading:'科判正理',outline:'廣論科判',nodeIds:['n'],sentences:[{id:'s',start:2,text:'甲[旁註:秘密]無、自性😀乙'}]}});
+  expect(record.originalText).toBe('甲無、自性😀乙');
+  expect(record.offsets.slice(1,4)).toEqual([[1,2],[3,4],[4,5]]);
+  const shard=buildShard({courseId:'c',records:[record]});
+  expect(shard.version).toBe(2);
+  expect(queryShard(shard,'秘密')).toEqual([]);
+  expect(queryShard(shard,'因明',{field:'title'})).toHaveLength(1);
+  expect(queryShard(shard,'正理',{field:'heading'})).toHaveLength(1);
+  expect(queryShard(shard,'廣論',{field:'outline'})).toHaveLength(1);
+  expect(queryShard(shard,'無自性',{sessionId:'02'})).toEqual([]);
+  expect(queryShard(shard,'無自性',{nodeId:'n'})).toHaveLength(1);
+  expect(queryShard(shard,'無自性',{nodeId:'missing'})).toEqual([]);
+ });
+ it('plans at most two shards and rejects oversized shards without silently skipping',()=>{
+  const shards=Array.from({length:5},(_,i)=>({path:String(i),gzipBytes:2*1024*1024}));
+  expect(planBatch(shards,0).targets).toHaveLength(2);
+  expect(planBatch(shards,0).next).toBe(2);
+  expect(()=>planBatch([{path:'bad',gzipBytes:5*1024*1024}],0)).toThrow();
+ });
+ it('evicts by both gzip bytes and entry count, uses access recency',()=>{
+  const cache=new SearchBudgetCache();
+  for(let i=0;i<4;i++)cache.set(String(i),{},2*1024*1024);
+  cache.get('0');cache.set('4',{},2*1024*1024);
+  expect(cache.get('1')).toBeUndefined();expect(cache.size).toBe(4);
+  expect(cache.bytes).toBe(8*1024*1024);
+  expect(()=>cache.set('bad',{},9*1024*1024)).toThrow();
+ });
+});
+
+import {mount,flushPromises} from '@vue/test-utils';
+import {vi,afterEach} from 'vitest';
+import CrossSearchPanel from '../../src/components/CrossSearchPanel.vue';
+import {searchNodes,nodesAtTime} from '../../src/utils/searchNodes.js';
+import {sanitizeQuoteText} from '../../src/utils/citation';
+afterEach(()=>{vi.unstubAllGlobals();});
+it('IME composition and Enter never submit a query; filters clear and missing nodes degrade',async()=>{
+ const sent:any[]=[];
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({version:2,courses:[{courseId:'c',courseTitle:'c',sessionList:[{sessionId:'01'}],nodeList:[],shards:[]}]})}));
+ vi.stubGlobal('Worker',class {postMessage(m:any){sent.push(m);}terminate(){}});
+ const wrapper=mount(CrossSearchPanel);await flushPromises();
+ const input=wrapper.get('input');await input.trigger('compositionstart');await input.setValue('緣起');await wrapper.get('form').trigger('submit');
+ expect(sent.filter(m=>!m.cancel)).toHaveLength(0);
+ await input.trigger('compositionend');await wrapper.get('form').trigger('submit');await flushPromises();expect(sent.filter(m=>!m.cancel)).toHaveLength(1);
+ expect(wrapper.get('[aria-label="搜尋科判節點"]').attributes('disabled')).toBeDefined();
+ await wrapper.get('[aria-label="搜尋課程範圍"]').setValue('c');await wrapper.get('button[type="button"]:not(.cross-search-close)').trigger('click');
+ expect((wrapper.get('[aria-label="搜尋課程範圍"]').element as HTMLSelectElement).value).toBe('');wrapper.unmount();
+});
+it('indexes no note even when it spans sentences; Unicode highlight follows safe text',()=>{
+ const r=paragraphRecord({sessionId:'01',paragraph:{start:0,sentences:[{id:'a',start:0,text:'甲[旁註:秘'},{id:'b',start:5,text:'密]無、自性'}]}});
+ expect(r.originalText).toBe('甲無、自性');expect(r.sentences).toEqual([[0,0,'a'],[1,5,'b']]);
+ for(const note of ['[疑:密]','【旁註：密】','［註：密］','[<b>疑:密</b>]','[疑:密']){
+  const text='甲'+note;const safe=sanitizeQuoteText(text);
+  expect(paragraphRecord({sessionId:'01',paragraph:{start:0,sentences:[{text}]}}).originalText).toBe(safe);
+ }
+});
+it('node ranges preserve parents, infer sibling ends and never invent untimed nodes',()=>{
+ const nodes=searchNodes({sections:[{id:'root',title:'根',sessionId:'01',start_time:0,children:[{title:'甲',sessionId:'01',start_time:2},{id:'b',title:'乙',sessionId:'01',start_time:5}]},{id:'untimed',title:'講次',sessionId:'01'}]},'01');
+ expect(nodes).toHaveLength(3);expect(nodesAtTime(nodes,6).map(n=>n.title)).toEqual(['根','乙']);expect(new Set(nodes.map(n=>n.id)).size).toBe(3);
+});
+import {readBounded} from '../../src/utils/searchBudget.js';
+it('rejects stream growth before parsing and accepts an exact bound',async()=>{
+ const stream=()=>new ReadableStream({start(controller){controller.enqueue(new Uint8Array(3));controller.enqueue(new Uint8Array(3));controller.close();}});
+ await expect(readBounded(stream(),5)).rejects.toThrow('預算');
+ expect((await readBounded(stream(),6)).size).toBe(6);
+});
+import fs from 'node:fs';
+it('new search UI and Stage 8a document contain no percentage glyph',()=>{
+ for(const file of ['src/components/CrossSearchPanel.vue','src/composables/useCrossSearch.ts','docs/UX_STAGE8A.md'])expect(fs.readFileSync(file,'utf8')).not.toContain('%');
+});
+import {sessionSearchNodes} from '../../src/utils/searchNodes.js';
+it('uses validated lecture projection just as the reader, rejects stale projection',()=>{
+ const toc={sections:[{title:'課程節點',sessionId:'01',start_time:0}]};
+ const document={qualityReview:{sourceDigest:'d',tocProjection:{sessionId:'01',sourceDigest:'d',nodes:[{title:'本講節點',sessionId:'01',timestamp:2}]}}};
+ expect(sessionSearchNodes(toc,document,'01').map(n=>n.title)).toEqual(['本講節點']);
+ document.qualityReview.tocProjection.sourceDigest='stale';
+ expect(sessionSearchNodes(toc,document,'01').map(n=>n.title)).toEqual(['課程節點']);
+});

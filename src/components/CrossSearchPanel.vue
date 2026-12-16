@@ -1,16 +1,19 @@
 <template>
   <div class="cross-search-backdrop" @click.self="$emit('close')">
-    <section class="cross-search-panel" role="dialog" aria-modal="true" aria-label="跨講搜尋">
+    <section class="cross-search-panel" role="dialog" aria-modal="true" aria-label="跨講搜尋" :data-cache-bytes="diagnostics?.cacheBytes" :data-cache-size="diagnostics?.cacheSize">
       <header class="cross-search-header">
         <h2>跨講搜尋</h2>
         <button type="button" class="cross-search-close" aria-label="關閉跨講搜尋" @click="$emit('close')">✕</button>
       </header>
-      <form class="cross-search-form" @submit.prevent="runSearch">
+      <form class="cross-search-form" @submit.prevent="runSearch(false)">
         <label class="cross-search-field">
           <span>關鍵詞</span>
           <input
             ref="inputRef"
             v-model="query"
+            @compositionstart="composing = true"
+            @compositionend="composing = false"
+            @keydown.enter="(event) => { if (event.isComposing || composing) event.preventDefault(); }"
             type="search"
             data-testid="cross-search-input"
             placeholder="例如：緣起性空"
@@ -24,6 +27,16 @@
             <option v-for="c in courses" :key="c.courseId" :value="c.courseId">{{ c.courseTitle }}</option>
           </select>
         </label>
+        <label class="cross-search-field"><span>講次</span>
+          <select v-model="sessionFilter" aria-label="搜尋講次" :disabled="!courseFilter"><option value="">全部講次</option><option v-for="s in sessions" :key="s.sessionId" :value="String(s.sessionId)">{{ s.title || s.sessionId }}</option></select>
+        </label>
+        <label class="cross-search-field"><span>科判節點</span>
+          <select v-model="nodeFilter" aria-label="搜尋科判節點" :disabled="!nodes.length"><option value="">{{ nodes.length ? '全部節點' : '此範圍無可用科判節點' }}</option><option v-for="n in nodes" :key="n.id" :value="n.id">{{ n.title }}</option></select>
+        </label>
+        <label class="cross-search-field"><span>欄位</span>
+          <select v-model="fieldFilter" aria-label="搜尋欄位"><option value="body">正文</option><option value="title">講次標題</option><option value="heading">段落小標</option><option value="outline">科判</option><option value="all">全部欄位</option></select>
+        </label>
+        <button type="button" @click="clearFilters">清除篩選</button>
         <button type="submit" class="cross-search-submit" data-testid="cross-search-submit" :disabled="loading">搜尋</button>
       </form>
       <p v-if="loading" role="status" class="cross-search-status">載入索引中…（首次搜尋需下載分片，之後快取重用）</p>
@@ -34,10 +47,12 @@
       <p v-else-if="searched" role="status" class="cross-search-status">
         共 {{ total }} 段{{ total > results.length ? `，先顯示前 ${results.length} 段` : '' }}。點結果跳到該講對應時間。
       </p>
+      <p v-if="searched && !complete" class="cross-search-status">目前僅搜尋部分分片，尚未搜尋完整範圍。<button type="button" :disabled="loading" @click="runSearch(true)">繼續搜尋下一批</button></p>
+      <p class="cross-search-copyright">{{ COPYRIGHT_LINE }}</p>
       <ul v-if="results.length" class="cross-search-results">
         <li v-for="r in results" :key="r.key">
           <a class="cross-search-result" :href="r.url">
-            <span class="cross-search-meta">{{ r.courseTitle }} · {{ r.sessionTitle }} · {{ r.timeLabel }}</span>
+            <span class="cross-search-meta">{{ r.courseTitle }} · {{ r.sessionTitle }} · {{ r.timeLabel }} · {{ r.tier }}{{ r.unfinalized ? '，文字未定稿' : '' }}</span>
             <span class="cross-search-snippet">{{ r.snippet.before }}<mark v-if="r.snippet.match">{{ r.snippet.match }}</mark>{{ r.snippet.after }}</span>
           </a>
         </li>
@@ -47,96 +62,12 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from 'vue';
-// @ts-ignore plain-JS core shared with the build-time generator
-import { queryShard, resolveMatchSentence, buildResultUrl, formatSearchTime, snippetParts } from '../utils/crossSearchCore.js';
-
-defineEmits<{ close: [] }>();
-
-const RESULT_LIMIT = 100;
-const baseUrl = import.meta.env.BASE_URL || '/';
-const inputRef = ref<HTMLInputElement | null>(null);
-const query = ref('');
-const courseFilter = ref('');
-const courses = ref<any[]>([]);
-const loading = ref(false);
-const error = ref('');
-const searched = ref(false);
-const lastQuery = ref('');
-const results = ref<any[]>([]);
-const total = ref(0);
-const shardCache = new Map<string, any>();
-let manifestPromise: Promise<any> | null = null;
-
-async function loadManifest() {
-  if (!manifestPromise) {
-    manifestPromise = fetch(`${baseUrl}search-index/manifest.json`).then(async (res) => {
-      if (!res.ok) throw new Error(`manifest ${res.status}`);
-      return res.json();
-    });
-    // A failed load must not poison later retries: drop the cached
-    // rejected promise so the next submission fetches again.
-    manifestPromise.catch(() => { manifestPromise = null; });
-  }
-  const manifest = await manifestPromise;
-  courses.value = manifest.courses || [];
-  return manifest;
-}
-
-async function loadShard(course: any) {
-  if (!shardCache.has(course.courseId)) {
-    const res = await fetch(`${baseUrl}${course.path}`);
-    if (!res.ok) throw new Error(`${course.courseTitle} 索引載入失敗（${res.status}）`);
-    shardCache.set(course.courseId, await res.json());
-  }
-  return shardCache.get(course.courseId);
-}
-
-async function runSearch() {
-  const term = query.value.trim();
-  if (!term || loading.value) return;
-  loading.value = true;
-  error.value = '';
-  try {
-    const manifest = await loadManifest();
-    const targets = (manifest.courses || []).filter(
-      (c: any) => !courseFilter.value || c.courseId === courseFilter.value,
-    );
-    const found: any[] = [];
-    for (const course of targets) {
-      const shard = await loadShard(course);
-      for (const hit of queryShard(shard, term)) {
-        const sentence = resolveMatchSentence(hit.record, hit.matchIndex);
-        found.push({
-          key: `${course.courseId}/${hit.record.sessionId}/${hit.record.segId}/${sentence.sentenceId || ''}`,
-          courseTitle: shard.courseTitle,
-          sessionTitle: hit.record.sessionTitle || `第 ${hit.record.sessionId} 講`,
-          timeLabel: formatSearchTime(sentence.startSec),
-          snippet: snippetParts(hit.record.originalText, term),
-          url: buildResultUrl(baseUrl, shard, hit.record, sentence),
-        });
-      }
-    }
-    total.value = found.length;
-    results.value = found.slice(0, RESULT_LIMIT);
-    lastQuery.value = term;
-    searched.value = true;
-  } catch (e: any) {
-    error.value = `搜尋索引載入失敗，請檢查網路後重試。${e?.message ? `（${e.message}）` : ''}`;
-    results.value = [];
-    total.value = 0;
-    searched.value = false;
-  } finally {
-    loading.value = false;
-  }
-}
-
-onMounted(async () => {
-  await nextTick();
-  inputRef.value?.focus();
-  // Populate the course filter without downloading any shard.
-  loadManifest().catch(() => { /* surfaced on search */ });
-});
+import {nextTick,onMounted,ref} from 'vue';
+import {useCrossSearch} from '../composables/useCrossSearch';
+defineEmits<{close:[]}>();
+const inputRef=ref<HTMLInputElement|null>(null);
+const {diagnostics,query,courseFilter,sessionFilter,nodeFilter,fieldFilter,courses,sessions,nodes,loading,error,searched,lastQuery,results,total,complete,composing,runSearch,clearFilters,COPYRIGHT_LINE}=useCrossSearch();
+onMounted(async()=>{await nextTick();inputRef.value?.focus();});
 </script>
 
 <style scoped>
@@ -155,7 +86,7 @@ onMounted(async () => {
   background: var(--card-bg, #fff);
   color: var(--text-main, #1e293b);
   border-radius: 14px;
-  width: min(720px, 100%);
+  width: min(720px, 100vw);
   max-height: 90vh;
   overflow-y: auto;
   padding: 16px;
@@ -202,9 +133,10 @@ onMounted(async () => {
   font-size: 1rem;
   background: var(--bg-color, #fcfcfc);
   color: var(--text-main, #1e293b);
-  width: 100%;
+  width: -webkit-fill-available;
   box-sizing: border-box;
 }
+.cross-search-form > button { min-height: 44px; padding: 8px 16px; }
 .cross-search-submit {
   min-height: 44px;
   padding: 8px 20px;
@@ -253,11 +185,12 @@ onMounted(async () => {
 @media (max-width: 640px) {
   .cross-search-backdrop { padding: 0; }
   .cross-search-panel {
-    width: 100%;
+    width: -webkit-fill-available;
     max-height: 100dvh;
     height: 100dvh;
     border-radius: 0;
   }
-  .cross-search-submit { flex: 1 1 100%; }
+  .cross-search-form > button { min-height: 44px; padding: 8px 16px; }
+.cross-search-submit { flex: 1 1 auto; }
 }
 </style>

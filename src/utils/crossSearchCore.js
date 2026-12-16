@@ -1,3 +1,4 @@
+import {safeProjection,sanitizeQuoteText} from './quoteSanitizer.js';
 // Stage 5a cross-lecture search core: course-sharded 2-gram inverted index.
 // Shared by the build-time generator (scripts/search_index.mjs) and the
 // reader UI (CrossSearchPanel.vue). Semantics follow the Stage 5 PoC
@@ -18,16 +19,21 @@ export function normalizeSearchText(text) {
  */
 export function paragraphRecord({ sessionId, sessionTitle, paragraph }) {
   const sentences = paragraph?.sentences ?? [];
-  const originalText = sentences.map((s) => s.text ?? '').join('');
+  const raw = sentences.map((s) => s.text ?? '').join('');
+  const projection = safeProjection(raw);
+  const originalText = projection.text;
   const text = normalizeSearchText(originalText);
   if (!text) return null;
   if (!Number.isFinite(paragraph.start) || paragraph.start < 0) return null;
   // Normalized-char offset of each sentence, so a match can resolve to the
   // sentence (and second) where it starts for the ?t= deep link.
   const sentenceIndex = [];
-  let offset = 0;
+  let offset = 0, rawOffset = 0;
   for (const s of sentences) {
-    const length = [...normalizeSearchText(s.text ?? '')].length;
+    const rawEnd = rawOffset + String(s.text ?? '').length;
+    const clean = projection.offsets.flatMap((o,i)=>o>=rawOffset && o<rawEnd ? [originalText[i]] : []).join('');
+    const length = [...normalizeSearchText(clean)].length;
+    rawOffset = rawEnd;
     if (length > 0 && s.id && Number.isFinite(s.start)) {
       sentenceIndex.push([offset, Math.floor(s.start), String(s.id)]);
     }
@@ -35,60 +41,70 @@ export function paragraphRecord({ sessionId, sessionTitle, paragraph }) {
   }
   return {
     sessionId: String(sessionId),
-    sessionTitle: sessionTitle ?? '',
+    sessionTitle: sanitizeQuoteText(sessionTitle ?? ''),
     segId: paragraph.id ?? '',
     startSec: Math.floor(paragraph.start),
     text,
+    offsets: normalizedOffsets(originalText),
+    heading: sanitizeQuoteText(paragraph.heading ?? ''),
+    nodeIds: paragraph.nodeIds ?? [],
+    outline: sanitizeQuoteText(paragraph.outline ?? ''),
     originalText,
     sentences: sentenceIndex,
   };
 }
 
-export function buildShard({ courseId, courseTitle, records }) {
-  const postings = {};
-  records.forEach((record, i) => {
-    const chars = [...record.text];
-    const grams = new Set(
-      chars.length === 1 ? chars : chars.slice(0, -1).map((c, j) => c + chars[j + 1]),
-    );
-    for (const gram of grams) {
-      (postings[gram] ??= []).push(i);
-    }
-  });
-  return { version: 1, courseId, courseTitle, records, postings };
+export function normalizedOffsets(text) {
+  const offsets = []; let index = 0;
+  for (const char of text) {
+    for (const _ of normalizeSearchText(char)) offsets.push([index,index + char.length]);
+    index += char.length;
+  }
+  return offsets;
 }
 
-/**
- * Query one shard. Returns [{record, matchIndex}] where matchIndex is the
- * code-point offset of the first match in record.text. Exact substring
- * verification after bigram intersection keeps false positives at zero.
- */
-export function queryShard(shard, term) {
-  const query = normalizeSearchText(term);
-  const chars = [...query];
-  if (!chars.length) return [];
-  const records = shard?.records ?? [];
-  const toHit = (i) => {
-    const record = records[i];
-    const at = record.text.indexOf(query);
-    return at < 0 ? null : { record, matchIndex: [...record.text.slice(0, at)].length };
-  };
-  if (chars.length === 1) {
-    return records.flatMap((_, i) => {
-      const hit = toHit(i);
-      return hit ? [hit] : [];
+const fields = {body: r => r.text, title: r => normalizeSearchText(r.sessionTitle), heading: r => normalizeSearchText(r.heading), outline: r => normalizeSearchText(r.outline)};
+export function buildShard({courseId,courseTitle,records}) {
+  const fieldPostings = {};
+  for (const [field, project] of Object.entries(fields)) {
+    const postings = {};
+    records.forEach((record,i) => {
+      const chars = [...project(record)];
+      const grams = new Set(chars.length === 1 ? chars : chars.slice(0,-1).map((c,j)=>c+chars[j+1]));
+      for (const gram of grams) (postings[gram] ??= []).push(i);
     });
+    fieldPostings[field] = postings;
   }
-  const lists = [...new Set(chars.slice(0, -1).map((c, j) => c + chars[j + 1]))]
-    .map((gram) => shard.postings?.[gram] ?? [])
-    .sort((a, b) => a.length - b.length);
-  if (!lists.length || !lists[0].length) return [];
-  const rest = lists.slice(1).map((list) => new Set(list));
-  return lists[0].flatMap((i) => {
-    if (!rest.every((set) => set.has(i))) return [];
-    const hit = toHit(i);
-    return hit ? [hit] : [];
-  });
+  return {version:2,courseId,courseTitle,records,fieldPostings};
+}
+
+// Version 1 body postings remain readable; version 2 adds explicit field semantics.
+export function queryShard(shard,term,filters = {}) {
+  const query = normalizeSearchText(term), chars = [...query];
+  if (!chars.length) return [];
+  const selected = filters.field === 'all' ? Object.keys(fields) : [filters.field || 'body'];
+  const hits = new Map();
+  for (const field of selected) {
+    const project = fields[field];
+    if (!project) continue;
+    const postings = shard.fieldPostings?.[field] ?? (field === 'body' ? shard.postings : {});
+    let candidates;
+    if (chars.length === 1) candidates = shard.records.map((_,i)=>i);
+    else {
+      const lists = [...new Set(chars.slice(0,-1).map((c,j)=>c+chars[j+1]))]
+        .map(gram=>postings[gram] ?? []).sort((a,b)=>a.length-b.length);
+      const rest = lists.slice(1).map(list=>new Set(list));
+      candidates = (lists[0] || []).filter(i=>rest.every(set=>set.has(i)));
+    }
+    for (const i of candidates) {
+      const record = shard.records[i];
+      if (filters.sessionId && record.sessionId !== filters.sessionId) continue;
+      if (filters.nodeId && !record.nodeIds?.includes(filters.nodeId)) continue;
+      const text = project(record), at = text.indexOf(query);
+      if (at >= 0 && !hits.has(i)) hits.set(i,{record,field,matchIndex:[...text.slice(0,at)].length});
+    }
+  }
+  return [...hits.values()];
 }
 
 export function resolveMatchSentence(record, matchIndex) {

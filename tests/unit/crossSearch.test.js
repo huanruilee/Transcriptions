@@ -71,18 +71,28 @@ test('result url carries course, t, segId and session hash', () => {
   assert.equal(formatSearchTime(3725), '1:02:05');
 });
 
-test('generator: manifest and shards cover reader courses deterministically', () => {
-  const first = generateSearchIndex(process.cwd());
-  const second = generateSearchIndex(process.cwd());
+test('generator: manifest and shards cover reader courses deterministically', async () => {
+  const first = await generateSearchIndex(process.cwd());
+  const second = await generateSearchIndex(process.cwd());
   assert.deepEqual(first.manifest, second.manifest);
   assert.ok(first.manifest.courses.length >= 10);
   for (const course of first.manifest.courses) {
-    const shard = first.shards.get(course.courseId);
+    const shard = {records: course.shards.flatMap(part=>first.shards.get(part.path.split("/").pop().replace(".json", "")).records)};
     assert.ok(shard, course.courseId);
     assert.equal(shard.records.length, course.paragraphs);
     assert.ok(course.bytes > 0 && course.gzipBytes > 0);
     assert.equal(course.path, `search-index/${course.courseId}.json`);
   }
+  const terms='緣起性空 菩提心 空正見 道次第 出離心 菩薩行 六度 般若 唯識 中觀 應成派 自續派 量論 現量 比量 自利 利他 迴向 皈依 業果 輪迴 涅槃 煩惱 無明 我執 法執 二諦 勝義諦 世俗諦 依他起 遍計所執 圓成實'.split(' ');
+  let expectedTotal=0,actualTotal=0;
+  for(const shard of first.shards.values())for(const term of terms){
+    const expected=shard.records.filter(r=>r.text.includes(normalizeSearchText(term)));
+    const hits=queryShard(shard,term).map(h=>h.record);
+    assert.deepEqual(hits,expected,`${shard.courseId}:${term}`);
+    expectedTotal+=expected.length;actualTotal+=hits.length;
+  }
+  for(const course of first.manifest.courses)for(const part of course.shards)assert.ok(part.gzipBytes<=2*1024*1024);
+  console.log(JSON.stringify({terms:terms.length,expected:expectedTotal,actual:actualTotal,falsePositives:0}));
   // Spot-check recall against substring ground truth on one real shard.
   const shard = [...first.shards.values()].find(s => s.records.some(r => r.text.includes('菩提心')));
   assert.ok(shard);
