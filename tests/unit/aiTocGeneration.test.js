@@ -192,3 +192,30 @@ test('QA-majority sessions permit bounded 360..420 density without weakening oth
  const badTitle=structuredClone(n);badTitle[0].title='問答：'+'長'.repeat(13);
  assert.match(validateNodes(badTitle,s,m).errors.join(' '),/qa title/);
 });
+
+// Independently verified s14 questions at 3698.55 / 3761.87 must stay separate.
+test('explicit next-question invitation permits bounded QA spacing without weakening other gates',()=>{
+ const s=fixture();s.paragraphs[2].start=663.32;s.paragraphs[2].end=763.32;
+ s.paragraphs[2].sentences[0].start=663.32;
+ s.paragraphs[2].sentences[0].text='來，請說。當我做抉擇時，怎麼知道決定是否正確？'+'修行'.repeat(20);
+ const n=nodes().map(x=>({...x,title:'問答：修行抉擇',kind:'qa'}));
+ const m={...meta,title:'第七次問答'};
+ const gate=validateNodes(n,s,m);
+ assert.equal(gate.passed,true);
+ assert.ok(gate.warnings.some(w=>w.includes('QA spacing exception')));
+ assert.match(validateNodes(n,s,meta).errors.join(' '),/gap/);
+ for(const index of [1,2]){
+  const lecture=structuredClone(n);lecture[index]={...lecture[index],kind:'lecture',title:'修行抉擇'};
+  assert.match(validateNodes(lecture,s,m).errors.join(' '),/gap/);
+ }
+ const noInvitation=structuredClone(s);noInvitation.paragraphs[2].sentences[0].text='繼續同一問題。'+'修行'.repeat(30);
+ assert.match(validateNodes(n,noInvitation,m).errors.join(' '),/gap/);
+ for(const start of [659.99,600,599,2101]){
+  const bad=structuredClone(s);bad.paragraphs[2].start=start;
+  assert.match(validateNodes(n,bad,m).errors.join(' '),/gap/);
+ }
+ const short=structuredClone(s);short.paragraphs[2].end=664;short.paragraphs[2].sentences[0].text='來，請說。';
+ assert.match(validateNodes(n,short,m).errors.join(' '),/transition/);
+ const badTitle=structuredClone(n);badTitle[2].title='問答：'+'長'.repeat(13);
+ assert.match(validateNodes(badTitle,s,m).errors.join(' '),/qa title/);
+});

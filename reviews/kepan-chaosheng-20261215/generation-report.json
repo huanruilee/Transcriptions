@@ -59,13 +59,12 @@
     },
     "13": {
       "status": "passed",
-      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
       "originalFormat": "2-space + final newline",
       "attempts": 1,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_13.json",
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_13.json",
       "history": [
-        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_13.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.03092737189275653,"maxGap":758.3600000000001,"nodeCount":6},
-        {"attempt":"judge-fix","note":"s13-k2: {\"paragraphId\":\"p-006\",\"title\":\"女性出家的時空因緣\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-007\",\"title\":\"女性出家的時空因緣\",\"kind\":\"lecture\"}；核對原文：p-006前七成仍延續p-005公案敘述，建議移邊界至p-007。"}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_13.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.03092737189275653,"maxGap":725.94,"nodeCount":6}
       ],
       "passed": true,
       "errors": [],
@@ -73,26 +72,26 @@
         "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
       ],
       "firstNodePercent": 0.03092737189275653,
-      "maxGap": 758.3600000000001,
+      "maxGap": 725.94,
       "nodeCount": 6
     },
     "14": {
       "status": "passed",
-      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
       "originalFormat": "2-space + final newline",
       "attempts": 1,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_14.json",
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_14.json",
       "history": [
-        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_14.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.03683097467997787,"maxGap":1058.8400000000001,"nodeCount":14},
-        {"attempt":"judge-fix","note":"s14-k5: {\"paragraphId\":\"p-029\",\"title\":\"問答：觀境與非理作意\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-029\",\"title\":\"問答：印度乞丐與佈施\",\"kind\":\"qa\"}；核對原文：錨點段起談印度乞丐與佈施轉變，未見觀境與非理作意，宜改「問答：印度乞丐與佈施」\ns14-k10: {\"paragraphId\":\"p-072\",\"title\":\"問答：求出家是否有我執\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-071\",\"title\":\"問答：求出家是否有我執\",\"kind\":\"qa\"}；核對原文：提問已於前段p-071提出，p-072僅為回答，建議將邊界前移至p-071。"}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_14.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary.","QA spacing exception: explicit next-question invitation, gap 63.31999999999971"],"firstNodePercent":0.03683097467997787,"maxGap":1140.9400000000005,"nodeCount":14}
       ],
       "passed": true,
       "errors": [],
       "warnings": [
-        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary.",
+        "QA spacing exception: explicit next-question invitation, gap 63.31999999999971"
       ],
       "firstNodePercent": 0.03683097467997787,
-      "maxGap": 1058.8400000000001,
+      "maxGap": 1140.9400000000005,
       "nodeCount": 14
     },
     "15": {
