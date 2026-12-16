@@ -168,13 +168,12 @@
     },
     "19": {
       "status": "passed",
-      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
       "originalFormat": "2-space + final newline (token-preserving)",
       "attempts": 1,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_19.json",
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_19.json",
       "history": [
-        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_19.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.08761021396431175,"maxGap":735.5160000000001,"nodeCount":6},
-        {"attempt":"judge-fix","note":"s19-k3: {\"paragraphId\":\"p-013\",\"title\":\"合修暇滿難得與壽無常\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-009\",\"title\":\"合修暇滿難得與壽無常\",\"kind\":\"lecture\"}；核對原文：p-013承接p-012且屬暇滿無常論述中段，建議將邊界前移至p-009。\ns19-k4: {\"paragraphId\":\"p-020\",\"title\":\"以學習實踐建立三藏信心\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-016\",\"title\":\"以學習實踐建立三藏信心\",\"kind\":\"lecture\"}；核對原文：p-020延續前段三藏信心論述，非新起點，建議將邊界前移至p-016。\ns19-k5: {\"paragraphId\":\"p-024\",\"title\":\"以遠大目標降低現世貪著\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p-023\",\"title\":\"以遠大目標降低現世貪著\",\"kind\":\"lecture\"}；核對原文：p-023已開講如何降低現世貪著，p-024屬延續中段，建議移至p-023。"}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_19.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.08761021396431175,"maxGap":735.5160000000001,"nodeCount":6}
       ],
       "passed": true,
       "errors": [],
@@ -187,15 +186,12 @@
     },
     "20": {
       "status": "passed",
-      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
       "originalFormat": "1-space + final newline",
       "attempts": 1,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_20.json",
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_20.json",
       "history": [
-        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_20.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.04352356591671374,"maxGap":787.3500000000004,"nodeCount":11},
-        {"attempt":"judge-fix","note":"s20-k8: {\"paragraphId\":\"p_0057\",\"title\":\"從加持辨析自方成立\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p_0056\",\"title\":\"從加持辨析自方成立\",\"kind\":\"lecture\"}；核對原文：「自方成立」始於p_0056，p_0057屬定義中段，建議移至p_0056。\ns20-k9: {\"paragraphId\":\"p_0069\",\"title\":\"狗牙舍利與心的比較\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p_0070\",\"title\":\"心的比較\",\"kind\":\"lecture\"}；核對原文：p_0069屬前題延續且標題混拼兩題，建議移至p_0070改標「心的比較」。\ns20-k10: {\"paragraphId\":\"p_0073\",\"title\":\"反思讓自己痛苦的比較\",\"kind\":\"lecture\"} → 併入前節；核對原文：p_0073延續p_0072提問，屬話題中段，建議併入前節或移至p_0070。\ns20-k11: {\"paragraphId\":\"p_0079\",\"title\":\"從抱怨轉向有益的作意\",\"kind\":\"lecture\"} → {\"paragraphId\":\"p_0081\",\"title\":\"從抱怨轉向有益的作意\",\"kind\":\"lecture\"}；核對原文：p_0079仍延續前段為何比苦境之問答，建議併入前節或移至p_0081轉折處。"},
-        {"attempt":"judge-fix2","note":"依第二輪爭議小卡與原文核對後修訂科判；不改正文。","changes":[{"id":"s20-k5","before":{"paragraphId":"p_0032","title":"問答：心力低落如何修持","kind":"qa"},"after":{"paragraphId":"p_0031","title":"問答：心力低落如何修持","kind":"qa"}}],"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.04352356591671374,"maxGap":968.3699999999999,"nodeCount":10},
-        {"attempt":"judge-fix3","note":"title p_0081 -> 將賺錢作朝聖前行 per agy spot re-judge"}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_20.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.04352356591671374,"maxGap":738.78,"nodeCount":11}
       ],
       "passed": true,
       "errors": [],
@@ -203,8 +199,8 @@
         "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
       ],
       "firstNodePercent": 0.04352356591671374,
-      "maxGap": 968.3699999999999,
-      "nodeCount": 10
+      "maxGap": 738.78,
+      "nodeCount": 11
     },
     "21": {
       "status": "passed",
