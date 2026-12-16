@@ -175,3 +175,20 @@ test('lecture permits 13 and 14 nodes but still rejects 15; QA remains capped at
  assert.equal(validateNodes(n.slice(0,15),s,{...meta,title:'第十次問答',durationSec:7500}).passed,true);
  assert.match(validateNodes(n,s,{...meta,title:'第十次問答',durationSec:8000}).errors.join(' '),/count/);
 });
+
+// Independent questions must not be merged solely to satisfy average density.
+test('QA-majority sessions permit bounded 360..420 density without weakening other gates',()=>{
+ const s={paragraphs:Array.from({length:11},(_,i)=>({id:`p-${i}`,start:i*390,end:i*390+100,sentences:[{id:`s-${i}`,start:i*390,text:'修行'.repeat(25)}]}))};
+ const n=s.paragraphs.map((p,i)=>({paragraphId:p.id,title:i<8?'問答：修行次第':'修行次第',kind:i<8?'qa':'lecture'}));
+ const m={...meta,title:'第五次問答',durationSec:4365};
+ assert.equal(validateNodes(n,s,m).passed,true);
+ assert.ok(validateNodes(n,s,m).warnings.some(w=>w.includes('QA density exception')));
+ assert.match(validateNodes(n,s,{...m,title:'開示'}).errors.join(' '),/density/);
+ const fewQA=structuredClone(n);fewQA[0]={...fewQA[0],title:'修行次第',kind:'lecture'};
+ assert.match(validateNodes(fewQA,s,m).errors.join(' '),/density/);
+ assert.match(validateNodes(n,s,{...m,durationSec:3959}).errors.join(' '),/density/);
+ const bad=structuredClone(s);bad.paragraphs[1].start=80;
+ assert.match(validateNodes(n,bad,m).errors.join(' '),/gap/);
+ const badTitle=structuredClone(n);badTitle[0].title='問答：'+'長'.repeat(13);
+ assert.match(validateNodes(badTitle,s,m).errors.join(' '),/qa title/);
+});

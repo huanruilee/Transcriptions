@@ -1,24 +1,24 @@
 {
-  "generatedBy": "Codex (kepan review fix 2026-12-16); MiniMax-M3; Codex gpt-6.1-sol (MiniMax quota fallback)",
+  "generatedBy": "Codex (kepan review fix 2026-12-16); Codex gpt-6.1-sol (MiniMax quota fallback); MiniMax-M3",
   "sessions": {
     "10": {
       "status": "passed",
-      "generatedBy": "MiniMax-M3",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
       "originalFormat": "2-space + final newline",
       "attempts": 1,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_10.json",
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_10.json",
       "history": [
-        {"attempt":1,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.0715631401814457,"maxGap":1063.0700000000002,"nodeCount":8,"model":"MiniMax-M3","usage":{"input_tokens":9335,"output_tokens":182,"total_tokens":9517,"input_tokens_details":{"cached_tokens":128}}},
-        {"attempt":"judge-fix","note":"s10-k2: {\"paragraphId\":\"p-004\",\"title\":\"問答：供養方式與武器\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-004\",\"title\":\"問答：武器製造與殺業\",\"kind\":\"qa\"}；核對原文：前半屬p-002供養結尾，新題為武器非中性與殺業；建議改標題去「供養方式」\ns10-k8: {\"paragraphId\":\"p-039\",\"title\":\"問答：供養與皈依\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-040\",\"title\":\"問答：供養與皈依\",\"kind\":\"qa\"}；核對原文：前八成續講p-038飛彈商人造業，僅段末切換；建議移邊界至p-040"}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_10.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary.","QA density exception: independent questions, >=2/3 QA nodes, average >=360 seconds"],"firstNodePercent":0.0715631401814457,"maxGap":934.2400000000002,"nodeCount":11}
       ],
       "passed": true,
       "errors": [],
       "warnings": [
-        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary.",
+        "QA density exception: independent questions, >=2/3 QA nodes, average >=360 seconds"
       ],
       "firstNodePercent": 0.0715631401814457,
-      "maxGap": 1154.38,
-      "nodeCount": 8
+      "maxGap": 934.2400000000002,
+      "nodeCount": 11
     },
     "11": {
       "status": "passed",
@@ -437,32 +437,31 @@
     },
     "08": {
       "status": "passed",
-      "generatedBy": "MiniMax-M3",
-      "originalFormat": "compact without final newline",
-      "attempts": 2,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_08.json",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
+      "originalFormat": "2-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_08.json",
       "history": [
-        {"attempt":1,"passed":false,"errors":["density duration/count=387.47226923076926 must be 420..780"],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.039308023929057356,"maxGap":950.9899999999998,"nodeCount":13,"model":"MiniMax-M3","usage":{"input_tokens":11684,"output_tokens":300,"total_tokens":11984,"input_tokens_details":{"cached_tokens":265}}},
-        {"attempt":2,"passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.039308023929057356,"maxGap":950.9899999999998,"nodeCount":10,"model":"MiniMax-M3","usage":{"input_tokens":12001,"output_tokens":236,"total_tokens":12237,"input_tokens_details":{"cached_tokens":128}}},
-        {"attempt":"judge-fix","note":"s08-k3: {\"paragraphId\":\"p-007\",\"title\":\"問答：如何面對拉肚子\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-007\",\"title\":\"問答：正面思考是自我安慰嗎\",\"kind\":\"qa\"}；核對原文：僅取舉例未扣核心，實問向下比是否阿Q，建議改「問答：逆境正面思考是否阿Q」。\ns08-k5: {\"paragraphId\":\"p-017\",\"title\":\"問答：共業如何解釋\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-017\",\"title\":\"共業如何解釋的思考\",\"kind\":\"lecture\"}；核對原文：非學生問答而是法師自提開放思考，建議去「問答：」改為「共業如何解釋的思考」。\ns08-k10: {\"paragraphId\":\"p-059\",\"title\":\"問答：阿羅漢的飲食與形象\",\"kind\":\"qa\"} → {\"paragraphId\":\"p-059\",\"title\":\"阿羅漢的形象與飲食\",\"kind\":\"lecture\"}；核對原文：非新提問而是法師延伸舉例，建議去「問答：」改為「阿羅漢的形象與飲食」。"}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_08.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary.","QA density exception: independent questions, >=2/3 QA nodes, average >=360 seconds"],"firstNodePercent":0.039308023929057356,"maxGap":725.29,"nodeCount":12}
       ],
       "passed": true,
       "errors": [],
       "warnings": [
-        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary.",
+        "QA density exception: independent questions, >=2/3 QA nodes, average >=360 seconds"
       ],
       "firstNodePercent": 0.039308023929057356,
-      "maxGap": 950.9899999999998,
-      "nodeCount": 10
+      "maxGap": 725.29,
+      "nodeCount": 12
     },
     "09": {
       "status": "passed",
-      "generatedBy": "Codex gpt-6.1-sol (MiniMax quota fallback)",
-      "originalFormat": "compact without final newline",
+      "generatedBy": "Codex (kepan review fix 2026-12-16)",
+      "originalFormat": "2-space + final newline",
       "attempts": 1,
-      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_09.json",
+      "checkpoint": "/Users/henry/kepan-chaosheng-20261215/checkpoints/session_09.json",
       "history": [
-        {"attempt":1,"source":"/home/henry/kepan-chaosheng-20261215/candidates/session_09.candidate.json","generatedBy":"Codex gpt-6.1-sol (MiniMax quota fallback)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":698.5300000000001,"nodeCount":9}
+        {"attempt":1,"source":"/Users/henry/kepan-fix-20261216/candidates/session_09.candidate.json","generatedBy":"Codex (kepan review fix 2026-12-16)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.032586125712152324,"maxGap":730.32,"nodeCount":9}
       ],
       "passed": true,
       "errors": [],
@@ -470,7 +469,7 @@
         "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
       ],
       "firstNodePercent": 0.032586125712152324,
-      "maxGap": 698.5300000000001,
+      "maxGap": 730.32,
       "nodeCount": 9
     }
   },
