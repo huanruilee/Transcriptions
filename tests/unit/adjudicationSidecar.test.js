@@ -35,4 +35,21 @@ test('production lexicon vetoes all doctrinal negative examples and is determini
  // 詞庫本身仍須保有 unambiguous 規則，且 ruleMatches 的 unambiguous 行為由上方 fixture 測試驗證。
  assert.ok(rules.some(r=>r.confidence==='unambiguous'));
  assert.ok(rules.filter(r=>r.confidence==='unambiguous').every(r=>ruleMatches(r,r.wrong)));
+ assert.ok(!rows.some(r=>r.sessionId==='07'),'session_07 收斂後，production sidecar 不再留本講候選');
+});
+test('baseline session_07 snapshot still feeds the Stage 4a/4b browser contract',()=>{
+ // tests/browser/fixtures/adjudicationFixture.ts 用同一份基線正文＋同一產生器驗證裁決 UI；
+ // 此處守住 fixture 仍然有效，且過渡旁註首筆仍是樂壽→樂受。
+ const rules=JSON.parse(fs.readFileSync('config/adjudication-lexicon.json','utf8')).courses['20261129-chaosheng-zhengxing'];
+ const negatives=JSON.parse(fs.readFileSync('config/doctrinal-disambiguation-rules.json','utf8')).rules.map(r=>r.negative_example).filter(Boolean);
+ const baseline=JSON.parse(fs.readFileSync('.git-baseline-session07.json','utf8'));
+ const rows=buildSessionCandidates({courseId:'20261129-chaosheng-zhengxing',sessionId:'07',status:'candidate',document:baseline,
+  rules:rules.map(r=>({...r,negativeExamples:[...(r.negativeExamples||[]),...negatives]}))});
+ assert.ok(rows.length>0);
+ assert.ok(rows.some(r=>r.confidence==='unambiguous'&&r.wrong==='樂壽'));
+ assert.ok(rows.some(r=>r.confidence==='context-guarded'));
+ const sentences=baseline.sentences||(baseline.paragraphs||[]).flatMap(p=>p.sentences||[]);
+ const firstHit=sentences.find(s=>s.text.includes('樂壽')||s.text.includes('苦壽'));
+ assert.ok(firstHit.text.includes('樂壽'));
+ assert.ok(firstHit.text.indexOf('苦壽')<0||firstHit.text.indexOf('樂壽')<firstHit.text.indexOf('苦壽'));
 });
