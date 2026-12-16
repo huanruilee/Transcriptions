@@ -28,5 +28,11 @@ test('production lexicon vetoes all doctrinal negative examples and is determini
  for(const rule of rules)for(const negative of [...negatives,...(rule.negativeExamples||[])])assert.equal(ruleMatches(rule,negative),false,negative);
  const first=generateSidecars();assert.deepEqual(generateSidecars(),first);
  const rows=first['20261129-chaosheng-zhengxing'].candidates;assert.ok(rows.length>0);
- assert.ok(rows.some(r=>r.confidence==='context-guarded'));assert.ok(rows.some(r=>r.confidence==='unambiguous'));
+ assert.ok(rows.every(r=>['unambiguous','context-guarded'].includes(r.confidence)));
+ assert.ok(rows.some(r=>r.confidence==='context-guarded'));
+ // 2026-12-16 session_07（龍洞）修復：樂壽→樂受、苦壽→苦受等 unambiguous 規則已套用於正文，
+ // 該講不再留有 unambiguous 候選（sidecar 收斂為待裁決的 context-guarded 殘項）。
+ // 詞庫本身仍須保有 unambiguous 規則，且 ruleMatches 的 unambiguous 行為由上方 fixture 測試驗證。
+ assert.ok(rules.some(r=>r.confidence==='unambiguous'));
+ assert.ok(rules.filter(r=>r.confidence==='unambiguous').every(r=>ruleMatches(r,r.wrong)));
 });
