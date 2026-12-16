@@ -1,10 +1,13 @@
 import {test,expect} from '@playwright/test';
+import {installAdjudicationFixture} from './fixtures/adjudicationFixture';
 const entry='?course=20261129-chaosheng-zhengxing&adjudicate=1#session-07';
 test.beforeEach(async({page})=>{
  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(process.env.READER_BASE_URL || 'http://127.0.0.1:4173').origin});
 });
 test('Stage 4a: actual candidate sidecar, selection copy, persistence and explicit event export',async({page},info)=>{
  if(info.project.name==='desktop')await page.setViewportSize({width:1280,height:800});
+ // Fixture body＋generator candidates：production session_07 已收斂（see fixtures/adjudicationFixture.ts）
+ await installAdjudicationFixture(page);
  await page.goto(entry);
  const note=page.locator('.transition-note').first();await expect(note).toBeVisible();
  expect(await note.evaluate(el=>getComputedStyle(el,'::after').content)).toContain('[疑:樂受]');
@@ -39,6 +42,7 @@ for(const status of ['published','confirmed','unknown']){
    if(data.courseId==='20261129-chaosheng-zhengxing')for(const s of data.sessions){s.transcriptStatus=status;s.status=status;s.publicationState=status;}
    await route.fulfill({response,json:data});
   });
+  await installAdjudicationFixture(page);
   await page.goto(entry);await expect(page.locator('.session-article-title')).toBeVisible();
   await expect(page.locator('.sentence').first()).toBeVisible();await expect(page.locator('[data-note]')).toHaveCount(0);
   await expect(page.locator('.transition-note-toggle')).toHaveCount(0);
@@ -60,9 +64,11 @@ test('Stage 4a: audio adapter seeks and auto-stops at the media window (controll
   HTMLMediaElement.prototype.play=async function(){const s=state(this);s.at=performance.now();s.paused=false;(window as any).__auditionPlaying=true;};
   HTMLMediaElement.prototype.pause=function(){const s=state(this);s.time=read(this);s.paused=true;(window as any).__auditionPlaying=false;};
  });
+ await installAdjudicationFixture(page);
  await page.goto(entry);const panel=page.getByRole('region',{name:'批次裁決面板'});await expect(panel.locator('.adjudication-row').first()).toBeVisible();
  const candidate=await panel.locator('.adjudication-row').first().getAttribute('data-candidate');
- const sidecar=await (await page.request.get('adjudication/20261129-chaosheng-zhengxing.json')).json();
+ // Read the sidecar through the page so route interception（fixture）applies；page.request bypasses page routes.
+ const sidecar=await page.evaluate(async()=>await (await fetch('adjudication/20261129-chaosheng-zhengxing.json',{cache:'no-store'})).json());
  const c=sidecar.candidates.find((c:any)=>JSON.stringify([c.courseId,c.sessionId,c.sentenceId,c.wrong,c.correct])===candidate);
  await panel.getByRole('button',{name:'試聽 3 秒',exact:true}).first().click();
  await expect.poll(()=>page.evaluate(()=>(window as any).__auditionSeek)).toBe(Math.max(0,c.start-1));
@@ -70,7 +76,7 @@ test('Stage 4a: audio adapter seeks and auto-stops at the media window (controll
  expect(await page.evaluate(()=>(window as any).__auditionPlaying)).toBe(false);
 });
 test('Stage 4a: unavailable audio reports failure without a listened claim',async({page})=>{
- await page.route('**/sessions/session_07.json',async route=>{const response=await route.fetch();const data=await response.json();data.audioUrl='';await route.fulfill({response,json:data});});
+ await installAdjudicationFixture(page,{blankAudio:true});
  await page.goto(entry);const panel=page.getByRole('region',{name:'批次裁決面板'});await panel.getByRole('button',{name:'試聽 3 秒',exact:true}).first().click();
  await expect(panel.getByText('音檔不可用或 YouTube 尚未就緒，無法試聽。',{exact:true})).toBeVisible();
 });
@@ -88,7 +94,7 @@ test('Stage 4a: YouTube adapter seeks and auto-stops (controlled player)',async(
   }};
  });
  await page.route('**/courses/*/course.json',async route=>{const response=await route.fetch();const data=await response.json();if(data.courseId==='20261129-chaosheng-zhengxing')for(const s of data.sessions)s.mediaType='video/youtube';await route.fulfill({response,json:data});});
- await page.route('**/sessions/session_07.json',async route=>{const response=await route.fetch();const data=await response.json();data.youtubeVideoId='stage4atest';await route.fulfill({response,json:data});});
+ await installAdjudicationFixture(page,{youtubeVideoId:'stage4atest'});
  await page.route('https://www.youtube.com/**',route=>route.abort());
  await page.goto(entry);await expect.poll(()=>page.evaluate(()=>(window as any).__ytAuditionReady)).toBe(true);
  const panel=page.getByRole('region',{name:'批次裁決面板'});await panel.getByRole('button',{name:'試聽 3 秒',exact:true}).first().click();
@@ -97,7 +103,7 @@ test('Stage 4a: YouTube adapter seeks and auto-stops (controlled player)',async(
  expect(await page.evaluate(()=>(window as any).__ytAuditionPaused)).toBe(true);
 });
 test('Stage 4a: all-course filter and cross-session audition retain existing verdicts',async({page})=>{
- await page.route('**/sessions/session_*.json',async route=>{const response=await route.fetch();const data=await response.json();data.audioUrl='';await route.fulfill({response,json:data});});
+ await installAdjudicationFixture(page,{blankAudioForAllSessions:true});
  await page.goto(entry);
  const panel=page.getByRole('region',{name:'批次裁決面板'});await expect(panel.locator('.adjudication-row').first()).toBeVisible();
  await panel.getByPlaceholder('請填姓名').fill('Lee');
@@ -109,4 +115,12 @@ test('Stage 4a: all-course filter and cross-session audition retain existing ver
  await expect(panel.getByText('音檔不可用或 YouTube 尚未就緒，無法試聽。',{exact:true})).toBeVisible();
  await panel.getByRole('button',{name:'產生事件 JSON'}).click();
  const events=JSON.parse(await panel.locator('textarea').inputValue());expect(events).toHaveLength(1);expect(events[0].decision).toBe('keep');expect(events[0].sessionId).toBe('07');
+});
+test('Stage 4a: production session_07 has converged（no residual candidates, notes stay off）',async({page})=>{
+ // Regression for the repair outcome itself：shipped sidecar／body leave nothing for Lee to adjudicate here.
+ await page.goto(entry);
+ await expect(page.locator('.session-article-title')).toBeVisible();
+ await expect(page.locator('.sentence').first()).toBeVisible();
+ await expect(page.locator('[data-note]')).toHaveCount(0);
+ await expect(page.getByRole('region',{name:'批次裁決面板'})).toContainText('目前範圍沒有符合詞庫守衛的候選。');
 });

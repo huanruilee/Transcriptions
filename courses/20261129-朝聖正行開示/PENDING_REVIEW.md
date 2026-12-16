@@ -170,3 +170,43 @@ cleaned ASR 有而正文未收的段落共 0 段，逐段列於 ledger `removedS
 ## E. 公開限制
 
 本講為待閱校版：未經人工逐句聽核，`humanListened` 為 null，讀者須以音檔為準。32 個音窗皆由公布音檔直接裁切重跑（同一檔、同一窗區間可重現），輸入檔 sha256 記於 `qa_fullv3_windows*.json` 的 `srcSha256`，與 `grounding.json` 的音檔 sha256 相同，故本講音窗證據的來源連結可核；音窗本身仍是機器輸出，非人工聽核。音檔由 GX10 自托管串流（`/var/www/remote-audio/20261129-chaosheng-zhengxing/session_03.mp3`），不進 Git。
+
+<!-- session_07-repair-20261216 -->
+# session_07：2026.12.03 印度朝聖法師開示（龍洞）（待閱校，2026-12-16 修復重建）
+
+## A. 句級待人工聽核（66 句）
+
+基線 92 句待核中，34 句因術語規則命中（規則採用結果，非來源核定）或音窗切點證據而解除標記，58 句保留為待核父句（其中 5 句因長句切分各成兩句，多出 5 句），另有基線未標、本輪因未定讀法群組而新標 3 句（seg-0123、seg-0186、seg-0187）。對帳：58＋5＋3＝66 句（全文 280 句，23.57%；來源 build_report.reconciliation.closureCheck）。逐句疑點見 `sessions/session_07.json` 各句 `reviewNote` 與 `publications/lecture_07_quality_review.html`。
+
+未定讀法群組：
+
+- 未定讀法 7 句（4 類群組，seg-0011、seg-0015、seg-0016、seg-0075、seg-0123、seg-0186、seg-0187）：「淺苦由大減減」、「那個底」、「你憂不憂」、「至高點」多次定點重辨識結果互斥或同音未定，保留 ASR 原樣，未代改。其中基線未標、本輪新標者 3 句（seg-0123、seg-0186、seg-0187）。
+- 模型逐句改寫與基線（修復前已發布稿，271 句）比對：去標點正規化後有實詞增刪者 0 句（其中基線未標者新標待核 0 句；比對式＝correction_ledger.json 每列的 baseNorm vs finalNorm，全 271 列逐句計算，非抽樣）。三者區分：模型候選文字＝One-Pass 單趟產出（採用 144 句）；基線＝修復前已發布稿；最終正文＝基線＋規則＋採用之模型文字。改寫超出冗詞授權而強制退回基線者 16 句（seg-0001、seg-0008、seg-0010、seg-0012、seg-0016、seg-0056、seg-0061、seg-0066、seg-0069、seg-0070、seg-0075、seg-0086、seg-0132、seg-0172、seg-0229、seg-0233），其中 seg-0069／seg-0075 保留明確歧義註記；逐筆 before/after 見 correction_ledger.json。
+
+## B. 長句切分與時間錨點
+
+全文 9 處長句（>130 字）切為兩句，切點一律取自真實錨點：
+
+- `seg-0032` pause @ 620.76s（split_points.json seg-0032 pause time=620.76 len=2.21s ratio=0.5679）
+- `seg-0062` subsegment-passA @ 1289.59s（windows.json seg-0062 passA=1289.59（該子段以『那要看你怎么看待』起＝實際切點後文字））
+- `seg-0065` pause @ 1404.04s（split_points.json seg-0065 pause time=1404.04 len=0.88s ratio=0.4432）
+- `seg-0066` pause @ 1446.01s（split_points.json seg-0066 pause time=1446.01 len=0.44s ratio=0.4341）
+- `seg-0173` pause @ 2632.89s（split_points.json seg-0173 pause time=2632.89 len=0.64s ratio=0.4597）
+- `seg-0174` pause @ 2671.34s（split_points.json seg-0174 pause time=2671.34 len=0.77s ratio=0.4396）
+- `seg-0179` subsegment-passA @ 2823.97s（windows.json seg-0179 passA=2823.97（該子段以『不会有改变的因』起＝實際切點後文字））
+- `seg-0180` pause @ 2866.97s（split_points.json seg-0180 pause time=2866.97 len=1.41s ratio=0.6898）
+- `seg-0269` subsegment-2pass @ 3627.79s（windows.json seg-0269 passA 子段界 3627.79（『今天我们讲的内容』起）；錨點文字驗證 anchored_at(passA 3627.79) = True 且切點後文字以『今天我们讲的内容』起（與錨點文字相符））
+
+前輪候選稿的比例捏造切點已全數改為真實錨點：現行 9 處切點的方法與時間即上列逐筆資料（音窗子段界 3 處：seg-0062、seg-0179、seg-0269；靜音停頓 6 處），無按比例插值。
+
+## C. 角色與未轉寫處
+
+本講未做說話者分離，問答的提問者與主講者無法區分。檔尾 3849.65–3876.65 連續 25 段「謝謝。」重複輸出已移除（是否真有發言未經人工確認）。2 段未轉寫空隙（36:17–36:24、1:01:33–1:03:09）聲音性質未經人工確認，不補文。2 處段起始時間夾回（600.01→600.70、3600.26→3600.79）。
+
+## D. 校字依據
+
+LLM 單趟逐句校訂（One-Pass v2；模型 id 未隨 evidence 記錄，列為揭露缺口）：144 句採用模型文字、127 句退回基線文字＋規則（相似度門檻 0.80）。術語規則 21 條共 96 次：樂壽→樂受（26）；苦壽→苦受（18）；升起→生起（7）；分別假例→分別假立（6）；苦地→苦諦（5）；醫護→依怙（5）；孕體→蘊體（4）；上吐下洩→上吐下瀉（3）；佈施→布施（3）；辛苦→行苦（3）；升不起→生不起（2）；四聖地→四聖諦（2）；心緒→心續（2）；木屆年→目犍連（2）；目見年→目犍連（2）；俠滿→暇滿（1）；壞壽→壞苦（1）；惡鬼→餓鬼（1）；木劍年→目犍連（1）；痴人說夢→癡人說夢（1）；難得意大→難得義大（1）。刪除口語冗詞 3 個（rawText 未變）。21 句句末標點改取自基線句。
+
+## E. 公開限制
+
+狀態仍為 candidate-review-required；humanListened=null、humanProofread=false。模型校訂與音窗重辨識皆非人工聽核；待聽核句不得視為已確認的原話。rawText（去標點 ASR 詞序列）串接逐字元相同，9,871 字元；檢查範圍＝verify_build.py B.rawTextConcat（全部 280 句 rawText 依句序串接，與基線 271 句基線串接逐字元相同）＋B.parentRawTextRegroup（9 處長句切分逐父句重組比對：父句 rawText ＝切出兩句 rawText 依序串接）（壓縮不涉 rawText）。
