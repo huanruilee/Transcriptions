@@ -25,7 +25,8 @@
   `split_points.json` 靜音停頓（≥0.4s）→ cleaned-ASR 段界 → 比例插值（僅最後且必須揭露，本輪 0 次）。
 - `correction_ledger.json`：271 筆逐句 ledger（id／mode／sim／rules／fillers／baseText／finalText）。
 - `build_report.json`：切分、規則、冗詞、標點吸附、resolved／kept 與統計。
-- `split_ledger.json`：9 處長句切分的 method／t／evidence（pause 7、subsegment-passA 1、subsegment-2pass 1）。
+- `split_ledger.json`：9 處長句切分的 method／t／evidence（pause 6、subsegment-passA 2、subsegment-2pass 1）。PR #654 review 修正 seg-0179：文字錨點 2823.97s 優先於停頓 2826.51s；正文／rawText 不變。
+- `headings_main_5c57d35.json`：固定 main #655 的 8 個 heading；build 自動套用（未列段落移除舊 heading），不再手套。重建需要 OpenCC（`opencc-python-reimplemented`），缺依賴於讀寫產物前停止；回歸見 `tests/python/test_session07_build_regressions.py`（npm test 亦執行）。
 - `sync_session07_public.py`：全站揭露同步（session qualityReview／_meta、course.json、PENDING_REVIEW.md、品質頁、correction-dates.html）；
   數字全部由 ledger／build_report／session 現值計算，跑完輸出 `sync_report.json` 的 12 項一致性檢查。
 - `render_quality_review_07.py`：品質頁 renderer（品質頁禁止手改）。由 `sync_session07_public.py` 之步驟 4 以 `subprocess.run([..., render_quality_review_07.py], check=True)` 呼叫；其斷言 `cr.sentenceCount == total` 須在 `sync_session07_public.py` 先更新 `consolidatedReview.sentenceCount`（280）後才成立，故**單獨執行本檔會以 271 對 280 失敗**，正確重現順序為 `build_session_07.py` → `verify_build.py` → `sync_session07_public.py`（sync 內含 render）。

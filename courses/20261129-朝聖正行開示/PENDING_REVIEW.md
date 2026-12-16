@@ -193,11 +193,11 @@ cleaned ASR 有而正文未收的段落共 0 段，逐段列於 ledger `removedS
 - `seg-0066` pause @ 1446.01s（split_points.json seg-0066 pause time=1446.01 len=0.44s ratio=0.4341）
 - `seg-0173` pause @ 2632.89s（split_points.json seg-0173 pause time=2632.89 len=0.64s ratio=0.4597）
 - `seg-0174` pause @ 2671.34s（split_points.json seg-0174 pause time=2671.34 len=0.77s ratio=0.4396）
-- `seg-0179` pause @ 2826.51s（split_points.json seg-0179 pause time=2826.51 len=1.35s ratio=0.6503）
+- `seg-0179` subsegment-passA @ 2823.97s（windows.json seg-0179 passA=2823.97（該子段以『不会有改变的因』起＝實際切點後文字））
 - `seg-0180` pause @ 2866.97s（split_points.json seg-0180 pause time=2866.97 len=1.41s ratio=0.6898）
 - `seg-0269` subsegment-2pass @ 3627.79s（windows.json seg-0269 passA 子段界 3627.79（『今天我们讲的内容』起）；錨點文字驗證 anchored_at(passA 3627.79) = True 且切點後文字以『今天我们讲的内容』起（與錨點文字相符））
 
-前輪候選稿的比例捏造切點已全數改為真實錨點：現行 9 處切點的方法與時間即上列逐筆資料（音窗子段界 2 處：seg-0062、seg-0269；靜音停頓 7 處），無按比例插值。
+前輪候選稿的比例捏造切點已全數改為真實錨點：現行 9 處切點的方法與時間即上列逐筆資料（音窗子段界 3 處：seg-0062、seg-0179、seg-0269；靜音停頓 6 處），無按比例插值。
 
 ## C. 角色與未轉寫處
 

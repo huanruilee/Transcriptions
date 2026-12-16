@@ -43,13 +43,44 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 # opencc（繁→簡）用於把繁體正文與簡體 ASR 音窗文字對齊；venv 內無此套件，
-# 退回使用者 site-packages；兩者皆不可得則停用對齊（僅記錄，不猜測）。
+# 退回使用者 site-packages；兩者皆不可得則在寫出任何產物前停止，禁止降級錯配。
+# Dependency: opencc-python-reimplemented（繁簡音窗對齊為必要條件）。
+# Missing dependency must fail closed, never select an unrelated ASR boundary.
 try:
     sys.path.append("/home/henry/.local/lib/python3.12/site-packages")
     from opencc import OpenCC
     _T2S = OpenCC("t2s").convert
-except Exception:                                    # pragma: no cover
+except Exception as exc:                               # pragma: no cover
     _T2S = None
+
+
+def _opencc_or_exit(exc=None):
+    """缺 OpenCC 即停止；不回退到 None（避免選到無關的 ASR 邊界）。"""
+    if _T2S is None:
+        raise SystemExit(
+            "build_session_07: OpenCC (t2s) unavailable — 繁簡音窗對齊為必要條件；"
+            "缺套件時停止，不寫出錯位時間錨點。install opencc-python-reimplemented."
+            f" original={'' if exc is None else f'{exc.__class__.__name__}: {exc}'}"
+        )
+
+
+# main 的段落小標 SSOT（PR #655／5c57d35）：基線快照的 heading 為舊集，
+# 重建時以本 overlay 覆寫，避免每次 build 都回退 heading 或靠人手重套。
+def headings_overlay_path():
+    return BUILD / "headings_main_5c57d35.json"
+
+
+def apply_headings_overlay(paragraphs, overlay=None):
+    """以 overlay 覆寫段落 heading；overlay 未列者移除 heading 鍵。"""
+    path = headings_overlay_path()
+    data = json.loads(path.read_text(encoding="utf-8")) if overlay is None else overlay
+    heads = data["headings"] if isinstance(data, dict) else data
+    for p in paragraphs:
+        if p.get("id") in heads:
+            p["heading"] = heads[p["id"]]
+        else:
+            p.pop("heading", None)
+    return paragraphs
 
 # 2 處 assembly flaws 的真實音窗錨點（修法見 state 檔「階段3」）：
 #   seg-0062 split-proportional 1287.63 → passA 子段界 1292.27
@@ -442,18 +473,9 @@ def anchor_for_split(pid, text, cut, parent, splits, windows, cleaned_segs):
             f"{ov['evidence']}；錨點文字驗證 anchored_at({ov['pass']} {ov['t']}) = True " \
             f"且切點後文字以『{head}』起（與錨點文字相符）"
 
-    # (b) 靜音停頓（split_points.json；與前輪 candidate 的 pause 錨點可比）
-    info = splits.get(pid) or {}
-    ratio = len(nz(text[:cut])) / max(1, len(nz(text)))
-    pauses = [(abs(p["ratio"] - ratio), p) for p in info.get("pauses", [])
-              if p.get("len", 0) >= PAUSE_MIN]
-    if pauses:
-        pauses.sort(key=lambda x: x[0])
-        p = pauses[0][1]
-        return round(p["time"], 2), "pause", \
-            f"split_points.json {pid} pause time={p['time']} len={p.get('len')}s ratio={p['ratio']}"
-
     # (a) 音窗子段界：子段『以』切點後文字起頭者（繁簡對齊；整段命中不算）
+    # Codex review PRRT_kwDOT2aREc7Ez0ye：文字比對錨點必須優先於「比例最接近的停頓」，
+    # 否則 seg-0179-2 會取到 2826.51（下一子句已開始）而非 2823.97（『不會有改變的』起）。
     bounds = window_bounds(windows, pid)
     matched = {}
     for t, pname, stext in bounds:
@@ -467,6 +489,17 @@ def anchor_for_split(pid, text, cut, parent, splits, windows, cleaned_segs):
         pname, t = next(iter(matched.items()))
         return round(t, 2), f"subsegment-{pname}", \
             f"windows.json {pid} {pname}={t:.2f}（該子段以『{head}』起＝實際切點後文字）"
+
+    # (b) 靜音停頓（split_points.json；僅在無文字比對子段界時作為启发式）
+    info = splits.get(pid) or {}
+    ratio = len(nz(text[:cut])) / max(1, len(nz(text)))
+    pauses = [(abs(p["ratio"] - ratio), p) for p in info.get("pauses", [])
+              if p.get("len", 0) >= PAUSE_MIN]
+    if pauses:
+        pauses.sort(key=lambda x: x[0])
+        p = pauses[0][1]
+        return round(p["time"], 2), "pause", \
+            f"split_points.json {pid} pause time={p['time']} len={p.get('len')}s ratio={p['ratio']}"
 
     # (c) 子段界（有 ratio）
     bnds = [(abs(b["ratio"] - ratio), b) for b in info.get("bounds", [])
@@ -524,6 +557,7 @@ def raw_cut_position(raw_text, text, cut):
 
 # ---------------------------------------------------------------- 主流程
 def main():
+    _opencc_or_exit()
     # 基線取自本批入庫之快照 .git-baseline-session07.json（固定、可重現）；
     # 快照不存在時才退回 git origin/main（舊 checkout 相容路徑）。
     import subprocess
@@ -933,6 +967,7 @@ def main():
         if bp.get("heading"):
             p["heading"] = bp["heading"]
         paragraphs.append(p)
+    apply_headings_overlay(paragraphs)
 
     total = sum(len(p["sentences"]) for p in paragraphs)
     review_needed = sum(1 for p in paragraphs for s in p["sentences"] if s["reviewNeeded"])
