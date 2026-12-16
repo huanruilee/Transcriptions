@@ -1,0 +1,56 @@
+# session_07（龍洞）修復重建 evidence — 2026-12-16
+
+本目錄是第七講（2026.12.03 印度朝聖法師開示（龍洞））候選稿修復重建的可重現證據。
+授權：Lee 修復佇列（2/7 先行、最多 2 講並行、不插隊）；reader 可刪口語冗詞、rawText 全保留。
+範圍僅 session_07，不碰第二講。
+
+## 結果（實測）
+
+| 項 | 基線（main） | 本輪 |
+|---|---|---|
+| 句數 | 271 | 280（271 個基線 id 全保留 ＋ 9 個 `-2` 長句切分句） |
+| 段數 | 51 | 51 |
+| 段落小標 | 8 | 8（回填） |
+| 待聽核 | 92 | 65（23.21%；基線保留 54＋長句切分後半句 4＋未定讀法群組 7，明細見 `build_report.reconciliation`；模型逐句改寫者一律退回基線，不再另行新標） |
+| 最長句 | 207 字 | 130 字（seg-0033） |
+| rawText 串接 | 9,871 字元 | 9,871 字元（逐字元相同） |
+| 術語規則 | 15 條 41 次 | 21 條 96 次（命中 51 句；規則句次 76，各規則命中句可重疊；帳目含基線側與採用側聯集） |
+| 逐句處置 | — | model 144 句／退回基線 127 句（revert-lexical 111：與基線去標點後仍有實詞增刪；revert-forced 16：Codex 批1 finding 強制退回，id 見 `reconciliation.revertForcedIds`） |
+| 口語冗詞 | — | 「嗯」×3（seg-0006、seg-0011、seg-0270；rawText 未變） |
+
+## 檔案
+
+- `build_session_07.py`：重建腳本（唯一正文產生者）。輸入＝cleaned ASR ＋ `onepass/corrected_*.txt`；
+  逐句 diff 比對後決定採用模型文字或退回基線文字＋規則；長句切分錨點優先序＝音窗 passA/passB 子段界 →
+  `split_points.json` 靜音停頓（≥0.4s）→ cleaned-ASR 段界 → 比例插值（僅最後且必須揭露，本輪 0 次）。
+- `correction_ledger.json`：271 筆逐句 ledger（id／mode／sim／rules／fillers／baseText／finalText）。
+- `build_report.json`：切分、規則、冗詞、標點吸附、resolved／kept 與統計。
+- `split_ledger.json`：7 處長句切分的 method／t／evidence。
+- `sync_session07_public.py`：全站揭露同步（session qualityReview／_meta、course.json、PENDING_REVIEW.md、品質頁、correction-dates.html）；
+  數字全部由 ledger／build_report／session 現值計算，跑完輸出 `sync_report.json` 的 12 項一致性檢查。
+- `render_quality_review_07.py`：品質頁 renderer（品質頁禁止手改）。
+- `verify_build.py`：重建結果守衛（句數／待核／maxLen／rawText 串接／句首單調／段 envelope／heading／引文／digest）。
+- `audio_windows/`：定點重辨識（windows.json passA/passB）與靜音停頓（split_points.json）。
+- `onepass/`：One-Pass v2 的渲染 prompt、送入模型的 chunk 與模型回傳的 corrected 文字。
+  **模型 id 未隨 evidence 記錄**（無 provenance 檔），已於讀者揭露標為缺口。
+- `gates/round-2301/`：前輪重建驗證輸出；`gates/round-0450/`：本輪 gates 摘要與 preflight log。
+
+## 不納入版控
+
+- `build_candidate_v2_prev.py`、`prev_build_report.json`：前輪候選稿的 superseded 版本，已被本輪取代。
+- `probe_*.py`：開發期探測腳本（切點、對齊、截斷檢查），非必要證據。
+- 大尺寸 gate log（`npm-test*.log`、`test-v2.log`）：單檔超過 Codex 終審 256000 bytes 上限；
+  改以 `gates/round-0450/gate_summary.json`（exit code ＋ 摘要）與 preflight log 收錄，完整 TAP 另見 PR CI log。
+
+## 重現步驟
+
+```sh
+cd /home/henry/.gx10/projects/chaosheng-07-repair-20261215/wt
+export PATH=$HOME/.local/bin:$PATH
+python3 reviews/evidence/20261129-朝聖正行開示/session_07_build/build_session_07.py
+python3 reviews/evidence/20261129-朝聖正行開示/session_07_build/verify_build.py
+python3 reviews/evidence/20261129-朝聖正行開示/session_07_build/sync_session07_public.py
+node scripts/check_session.mjs courses/20261129-朝聖正行開示 session_07.json --strict
+```
+
+`build_session_07.py` 需要 `onepass/corrected_*.txt`（模型輸出）與 `audio_windows/*.json`（音窗與停頓）。
