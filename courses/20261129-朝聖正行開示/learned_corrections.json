@@ -1,5 +1,38 @@
 {
-  "courseId": "20261129-chaosheng-zhengxing",
-  "domain_lexicon": {},
-  "replacements": {}
+ "courseId": "20261129-chaosheng-zhengxing",
+ "domain_lexicon": {
+  "憍陳如": {
+   "source": "audio-window",
+   "note": "同音誤字（喬成如／矯陳如）；grounding.json 名相＋同講其餘 10 處"
+  },
+  "《初轉法輪經》": {
+   "source": "audio-window",
+   "note": "書名一致；large-v3 音窗 w08「秦传法轮经」＋同講其餘 6 處"
+  },
+  "坐了一臺直升機": {
+   "source": "audio-window",
+   "note": "large-v3 音窗 w01 1430–1465s「而是我们坐了一台直升机」"
+  },
+  "今生的「生」": {
+   "source": "audio-window",
+   "note": "large-v3 音窗 a2 198–232s「而不是用今生的生」"
+  },
+  "非以自證於餘者": {
+   "source": "audio-window",
+   "note": "large-v3 音窗 a3 712–745s＋《正攝法經》偈「非移自證於餘者」"
+  },
+  "在佛初轉法輪的時候": {
+   "source": "audio-window",
+   "note": "large-v3 音窗 a4 1666–1700s（漏字補正，音窗有聲）"
+  },
+  "漸次": {
+   "source": "audio-window",
+   "note": "large-v3 音窗 w11 3826–3858s「见次见次见次」＝漸次；次第（cì dì）音不合"
+  },
+  "時時地": {
+   "source": "audio-window",
+   "note": "chunk_4 invalid range 漏文取回後重建（onepass 模型字面，無音窗直證，待人工聽核）"
+  }
+ },
+ "replacements": {}
 }
