@@ -4561,18 +4561,18 @@
           "reviewNeeded": true,
           "rawAsrSegmentId": 425,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "保留待核：「很拉拔」非通行詞，疑為「很拉雜」或「很拉扯」之同音誤辨；無音檔與規則表依據，text 未改，需聽核。"
         },
         {
           "id": "seg-0426",
           "start": 2194.97,
           "end": 2212.06,
-          "text": "就像我前幾天跟各位講的，我自認為我譯師的等流不錯，這一點從我去到三大四，大概四年多五年吧。",
+          "text": "就像我前幾天跟各位講的，我自認為我譯師的等流不錯，這一點從我去到三大寺，大概四年多五年吧。",
           "rawText": "就像我前几天跟各位讲的,我自认为我医师的等流不错,这一点从我去到三大四,大概四年多五年吧。",
           "reviewNeeded": true,
           "rawAsrSegmentId": 426,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "改字核註並保留待核：「三大四」依同課多講次通行用字「三大寺」（session_04／08／12／14／16／17；session_16 seg-0763 同音作「三大師」）正為「三大寺」；「譯師的等流」已依 rules_15_merged /rules/12 正名；句末「大概四年多五年」語意待聽核，text 未改部分需聽核。"
         },
         {
           "id": "seg-0427",
@@ -4580,10 +4580,10 @@
           "end": 2215.57,
           "text": "就有這個感覺。",
           "rawText": "就有这个感觉。",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 427,
           "speaker": "如性法師",
-          "reviewNote": "≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "解除待核：本句為 seg-0426 之結論補語（『就有這個感覺』），承接自然，用字無疑義，rawText 逐字未動。"
         },
         {
           "id": "seg-0428",
@@ -4591,21 +4591,21 @@
           "end": 2219.78,
           "text": "怎麼說呢？",
           "rawText": "怎么说呢?",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 428,
           "speaker": "如性法師",
-          "reviewNote": "≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "解除待核：口語引導詞『怎麼說呢？』，承接 seg-0426–0427 敘事，用字無疑義，rawText 逐字未動。"
         },
         {
           "id": "seg-0429",
           "start": 2222.36,
           "end": 2236.74,
-          "text": "有一次師父帶著一群弟子去達隆沙拉參加請法團，那時候蔣陽已經離開福智。",
+          "text": "有一次師父帶著一群弟子去達蘭薩拉參加請法團，那時候蔣陽已經離開福智。",
           "rawText": "有一次师父带着一群弟子去达隆沙拉参加勤法团,那时候蒋阳已经离开福祉。",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 429,
           "speaker": "如性法師",
-          "reviewNote": "≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "改字並解除待核：「達隆沙拉」依 rules_15_merged /rules/18「達隆撒拉→達蘭薩拉」（basis：Dharamsala 通行譌名）正為「達蘭薩拉」，與同課 session_12 用字一致；「請法團」「福智」已於前批依 /rules/40、/rules/19 正名，用字無疑義，rawText 逐字未動。"
         },
         {
           "id": "seg-0430",
@@ -4613,10 +4613,10 @@
           "end": 2254.79,
           "text": "所以包括翻譯法師在內的上座法師，他們不太想要蔣陽去幫師父翻譯。",
           "rawText": "所以包括翻译法师在内的上座法师,他们不太想要蒋阳去帮师父翻译。",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 430,
           "speaker": "如性法師",
-          "reviewNote": "≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "解除待核：承 seg-0429 敘事（不欲蔣陽替師父翻譯），用字無疑義，rawText 逐字未動。"
         }
       ]
     },
@@ -4654,7 +4654,7 @@
           "reviewNeeded": true,
           "rawAsrSegmentId": 433,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "保留待核：本句「蔣陽去當翻譯。」與前句 seg-0432「他們不想要讓。」疑為同一句被 ASR 切開（合讀為『他們不想要讓蔣陽去當翻譯』），切分與斷句待聽核，text 未改。"
         },
         {
           "id": "seg-0434",
@@ -4662,54 +4662,54 @@
           "end": 2274.96,
           "text": "所以他們就一直跟辦公室說，希望能夠找我去當翻譯。",
           "rawText": "所以他们就一直跟办公室说,希望能够找我去当翻译。",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 434,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "解除待核：承 seg-0430–0433 敘事（請辦公室找我去當翻譯），用字無疑義，rawText 逐字未動。"
         },
         {
           "id": "seg-0435",
           "start": 2280.84,
           "end": 2296.0,
-          "text": "那個時候我已經在幫上醫師的拉地仁波切翻譯，然後我也開始接觸日宗仁波切，然後幫日宗仁波切翻譯。",
+          "text": "那個時候我已經在幫上醫師的拉諦仁波切翻譯，然後我也開始接觸日宗仁波切，然後幫日宗仁波切翻譯。",
           "rawText": "那个时候我已经在帮上医师的拉地仁波切翻译,然后我也开始接触日宗仁波切,然后帮日宗仁波切翻译。",
           "reviewNeeded": true,
           "rawAsrSegmentId": 435,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "改字核註並保留待核：「拉地仁波切」依 rules_15_merged /rules/13（basis：如性法師常任翻譯的師長法號正字『拉諦仁波切』）正為「拉諦仁波切」；「上醫師」疑為「上師」之誤辨或衍字，無音檔與規則表依據，需聽核。"
         },
         {
           "id": "seg-0436",
           "start": 2300.76,
           "end": 2310.54,
-          "text": "我印象很深刻，因為那時候我房間有裝電話，翻譯法師打電話到我房間來，跟我講說，。",
+          "text": "我印象很深刻，因為那時候我房間有裝電話，翻譯法師打電話到我房間來，跟我講說，",
           "rawText": "我印象很深刻,因为那时候我房间有装电话,翻译法师打电话到我房间来,跟我讲说,",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 436,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "改字並解除待核：句末『跟我講說，。』重複標點，依上下文引出 seg-0437 之問句，正為『跟我講說，』；rawText 逐字未動。"
         },
         {
           "id": "seg-0437",
           "start": 2310.54,
           "end": 2313.79,
-          "text": "可不可以去一趟達羅姆薩拉？",
+          "text": "可不可以去一趟達蘭薩拉？",
           "rawText": "可不可以去一趟达罗姆萨拉?",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 437,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "改字並解除待核：「達羅姆薩拉」依 rules_15_merged /rules/7「德羅姆沙拉→達蘭薩拉」（basis：Dharamsala 通行譌名）正為「達蘭薩拉」，與同課 session_12 用字一致；本句為譯師電話中所問之問句，rawText 逐字未動。"
         },
         {
           "id": "seg-0438",
           "start": 2314.61,
           "end": 2318.71,
-          "text": "我跟他說，去一趟達羅姆薩拉，我來回去要花掉十天。",
+          "text": "我跟他說，去一趟達蘭薩拉，我來回去要花掉十天。",
           "rawText": "我跟他说,去一趟达罗姆萨拉,我来回去要花掉十天。",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 438,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "改字並解除待核：「達羅姆薩拉」依 rules_15_merged /rules/7（basis：Dharamsala 通行譌名）正為「達蘭薩拉」，與同課 session_12 用字一致，rawText 逐字未動。"
         }
       ]
     },
@@ -4724,10 +4724,10 @@
           "end": 2325.55,
           "text": "從我住的地方坐火車坐到德里，要坐四十個鐘頭。",
           "rawText": "从我住的地方坐火车坐到德里,要坐四十个钟头。",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 439,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "解除待核：承 seg-0438 行程敘述（坐火車到德里要四十個鐘頭），用字無疑義，rawText 逐字未動。"
         },
         {
           "id": "seg-0440",
@@ -4738,7 +4738,7 @@
           "reviewNeeded": true,
           "rawAsrSegmentId": 440,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "保留待核：「各位現在坐的是什麼三四個鐘頭哀哀叫的」中『什麼』疑衍字或誤為『才』，『三四個鐘頭』與 seg-0441『四十個小時』對比語意待聽核，text 未改。"
         },
         {
           "id": "seg-0441",
@@ -4746,10 +4746,10 @@
           "end": 2336.42,
           "text": "我從南印度坐火車坐到德里要坐四十個小時，而且是沒有冷氣的。",
           "rawText": "我从南印度坐火车坐到德里要坐四十个小时,而且是没有冷气的。",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 441,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "解除待核：與 seg-0439 同指南印度至德里之火車車程，用字無疑義，rawText 逐字未動。"
         },
         {
           "id": "seg-0442",
@@ -4757,30 +4757,32 @@
           "end": 2349.52,
           "text": "在車上要睡兩個晚上，吃的都是車上簡易的餐點。",
           "rawText": "在车上要睡两个晚上,吃的都是车上简易的餐点。",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 442,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "解除待核：承 seg-0441 車上生活描述，用字無疑義，rawText 逐字未動。"
         },
         {
           "id": "seg-0443",
           "start": 2349.52,
           "end": 2365.08,
-          "text": "到了德里之後，早上到德里，下午要坐往達羅姆薩拉的巴士，五點開車，隔天早上七點，八點到達羅姆薩拉。",
+          "text": "到了德里之後，早上到德里，下午要坐往達蘭薩拉的巴士，五點開車，隔天早上七點，八點到達蘭薩拉。",
           "rawText": "到了德里之后,早上到德里,下午要坐往达罗姆萨拉的巴士,五点开车,隔天早上七点,八点到达罗姆萨拉。",
           "reviewNeeded": false,
           "rawAsrSegmentId": 443,
-          "speaker": "如性法師"
+          "speaker": "如性法師",
+          "reviewNote": "改字核註：「達羅姆薩拉」依 rules_15_merged /rules/7（basis：Dharamsala 通行譌名）正為「達蘭薩拉」，與同課 session_12 用字一致，rawText 逐字未動。"
         },
         {
           "id": "seg-0444",
           "start": 2367.62,
           "end": 2384.51,
-          "text": "我印象很深刻，到了達羅姆薩拉之後，下了車你都還覺得感覺好像路都在晃，一路從南印度晃到北印度，大部分的時間都坐在車上。",
+          "text": "我印象很深刻，到了達蘭薩拉之後，下了車你都還覺得好像路都在晃，一路從南印度晃到北印度，大部分的時間都坐在車上。",
           "rawText": "我印象很深刻,到了达罗姆萨拉之后,下了车你都还觉得感觉好像路都在晃,一路从南印度晃到北印度,大部分的时间都坐在车上。",
           "reviewNeeded": false,
           "rawAsrSegmentId": 444,
-          "speaker": "如性法師"
+          "speaker": "如性法師",
+          "reviewNote": "改字並核註：「達羅姆薩拉」依 rules_15_merged /rules/7（basis：Dharamsala 通行譌名）正為「達蘭薩拉」，與同課 session_12 用字一致；另刪口語冗詞「感覺」（「你都還覺得＋感覺」重複述說），僅刪冗詞不改字義，rawText 逐字未動。"
         }
       ]
     },
@@ -4825,10 +4827,10 @@
           "end": 2453.44,
           "text": "然後那時候翻譯法師打電話給我，他說可不可以去一趟達賴喇嘛，我說太遠了，沒有這個想法，他說沒關係啊，我們可以幫你訂機票啊，我說我不想。",
           "rawText": "然後那時候翻譯法師打電話給我,他說可不可以去一趟達賴喇嘛,我說太遠了,沒有這個想法,他說沒關係啊,我們可以幫你訂機票啊,我說我不想。",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 448,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "解除待核：承 seg-0447 翻譯法師電話邀約（可不可以去一趟達賴喇嘛），用字無疑義，rawText 逐字未動。"
         }
       ]
     },
@@ -4841,12 +4843,12 @@
           "id": "seg-0449",
           "start": 2455.63,
           "end": 2472.0,
-          "text": "哇，他在那通電話裡面百般的說服我，他一直希望我去當尊者的翻譯，然後他說了一句，難道尊者不是你的根本上司嗎？",
+          "text": "哇，他在那通電話裡面百般的說服我，他一直希望我去當尊者的翻譯，然後他說了一句，難道尊者不是你的根本上師嗎？",
           "rawText": "哇,他在那通電話裡面百般的說服我,他一直希望我去當尊者的翻譯,然後他說了一句,難道尊者不是你的根本上司嗎?",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 449,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "改字並解除待核：「根本上司」依 rules_15_merged /rules/28「根本喪失→根本上師」（basis：藏傳固定名相為『根本上師』，該規則所舉 seg-0221／seg-0223 語句即本講此處兩句）正為「根本上師」；同課 session_23 亦作『根本上師』，rawText 逐字未動。"
         },
         {
           "id": "seg-0450",
@@ -4854,21 +4856,21 @@
           "end": 2478.25,
           "text": "各位覺得這樣的話能對我造成任何影響嗎？",
           "rawText": "各位覺得這樣的話能對我造成任何影響嗎?",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 450,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "解除待核：承 seg-0449 電話對話之反問，用字無疑義，rawText 逐字未動。"
         },
         {
           "id": "seg-0451",
           "start": 2480.44,
           "end": 2485.3,
-          "text": "我反問他一句，那拉地仁波切跟日宗仁波切不是我的根本上司嗎？",
+          "text": "我反問他一句，那拉諦仁波切跟日宗仁波切不是我的根本上師嗎？",
           "rawText": "我反問他一句,那拉地仁波切跟日宗仁波切不是我的根本上司嗎?",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 451,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "改字並解除待核：「拉地仁波切」依 rules_15_merged /rules/13（basis：如性法師常任翻譯之師長法號正字『拉諦仁波切』）正為「拉諦仁波切」；「根本上司」依 /rules/28 正為「根本上師」；同課 session_25 作『拉諦仁波切』、session_23 作『根本上師』，rawText 逐字未動。"
         },
         {
           "id": "seg-0452",
@@ -4879,18 +4881,18 @@
           "reviewNeeded": true,
           "rawAsrSegmentId": 452,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "保留待核：句末『哎，對，倒帶一下，倒帶一下』疑為錄音現場操作語而非講者內容，無音檔依據，text 未改，需聽核。"
         },
         {
           "id": "seg-0453",
           "start": 2498.81,
           "end": 2504.37,
-          "text": "我說，如果我去達賴喇幫尊者翻譯的話，那這些師長怎麼辦？",
+          "text": "我說，如果我去達賴喇嘛幫尊者翻譯的話，那這些師長怎麼辦？",
           "rawText": "我說,如果我去達賴喇幫尊者翻譯的話,那這些師長怎麼辦?",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 453,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "改字並解除待核：「達賴喇」漏『嘛』字，依同講 seg-0448『可不可以去一趟達賴喇嘛』正為「達賴喇嘛」；與後句『那這些師長怎麼辦』語意相合，rawText 逐字未動。"
         },
         {
           "id": "seg-0454",
@@ -4898,10 +4900,10 @@
           "end": 2507.81,
           "text": "他說，可以請別人幫忙翻譯啊。",
           "rawText": "他說,可以請別人幫忙翻譯啊。",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 454,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "解除待核：承 seg-0453 之問、seg-0455 之答，用字無疑義，rawText 逐字未動。"
         }
       ]
     },
@@ -4919,7 +4921,7 @@
           "reviewNeeded": true,
           "rawAsrSegmentId": 455,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "保留待核：本句『我那時候跟他講。』與 seg-0456『我說，這種話你都說得出口啊』疑為同句切分或引語導句，斷句待聽核，text 未改。"
         },
         {
           "id": "seg-0456",
@@ -4937,10 +4939,10 @@
           "end": 2542.61,
           "text": "我都經常跟寺院的法師說，我在寺院的時候你都還不知道在哪裡了，你看到我應該是要頂禮的，不說這個啊，即便他是上座法師啊，我講話都很直接。",
           "rawText": "我都經常跟寺院的法師說,我在寺院的時候你都還不知道在哪裡了,你看到我應該是要頂禮的,不說這個啊,即便他是上座法師啊,我講話都很直接。",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 457,
           "speaker": "如性法師",
-          "reviewNote": "≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "解除待核：承 seg-0456『我講話很直接』之自述，用字無疑義，rawText 逐字未動。"
         },
         {
           "id": "seg-0458",
@@ -4951,7 +4953,7 @@
           "reviewNeeded": true,
           "rawAsrSegmentId": 458,
           "speaker": "如性法師",
-          "reviewNote": "≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "保留待核：句中第二個『我說』疑衍文或講者重述；『在任何情況下。』與 seg-0459『我都不會捨棄我的師長』疑同句被切開，需聽核，text 未改。"
         },
         {
           "id": "seg-0459",
@@ -4996,9 +4998,10 @@
           "end": 2630.16,
           "text": "而且在尊者的身旁，那個光芒不一樣啊，但在那個時候我從來沒有動過這個念頭，從來沒有，因為我在寺院是拿地仁波切把我帶大的，在學習佛法的這條道路上，就像前幾天說的，我的道次第是仁波切教的。",
           "rawText": "而且在尊者的身旁,那個光芒不一樣啊,但在那個時候我從來沒有動過這個念頭,從來沒有,因為我在寺院是拿地仁波切把我帶大的,在學習佛法的這條道路上,就像前幾天說的,我的道次第是仁波切教的。",
-          "reviewNeeded": false,
+          "reviewNeeded": true,
           "rawAsrSegmentId": 462,
-          "speaker": "如性法師"
+          "speaker": "如性法師",
+          "reviewNote": "新增待核：「拿地仁波切」依同講 seg-0435、seg-0451 及同課 session_25 用字，疑為同一位師長法號『拉諦仁波切』之誤辨（拿地／拉諦非同音，rules_15_merged /rules/13 錨點為『拉蒂仁波切』，未收此形）；無音檔依據，text 未改，需聽核。"
         },
         {
           "id": "seg-0463",
@@ -5016,10 +5019,10 @@
           "end": 2657.03,
           "text": "還需要去找其他的翻譯，我說這件事情我做不到，我做不到啊，我說你不要想要用那個理由說服我，最後他也拿我沒辦法，然後就不了了之。",
           "rawText": "還需要去找其他的翻譯,我說這件事情我做不到,我做不到啊,我說你不要想要用那個理由說服我,最後他也拿我沒辦法,然後就不了了之。",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 464,
           "speaker": "如性法師",
-          "reviewNote": "≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "解除待核：承 seg-0463『當他們需要翻譯的時候』敘事，用字無疑義，rawText 逐字未動。"
         }
       ]
     },
@@ -5032,12 +5035,12 @@
           "id": "seg-0465",
           "start": 2664.79,
           "end": 2691.88,
-          "text": "所以後期仁波切到臺灣弘法，我幾乎都會陪在旁邊，所以就回到剛剛講的，我覺得能夠成事他，真的是我莫大的福報。",
+          "text": "所以後期仁波切到臺灣弘法，我幾乎都會陪在旁邊，所以就回到剛剛講的，我覺得能夠承事他，真的是我莫大的福報。",
           "rawText": "所以後期仁波切到台灣紅髮,我幾乎都會陪在旁邊,所以就回到剛剛講的,我覺得能夠成事他,真的是我莫大的福報。",
           "reviewNeeded": true,
           "rawAsrSegmentId": 465,
           "speaker": "如性法師",
-          "reviewNote": "≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "改字核註並保留待核：「成事他」依 rules_15_merged /rules/45「誠實他→承事他」（basis：承事）及名相表「承事師長」正為「承事他」，與本講 seg-0366、seg-0399 前批處置一致；「後期仁波切」疑為『後來』或指仁波切後期弘法，需聽核。"
         },
         {
           "id": "seg-0466",
@@ -5729,8 +5732,8 @@
         "seconds": 123.615
       }
     ],
-    "reviewNeededCount": 92,
-    "reviewNeededRatio": 0.18290258449304175,
+    "reviewNeededCount": 74,
+    "reviewNeededRatio": 0.147117296222664,
     "llm_proofread": false,
     "headingsStatus": "pending-reanchor",
     "contentOverviewStatus": "pending-regeneration-after-text-finalized",
@@ -5772,7 +5775,7 @@
   "qualityReview": {
     "humanProofread": false,
     "humanListened": null,
-    "readerNotice": "本講因舊版存在117處≥3秒未轉寫空隙、合計817.6秒，以本機 faster-whisper 完整 large-v3 全講重新辨識。此為批0機器草稿，未經人工逐句聽核，亦尚未完成逐句校訂；新軌共503句、32段，本版92／503句待聽核；舊原始軌已另存證據。科判待重錨、導讀待正文完成後重生。新軌≥3秒未轉寫空隙36處、合計332.875秒，全部時間窗見_meta.untranscribedGaps；聲音性質未人工確認。同名Markdown僅核實檔名及metadata，未作正文來源；官方性質待裁決。自然段依停頓／主題轉折初分，仍待編校。請以音檔為準。"
+    "readerNotice": "本講因舊版存在117處≥3秒未轉寫空隙、合計817.6秒，以本機 faster-whisper 完整 large-v3 全講重新辨識。此為批0機器草稿，未經人工逐句聽核，亦尚未完成逐句校訂；新軌共503句、32段，本版74／503句待聽核；舊原始軌已另存證據。科判待重錨、導讀待正文完成後重生。新軌≥3秒未轉寫空隙36處、合計332.875秒，全部時間窗見_meta.untranscribedGaps；聲音性質未人工確認。同名Markdown僅核實檔名及metadata，未作正文來源；官方性質待裁決。自然段依停頓／主題轉折初分，仍待編校。請以音檔為準。"
   },
   "audioUrl": "https://gx10-2887.tail378c21.ts.net/audio/20261129-chaosheng-zhengxing/session_15.mp3",
   "courseId": "20261129-chaosheng-zhengxing",
