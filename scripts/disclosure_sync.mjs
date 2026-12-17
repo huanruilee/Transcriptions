@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import {isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
 export const DEFAULT_COURSE='courses/20261129-朝聖正行開示';
 export const BEGIN='<!-- BEGIN GENERATED DISCLOSURE -->', END='<!-- END GENERATED DISCLOSURE -->';
@@ -16,6 +17,14 @@ export function stats(session){
 export function rewriteNotice(text,d){
  const n=d.sentences,p=d.paragraphs,k=d.pending, pct=n?(100*k/n).toFixed(2):'0.00';
  return text
+ .replace(/(讀者正文共\s*)\d+\s*句、\d+\s*段/gu,`$1${n} 句、${p} 段`)
+ .replace(/(現行待聽核\s*)\d+\s*句（[\d.]+%）/gu,`$1${k} 句（${pct}%）`)
+ .replace(/(\d+\s*句／\d+\s*段／\d+\s*句待核)（\d+\/\d+，約 [\d.]+%）/gu,`$1（${k}/${n}，約 ${pct}%）`)
+ .replace(/(即上列\s*)\d+\s*句/gu,`$1${k} 句`)
+ .replace(/(不在上述\s*)\d+\s*句待聽核內/gu,`$1${k} 句待聽核內`)
+ .replace(/(另有 (\d+) 句低密度轉寫未列入待聽核[\s\S]*?合計 )\d+／\d+ 句（[\d.]+%）/gu,(_,prefix,extra)=>`${prefix}${k+Number(extra)}／${n} 句（${n?(100*(k+Number(extra))/n).toFixed(2):'0.00'}%）`)
+ .replace(/(最終正文\s*)\d+\s*句/gu,`$1${n} 句`)
+ .replace(/(自動重組（)\d+\s*段/gu,`$1${p} 段`)
  .replace(/\d+\s*句／\d+\s*段／(?:待核\s*\d+\s*句|\d+\s*句待核)/gu,`${n} 句／${p} 段／${k} 句待核`)
  .replace(/(全文\s*)\d+\s*段\s*\d+\s*句/gu,`$1${p} 段 ${n} 句`)
  .replace(/((?:本講正文|正文|整併後為|最終正文為|最終正文)\s*)\d+\s*句([、／])\d+\s*段/gu,`$1${n} 句$2${p} 段`)
@@ -30,12 +39,12 @@ export function rewriteNotice(text,d){
  .replace(/(佔全講\s*)\d+\s*句的\s*[\d.]+%/gu,`$1${n} 句的 ${pct}%`)
  .replace(/(全講\s*)\d+\s*句/gu,`$1${n} 句`)
  .replace(/(實列本批\s*)\d+\s*句待聽核/gu,`$1${k} 句待聽核`)
- .replace(/(## A\. 句級待(?:人工聽核|核)（)\d+\s*句（?/gu,`$1${k} 句`);
+ .replace(/(## A\. 句級待(?:人工聽核|核)（)\d+\s*句/gu,`$1${k} 句`);
 }
 export function rewriteCourseNotice(text,all){
  const names=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四','二十五'];
  return text.replace(/第([一二三四五六七八九十]+)講([\s\S]*?)(?= 第[一二三四五六七八九十]+講|$)/gu,(whole,name,body)=>{
- const d=all.get(String(names.indexOf(name)+1).padStart(2,'0'));return d?`第${name}講${rewriteNotice(body,d)}`:whole;
+ const d=all.get(String(names.indexOf(name)+1).padStart(2,'0'));if(d)assertPendingNarrative(body,d);return d?`第${name}講${rewriteNotice(body,d)}`:whole;
  });
 }
 export function rewritePending(text,all){
@@ -54,21 +63,30 @@ function jsonText(original,data){
  return JSON.stringify(data,null,indent)+suffix;
 }
 // Token spans let noncanonical JSON retain its original whitespace and key order.
-function patchJson(source,target){
- let pos=0;const edits=[];
+export function patchJson(source,target){
+ let pos=0;const edits=[],indent=source.match(/\n([ \t]+)"/)?.[1]??'  ';
  const ws=()=>{while(pos<source.length&&/\s/u.test(source[pos]))pos++;};
  function string(){pos++;while(pos<source.length){if(source[pos]==='\\'){pos+=2;continue;}if(source[pos++]==='"')break;}}
  function token(wanted){
- ws();const start=pos,c=source[pos];
- if(c==='{'||c==='['){const object=c==='{',close=object?'}':']';pos++;ws();let index=0;const seen=new Set();
+ ws();const start=pos,c=source[pos],editStart=edits.length;
+ if(c==='{'||c==='['){const object=c==='{',close=object?'}':']';pos++;ws();let index=0,lastValueEnd=pos;const seen=new Set();
  while(source[pos]!==close){let key=index++;if(object){const begin=pos;string();key=JSON.parse(source.slice(begin,pos));seen.add(key);ws();pos++;}
- token(wanted?.[key]);ws();if(source[pos]===','){pos++;ws();}else break;}
- if(object&&wanted){const added=Object.keys(wanted).filter(k=>!seen.has(k));if(added.length){const lineStart=source.lastIndexOf('\n',start)+1,base=source.slice(lineStart,start).match(/^\s*/u)[0],child=base+'  ';const value=added.map(k=>child+JSON.stringify(k)+': '+JSON.stringify(wanted[k],null,2).replace(/\n/gu,'\n'+child)).join(',\n');edits.push({start:pos,end:pos,text:(seen.size?',':'')+'\n'+value+'\n'+base});}}
- pos++;return;}
+ token(wanted?.[key]);lastValueEnd=pos;ws();if(source[pos]===','){pos++;ws();}else break;}
+ const end=++pos,actual=JSON.parse(source.slice(start,end));
+ if(!object&&(!Array.isArray(wanted)||actual.length!==wanted.length)||object&&Object.keys(actual).some(k=>!Object.hasOwn(wanted??{},k))){edits.length=editStart;edits.push({start,end,text:JSON.stringify(wanted)});return;}
+ if(object&&wanted){const added=Object.keys(wanted).filter(k=>!seen.has(k));if(added.length){const lineStart=source.lastIndexOf('\n',start)+1,base=source.slice(lineStart,start).match(/^[ \t]*/u)[0],child=base+indent;const value=added.map(k=>child+JSON.stringify(k)+': '+JSON.stringify(wanted[k],null,indent).replace(/\n/gu,'\n'+child)).join(',\n');edits.push({start:lastValueEnd,end:end-1,text:(seen.size?',':'')+'\n'+value+'\n'+base});}}
+ return;}
  if(c==='"')string();else while(pos<source.length&&!/[\s,}\]]/u.test(source[pos]))pos++;
- const actual=JSON.parse(source.slice(start,pos));if(wanted!==undefined&&actual!==wanted)edits.push({start,end:pos,text:JSON.stringify(wanted)});
+ const actual=JSON.parse(source.slice(start,pos));if(wanted!==undefined&&!isDeepStrictEqual(actual,wanted))edits.push({start,end:pos,text:JSON.stringify(wanted)});
  }
- token(target);for(const e of edits.sort((a,b)=>b.start-a.start))source=source.slice(0,e.start)+e.text+source.slice(e.end);JSON.parse(source);return source;
+ token(target);for(const e of edits.sort((a,b)=>b.start-a.start))source=source.slice(0,e.start)+e.text+source.slice(e.end);
+ if(!isDeepStrictEqual(JSON.parse(source),target))throw Error('patchJson post-condition failed');return source;
+}
+export function assertPendingNarrative(text,d){
+ for(const match of text.matchAll(/待聽核句[（(]\d+\s*句[）)][:：]([^。\n]*)/gu)){
+ const ids=match[1].split('、').map(x=>x.trim());
+ if(!isDeepStrictEqual(ids,d.pendingIds))throw Error('embedded pending id list differs from SSOT');
+ }
 }
 export function generate(read,course=DEFAULT_COURSE){
  const output=new Map(),all=new Map();const coursePath=`${course}/course.json`,orig=read(coursePath),catalog=JSON.parse(orig);
@@ -79,7 +97,7 @@ export function generate(read,course=DEFAULT_COURSE){
  for(const key of ['pipeline','textNormalization'])if(typeof s._meta[key]==='string')s._meta[key]=rewriteNotice(s._meta[key],d);
  for(const key of ['method'])if(typeof s._meta.sentenceSplit?.[key]==='string')s._meta.sentenceSplit[key]=rewriteNotice(s._meta.sentenceSplit[key],d);
  for(const obj of [s._meta.sentenceSplit?.sourceTracks,s._meta.editorialChanges])if(obj)for(const [k,v] of Object.entries(obj))if(typeof v==='string')obj[k]=rewriteNotice(v,d);
- if(typeof s.qualityReview?.readerNotice==='string')s.qualityReview.readerNotice=rewriteNotice(s.qualityReview.readerNotice,d);
+ if(typeof s.qualityReview?.readerNotice==='string'){assertPendingNarrative(s.qualityReview.readerNotice,d);s.qualityReview.readerNotice=rewriteNotice(s.qualityReview.readerNotice,d);}
  entry.disclosure={sentences:d.sentences,paragraphs:d.paragraphs,pending:d.pending,generatedBy:d.generatedBy};output.set(file,jsonText(source,s));
  }
  if(catalog.qualityReview?.readerNotice)catalog.qualityReview.readerNotice=rewriteCourseNotice(catalog.qualityReview.readerNotice,all);

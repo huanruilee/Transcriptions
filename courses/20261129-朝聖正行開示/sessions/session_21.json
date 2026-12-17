@@ -3191,24 +3191,23 @@
   "speakerMarking": {
    "method": "依自稱、提問對象與上下文判讀（未執行 diarization）",
    "note": "全講僅一位講者；現場應答未獨立標為學員，未經人工聽核。"
+  },
+  "disclosure": {
+   "sentences": 166,
+   "paragraphs": 28,
+   "pending": 8,
+   "pendingIds": [
+    "seg-0005",
+    "seg-0025",
+    "seg-0037",
+    "seg-0085",
+    "seg-0089",
+    "seg-0099",
+    "seg-0101",
+    "seg-0116"
+   ],
+   "generatedBy": "scripts/disclosure_sync.mjs"
   }
- ,
-   "disclosure": {
-     "sentences": 166,
-     "paragraphs": 28,
-     "pending": 8,
-     "pendingIds": [
-       "seg-0005",
-       "seg-0025",
-       "seg-0037",
-       "seg-0085",
-       "seg-0089",
-       "seg-0099",
-       "seg-0101",
-       "seg-0116"
-     ],
-     "generatedBy": "scripts/disclosure_sync.mjs"
-   }
  },
  "contentOverview": {
   "schemaVersion": 1,

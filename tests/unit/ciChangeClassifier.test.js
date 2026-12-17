@@ -12,7 +12,7 @@ test('tiered workflow keeps required job names and gates heavy steps individuall
  assert.equal((now.match(/name: Prove light checks/gu)||[]).length,3);
  assert.ok(now.includes('node scripts/disclosure_sync.mjs --check'));
  assert.ok(!now.includes('continue-on-error'));assert.ok(!now.includes('shadow only'));
- for(const step of ['Run completion gate','Run Vue/Vitest regression gate','Install dependencies'])assert.ok(now.includes(`name: ${step}\n        if: steps.classify.outputs.tier == 'full'`));
+ for(const step of ['Run completion gate','Run Vue/Vitest regression gate','Install dependencies'])assert.ok(now.includes(`name: ${step}\n        if: steps.classify.outputs.tier != 'light'`));
 });
 test('light simulator runs local checks and full simulator requests unchanged complete jobs',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'classifier-integration-'));
@@ -25,10 +25,13 @@ test('light simulator runs local checks and full simulator requests unchanged co
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 test('strict whitelist: session plus same-course derived disclosures only',()=>{
- const session={status:'M',path:'courses/fixture/sessions/session_01.json'};
- for(const file of ['course.json','PENDING_REVIEW.md'])assert.equal(classifyChanges([session,{status:'M',path:`courses/fixture/${file}`}]).tier,'light');
- for(const file of ['scripts/ci_change_classifier.mjs','.github/workflows/acceptance.yml','courses/fixture/publications/lecture_01.txt','courses/other/course.json','docs/a.md','tests/a.js','package.json','reviews/evidence/a.json'])assert.equal(classifyChanges([session,{status:'M',path:file}]).tier,'full',file);
- assert.equal(classifyChanges([{status:'M',path:'courses/fixture/course.json'}]).tier,'full');
+ const session={status:'M',path:'courses/20261129-朝聖正行開示/sessions/session_01.json'};
+ for(const file of ['course.json','PENDING_REVIEW.md','correction-dates.html'])assert.equal(classifyChanges([session,{status:'M',path:`courses/20261129-朝聖正行開示/${file}`}]).tier,'light');
+ for(const file of ['scripts/ci_change_classifier.mjs','.github/workflows/acceptance.yml','courses/20261129-朝聖正行開示/publications/lecture_01.txt','courses/other/course.json','docs/a.md','tests/a.js','package.json','reviews/evidence/a.json'])assert.equal(classifyChanges([session,{status:'M',path:file}]).tier,'full',file);
+ assert.equal(classifyChanges([{status:'M',path:'courses/20261129-朝聖正行開示/course.json'}]).tier,'full');
  assert.equal(classifyChanges([session],{event:'push'}).tier,'full');
  for(const input of [null,{},[null],[{status:'C100',path:session.path}],[]])assert.equal(classifyChanges(input).tier,'full');
 });
+
+for (const course of ['四念住','2025釋量論第二品大組共學','入中論善顯密意疏','人造課']) test(`unregistered/locked ${course} requires full`,()=>assert.equal(classifyChanges([{status:'M',path:`courses/${course}/sessions/session_${course==='四念住'?'08':'01'}.json`}]).tier,'full'));
+test('classifier CLI missing event fails closed',()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'classifier-event-'));try {const f=path.join(dir,'files.json');fs.writeFileSync(f,JSON.stringify([{status:'M',path:'courses/20261129-朝聖正行開示/sessions/session_03.json'}]));const env={...process.env};delete env.GITHUB_EVENT_NAME;assert.equal(JSON.parse(execFileSync(process.execPath,['scripts/ci_change_classifier.mjs',f],{env,encoding:'utf8'})).tier,'full');}finally{fs.rmSync(dir,{recursive:true,force:true});}});

@@ -1,21 +1,22 @@
 # CI 分級與揭露生成
 
-PR 全部變更只有同課程單一 `sessions/session_XX.json`（A/M），可搭配同課程
-`course.json`、`PENDING_REVIEW.md`（A/M），分類為 light 候選。空輸入、無效輸入、
+PR 全部變更只有已註冊課程（本批僅 `courses/20261129-朝聖正行開示`）單一 `sessions/session_XX.json`（A/M），可搭配同課程
+`course.json`、`PENDING_REVIEW.md`、`correction-dates.html`（A/M），分類為 light 候選。空輸入、無效輸入、
 刪除、rename/copy、多講、多課、publications、程式、測試、文件、evidence、workflow
-皆 full；main push 永遠 full。Classifier 與 workflow 自身變更亦 full。
+皆 full；main push 永遠 full。Classifier 與 workflow 自身變更亦 full。未註冊課程、鎖定清冊內路徑與 CLI 未指定事件皆 full。
 
 三個 required job 保留原名並各自分類；使用 step 條件跳過 light 的 npm ci、ffmpeg、
 unit 與 browser 重步驟，job 本身仍執行。light 檢查失敗即紅燈，不退回成功。
 
 Light 驗證 JSON 結構、唯一 sentence id、字串 rawText、既有 id 的 rawText 與全講
 rawText 串接保真，並執行 changed-lecture `transcript-publish-preflight.mjs --strict-sessions`。
-朝聖正行另驗三處 disclosure 同步與衍生檔 diff 邊界（以 base 衍生檔及 head session
+Light 以 summaries:audit 同一個 `auditContentOverviews` 引擎檢查 head 全課 25 講摘要 digest／evidence（與全庫 audit 對這 25 講同等）；驗證日期總表與產生器輸出一致，並逐 byte 限制日期頁只能由同課 head sessions 與 base course 生成。
+朝聖正行另驗全 25 講的 humanListened／publicationState 誠實守衛、01–05 時間軸守衛、三處 disclosure 同步與衍生檔 diff 邊界（以 base 衍生檔及 head session
 重新生成後逐 byte 比對）；01/02 保留原 batch 與 generator-consistency。
 Foundation 的 fixed baseline/rawText regression 與 disclosure 硬檢在 full/light 都跑。
 
 rawText 換軌或其他必要變更要走 full：在同 PR 加入實際相關的白名單外檔案，
-例如來源證據或變更說明文件。其他課程尚未註冊的衍生揭露若同時修改，light 會拒絕；
+例如來源證據或變更說明文件。其他課程尚未註冊，全部走 full；
 同樣用 full 途徑。full 仍遵守既有 rawText 與發布授權規範。
 
 ## 修復講次流程
@@ -23,7 +24,8 @@ rawText 換軌或其他必要變更要走 full：在同 PR 加入實際相關的
 1. 修改 session，保留 rawText。
 2. `node scripts/disclosure_sync.mjs --write`
 3. `node scripts/disclosure_sync.mjs --check`
-4. 提交 session 與 generator 產生的 course/PENDING 變更；檢視歷史敘事未被誤改。
+4. 正文改動須同步導讀 digest／evidence 與 lastUpdated，並執行 `node scripts/course_correction_dates.mjs`；只提交本課日期頁。
+5. 提交 session 與 generator 產生的 course/PENDING 變更；檢視歷史敘事未被誤改。
 
 SSOT 為 `paragraphs[].sentences[]`，`reviewNeeded === true` 決定待核數及順序 id。
 `_meta.disclosure` 包含句數、段數、待核數、完整 pendingIds 與 generatedBy；
