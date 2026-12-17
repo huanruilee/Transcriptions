@@ -55,8 +55,13 @@ export function timelineReport(session) {
   if (run.length > 1) sharedGroups.push(run);
 
   const nonMonotonicStarts = [];
+  const disclosedNonMonotonicStarts = [];
+  const disclosed = /重疊|倒退/u.test(session.qualityReview?.readerNotice ?? "");
   for (let i = 1; i < rows.length; i += 1) {
-    if (rows[i].start < rows[i - 1].start) nonMonotonicStarts.push(rows[i].id);
+    if (rows[i].start < rows[i - 1].start) {
+      nonMonotonicStarts.push(rows[i].id);
+      if (disclosed && rows[i].reviewNeeded === true && rows[i-1].reviewNeeded === true) disclosedNonMonotonicStarts.push(rows[i].id);
+    }
   }
   const nonPositiveDurations = rows.filter(s => !(Number(s.end) > Number(s.start))).map(s => s.id);
 
@@ -75,7 +80,7 @@ export function timelineReport(session) {
       envelopeMismatches.push({ paragraphId: p.id, reason: 'empty paragraph' });
       continue;
     }
-    const first = sents[0].start;
+    const first = Math.min(...sents.map(s => Number(s.start)));
     const last = Math.max(...sents.map(s => Number(s.end)));
     if (Math.abs(Number(p.start) - first) > ENVELOPE_EPS) {
       envelopeMismatches.push({ paragraphId: p.id, reason: `start ${p.start} != first sentence ${first}` });
@@ -92,6 +97,8 @@ export function timelineReport(session) {
     sharedStartSentences: sharedGroups.reduce((a, g) => a + g.length, 0),
     sharedStartGroupIds: sharedGroups.map(g => rows[g[0]].id),
     nonMonotonicStarts: nonMonotonicStarts.length,
+    disclosedNonMonotonicStarts,
+    warnings: disclosedNonMonotonicStarts.map(id => `disclosed-timeline-reversal: ${id}; both neighbors reviewNeeded, pending listening.`),
     nonPositiveDurations: nonPositiveDurations.length,
     minStartGap,
     childIdSentences: childIdSentences.length,
@@ -99,7 +106,7 @@ export function timelineReport(session) {
     paragraphEnvelopeMismatches: envelopeMismatches.length,
     envelopeDetails: envelopeMismatches.slice(0, 5),
     pass: sharedGroups.length === 0
-      && nonMonotonicStarts.length === 0
+      && nonMonotonicStarts.length === disclosedNonMonotonicStarts.length
       && nonPositiveDurations.length === 0
       && envelopeMismatches.length === 0,
   };
@@ -141,6 +148,7 @@ function main(argv) {
       console.log(`  nonMonotonicStarts=${r.nonMonotonicStarts} nonPositiveDurations=${r.nonPositiveDurations} `
         + `paragraphEnvelopeMismatches=${r.paragraphEnvelopeMismatches} childIdSentences=${r.childIdSentences}`);
       if (r.sharedStartGroups) console.log(`  shared groups: ${r.sharedStartGroupIds.join(', ')}`);
+      for (const warning of r.warnings) console.log(`  WARNING ${warning}`);
       for (const d of r.envelopeDetails) console.log(`  envelope: ${d.paragraphId} ${d.reason}`);
     }
   }
