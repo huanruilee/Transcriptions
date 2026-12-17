@@ -5,7 +5,7 @@
         <h2>跨講搜尋</h2>
         <button type="button" class="cross-search-close" aria-label="關閉跨講搜尋" @click="$emit('close')">✕</button>
       </header>
-      <form class="cross-search-form" @submit.prevent="runSearch(false)">
+      <form ref="formRef" class="cross-search-form" @submit.prevent="runSearch(false)">
         <label class="cross-search-field">
           <span>關鍵詞</span>
           <input
@@ -28,10 +28,10 @@
           </select>
         </label>
         <label class="cross-search-field"><span>講次</span>
-          <select v-model="sessionFilter" aria-label="搜尋講次" :disabled="!courseFilter"><option value="">全部講次</option><option v-for="s in sessions" :key="s.sessionId" :value="String(s.sessionId)">{{ s.title || s.sessionId }}</option></select>
+          <select v-model="sessionFilter" aria-label="搜尋講次" :disabled="!courseFilter || sessionsLoading"><option value="">{{ sessionsLoading ? '載入講次中…' : '全部講次' }}</option><option v-for="s in sessions" :key="s.sessionId" v-memo="[s]" :value="String(s.sessionId)">{{ s.title || s.sessionId }}</option></select>
         </label>
         <label class="cross-search-field"><span>科判節點</span>
-          <select v-model="nodeFilter" aria-label="搜尋科判節點" :disabled="!nodes.length"><option value="">{{ nodes.length ? '全部節點' : '此範圍無可用科判節點' }}</option><option v-for="n in nodes" :key="n.id" :value="n.id">{{ n.title }}</option></select>
+          <select v-model="nodeFilter" aria-label="搜尋科判節點" :disabled="nodesLoading || !nodes.length"><option value="">{{ nodesLoading ? '載入節點中…' : nodes.length ? '全部節點' : '此範圍無可用科判節點' }}</option><option v-for="n in nodes" :key="n.id" v-memo="[n]" :value="n.id">{{ n.title }}</option></select>
         </label>
         <label class="cross-search-field"><span>欄位</span>
           <select v-model="fieldFilter" aria-label="搜尋欄位"><option value="body">正文</option><option value="title">講次標題</option><option value="heading">段落小標</option><option value="outline">科判</option><option value="all">全部欄位</option></select>
@@ -49,8 +49,8 @@
       </p>
       <p v-if="searched && !complete" class="cross-search-status">目前僅搜尋部分分片，尚未搜尋完整範圍。<button type="button" class="cross-search-continue" :disabled="loading" @click="runSearch(true)">繼續搜尋下一批</button></p>
       <p class="cross-search-copyright">{{ COPYRIGHT_LINE }}</p>
-      <ul v-if="results.length" class="cross-search-results">
-        <li v-for="r in results" :key="r.key">
+      <ul ref="resultsRef" v-if="results.length" class="cross-search-results">
+        <li v-for="r in results" :key="r.key" v-memo="[r]">
           <a class="cross-search-result" :href="r.url">
             <span class="cross-search-meta">{{ r.courseTitle }} · {{ r.sessionTitle }} · {{ r.timeLabel }} · {{ r.tier }}{{ r.unfinalized ? '，文字未定稿' : '' }}</span>
             <span class="cross-search-snippet">{{ r.snippet.before }}<mark v-if="r.snippet.match">{{ r.snippet.match }}</mark>{{ r.snippet.after }}</span>
@@ -66,7 +66,9 @@ import {nextTick,onMounted,ref} from 'vue';
 import {useCrossSearch} from '../composables/useCrossSearch';
 defineEmits<{close:[]}>();
 const inputRef=ref<HTMLInputElement|null>(null);
-const {diagnostics,query,courseFilter,sessionFilter,nodeFilter,fieldFilter,courses,sessions,nodes,loading,error,searched,lastQuery,results,total,complete,composing,runSearch,clearFilters,COPYRIGHT_LINE}=useCrossSearch();
+const resultsRef=ref<HTMLElement|null>(null);
+const formRef=ref<HTMLElement|null>(null);
+const {diagnostics,query,courseFilter,sessionFilter,nodeFilter,fieldFilter,courses,sessions,nodes,sessionsLoading,nodesLoading,loading,error,searched,lastQuery,results,total,complete,composing,runSearch,clearFilters,COPYRIGHT_LINE}=useCrossSearch(()=>resultsRef.value?.getBoundingClientRect(),()=>formRef.value?.getBoundingClientRect());
 onMounted(async()=>{await nextTick();inputRef.value?.focus();});
 </script>
 
@@ -155,10 +157,9 @@ onMounted(async()=>{await nextTick();inputRef.value?.focus();});
   list-style: none;
   margin: 10px 0 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: block;
 }
+.cross-search-results > li { contain: layout style; margin-bottom: 8px; }
 .cross-search-result {
   display: block;
   padding: 10px 12px;

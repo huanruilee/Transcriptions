@@ -1,12 +1,31 @@
-import {computed,onMounted,onBeforeUnmount,ref,shallowRef,watch} from 'vue';
+import {computed,nextTick,onMounted,onBeforeUnmount,ref,shallowRef,watch} from 'vue';
+import type {ComputedRef,ShallowRef,Ref} from 'vue';
+import {renderSlices} from '../utils/searchRenderBudget';
 import {COPYRIGHT_LINE} from '../utils/citation';
-export function useCrossSearch(){
+export function useCrossSearch(measureLayout:()=>unknown=()=>{},measureFilters:()=>unknown=()=>{}){
  const baseUrl=import.meta.env.BASE_URL || '/';
  const query=ref(''),courseFilter=ref(''),sessionFilter=ref(''),nodeFilter=ref(''),fieldFilter=ref('body');
- const courses=ref<any[]>([]),loading=ref(false),error=ref(''),searched=ref(false),lastQuery=ref(''),results=shallowRef<any[]>([]),total=ref(0),composing=ref(false),complete=ref(true),diagnostics=ref<any>(null);
+ const courses=shallowRef<any[]>([]),loading=ref(false),error=ref(''),searched=ref(false),lastQuery=ref(''),results=shallowRef<any[]>([]),total=ref(0),composing=ref(false),complete=ref(true),diagnostics=ref<any>(null);
  const selectedCourse=computed(()=>courses.value.find(c=>c.courseId===courseFilter.value));
- const sessions=computed(()=>selectedCourse.value?.sessionList || []);
- const nodes=computed(()=>(selectedCourse.value?.nodeList || []).filter((n:any)=>!sessionFilter.value||n.id.startsWith(`${sessionFilter.value}:`)));
+ const sessionSource=computed(()=>selectedCourse.value?.sessionList || []);
+ const nodeSource=computed(()=>(selectedCourse.value?.nodeList || []).filter((n:any)=>!sessionFilter.value||n.id.startsWith(`${sessionFilter.value}:`)));
+ // Native select options can also exceed the task budget on large courses.
+ const sessions=shallowRef<any[]>([]),nodes=shallowRef<any[]>([]);
+ const sessionsLoading=ref(false),nodesLoading=ref(false);
+ let disposed=false;
+ function sliceOptions(source:ComputedRef<any[]>,visible:ShallowRef<any[]>,busy:Ref<boolean>){
+  let version=0;
+  watch(source,async rows=>{
+   const current=++version;visible.value=[];busy.value=rows.length>0;
+   await renderSlices(rows,{
+    active:()=>!disposed && current===version,
+    append:batch=>{visible.value=[...visible.value,...batch];},
+    flush:nextTick,measure:measureFilters,
+   });
+   if(!disposed && current===version)busy.value=false;
+  },{immediate:true});
+ }
+ sliceOptions(sessionSource,sessions,sessionsLoading);sliceOptions(nodeSource,nodes,nodesLoading);
  let worker:Worker|null=null,id=0,next=0,targets:any[]=[],manifestPromise:Promise<any>|null=null;
  function reset(){id++;worker?.postMessage({id,cancel:true});loading.value=false;results.value=[];total.value=0;searched.value=false;complete.value=true;next=0;}
  watch(courseFilter,()=>{sessionFilter.value='';nodeFilter.value='';reset();});
@@ -27,22 +46,18 @@ export function useCrossSearch(){
     if(data.id!==id)return;
     if(data.error){loading.value=false;error.value=`搜尋索引載入失敗，請重試。（${data.error}）`;return;}
     diagnostics.value={cacheBytes:data.cacheBytes,cacheSize:data.cacheSize};
-    // Bound each Vue patch and yield through a frame before adding more rows.
     const incoming=data.results.slice(0,100-results.value.length);
-    for(let offset=0;offset<incoming.length;){
-     if(data.id!==id)return;
-     // Keep the first layout small on a cold search.
-     const end=offset===0?2:offset+12;
-     results.value=[...results.value,...incoming.slice(offset,end)];
-     offset=end;
-     if(offset<incoming.length)await new Promise<void>(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
-    }
+    await renderSlices(incoming,{
+     active:()=>data.id===id,
+     append:batch=>{results.value=[...results.value,...batch];},
+     flush:nextTick,measure:measureLayout,
+    });
     if(data.id!==id)return;
     loading.value=false;total.value+=data.total;next=data.next;complete.value=data.complete;lastQuery.value=query.value.trim();searched.value=true;
    };worker.onerror=()=>{loading.value=false;error.value='搜尋 Worker 執行失敗，請重試。';worker?.terminate();worker=null;};}
    worker.postMessage({id:request,targets,start:next,term,filters:{sessionId:sessionFilter.value,nodeId:nodeFilter.value,field:fieldFilter.value},baseUrl});
   }catch(e:any){if(request!==id)return;error.value=`搜尋索引載入失敗，請重試。（${e.message}）`;loading.value=false;}
  }
- onMounted(()=>{loadManifest().catch(()=>{});});onBeforeUnmount(()=>{id++;worker?.terminate();});
- return {diagnostics,query,courseFilter,sessionFilter,nodeFilter,fieldFilter,courses,sessions,nodes,loading,error,searched,lastQuery,results,total,complete,composing,runSearch,clearFilters,COPYRIGHT_LINE};
+ onMounted(()=>{loadManifest().catch(()=>{});});onBeforeUnmount(()=>{disposed=true;id++;worker?.terminate();});
+ return {diagnostics,query,courseFilter,sessionFilter,nodeFilter,fieldFilter,courses,sessions,nodes,sessionsLoading,nodesLoading,loading,error,searched,lastQuery,results,total,complete,composing,runSearch,clearFilters,COPYRIGHT_LINE};
 }
