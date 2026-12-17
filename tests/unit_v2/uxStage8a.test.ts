@@ -154,6 +154,45 @@ it.each(['course','field','unmount'])('cancels pending result rendering on %s',a
  if(change!=='unmount'){expect(wrapper.findAll('.cross-search-result')).toHaveLength(0);expect(wrapper.text()).not.toContain('共 92 段');wrapper.unmount();}
 });
 
+it('patches fresh Worker rows on refresh without discarding their keyed DOM',async()=>{
+ let worker:any;const messages:any[]=[];
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({version:2,courses:[]})}));
+ vi.stubGlobal('Worker',class {onmessage:any;constructor(){worker=this;}postMessage(m:any){messages.push(m);}terminate(){}});
+ const wrapper=mount(CrossSearchPanel);await flushPromises();
+ await wrapper.get('input').setValue('甲');
+ const rows=Array.from({length:92},(_,i)=>({key:String(i),url:'#old',snippet:{before:'舊正文'},tier:'初稿'}));
+ async function reply(results:any[],complete=true){await worker.onmessage({data:{id:messages.filter(m=>!m.cancel).at(-1).id,results,total:results.length,next:2,complete}});await flushPromises();}
+ await wrapper.get('form').trigger('submit');await flushPromises();await reply(rows);
+ const first=wrapper.get('.cross-search-result').element;
+ await wrapper.get('form').trigger('submit');await flushPromises();
+ expect(wrapper.get('[data-testid="cross-search-submit"]').attributes('disabled')).toBeDefined();
+ await reply(rows.map(row=>({...row,url:'#new',snippet:{before:'新正文'}})));
+ expect(messages.filter(m=>!m.cancel)).toHaveLength(2);
+ expect(wrapper.findAll('.cross-search-result')).toHaveLength(92);
+ expect(wrapper.get('.cross-search-result').element).toBe(first);
+ for(const row of wrapper.findAll('.cross-search-result')){expect(row.text()).toContain('新正文');expect(row.attributes('href')).toBe('#new');}
+ await wrapper.get('form').trigger('submit');await flushPromises();await reply(rows,false);
+ await wrapper.get('.cross-search-continue').trigger('click');await flushPromises();
+ await reply(Array.from({length:20},(_,i)=>({...rows[0],key:String(92+i)})));
+ expect(wrapper.findAll('.cross-search-result')).toHaveLength(100);
+ await wrapper.get('form').trigger('submit');await flushPromises();await reply(rows.slice(0,3));
+ expect(wrapper.findAll('.cross-search-result')).toHaveLength(3);
+ await wrapper.get('form').trigger('submit');await flushPromises();await reply([]);
+ expect(wrapper.findAll('.cross-search-result')).toHaveLength(0);
+ wrapper.unmount();
+});
+
+it('does not rescan unchanged native filter options when the query updates',async()=>{
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({version:2,courses:[{courseId:'c',sessionList:[{sessionId:'01',title:'講次'}],nodeList:[{id:'01:n',title:'節點'}],shards:[]}]})}));
+ const wrapper=mount(CrossSearchPanel);await flushPromises();
+ await wrapper.get('[aria-label="搜尋課程範圍"]').setValue('c');await flushPromises();
+ const selects=['搜尋講次','搜尋科判節點'].map(label=>wrapper.get(`[aria-label="${label}"]`).element as HTMLSelectElement);
+ const scans=selects.map(select=>vi.spyOn(select,'options','get'));
+ await wrapper.get('input').setValue('新查詢');await flushPromises();
+ for(const scan of scans)expect(scan).not.toHaveBeenCalled();
+ wrapper.unmount();
+});
+
 it('slices large filter inventories, exposes every option and cancels stale course options',async()=>{
  const tasks:Array<()=>void>=[];
  vi.stubGlobal('MessageChannel',class {
@@ -165,13 +204,22 @@ it('slices large filter inventories, exposes every option and cancels stale cour
  const nodes=Array.from({length:557},(_,i)=>({id:String(i)+':n',title:'節點'+i}));
  vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({version:2,courses:[{courseId:'large',sessionList:sessions,nodeList:nodes,shards:[]},{courseId:'small',sessionList:[{sessionId:'only',title:'唯一講次'}],nodeList:[],shards:[]}]})}));
  const wrapper=mount(CrossSearchPanel);await flushPromises();
- const course=wrapper.get('[aria-label="搜尋課程範圍"]'),session=wrapper.get('[aria-label="搜尋講次"]'),node=wrapper.get('[aria-label="搜尋科判節點"]');
+ const course=wrapper.get('[aria-label="搜尋課程範圍"]');
+ let session=wrapper.get('[aria-label="搜尋講次"]'),node=wrapper.get('[aria-label="搜尋科判節點"]');
+ const initialSession=session.element;
  await course.setValue('large');await flushPromises();
+ session=wrapper.get('[aria-label="搜尋講次"]');node=wrapper.get('[aria-label="搜尋科判節點"]');
+ expect(session.element).toBe(initialSession);
  expect(session.attributes('disabled')).toBeDefined();expect(node.attributes('disabled')).toBeDefined();
+ const optionScans=[session,node].map(select=>vi.spyOn(select.element as HTMLSelectElement,'options','get'));
  await drain();
+ for(const scan of optionScans)expect(scan).not.toHaveBeenCalled();
+ session=wrapper.get('[aria-label="搜尋講次"]');node=wrapper.get('[aria-label="搜尋科判節點"]');
+ expect(session.element).not.toBe(initialSession);
  expect(session.findAll('option')).toHaveLength(220);expect(node.findAll('option')).toHaveLength(558);
  await course.setValue('small');await flushPromises();
  await course.setValue('large');await flushPromises();await course.setValue('small');
  await drain();
+ session=wrapper.get('[aria-label="搜尋講次"]');node=wrapper.get('[aria-label="搜尋科判節點"]');
  expect(session.findAll('option')).toHaveLength(2);expect(session.text()).toContain('唯一講次');expect(node.findAll('option')).toHaveLength(1);wrapper.unmount();
 });

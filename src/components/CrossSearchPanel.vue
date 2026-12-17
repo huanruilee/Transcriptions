@@ -27,11 +27,12 @@
             <option v-for="c in courses" :key="c.courseId" :value="c.courseId">{{ c.courseTitle }}</option>
           </select>
         </label>
+        <!-- Scope keys detach old option trees together; direct values avoid rescans on each slice. -->
         <label class="cross-search-field"><span>講次</span>
-          <select v-model="sessionFilter" aria-label="搜尋講次" :disabled="!courseFilter || sessionsLoading"><option value="">{{ sessionsLoading ? '載入講次中…' : '全部講次' }}</option><option v-for="s in sessions" :key="s.sessionId" v-memo="[s]" :value="String(s.sessionId)">{{ s.title || s.sessionId }}</option></select>
+          <select v-search-options="{rows:sessions,selected:sessionFilter,kind:'session'}" :key="sessionsKey" :value="sessionFilter" @change="sessionFilter=($event.target as HTMLSelectElement).value" aria-label="搜尋講次" :disabled="!courseFilter || sessionsLoading"><option value="">{{ sessionsLoading ? '載入講次中…' : '全部講次' }}</option></select>
         </label>
         <label class="cross-search-field"><span>科判節點</span>
-          <select v-model="nodeFilter" aria-label="搜尋科判節點" :disabled="nodesLoading || !nodes.length"><option value="">{{ nodesLoading ? '載入節點中…' : nodes.length ? '全部節點' : '此範圍無可用科判節點' }}</option><option v-for="n in nodes" :key="n.id" v-memo="[n]" :value="n.id">{{ n.title }}</option></select>
+          <select v-search-options="{rows:nodes,selected:nodeFilter,kind:'node'}" :key="nodesKey" :value="nodeFilter" @change="nodeFilter=($event.target as HTMLSelectElement).value" aria-label="搜尋科判節點" :disabled="nodesLoading || !nodes.length"><option value="">{{ nodesLoading ? '載入節點中…' : nodes.length ? '全部節點' : '此範圍無可用科判節點' }}</option></select>
         </label>
         <label class="cross-search-field"><span>欄位</span>
           <select v-model="fieldFilter" aria-label="搜尋欄位"><option value="body">正文</option><option value="title">講次標題</option><option value="heading">段落小標</option><option value="outline">科判</option><option value="all">全部欄位</option></select>
@@ -49,7 +50,7 @@
       </p>
       <p v-if="searched && !complete" class="cross-search-status">目前僅搜尋部分分片，尚未搜尋完整範圍。<button type="button" class="cross-search-continue" :disabled="loading" @click="runSearch(true)">繼續搜尋下一批</button></p>
       <p class="cross-search-copyright">{{ COPYRIGHT_LINE }}</p>
-      <ul ref="resultsRef" v-if="results.length" class="cross-search-results">
+      <ul ref="resultsRef" v-if="results.length" :aria-busy="loading" class="cross-search-results">
         <li v-for="r in results" :key="r.key" v-memo="[r]">
           <a class="cross-search-result" :href="r.url">
             <span class="cross-search-meta">{{ r.courseTitle }} · {{ r.sessionTitle }} · {{ r.timeLabel }} · {{ r.tier }}{{ r.unfinalized ? '，文字未定稿' : '' }}</span>
@@ -63,12 +64,17 @@
 
 <script setup lang="ts">
 import {nextTick,onMounted,ref} from 'vue';
+import {patchSearchOptions} from '../utils/nativeSearchOptions';
+function syncOptions(el:HTMLSelectElement,binding:{value:{rows:any[],selected:string,kind:'session'|'node'}}){
+ const {rows,selected,kind}=binding.value;patchSearchOptions(el,rows,selected,kind);
+}
+const vSearchOptions={mounted:syncOptions,updated:syncOptions};
 import {useCrossSearch} from '../composables/useCrossSearch';
 defineEmits<{close:[]}>();
 const inputRef=ref<HTMLInputElement|null>(null);
 const resultsRef=ref<HTMLElement|null>(null);
 const formRef=ref<HTMLElement|null>(null);
-const {diagnostics,query,courseFilter,sessionFilter,nodeFilter,fieldFilter,courses,sessions,nodes,sessionsLoading,nodesLoading,loading,error,searched,lastQuery,results,total,complete,composing,runSearch,clearFilters,COPYRIGHT_LINE}=useCrossSearch(()=>resultsRef.value?.getBoundingClientRect(),()=>formRef.value?.getBoundingClientRect());
+const {diagnostics,query,courseFilter,sessionFilter,nodeFilter,fieldFilter,courses,sessions,nodes,sessionsLoading,nodesLoading,sessionsKey,nodesKey,loading,error,searched,lastQuery,results,total,complete,composing,runSearch,clearFilters,COPYRIGHT_LINE}=useCrossSearch(()=>resultsRef.value?.getBoundingClientRect(),()=>formRef.value?.getBoundingClientRect());
 onMounted(async()=>{await nextTick();inputRef.value?.focus();});
 </script>
 
