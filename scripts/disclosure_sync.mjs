@@ -44,7 +44,7 @@ export function rewritePending(text,all){
  return all.has(id)?rewriteNotice(part,all.get(id)):part;
  }).join('');
 }
-export function stripGenerated(text){return text.replace(new RegExp(`${BEGIN}[\\s\\S]*?${END}\\n?`,'u'),'');}
+export function stripGenerated(text){const begins=text.split(BEGIN).length-1,ends=text.split(END).length-1;if(begins!==ends||begins>1)throw Error('invalid generated disclosure markers');return text.replace(new RegExp(`${BEGIN}[\\s\\S]*?${END}\\n?`,'u'),'');}
 // Reject unknown JSON formatting rather than silently reformatting the file.
 function jsonText(original,data){
  const indent=original.match(/\n([ \t]+)"/)?.[1]??2;

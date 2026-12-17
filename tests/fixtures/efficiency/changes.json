@@ -1,14 +1,155 @@
 [
- {"name":"single session", "files":[{"status":"M","path":"courses/人造課/sessions/session_01.json"}],"tier":"light","reason":"single-session-text","sessions":["courses/人造課/session_01"]},
- {"name":"single text publication", "files":[{"status":"M","path":"courses/人造課/publications/lecture_01.txt"}],"tier":"light","reason":"single-session-text","sessions":["courses/人造課/session_01"]},
- {"name":"one code file", "files":[{"status":"M","path":"courses/人造課/sessions/session_01.json"},{"status":"M","path":"scripts/x.mjs"}],"tier":"full","reason":"non-whitelisted-path","sessions":["courses/人造課/session_01"]},
- {"name":"two lectures", "files":[{"status":"M","path":"courses/人造課/sessions/session_01.json"},{"status":"M","path":"courses/人造課/sessions/session_02.json"}],"tier":"full","reason":"multiple-sessions","sessions":["courses/人造課/session_01","courses/人造課/session_02"]},
- {"name":"unknown", "files":[{"status":"M","path":"unknown"}],"tier":"full","reason":"non-whitelisted-path","sessions":[]},
- {"name":"empty", "files":[],"tier":"full","reason":"empty-or-invalid-input","sessions":[]},
- {"name":"deletion", "files":[{"status":"D","path":"courses/人造課/sessions/session_01.json"}],"tier":"full","reason":"unsupported-status","sessions":[]},
- {"name":"rename", "files":[{"status":"R100","path":"courses/人造課/sessions/session_01.json"}],"tier":"full","reason":"unsupported-status","sessions":[]},
- {"name":"summary", "files":[{"status":"M","path":"courses/人造課/correction-dates.html"}],"tier":"full","reason":"non-whitelisted-path","sessions":[]},
- {"name":"quality html active document", "files":[{"status":"M","path":"courses/人造課/publications/lecture_01_quality_review.html"}],"tier":"full","reason":"non-whitelisted-path","sessions":[]},
- {"name":"missing status", "files":[{"path":"courses/人造課/sessions/session_01.json"}],"tier":"full","reason":"unsupported-status","sessions":[]},
- {"name":"traversal", "files":[{"status":"M","path":"courses/../sessions/session_01.json"}],"tier":"full","reason":"non-whitelisted-path","sessions":[]}
+  {
+    "name": "single session",
+    "files": [
+      {
+        "status": "M",
+        "path": "courses/人造課/sessions/session_01.json"
+      }
+    ],
+    "tier": "light",
+    "reason": "single-session-text",
+    "sessions": [
+      "courses/人造課/session_01"
+    ]
+  },
+  {
+    "name": "single text publication",
+    "files": [
+      {
+        "status": "M",
+        "path": "courses/人造課/publications/lecture_01.txt"
+      }
+    ],
+    "tier": "full",
+    "reason": "non-whitelisted-path",
+    "sessions": []
+  },
+  {
+    "name": "one code file",
+    "files": [
+      {
+        "status": "M",
+        "path": "courses/人造課/sessions/session_01.json"
+      },
+      {
+        "status": "M",
+        "path": "scripts/x.mjs"
+      }
+    ],
+    "tier": "full",
+    "reason": "non-whitelisted-path",
+    "sessions": [
+      "courses/人造課/session_01"
+    ]
+  },
+  {
+    "name": "two lectures",
+    "files": [
+      {
+        "status": "M",
+        "path": "courses/人造課/sessions/session_01.json"
+      },
+      {
+        "status": "M",
+        "path": "courses/人造課/sessions/session_02.json"
+      }
+    ],
+    "tier": "full",
+    "reason": "multiple-sessions",
+    "sessions": [
+      "courses/人造課/session_01",
+      "courses/人造課/session_02"
+    ]
+  },
+  {
+    "name": "unknown",
+    "files": [
+      {
+        "status": "M",
+        "path": "unknown"
+      }
+    ],
+    "tier": "full",
+    "reason": "non-whitelisted-path",
+    "sessions": []
+  },
+  {
+    "name": "empty",
+    "files": [],
+    "tier": "full",
+    "reason": "empty-or-invalid-input",
+    "sessions": []
+  },
+  {
+    "name": "deletion",
+    "files": [
+      {
+        "status": "D",
+        "path": "courses/人造課/sessions/session_01.json"
+      }
+    ],
+    "tier": "full",
+    "reason": "unsupported-status",
+    "sessions": []
+  },
+  {
+    "name": "rename",
+    "files": [
+      {
+        "status": "R100",
+        "path": "courses/人造課/sessions/session_01.json"
+      }
+    ],
+    "tier": "full",
+    "reason": "unsupported-status",
+    "sessions": []
+  },
+  {
+    "name": "summary",
+    "files": [
+      {
+        "status": "M",
+        "path": "courses/人造課/correction-dates.html"
+      }
+    ],
+    "tier": "full",
+    "reason": "non-whitelisted-path",
+    "sessions": []
+  },
+  {
+    "name": "quality html active document",
+    "files": [
+      {
+        "status": "M",
+        "path": "courses/人造課/publications/lecture_01_quality_review.html"
+      }
+    ],
+    "tier": "full",
+    "reason": "non-whitelisted-path",
+    "sessions": []
+  },
+  {
+    "name": "missing status",
+    "files": [
+      {
+        "path": "courses/人造課/sessions/session_01.json"
+      }
+    ],
+    "tier": "full",
+    "reason": "unsupported-status",
+    "sessions": []
+  },
+  {
+    "name": "traversal",
+    "files": [
+      {
+        "status": "M",
+        "path": "courses/../sessions/session_01.json"
+      }
+    ],
+    "tier": "full",
+    "reason": "non-whitelisted-path",
+    "sessions": []
+  }
 ]

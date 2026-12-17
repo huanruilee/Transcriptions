@@ -190,3 +190,13 @@ for (const [name, mutate] of [
   assert.equal(result.status,1);
   assert.ok(result.body.sessions[0].blocking.some(i=>/RAW_TEXT|BOUNDARY_CHANGED/.test(i.message??'')));
 });
+import {generate,DEFAULT_COURSE} from '../../scripts/disclosure_sync.mjs';
+import {readFileSync} from 'node:fs';
+test('generated disclosures keep original edit date; body and arbitrary metadata still require bump',t=>{
+ const {put,commit,run,cwd}=fixture(t),file=`${DEFAULT_COURSE}/sessions/session_01.json`;
+ const original={...doc('原正文。'),lastUpdated:'2026-12-06 18:00'};original.paragraphs[0].sentences[0].reviewNeeded=false;
+ put(file,JSON.stringify(original,null,2)+'\n');put(`${DEFAULT_COURSE}/course.json`,JSON.stringify({sessions:[{sessionId:'01'}]},null,2)+'\n');put(`${DEFAULT_COURSE}/PENDING_REVIEW.md`,'# fixture\n');const base=commit();
+ const expected=generate(f=>readFileSync(join(cwd,f),'utf8'),DEFAULT_COURSE);for(const [f,text] of expected)put(f,text);const head=commit();
+ assert.equal(run(base,head,'--strict-sessions').status,0);
+ for(const mutate of [d=>{d.paragraphs[0].sentences[0].text+='新正文。';},d=>{d._meta.arbitrary=true;}]){const d=JSON.parse(expected.get(file));mutate(d);put(file,JSON.stringify(d,null,2)+'\n');const changed=commit();assert.ok(run(base,changed,'--strict-sessions').body.sessions[0].blocking.some(b=>b.code==='LAST_UPDATED'));}
+});
