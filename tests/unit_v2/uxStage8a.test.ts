@@ -116,3 +116,25 @@ it('Worker refuses oversized manifest before fetching or allocating a decompress
  await workerSelf.onmessage({data:{id:1,targets:[{bytes:SEARCH_BUDGET.maxExpandedBytes+1,gzipBytes:10}],start:0,term:'甲',filters:{},baseUrl:'/'}});
  expect(fetch).not.toHaveBeenCalled();expect(postMessage).toHaveBeenCalledWith({id:1,error:'索引解壓大小超出預算'});
 });
+
+it('yields between result batches and cancels an in-flight render when the query changes',async()=>{
+ let worker:any;const messages:any[]=[];
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({version:2,courses:[]})}));
+ vi.stubGlobal('Worker',class {onmessage:any;constructor(){worker=this;}postMessage(m:any){messages.push(m);}terminate(){}});
+ const wrapper=mount(CrossSearchPanel);await flushPromises();
+ await wrapper.get('input').setValue('甲');await wrapper.get('form').trigger('submit');await flushPromises();
+ const id=messages.filter(m=>!m.cancel).at(-1).id;
+ const results=Array.from({length:92},(_,i)=>({key:String(i),snippet:{before:'正文'},tier:'初稿'}));
+ const rendering=worker.onmessage({data:{id,results,total:92,next:2,complete:true}});
+ await flushPromises();
+ expect(wrapper.findAll('.cross-search-result').length).toBeGreaterThan(0);
+ expect(wrapper.findAll('.cross-search-result').length).toBeLessThan(92);
+ expect(wrapper.get('[data-testid="cross-search-submit"]').attributes('disabled')).toBeDefined();
+ await wrapper.get('input').setValue('乙');await rendering;await flushPromises();
+ expect(wrapper.findAll('.cross-search-result')).toHaveLength(0);
+ await wrapper.get('form').trigger('submit');await flushPromises();
+ await worker.onmessage({data:{id:messages.filter(m=>!m.cancel).at(-1).id,results,total:92,next:2,complete:true}});await flushPromises();
+ expect(wrapper.findAll('.cross-search-result')).toHaveLength(92);
+ expect(wrapper.get('[data-testid="cross-search-submit"]').attributes('disabled')).toBeUndefined();
+ wrapper.unmount();
+});

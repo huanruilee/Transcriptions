@@ -17,7 +17,7 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
  expect(requests.filter(u=>u.endsWith('.gz.bin'))).toHaveLength(0);
  await input.dispatchEvent('compositionend');
  await page.evaluate(()=>{(window as any).__longTasks=[];new PerformanceObserver(list=>{(window as any).__longTasks.push(...list.getEntries().map(e=>e.duration));}).observe({type:'longtask',buffered:false});});
- const coldStart=Date.now();await submit.click();await expect(panel.locator('.cross-search-result').first()).toBeVisible();
+ const coldStart=Date.now();await submit.click();await expect(panel.locator('.cross-search-result').first()).toBeVisible();await expect(submit).toBeEnabled();
  const coldMs=Date.now()-coldStart;
  expect(allRequests.every(u=>new URL(u).origin===new URL(page.url()).origin)).toBe(true);
  expect(workers).toBe(1);expect(requests.filter(u=>u.endsWith('.gz.bin')).length).toBeLessThanOrEqual(2);
@@ -36,6 +36,11 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
   expect(Number(await panel.getAttribute('data-cache-size'))).toBeLessThanOrEqual(4);
   expect(Number(await panel.getAttribute('data-cache-bytes'))).toBeLessThanOrEqual(8*1024*1024);
  }
+ // Deferred offscreen rows must still lay out and remain reachable when scrolled.
+ await panel.locator('.cross-search-result').last().scrollIntoViewIfNeeded();
+ await expect(panel.locator('.cross-search-result').last()).toBeInViewport();
+ await panel.locator('.cross-search-result').first().scrollIntoViewIfNeeded();
+ await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
  const longTasks=await page.evaluate(()=>(window as any).__longTasks),heap=await cdp.send('Runtime.getHeapUsage');
  const p95=[...times].sort((a,b)=>a-b)[Math.ceil(times.length*0.95)-1];
  const result={viewport:info.project.name,cpuRate:info.project.name==='mobile'?4:1,coldMs,times,p95,longTasks,heap,workerCount:workers,requests,allRequests,responseBytes,limitations:'Local Chromium; mobile viewport and CPU emulation, no physical device; heap is main target only; gzip assets explicitly fetched and decompressed in Worker.'};
