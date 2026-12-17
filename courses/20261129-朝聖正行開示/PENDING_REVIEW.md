@@ -157,7 +157,7 @@ seg-0147三處攝類學以直接音訊模型補查，責任比例一半／一部
 
 ## E. 公開限制
 
-本次以固定正文實測為 327 句／62 段／待核 23 句（23/327，約 7.03%）。本樹僅前半 raw 1–331 採 redo 全新 ASR＋onepass 校讀，後半 raw 332–487 沿用基準原文；不可把全稿 redo 草稿當成本樹正文。未經人工逐句聽核，humanListened=null、humanProofread=false，publicationState=candidate-review-required。讀者須以音檔為準。音檔由 GX10 自托管串流，不進 Git。session readerNotice 內指向本頁舊數字的歷史說明本批未改；本頁現以本樹實測數字為準。
+本次以固定正文實測為 327 句／62 段／待核 23 句（23/327，約 7.03%）。本樹僅前半 raw 1–331 採 redo 全新 ASR＋onepass 校讀，後半 raw 332–487 沿用基準原文；不可把全稿 redo 草稿當成本樹正文。未經人工逐句聽核，humanListened=null、humanProofread=false，publicationState=candidate-review-required。讀者須以音檔為準。音檔由 GX10 自托管串流，不進 Git。session_02.json 的 readerNotice 與本頁已同步全稿實測數字：327 句／62 段／待核 23 句。
 
 # session_03：2026.11.30 第一次問答（待閱校，2026-12-01 建立）
 

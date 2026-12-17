@@ -1556,7 +1556,7 @@
           "reviewNeeded": false
         }
       ],
-      "heading": "佛陀與五比丘的宿世因緣"
+      "heading": null
     },
     {
       "id": "p-022",
@@ -1599,7 +1599,7 @@
           "reviewNeeded": false
         }
       ],
-      "heading": null
+      "heading": "佛陀與五比丘的宿世因緣"
     },
     {
       "id": "p-023",
@@ -4006,7 +4006,7 @@
       }
     ],
     "sentenceSplit": {
-      "method": "onepass model 句依 。！？ 切句（「」『』內不切）、MIN_PART 8 CJK；rawText 以整段獨佔所有權分配回 main 已提交 raw 軌（每段只歸一句、每句至少一段完整發話），邊界再以座標下降最大化 text/rawText 相似。批次範圍：本批僅全講前半（raw 1–331）執行 redo 重寫＋onepass 校讀＋realignment；後半（raw 332–487）沿用基準原文，未執行 redo。全稿數字於第 2、3 批落地時更新。",
+      "method": "onepass model 句依 。！？ 切句（「」『』內不切）、MIN_PART 8 CJK；rawText 以整段獨佔所有權分配回 main 已提交 raw 軌（每段只歸一句、每句至少一段完整發話），邊界再以座標下降最大化 text/rawText 相似。批次範圍：本批僅全講前半（raw 1–331）執行 redo 重寫＋onepass 校讀＋realignment；後半（raw 332–487）沿用基準原文，未執行 redo。三批修復已全數落地於本分支；全稿為 327 句／62 段／23 句待核。",
       "sentences": 327,
       "paragraphs": 62,
       "rawTextConcatPreserved": true,
@@ -4025,7 +4025,7 @@
         "rawTextTrack": "origin/main 已提交 cleaned ASR 軌（480 段，rawText 來源）",
         "readerTextTrack": "redo fresh ASR large-v3-turbo（491 段）＋onepass 校讀（reader 正文來源）",
         "wholeStringDice": 0.953,
-        "note": "兩軌為同一音檔的兩次 ASR，字元層不同；句級 text/rawText 差異含兩軌措辭差與句界搬移，不是單純壓縮刪除。逐筆分類見本檔 _meta.sentenceSplit.textRawTextChunkDrops 的 items 陣列；公開頁 PENDING_REVIEW.md §D-2 以全稿 280 句為基準，隨本修復第 3 批更新。"
+        "note": "兩軌為同一音檔的兩次 ASR，字元層不同；句級 text/rawText 差異含兩軌措辭差與句界搬移，不是單純壓縮刪除。逐筆分類見本檔 _meta.sentenceSplit.textRawTextChunkDrops 的 items 陣列；公開頁 PENDING_REVIEW.md §D-2 已同步全稿 327 句／62 段／23 句待核。"
       },
       "textRawTextChunkDrops": {
         "sentencesWithDrop": 2,
@@ -4056,7 +4056,7 @@
       "fillerDeletion": "Lee 2026-12-13 裁決 reader 可刪口語冗詞；冗詞刪除發生在 redo onepass 校讀階段。口徑分開（皆本次實測）：全稿 onepass 口徑＝redo 來源 10711 字元 → 全稿 reader 正文 10369 字元；本批樹正文 10229 字元（前半重寫＋後半保留基準原文），兩者口徑不同，不可直接相減。",
       "particleRetraction": "r3-F4／r4-F1／r5-F1 一致政策：僅 redo 軌而出現、committed raw 軌不存在的語氣詞或增字（啊、吧、呢、那、了、對吧、的、也、連等，共 19 句：r3-F4 五句＋r4-F1 十句＋r5-F1 四句 seg-0038 的／seg-0139 連／seg-0152 也／seg-0289 我們都→就）不作新增發話保留，正文一律對齊 committed raw；逐字來源為 redo work/onepass 的 chunk_1／chunk_2與 corrected_1／corrected_2（work 區檔案，非 Git 追蹤，路徑見報告）。",
       "qaFormRestoration": "r5-F2：seg-0089 正文原將開示的問答式（「…嗎？不是嘛。」）寫成單句肯定句，刪除否定回應有邏輯誤讀風險；committed raw 軌與 redo ASR 軌（chunk_1.txt:95-96）皆保留問答式，只有 onepass 校讀軌（corrected_1.txt:36）寫成肯定句。正文依 raw 軌還原問答式；證物→證悟、2500→兩千五百多仍為已揭露改字。",
-      "readerBodyDrops": "reader 正文相對 rawText 有 2 句出現片段未呈現（句界搬移 0 段、壓縮刪除 0 段、刪重複 2 段、兩軌措辭差 0 段）；Codex 終審點名且語意受影響者已標 reviewNeeded。逐筆分類見本檔 _meta.sentenceSplit.textRawTextChunkDrops 的 items 陣列；公開頁 PENDING_REVIEW.md §D-2 以全稿 280 句為基準，隨本修復第 3 批更新。",
+      "readerBodyDrops": "reader 正文相對 rawText 有 2 句出現片段未呈現（句界搬移 0 段、壓縮刪除 0 段、刪重複 2 段、兩軌措辭差 0 段）；Codex 終審點名且語意受影響者已標 reviewNeeded。逐筆分類見本檔 _meta.sentenceSplit.textRawTextChunkDrops 的 items 陣列；公開頁 PENDING_REVIEW.md §D-2 已同步全稿 327 句／62 段／23 句待核。",
       "headings": "heading 由 checkCourse 強制等於 toc 節點標題，故沿用已發布的七節科判；redo 的 12 個自訂標題未採用（density 420..780 上限為 9 節）。"
     }
   },
@@ -4825,7 +4825,7 @@
     },
     "consolidatedReview": {
       "at": "2026-12-15",
-      "changes": "redo 修復：chunk_4 invalid range（492-503／504-511）漏文取回；reader 句以整段獨佔所有權重新對齊回 main 已提交 raw 軌（全講 rawText 串接與基準相同）；onepass 校字與 large-v3 音窗證據套用；口語冗詞刪除（Lee 2026-12-13 裁決）。批次範圍：本批僅全講前半（raw 1–331）執行 redo 重寫＋onepass 校讀＋realignment；後半（raw 332–487）沿用基準原文，未執行 redo。全稿數字於第 2、3 批落地時更新。",
+      "changes": "redo 修復：chunk_4 invalid range（492-503／504-511）漏文取回；reader 句以整段獨佔所有權重新對齊回 main 已提交 raw 軌（全講 rawText 串接與基準相同）；onepass 校字與 large-v3 音窗證據套用；口語冗詞刪除（Lee 2026-12-13 裁決）。批次範圍：本批僅全講前半（raw 1–331）執行 redo 重寫＋onepass 校讀＋realignment；後半（raw 332–487）沿用基準原文，未執行 redo。歷史批次規劃（2026-12-15）為於第 2、3 批更新全稿數字；現三批已全數落地，全稿 327 句／62 段／23 句待核。",
       "evidenceType": "raw ASR、cleaning report、full large-v3 音窗、規則 ledger",
       "reviewNeededCount": 23,
       "rawTextUnchanged": true,
@@ -4839,7 +4839,7 @@
     "schemaVersion": 1,
     "status": "ai-reviewed",
     "sourceTranscriptId": "20261129-chaosheng-zhengxing/session_02",
-    "sourceDigest": "sha256:267580fd4f6ec6bc5c7643bcd3a3ebeeb1515baeb49ac8cd4907990ab5890f5e",
+    "sourceDigest": "sha256:7559a51021f79a825a8f372dfca23372f47e686dcc1149a639ab73c93c1e9f73",
     "generatedBy": "MiniMax-M3",
     "generatedAt": "2026-12-16T22:45:40.515Z",
     "mainPoints": [
