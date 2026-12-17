@@ -25,6 +25,36 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
+      - name: Classify changes inside job (shadow only; full gates remain enabled)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ci-classification"
+          if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] && [[ ! "$BASE_SHA" =~ ^0+$ ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git diff --no-renames --name-status -z "$BASE_SHA" "$TARGET_SHA" > "$RUNNER_TEMP/ci-classification/changes.z"
+          else
+            : > "$RUNNER_TEMP/ci-classification/changes.z"
+          fi
+          node scripts/ci_change_classifier.mjs --name-status "$RUNNER_TEMP/ci-classification/changes.z" > "$RUNNER_TEMP/ci-classification/classification.json"
+          cat "$RUNNER_TEMP/ci-classification/classification.json"
+          # No skip conditions: foundation, unit/acceptance and browser still run.
+      - name: Simulate proposed light checks without switching CI
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          if node --input-type=module -e "import fs from 'node:fs'; process.exit(JSON.parse(fs.readFileSync(process.argv[1])).tier === 'light' ? 0 : 1)" "$RUNNER_TEMP/ci-classification/classification.json"; then
+            node scripts/ci_shadow_checks.mjs --base "$BASE_SHA" --head "$TARGET_SHA" > "$RUNNER_TEMP/ci-classification/light.json"
+            cat "$RUNNER_TEMP/ci-classification/light.json"
+          fi
+      - name: Save CI classification shadow evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-classification-${{ github.sha }}
+          path: ${{ runner.temp }}/ci-classification/
+          if-no-files-found: error
       - name: Prove fixed baseline and rawText regressions without ffmpeg
         run: node --test tests/unit/foundationDerived.test.js tests/unit/foundationRawText.test.js
       - name: Build reviewable shadow from tested commit

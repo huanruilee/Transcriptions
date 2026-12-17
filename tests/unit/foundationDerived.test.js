@@ -20,8 +20,8 @@ test('pinned baseline: all bytes, SHA-256, cmp and two builds match',()=>{
  }finally{fs.rmSync(scratch,{recursive:true,force:true});}
 });
 test('renderer escapes input and is pure',()=>{
- const dir=`courses/${COURSE}`,course=JSON.parse(fs.readFileSync(`${dir}/course.json`));
- const sessions=Object.fromEntries(['01','02'].map(id=>[id,JSON.parse(fs.readFileSync(`${dir}/sessions/session_${id}.json`))]));
+ const course=JSON.parse(fs.readFileSync('tests/fixtures/efficiency/course.json'));
+ const sessions=JSON.parse(fs.readFileSync('tests/fixtures/efficiency/sessions.json'));
  const row=sessions['01'].paragraphs.flatMap(p=>p.sentences).find(s=>s.reviewNeeded);
  row.text='<script>"&';const before=JSON.stringify({course,sessions});
  const result=renderArtifacts(course,sessions);
@@ -42,4 +42,10 @@ test('manifest cannot target the checkout through an ancestor out-dir',()=>{
  assert.equal(fs.existsSync(generated),false,'test scratch collision');
  try{assert.throws(()=>build({outDir:out,manifestPath:manifest}),/OUT_DIR_UNSAFE/);}
  finally{fs.rmSync(manifest,{force:true});fs.rmSync(generated,{recursive:true,force:true});}
+});
+
+test('frozen synthetic artifacts match every byte',()=>{
+ const course=JSON.parse(fs.readFileSync('tests/fixtures/efficiency/course.json'));
+ const sessions=JSON.parse(fs.readFileSync('tests/fixtures/efficiency/sessions.json'));
+ assert.deepEqual(renderArtifacts(course,sessions),JSON.parse(fs.readFileSync('tests/fixtures/efficiency/artifacts.json')));
 });
