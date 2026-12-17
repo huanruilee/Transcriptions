@@ -1,7 +1,10 @@
 import {test,expect} from '@playwright/test';
+import {installAdjudicationFixture} from './fixtures/adjudicationFixture';
 const entry='?course=20261129-chaosheng-zhengxing&adjudicate=1#session-07';
 test('Stage 4b: identical export snapshot, local submission, duplicate and offline fallback',async({page},info)=>{
  if(info.project.name==='desktop')await page.setViewportSize({width:1280,height:800});
+ // Fixture body＋generator candidates：production session_07 已收斂（see fixtures/adjudicationFixture.ts）
+ await installAdjudicationFixture(page);
  let online=true;let submitted:any[]=[];
  await page.route('http://127.0.0.1:9091/**',async route=>{
   if(!online){await route.abort();return;}

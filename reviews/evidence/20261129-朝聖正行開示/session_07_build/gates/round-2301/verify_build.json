@@ -1,0 +1,89 @@
+{
+ "fails": [],
+ "checks": {
+  "A.sentences": {
+   "ok": true,
+   "detail": "base=271 new=278 (sentencesFromSegments=278)"
+  },
+  "A.paragraphs": {
+   "ok": true,
+   "detail": "base=51 new=51"
+  },
+  "A.headings": {
+   "ok": true,
+   "detail": "base=8 new=8"
+  },
+  "A.reviewNeeded": {
+   "ok": true,
+   "detail": "base=92 new=56"
+  },
+  "A.lastUpdated": {
+   "ok": true,
+   "detail": "base=2026-12-15 12:23 new=2026-12-15 23:01"
+  },
+  "B.rawTextConcat": {
+   "ok": true,
+   "detail": "len base=9871 new=9871 equal=True"
+  },
+  "B.emptyRawText": {
+   "ok": true,
+   "detail": "empty=0"
+  },
+  "C.startMonotonic": {
+   "ok": true,
+   "detail": ""
+  },
+  "C.startEndOrder": {
+   "ok": true,
+   "detail": "bad=0"
+  },
+  "D.parEnvelope": {
+   "ok": true,
+   "detail": "bad=0 []"
+  },
+  "E.baselineIdsKept": {
+   "ok": true,
+   "detail": "missing=0 []"
+  },
+  "E.newIdsAreSplits": {
+   "ok": true,
+   "detail": "extra=7 ['seg-0062-2', 'seg-0065-2', 'seg-0173-2', 'seg-0174-2', 'seg-0179-2', 'seg-0180-2', 'seg-0269-2']"
+  },
+  "E.duplicateIds": {
+   "ok": true,
+   "detail": "dups=0"
+  },
+  "F.maxLen": {
+   "ok": true,
+   "detail": "maxLen=129 over130=0"
+  },
+  "G.flawsAnchored": {
+   "ok": true,
+   "detail": "{\"seg-0062\": [\"subsegment-2pass\", 1292.27], \"seg-0065\": [\"pause\", 1404.04], \"seg-0173\": [\"pause\", 2632.89], \"seg-0174\": [\"pause\", 2671.34], \"seg-0179\": [\"pause\", 2826.51], \"seg-0180\": [\"pause\", 2866.97], \"seg-0269\": [\"subsegment-2pass\", 3627.79]}"
+  },
+  "G.noProportional": {
+   "ok": true,
+   "detail": "methods=['pause', 'subsegment-2pass']"
+  },
+  "H.reviewNoteSingular": {
+   "ok": true,
+   "detail": "keys=['end', 'id', 'rawText', 'reviewNeeded', 'reviewNote', 'start', 'text']"
+  },
+  "H.reviewNeededBool": {
+   "ok": true,
+   "detail": ""
+  },
+  "H.noEmptyText": {
+   "ok": true,
+   "detail": "empty=0"
+  },
+  "I.digestReproducible": {
+   "ok": true,
+   "detail": "sha256:a70f3d0ba965d"
+  },
+  "I.overviewQuotes": {
+   "ok": true,
+   "detail": "evidence=16 mismatch=0"
+  }
+ }
+}
