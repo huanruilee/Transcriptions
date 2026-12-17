@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test';
 test('Stage 5a: course-scoped search loads only that shard and result deep-links with ?t=', async ({ page }, info) => {
   if (info.project.name === 'desktop') await page.setViewportSize({ width: 1280, height: 800 });
   const shardRequests: string[] = [];
-  page.on('request', (req) => {
-    const match = req.url().match(/search-index\/([^/?]+)\.json/);
+  page.context().on('request', (req) => {
+    const match = req.url().match(/search-index\/([^/?]+)\.json\.gz\.bin/);
     if (match && match[1] !== 'manifest') shardRequests.push(match[1]);
   });
   await page.goto('?course=san-zhu-yao-dao#session-01');
@@ -41,8 +41,8 @@ test('Stage 5a: empty result is honest and chooser entry works', async ({ page }
   await page.screenshot({ path: info.outputPath('cross-search-empty.png') });
 });
 
-test('Stage 5a: shard load failure shows an honest error', async ({ page }) => {
-  await page.route('**/search-index/si-fa-yin.json', (route) => route.fulfill({ status: 500, body: '{}' }));
+test('Stage 5a: shard load failure shows an honest error', async ({ page, context }) => {
+  await context.route('**/search-index/si-fa-yin.json.gz.bin', (route) => route.fulfill({ status: 500, body: '{}' }));
   await page.goto('');
   await page.getByTestId('cross-search-open-chooser').click();
   const panel = page.getByRole('dialog', { name: '跨講搜尋' });
