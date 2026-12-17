@@ -1912,6 +1912,43 @@
     "sourceEvidenceCustody": {
       "visibility": "private",
       "description": "原始 ASR 與清理證據保留於私有驗收區，不隨讀者版發布。"
+    },
+    "disclosure": {
+      "sentences": 123,
+      "paragraphs": 27,
+      "pending": 29,
+      "pendingIds": [
+        "seg-0001",
+        "seg-0002",
+        "seg-0016",
+        "seg-0020",
+        "seg-0028",
+        "seg-0038",
+        "seg-0039",
+        "seg-0046",
+        "seg-0067",
+        "seg-0069",
+        "seg-0073",
+        "seg-0092",
+        "seg-0100",
+        "seg-0104",
+        "seg-0109",
+        "seg-0110",
+        "seg-0111",
+        "seg-0113",
+        "seg-0120",
+        "seg-0122",
+        "seg-0123",
+        "seg-0129",
+        "seg-0133",
+        "seg-0134",
+        "seg-0136",
+        "seg-0137",
+        "seg-0138",
+        "seg-0140",
+        "seg-0141"
+      ],
+      "generatedBy": "scripts/disclosure_sync.mjs"
     }
   }
 }

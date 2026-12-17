@@ -4058,6 +4058,37 @@
       "qaFormRestoration": "r5-F2：seg-0089 正文原將開示的問答式（「…嗎？不是嘛。」）寫成單句肯定句，刪除否定回應有邏輯誤讀風險；committed raw 軌與 redo ASR 軌（chunk_1.txt:95-96）皆保留問答式，只有 onepass 校讀軌（corrected_1.txt:36）寫成肯定句。正文依 raw 軌還原問答式；證物→證悟、2500→兩千五百多仍為已揭露改字。",
       "readerBodyDrops": "reader 正文相對 rawText 有 2 句出現片段未呈現（句界搬移 0 段、壓縮刪除 0 段、刪重複 2 段、兩軌措辭差 0 段）；Codex 終審點名且語意受影響者已標 reviewNeeded。逐筆分類見本檔 _meta.sentenceSplit.textRawTextChunkDrops 的 items 陣列；公開頁 PENDING_REVIEW.md §D-2 已同步全稿 327 句／62 段／23 句待核。",
       "headings": "heading 由 checkCourse 強制等於 toc 節點標題，故沿用已發布的七節科判；redo 的 12 個自訂標題未採用（density 420..780 上限為 9 節）。"
+    },
+    "disclosure": {
+      "sentences": 327,
+      "paragraphs": 62,
+      "pending": 23,
+      "pendingIds": [
+        "seg-0008",
+        "seg-0010",
+        "seg-0023",
+        "seg-0069",
+        "seg-0082",
+        "seg-0119",
+        "seg-0139",
+        "seg-0144",
+        "seg-0150",
+        "seg-0157",
+        "seg-0265",
+        "seg-0284",
+        "seg-0330",
+        "seg-0331",
+        "seg-0349",
+        "seg-0373",
+        "seg-0396",
+        "seg-0411",
+        "seg-0424",
+        "seg-0449",
+        "seg-0456",
+        "seg-0462",
+        "seg-0471"
+      ],
+      "generatedBy": "scripts/disclosure_sync.mjs"
     }
   },
   "qualityReview": {

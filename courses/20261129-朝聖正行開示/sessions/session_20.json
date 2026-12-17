@@ -11861,6 +11861,30 @@
    "method": "依自稱、提問對象與上下文判讀（未執行 diarization）",
    "revision": "2026-12-11 依 PR #610 Codex P2 修正 p_0010／seg-0091–0093／seg-0318–0326 等誤標，並同步檢查相鄰輪次",
    "note": "只改 speaker 與段落邊界，未改任何文字、時間碼或待核旗標；仍非人工聽核。"
+  },
+  "disclosure": {
+   "sentences": 673,
+   "paragraphs": 90,
+   "pending": 16,
+   "pendingIds": [
+    "seg-0059",
+    "seg-0114",
+    "seg-0115",
+    "seg-0199",
+    "seg-0207",
+    "seg-0219",
+    "seg-0229",
+    "seg-0273",
+    "seg-0279",
+    "seg-0281",
+    "seg-0286",
+    "seg-0287",
+    "seg-0324",
+    "seg-0383",
+    "seg-0386",
+    "seg-0641"
+   ],
+   "generatedBy": "scripts/disclosure_sync.mjs"
   }
  },
  "contentOverview": {
