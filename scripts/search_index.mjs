@@ -4,14 +4,27 @@
 // course/session JSON. Scope mirrors the reader: every courses/*/course.json
 // course, its sessions plus pendingSessions (the same set App.vue lists).
 import fs from 'node:fs';
+import {projectApprovedRebuild} from '../src/utils/approvedRebuildReader.js';
+import {applyTimingOverlay} from '../src/utils/audioCalibrationOverlay.js';
+import {sanitizeQuoteText} from '../src/utils/quoteSanitizer.js';
+import {createHash} from 'node:crypto';
+import {sessionSearchNodes,nodesAtTime} from '../src/utils/searchNodes.js';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { buildShard, paragraphRecord } from '../src/utils/crossSearchCore.js';
 
-export function generateSearchIndex(root = process.cwd()) {
+export function projectSearchSession(session, document) {
+  const result = {sessionId: session.sessionId, title: sanitizeQuoteText(session.title || document.title || '')};
+  for (const key of ['trustTier','qualityTier','transcriptStatus','reviewStatus','status','transcriptPublicationState','publicationState']) {
+    if (typeof session[key] === 'string') result[key] = sanitizeQuoteText(session[key]);
+  }
+  return result;
+}
+
+export async function generateSearchIndex(root = process.cwd()) {
   const coursesDir = path.join(root, 'courses');
-  const shards = new Map();
+  const shards = new Map(), compressedShards = new Map();
   const manifestCourses = [];
   const dirs = fs.readdirSync(coursesDir, { withFileTypes: true })
     .filter((d) => d.isDirectory())
@@ -23,43 +36,57 @@ export function generateSearchIndex(root = process.cwd()) {
     const course = JSON.parse(fs.readFileSync(coursePath, 'utf8'));
     const courseId = course.courseId;
     if (!courseId) continue;
-    const records = [];
+    const tocPath = path.join(coursesDir,dir,'toc.json');
+    const toc = fs.existsSync(tocPath) ? JSON.parse(fs.readFileSync(tocPath,'utf8')) : {};
+    const records = [], sessionList = [], nodeList = [];
     let sessions = 0;
     for (const session of [...(course.sessions || []), ...(course.pendingSessions || [])]) {
       const jsonUrl = session.jsonUrl || `courses/${dir}/sessions/session_${session.sessionId}.json`;
       const filename = path.join(root, jsonUrl);
       if (!fs.existsSync(filename)) continue;
-      const document = JSON.parse(fs.readFileSync(filename, 'utf8'));
+      const sourceText=fs.readFileSync(filename,'utf8');
+      let document=JSON.parse(sourceText);
+      if(session.sourceRebuildInReader && session.sourceRebuildPage){
+        // Fail closed at build time rather than publish an index of a different body.
+        const publicationText=fs.readFileSync(path.join(coursesDir,dir,'publications',session.sourceRebuildPage.replace(/\.html$/,'.json')),'utf8');
+        document=await projectApprovedRebuild(sourceText,JSON.parse(publicationText));
+        if(session.audioCalibrationOverlay)document=await applyTimingOverlay(document,sourceText,publicationText,fs.readFileSync(path.join(coursesDir,dir,session.audioCalibrationOverlay),'utf8'),session.audioCalibrationOverlayDigest);
+      }
       sessions += 1;
+      const nodes = sessionSearchNodes(toc,document,String(session.sessionId));
+      nodeList.push(...nodes.map(({end,...node})=>({...node,end:Number.isFinite(end)?end:null})));
+      sessionList.push(projectSearchSession(session,document));
       for (const paragraph of document.paragraphs || []) {
         const record = paragraphRecord({
           sessionId: session.sessionId,
           sessionTitle: session.title || document.title || '',
-          paragraph,
+          paragraph: {...paragraph,nodeIds:nodesAtTime(nodes,paragraph.start).map(n=>n.id),outline:nodesAtTime(nodes,paragraph.start).map(n=>n.title).join("｜")},
         });
         if (record) records.push(record);
       }
     }
     if (!records.length) continue;
-    const shard = buildShard({ courseId, courseTitle: course.title || dir, records });
-    const body = JSON.stringify(shard);
-    shards.set(courseId, shard);
-    manifestCourses.push({
-      courseId,
-      courseTitle: shard.courseTitle,
-      path: `search-index/${courseId}.json`,
-      sessions,
-      paragraphs: records.length,
-      bytes: Buffer.byteLength(body),
-      gzipBytes: gzipSync(body).length,
-    });
+    const parts = [];
+    function emitPart(rows) {
+      const shard = buildShard({courseId,courseTitle:sanitizeQuoteText(course.title || dir),records:rows});
+      const body = JSON.stringify(shard), compressed = gzipSync(body), gzipBytes = compressed.length;
+      if (gzipBytes > 2*1024*1024 && rows.length > 1) {
+        const mid = Math.floor(rows.length/2);emitPart(rows.slice(0,mid));emitPart(rows.slice(mid));return;
+      }
+      if (gzipBytes > 2*1024*1024) throw new Error('Single paragraph exceeds shard budget');
+      const id = parts.length ? `${courseId}--${parts.length}` : courseId;
+      shards.set(id,shard);compressedShards.set(id,compressed);
+      parts.push({path:`search-index/${id}.json`,gzipBytes,sha256:createHash('sha256').update(body).digest('hex'),bytes:Buffer.byteLength(body),paragraphs:rows.length,sessionIds:[...new Set(rows.map(r=>r.sessionId))],nodeIds:[...new Set(rows.flatMap(r=>r.nodeIds))]});
+    }
+    emitPart(records);
+    manifestCourses.push({courseId,courseTitle:sanitizeQuoteText(course.title || dir),path:parts[0].path,sessions,paragraphs:records.length,bytes:parts.reduce((n,p)=>n+p.bytes,0),gzipBytes:parts.reduce((n,p)=>n+p.gzipBytes,0),shards:parts,sessionList,nodeList});
   }
   manifestCourses.sort((a, b) => a.courseId.localeCompare(b.courseId));
-  return { manifest: { version: 1, courses: manifestCourses }, shards };
+  return { manifest: { version: 2, courses: manifestCourses }, shards, compressedShards };
 }
 
 let cached = null;
-function loadIndex() {
+async function loadIndex() {
   if (!cached) cached = generateSearchIndex(process.cwd());
   return cached;
 }
@@ -68,27 +95,27 @@ export function searchIndexPlugin() {
   return {
     name: 'cross-search-index',
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        const match = req.url?.match(/\/search-index\/([^/?]+)\.json(?:\?.*)?$/);
+      server.middlewares.use(async (req, res, next) => {
+        const match = req.url?.match(/\/search-index\/([^/?]+)\.json(\.gz\.bin)?(?:\?.*)?$/);
         if (!match) return next();
         try {
-          const { manifest, shards } = loadIndex();
+          const { manifest, shards, compressedShards } = await loadIndex();
           const name = decodeURIComponent(match[1]);
           const data = name === 'manifest' ? manifest : shards.get(name);
           if (!data) { res.statusCode = 404; res.end('{}'); return; }
-          res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          res.end(JSON.stringify(data));
+          res.setHeader('Content-Type', match[2] ? 'application/gzip' : 'application/json; charset=utf-8');
+          res.end(match[2] ? compressedShards.get(name) : JSON.stringify(data));
         } catch (error) {
           res.statusCode = 500;
           res.end(JSON.stringify({ error: String(error?.message || error) }));
         }
       });
     },
-    generateBundle() {
-      const { manifest, shards } = loadIndex();
+    async generateBundle() {
+      const { manifest, shards, compressedShards } = await loadIndex();
       this.emitFile({ type: 'asset', fileName: 'search-index/manifest.json', source: JSON.stringify(manifest) });
       for (const [courseId, shard] of shards) {
-        this.emitFile({ type: 'asset', fileName: `search-index/${courseId}.json`, source: JSON.stringify(shard) });
+        this.emitFile({type:'asset',fileName:`search-index/${courseId}.json.gz.bin`,source:compressedShards.get(courseId)});
       }
     },
   };
@@ -97,11 +124,12 @@ export function searchIndexPlugin() {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const output = process.argv[2];
   if (!output) throw new Error('Usage: node scripts/search_index.mjs <scratch-directory>');
-  const { manifest, shards } = generateSearchIndex(process.cwd());
+  const { manifest, shards, compressedShards } = await generateSearchIndex(process.cwd());
   fs.mkdirSync(output, { recursive: true });
   fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   for (const [courseId, shard] of shards) {
-    fs.writeFileSync(path.join(output, `${courseId}.json`), JSON.stringify(shard));
+    fs.writeFileSync(path.join(output, `${courseId}.json.gz.bin`),compressedShards.get(courseId));
+    if (process.argv.includes('--debug-json')) fs.writeFileSync(path.join(output, `${courseId}.json`), JSON.stringify(shard));
   }
   for (const c of manifest.courses) {
     console.log(`${c.courseId}\t${c.courseTitle}\tsessions=${c.sessions}\tparagraphs=${c.paragraphs}\tbytes=${c.bytes}\tgzip=${c.gzipBytes}`);
