@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { computeSessionMetrics, evaluateLastUpdatedBump, evaluateStrictSession } from './check_session.mjs';
+import {generate,DEFAULT_COURSE} from './disclosure_sync.mjs';
 import { projectApprovedRebuild } from '../src/utils/approvedRebuildReader.js';
 
 const CANONICAL = /^courses\/[^/]+\/sessions\/session_[0-9]+[A-Z]?\.json$/u;
@@ -139,6 +140,14 @@ async function main() {
   for (const path of strictPaths) {
     if (!CANONICAL.test(path)) selected.push({path,reasons:['strict-session']});
   }
+  // A generated metadata-only refresh must not pretend the transcript was edited.
+  // Exact byte equality to the base-derived generator output is required; quality
+  // scans and strict session gates still run, and all body edits still need dates.
+  let generatedBase;
+  const disclosureOnly=path=>{
+    if(!path.startsWith(DEFAULT_COURSE+'/sessions/'))return false;
+    try{generatedBase??=generate(f=>a.text(f),DEFAULT_COURSE);return generatedBase.get(path)===b.text(path);}catch{return false;}
+  };
   const sessions=await Promise.all(selected.map(async row=>{
     const blocking=[],legacy=[];
     let warnings=[];
@@ -163,7 +172,7 @@ async function main() {
       const date = evaluateLastUpdatedBump(source.lastUpdated, baseline?.lastUpdated);
       blocking.push(
         ...quality.violations.map(message => ({code:'STRICT_SESSION_QUALITY',message})),
-        ...date.violations.map(message => ({code:'LAST_UPDATED',message})),
+        ...(disclosureOnly(row.path)?[]:date.violations).map(message => ({code:'LAST_UPDATED',message})),
       );
     }
     return {...row,blocking,legacy,warnings};
