@@ -98,6 +98,7 @@ export function generate(read,course=DEFAULT_COURSE){
  for(const key of ['method'])if(typeof s._meta.sentenceSplit?.[key]==='string')s._meta.sentenceSplit[key]=rewriteNotice(s._meta.sentenceSplit[key],d);
  for(const obj of [s._meta.sentenceSplit?.sourceTracks,s._meta.editorialChanges])if(obj)for(const [k,v] of Object.entries(obj))if(typeof v==='string')obj[k]=rewriteNotice(v,d);
  if(typeof s.qualityReview?.readerNotice==='string'){assertPendingNarrative(s.qualityReview.readerNotice,d);s.qualityReview.readerNotice=rewriteNotice(s.qualityReview.readerNotice,d);}
+ if(s.lastUpdated!==undefined)entry.lastUpdated=s.lastUpdated;
  entry.disclosure={sentences:d.sentences,paragraphs:d.paragraphs,pending:d.pending,generatedBy:d.generatedBy};output.set(file,jsonText(source,s));
  }
  if(catalog.qualityReview?.readerNotice)catalog.qualityReview.readerNotice=rewriteCourseNotice(catalog.qualityReview.readerNotice,all);

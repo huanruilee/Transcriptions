@@ -94,3 +94,18 @@ test('course lecture sections also reject stale embedded lists',()=>{
  assert.throws(()=>rewriteCourseNotice('第一講待聽核句（2 句）：seg-01。',all),/SSOT/);
  assert.equal(rewriteCourseNotice('第一講待聽核句（2 句）：seg-01、seg-02。',all),'第一講待聽核句（2 句）：seg-01、seg-02。');
 });
+
+test('generator synchronizes course date from session without bumping session date',()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'disclosure-date-')),course='courses/fixture',dir=path.join(root,course);
+ try{
+ fs.mkdirSync(path.join(dir,'sessions'),{recursive:true});
+ const put=(f,v)=>fs.writeFileSync(path.join(dir,f),JSON.stringify(v,null,2)+'\n');
+ put('course.json',{sessions:[{sessionId:'01',lastUpdated:'2026-12-16 00:00'}]});
+ put('sessions/session_01.json',{lastUpdated:'2026-12-17 12:00',paragraphs:[{sentences:[{id:'s',rawText:'原',text:'文'}]}]});
+ fs.writeFileSync(path.join(dir,'PENDING_REVIEW.md'),'# fixture\n');
+ sync({root,course,write:true});
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'course.json'))).sessions[0].lastUpdated,'2026-12-17 12:00');
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'sessions/session_01.json'))).lastUpdated,'2026-12-17 12:00');
+ assert.deepEqual(sync({root,course}),[]);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});

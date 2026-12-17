@@ -8,17 +8,25 @@ import {stats,generate,DEFAULT_COURSE} from './disclosure_sync.mjs';
 import {auditContentOverviews} from './content_overview_pipeline.mjs';
 import {timelineReport} from './check_sentence_timeline.mjs';
 import {buildRows,renderCorrectionDates} from './course_correction_dates.mjs';
-export function auditLightSnapshot({course,sessions,read}){
+import {checkCourse} from './generate_ai_toc.mjs';
+export function auditLightSnapshot({course,sessions,toc,read,baselines=sessions}){
  const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'light-audit-'));
  try {
  fs.mkdirSync(path.join(scratch,'sessions'));
+ fs.writeFileSync(path.join(scratch,'course.json'),JSON.stringify(course));
+ fs.writeFileSync(path.join(scratch,'toc.json'),JSON.stringify(toc??JSON.parse(read('toc.json'))));
  const targets=Object.entries(sessions).map(([id,s])=>{const file=path.join(scratch,'sessions',`session_${id}.json`);fs.writeFileSync(file,JSON.stringify(s));
  const disclosure=validateSession(s,null,`session_${id}`).errors.filter(e=>e.check==='disclosure');
  if(disclosure.length)throw Error(`disclosure honesty ${id}: ${JSON.stringify(disclosure)}`);
  for(const obj of [s,s._meta,s.qualityReview,course,course.qualityReview,...(course.sessions??[])])if(obj && (obj.humanListened===true||[obj.publicationState,obj.transcriptPublicationState].some(v=>v&&!['candidate-review-required','candidate-hidden'].includes(v))))throw Error(`candidate honesty ${id}`);
- if(['01','02','03','04','05'].includes(id)&&!timelineReport(s).pass)throw Error(`timeline reachability ${id}`);
+ if(!timelineReport(s).pass)throw Error(`timeline reachability ${id}`);
+ if(baselines[id]?.contentOverview?.review?.sourceDigest===baselines[id]?.contentOverview?.sourceDigest&&s.contentOverview?.review?.sourceDigest!==s.contentOverview?.sourceDigest)throw Error(`heading/digest mismatch ${id}: review sourceDigest`);
+ const reviewPage=s.qualityReview?.reviewPage;
+ if(typeof reviewPage!=='string'||!reviewPage.trim()||path.basename(reviewPage)!==reviewPage)throw Error(`reviewPage invalid ${id}`);
+ try{read(`publications/${reviewPage}`);}catch{throw Error(`reviewPage missing ${id}: ${reviewPage}`);}
  return {absolutePath:file,sourceTranscriptId:`${course.courseId}/session_${id}`};});
  const audit=auditContentOverviews(targets);if(!audit.complete)throw Error(`summaries audit failed: ${JSON.stringify(audit)}`);
+ let errors;try{errors=checkCourse(scratch);}catch(e){throw Error(`toc contract: ${e.message}`);}if(errors.length)throw Error(`toc contract: ${errors.join('; ')}`);
  const expected=renderCorrectionDates(course,buildRows(course,scratch));if(read('correction-dates.html')!==expected)throw Error('correction-dates drift or non-derived changes');
  return audit;
  }finally{fs.rmSync(scratch,{recursive:true,force:true});}
@@ -38,8 +46,8 @@ export function checkLight({base,head,files}){
  invariant(before,after);checks.push({name:'rawText-invariants',pass:true});
  if(course===DEFAULT_COURSE){
  const snapshot=loadSnapshot(head,COURSE);
- auditLightSnapshot({...snapshot,read:f=>read(head,`${course}/${f}`)});
- checks.push(...['summaries:audit','correction-dates-exact','timeline-reachability','candidate-honesty'].map(name=>({name,pass:true})));
+ auditLightSnapshot({...snapshot,baselines:loadSnapshot(base,COURSE).sessions,read:f=>read(head,`${course}/${f}`)});
+ checks.push(...['summaries:audit','correction-dates-exact','timeline-reachability','candidate-honesty','aiTocGeneration','reviewPage-exists'].map(name=>({name,pass:true})));
  const expected=generate(f=>read(head,f),course);for(const [f,text] of expected)if(text!==read(head,f))throw Error(`disclosure drift: ${f}`);
  checks.push({name:'disclosure',pass:true});
  const allowed=generate(f=>read(f.includes('/sessions/')?head:base,f),course);

@@ -19,7 +19,7 @@ export function classifyChanges(files,{event='pull_request'}={}){
  if(typeof p!=='string'||p.includes('\\')||p.split('/').some(x=>!x||x==='.'||x==='..')){reasons.add('non-whitelisted-path');continue;}
  const match=p.match(/^(courses\/[^/]+)\/sessions\/session_(\d+[A-Z]?)\.json$/u);
  const disclosure=p.match(/^(courses\/[^/]+)\/(?:course\.json|PENDING_REVIEW\.md|correction-dates\.html)$/u);
- if(match){if(!REGISTERED.has(match[1])||LOCKED.has(p))reasons.add('unregistered-or-locked-course');sessions.add(`${match[1]}/session_${match[2]}`);courses.add(match[1]);}
+ if(match){if(f.status!=='M')reasons.add('unsupported-status');if(!REGISTERED.has(match[1])||LOCKED.has(p))reasons.add('unregistered-or-locked-course');sessions.add(`${match[1]}/session_${match[2]}`);courses.add(match[1]);}
  else if(disclosure){if(!REGISTERED.has(disclosure[1]))reasons.add('non-whitelisted-path');derived.add(disclosure[1]);}else reasons.add('non-whitelisted-path');
  }
  if(sessions.size>1)reasons.add('multiple-sessions');

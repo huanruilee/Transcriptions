@@ -35,3 +35,5 @@ test('strict whitelist: session plus same-course derived disclosures only',()=>{
 
 for (const course of ['四念住','2025釋量論第二品大組共學','入中論善顯密意疏','人造課']) test(`unregistered/locked ${course} requires full`,()=>assert.equal(classifyChanges([{status:'M',path:`courses/${course}/sessions/session_${course==='四念住'?'08':'01'}.json`}]).tier,'full'));
 test('classifier CLI missing event fails closed',()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'classifier-event-'));try {const f=path.join(dir,'files.json');fs.writeFileSync(f,JSON.stringify([{status:'M',path:'courses/20261129-朝聖正行開示/sessions/session_03.json'}]));const env={...process.env};delete env.GITHUB_EVENT_NAME;assert.equal(JSON.parse(execFileSync(process.execPath,['scripts/ci_change_classifier.mjs',f],{env,encoding:'utf8'})).tier,'full');}finally{fs.rmSync(dir,{recursive:true,force:true});}});
+
+test('added session_26 requires full',()=>assert.equal(classifyChanges([{status:'A',path:'courses/20261129-朝聖正行開示/sessions/session_26.json'}]).tier,'full'));
