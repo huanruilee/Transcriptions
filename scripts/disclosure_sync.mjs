@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+export const DEFAULT_COURSE='courses/20261129-朝聖正行開示';
+export const BEGIN='<!-- BEGIN GENERATED DISCLOSURE -->', END='<!-- END GENERATED DISCLOSURE -->';
+export function stats(session){
+ if(!Array.isArray(session.paragraphs))throw Error('paragraphs must be an array');
+ const sentences=session.paragraphs.flatMap(p=>{if(!Array.isArray(p.sentences))throw Error('sentences must be an array');return p.sentences;});
+ const ids=new Set();for(const s of sentences){if(typeof s.id!=='string'||!s.id||ids.has(s.id)||typeof s.rawText!=='string')throw Error('invalid/duplicate sentence id or missing rawText');ids.add(s.id);}
+ const pendingIds=sentences.filter(s=>s.reviewNeeded===true).map(s=>s.id);
+ return {sentences:sentences.length,paragraphs:session.paragraphs.length,pending:pendingIds.length,pendingIds,generatedBy:'scripts/disclosure_sync.mjs'};
+}
+// Only present-tense whole-session claims. Historical transitions, subsets,
+// source-segment counts and quoted evidence remain untouched.
+export function rewriteNotice(text,d){
+ const n=d.sentences,p=d.paragraphs,k=d.pending, pct=n?(100*k/n).toFixed(2):'0.00';
+ return text
+ .replace(/\d+\s*句／\d+\s*段／(?:待核\s*\d+\s*句|\d+\s*句待核)/gu,`${n} 句／${p} 段／${k} 句待核`)
+ .replace(/(全文\s*)\d+\s*段\s*\d+\s*句/gu,`$1${p} 段 ${n} 句`)
+ .replace(/((?:本講正文|正文|整併後為|最終正文為|最終正文)\s*)\d+\s*句([、／])\d+\s*段/gu,`$1${n} 句$2${p} 段`)
+ .replace(/((?:本版|全講|全稿|全文|因此本版為|全部)\s*)\d+\s*句/gu,`$1${n} 句`)
+ .replace(/\d+\s*[／/]\s*\d+\s*句((?:標記)?待(?:人工)?聽核)(?:（[\d.]+%）)?/gu,`${k}／${n} 句$1（${pct}%）`)
+ .replace(/(待聽核句數\s*)\d+\s*[／/]\s*\d+\s*句（[\d.]+%）/gu,`$1${k}／${n} 句（${pct}%）`)
+ .replace(/(待聽核\s*)\d+\s*([／/])\s*\d+\s*句（[\d.]+%）/gu,`$1${k}$2${n} 句（${pct}%）`)
+ .replace(/(待聽核句[（(])\d+\s*句([）)])/gu,`$1${k} 句$2`)
+ .replace(/((?:全文仍有|本批仍有|目前待聽核|現行待聽核|現行|待聽核)\s*)\d+\s*句(?=[，。；（]|標記待人工聽核)/gu,`$1${k} 句`)
+ .replace(/(?<![\d／/])\d+\s*句((?:明示待核|標記待聽核|標為待聽核))/gu,`${k} 句$1`)
+ .replace(/\d+\s*句的\s*[\d.]+%/gu,`${n} 句的 ${pct}%`)
+ .replace(/(佔全講\s*)\d+\s*句的\s*[\d.]+%/gu,`$1${n} 句的 ${pct}%`)
+ .replace(/(全講\s*)\d+\s*句/gu,`$1${n} 句`)
+ .replace(/(實列本批\s*)\d+\s*句待聽核/gu,`$1${k} 句待聽核`)
+ .replace(/(## A\. 句級待(?:人工聽核|核)（)\d+\s*句（?/gu,`$1${k} 句`);
+}
+export function rewriteCourseNotice(text,all){
+ const names=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四','二十五'];
+ return text.replace(/第([一二三四五六七八九十]+)講([\s\S]*?)(?= 第[一二三四五六七八九十]+講|$)/gu,(whole,name,body)=>{
+ const d=all.get(String(names.indexOf(name)+1).padStart(2,'0'));return d?`第${name}講${rewriteNotice(body,d)}`:whole;
+ });
+}
+export function rewritePending(text,all){
+ return text.split(/(?=^# session_\d+：)/mu).map((part,i)=>{
+ const id=part.match(/^# session_(\d+)：/mu)?.[1]??(i===0?'01':null);
+ return all.has(id)?rewriteNotice(part,all.get(id)):part;
+ }).join('');
+}
+export function stripGenerated(text){return text.replace(new RegExp(`${BEGIN}[\\s\\S]*?${END}\\n?`,'u'),'');}
+// Reject unknown JSON formatting rather than silently reformatting the file.
+function jsonText(original,data){
+ const indent=original.match(/\n([ \t]+)"/)?.[1]??2;
+ const suffix=original.endsWith('\n')?'\n':'';
+ const parsed=JSON.parse(original);
+ if(JSON.stringify(parsed,null,indent)+suffix!==original)return patchJson(original,data);
+ return JSON.stringify(data,null,indent)+suffix;
+}
+// Token spans let noncanonical JSON retain its original whitespace and key order.
+function patchJson(source,target){
+ let pos=0;const edits=[];
+ const ws=()=>{while(pos<source.length&&/\s/u.test(source[pos]))pos++;};
+ function string(){pos++;while(pos<source.length){if(source[pos]==='\\'){pos+=2;continue;}if(source[pos++]==='"')break;}}
+ function token(wanted){
+ ws();const start=pos,c=source[pos];
+ if(c==='{'||c==='['){const object=c==='{',close=object?'}':']';pos++;ws();let index=0;const seen=new Set();
+ while(source[pos]!==close){let key=index++;if(object){const begin=pos;string();key=JSON.parse(source.slice(begin,pos));seen.add(key);ws();pos++;}
+ token(wanted?.[key]);ws();if(source[pos]===','){pos++;ws();}else break;}
+ if(object&&wanted){const added=Object.keys(wanted).filter(k=>!seen.has(k));if(added.length){const lineStart=source.lastIndexOf('\n',start)+1,base=source.slice(lineStart,start).match(/^\s*/u)[0],child=base+'  ';const value=added.map(k=>child+JSON.stringify(k)+': '+JSON.stringify(wanted[k],null,2).replace(/\n/gu,'\n'+child)).join(',\n');edits.push({start:pos,end:pos,text:(seen.size?',':'')+'\n'+value+'\n'+base});}}
+ pos++;return;}
+ if(c==='"')string();else while(pos<source.length&&!/[\s,}\]]/u.test(source[pos]))pos++;
+ const actual=JSON.parse(source.slice(start,pos));if(wanted!==undefined&&actual!==wanted)edits.push({start,end:pos,text:JSON.stringify(wanted)});
+ }
+ token(target);for(const e of edits.sort((a,b)=>b.start-a.start))source=source.slice(0,e.start)+e.text+source.slice(e.end);JSON.parse(source);return source;
+}
+export function generate(read,course=DEFAULT_COURSE){
+ const output=new Map(),all=new Map();const coursePath=`${course}/course.json`,orig=read(coursePath),catalog=JSON.parse(orig);
+ for(const entry of catalog.sessions){
+ const id=String(entry.sessionId).padStart(2,'0'),file=`${course}/sessions/session_${id}.json`,source=read(file),s=JSON.parse(source),d=stats(s);all.set(id,d);
+ s._meta??={};s._meta.disclosure=d;
+ // Rewrite only current narrative fields; revision arrays are historical evidence.
+ for(const key of ['pipeline','textNormalization'])if(typeof s._meta[key]==='string')s._meta[key]=rewriteNotice(s._meta[key],d);
+ for(const key of ['method'])if(typeof s._meta.sentenceSplit?.[key]==='string')s._meta.sentenceSplit[key]=rewriteNotice(s._meta.sentenceSplit[key],d);
+ for(const obj of [s._meta.sentenceSplit?.sourceTracks,s._meta.editorialChanges])if(obj)for(const [k,v] of Object.entries(obj))if(typeof v==='string')obj[k]=rewriteNotice(v,d);
+ if(typeof s.qualityReview?.readerNotice==='string')s.qualityReview.readerNotice=rewriteNotice(s.qualityReview.readerNotice,d);
+ entry.disclosure={sentences:d.sentences,paragraphs:d.paragraphs,pending:d.pending,generatedBy:d.generatedBy};output.set(file,jsonText(source,s));
+ }
+ if(catalog.qualityReview?.readerNotice)catalog.qualityReview.readerNotice=rewriteCourseNotice(catalog.qualityReview.readerNotice,all);
+ output.set(coursePath,jsonText(orig,catalog));
+ const pendingPath=`${course}/PENDING_REVIEW.md`,pending=stripGenerated(read(pendingPath));
+ const table=[BEGIN,'| 講次 | 句 | 段 | 待核 | 待核 sentence id |','| --- | ---: | ---: | ---: | --- |',...[...all].map(([id,d])=>`| ${id} | ${d.sentences} | ${d.paragraphs} | ${d.pending} | ${d.pendingIds.join('、')||'—'} |`),END].join('\n')+'\n';
+ output.set(pendingPath,table+rewritePending(pending,all));return output;
+}
+export function sync({root='.',course=DEFAULT_COURSE,write=false}={}){
+ const read=f=>fs.readFileSync(path.join(root,f),'utf8'),output=generate(read,course),changed=[];
+ for(const [file,expected] of output){const actual=read(file);if(actual!==expected){const a=actual.split('\n'),b=expected.split('\n');let line=0;while(a[line]===b[line])line++;changed.push({file,firstDifferentLine:line+1,oldBytes:Buffer.byteLength(actual),newBytes:Buffer.byteLength(expected)});if(write)fs.writeFileSync(path.join(root,file),expected);}}
+ return changed;
+}
+if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){
+ try{const args=process.argv.slice(2);if(args.filter(a=>a==='--write'||a==='--check').length!==1||args.some((a,i)=>!['--write','--check','--course','--root'].includes(a)&&!['--course','--root'].includes(args[i-1])))throw Error('usage: --write|--check [--root DIR] [--course courses/NAME]');
+ const changes=sync({root:args.includes('--root')?args[args.indexOf('--root')+1]:'.',course:args.includes('--course')?args[args.indexOf('--course')+1]:DEFAULT_COURSE,write:args.includes('--write')});console.log(JSON.stringify({pass:args.includes('--write')||!changes.length,changes},null,2));if(args.includes('--check')&&changes.length)process.exitCode=1;
+ }catch(e){console.error(e.message);process.exitCode=1;}
+}
