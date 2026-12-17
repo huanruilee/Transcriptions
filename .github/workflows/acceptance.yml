@@ -104,6 +104,11 @@ jobs:
           ffmpeg -version
           ffprobe -version
 
+      - name: Verify reproducible QA marking sidecars
+        run: |
+          node scripts/qa_marks.mjs "$RUNNER_TEMP/qa-marks" > "$RUNNER_TEMP/qa-marks-inventory.json"
+          node scripts/qa_marks.mjs "$RUNNER_TEMP/qa-marks" --check > "$RUNNER_TEMP/qa-marks-recheck.json"
+
       - name: Verify transcript overview evidence and source digests
         run: npm run summaries:audit
 

@@ -529,12 +529,16 @@
             @seek="seekToTime"
           />
 
+          <QaReadingScope :marks="qaMarks.rows.value" :time="playerStore.currentTime" @seek="seekToTime">
           <div
             v-for="p in paragraphs"
             :key="p.id"
             v-show="scaffoldingReadingMode === 'full' || !currentStudyScaffolding || p.speaker?.includes('法師') || p.heading || p.teacherSummary"
+            :id="p.id"
+            :data-qa-kind="qaMarks.mark(p.id)?.kind || 'unknown'"
             class="paragraph-block"
           >
+            <QaParagraphLabel v-if="qaMarks.enabled.value" :mark="qaMarks.mark(p.id)" />
             <div v-if="p.questionId && isQuestionStart(p)" class="discussion-question-heading">
               <span>討論問題</span>
               <h3>{{ questionFor(p.questionId)?.displayQuestion }}</h3>
@@ -712,6 +716,7 @@
             </section>
           </div>
 
+          </QaReadingScope>
           <!-- 講末自動導引推薦卡片 -->
           <p v-if="!navInfo.hasNext"><a :href="correctionDatesUrl">下一頁：各講最後校訂日期總表 →</a></p>
           <EndOfSessionCard
@@ -1001,6 +1006,9 @@ import {
 } from './composables/useTranscriptOverview';
 import { buildDeepLink, parseDeepLink, resolveSegmentAtTime } from './utils/deepLink';
 import BookmarkPanel from './components/BookmarkPanel.vue';
+import QaReadingScope from './components/QaReadingScope.vue';
+import QaParagraphLabel from './components/QaParagraphLabel.vue';
+import {useQaMarks} from './composables/useQaMarks';
 import BookmarkButton from './components/BookmarkButton.vue';
 import { formatSafeQuote } from './utils/citation';
 
@@ -1344,6 +1352,7 @@ const paragraphs = ref<any[]>([]);
 const expandedVerbatimParagraphs = ref<Record<string, boolean>>({});
 const verseAnnotations = ref<Record<string, VerseAnnotation[]>>({});
 const isLoading = ref(false);
+const qaMarks = useQaMarks(()=>courseStore.currentCourseId,()=>currentSessionId.value,paragraphs,isLoading,()=>currentTocTree.value);
 const sessionLoadError = ref<string | null>(null);
 let sessionLoadToken = 0;
 const isMediaPlaying = ref(false);
@@ -2512,6 +2521,7 @@ async function loadSession(sessionId: string) {
       const paraId = p.id || `para-${sentCounter}`;
       return {
         id: paraId,
+        end: p.end,
         speaker: p.speaker || null,
         questionId: p.questionId || null,
         heading: p.heading || null,
