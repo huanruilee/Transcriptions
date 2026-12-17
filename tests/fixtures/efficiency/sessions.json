@@ -1,0 +1,56 @@
+{
+  "01": {
+    "sessionId": "01",
+    "audioUrl": "https://example.invalid/audio",
+    "lastUpdated": "2026-01-02",
+    "qualityReview": {
+      "humanListened": false,
+      "humanProofread": false,
+      "readerNotice": "待閱校，未經人工聽核。"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "人造測試句。",
+            "rawText": " 人造原始句 ",
+            "start": 0,
+            "end": 2,
+            "reviewNeeded": true,
+            "reviewNote": "合成疑點",
+            "uncertainty": "合成待核"
+          }
+        ]
+      }
+    ]
+  },
+  "02": {
+    "sessionId": "02",
+    "audioUrl": "https://example.invalid/audio",
+    "lastUpdated": "2026-01-02",
+    "qualityReview": {
+      "humanListened": false,
+      "humanProofread": false,
+      "readerNotice": "待閱校，未經人工聽核。"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          {
+            "id": "s1",
+            "text": "人造測試句。",
+            "rawText": " 人造原始句 ",
+            "start": 0,
+            "end": 2,
+            "reviewNeeded": true,
+            "reviewNote": "合成疑點",
+            "uncertainty": "合成待核"
+          }
+        ]
+      }
+    ]
+  }
+}

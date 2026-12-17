@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "mode": "batch",
+  "course": "synthetic",
+  "sessions": [
+    "01"
+  ],
+  "pass": true,
+  "checks": [
+    {
+      "session": "01",
+      "name": "structure",
+      "pass": true
+    },
+    {
+      "session": "01",
+      "name": "rawText",
+      "pass": true
+    },
+    {
+      "session": "01",
+      "name": "sentenceId",
+      "pass": true
+    },
+    {
+      "session": "01",
+      "name": "disclosure",
+      "pass": true
+    }
+  ],
+  "counts": {
+    "sessions": 1,
+    "sentences": 1,
+    "reviewNeeded": 1
+  },
+  "errors": [],
+  "results": [
+    {
+      "session": "01",
+      "checks": [
+        {
+          "name": "structure",
+          "pass": true
+        },
+        {
+          "name": "rawText",
+          "pass": true
+        },
+        {
+          "name": "sentenceId",
+          "pass": true
+        },
+        {
+          "name": "disclosure",
+          "pass": true
+        }
+      ],
+      "counts": {
+        "sentences": 1,
+        "reviewNeeded": 1,
+        "reviewRatio": 1
+      },
+      "errors": []
+    }
+  ],
+  "outputs": [],
+  "durationMs": 0
+}

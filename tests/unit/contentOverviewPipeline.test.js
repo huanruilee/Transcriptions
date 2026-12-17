@@ -30,31 +30,14 @@ test('discovers every canonical transcript without including derivative artifact
   const targets = discoverTranscriptTargets(repoRoot);
   const relativePaths = targets.map((target) => target.relativePath);
 
-  // 2026-11-30 新增「20261129-朝聖正行開示」1 節（ASR 候選稿）→ 388 + 1 = 389
-  // 2026-12-01 同課程補第二講（2026.11.30 初轉法輪塔）→ 389 + 1 = 390
-  // 2026-12-01 同課程補第三講（2026.11.30 第一次問答）→ 390 + 1 = 391
-  // 2026-12-02 同課程補第四講（2026.12.01 正覺大塔）、第五講（2026.12.01 第二次問答）→ 391 + 2 = 393
-  // 2026-12-04 同課程補第六講（2026.12.02 正覺大塔實修指導）→ 393 + 1 = 394
-  // 2026-12-05 同課程補第七講（2026.12.03 龍洞）→ 394 + 1 = 395
-  // 2026-12-05 同課程補第八講（2026.12.03 第三次問答）→ 395 + 1 = 396
-  // 2026-12-07 同課程補第九講（2026.12.04 禮敬支指導及第四次問答）→ 396 + 1 = 397
-  // 朝聖正行第十講，397 + 1 = 398
-  // 朝聖正行第十一講，398 + 1 = 399
-  // 朝聖正行第十二講，399 + 1 = 400
-  // 朝聖正行第十四講，401 + 1 = 402
-  // 朝聖正行第十五講（2026.12.07 大涅槃寺），402 + 1 = 403
-  // 朝聖正行第十六講（2026.12.07 第八次問答），403 + 1 = 404
-  // 朝聖正行第十七講（2026.12.08 第九次問答），404 + 1 = 405
-  // 朝聖正行第十八講（2026.12.09 藍毗尼文化園區），405 + 1 = 406
-  // 朝聖正行第十九講（2026.12.10 祇樹給孤獨園），406 + 1 = 407
-  // 朝聖正行第二十講（2026.12.10 第十次問答），407 + 1 = 408
-  // 朝聖正行第二十一講（2026.12.12 德里國家博物館），408 + 1 = 409
-  // 朝聖正行第二十二講（2026.12.12 法師指導與結行心得分享），409 + 1 = 410
-  // 三主要道第二十五講（2026.12.03 以空正見對治無明我執），410 + 1 = 411
-  // 朝聖正行第二十四講（2026.12.07 臥佛殿迴向，displayOrder 14.5 插入），411 + 1 = 412
-  // 2026-12-15 大組共學第31講（上）session_50，412 + 1 = 413
-  // 菩薩第27、28、29、30講及大組共學session_51各新增1份 canonical transcript。
-  assert.equal(targets.length, 422) // + session_23 七葉窟 + session_25 結行-1;
+  const canonical = [];
+  for (const course of fs.readdirSync(path.join(repoRoot,'courses'))) {
+    const dir=path.join(repoRoot,'courses',course,'sessions');
+    if(fs.existsSync(dir)) for(const file of fs.readdirSync(dir)) {
+      if(/^session_\d+[A-Z]?\.json$/.test(file)) canonical.push(`courses/${course}/sessions/${file}`);
+    }
+  }
+  assert.deepEqual([...relativePaths].sort(),canonical.sort());
   assert.ok(relativePaths.includes('courses/四念住/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/四法印/sessions/session_01.json'));
   assert.ok(relativePaths.includes('courses/三主要道/sessions/session_01.json'));
@@ -71,14 +54,10 @@ test('selects a deterministic risk-stratified sample across every course', () =>
   const second = selectStratifiedSample(targets, { rate: 0.1, minPerCourse: 3 });
   const courseCounts = Object.groupBy(first, (target) => target.courseId);
 
-  // 2026-11-30 新增「20261129-朝聖正行開示」1 節 → 抽樣數 49 + 1 = 50、課程數 9 + 1 = 10
-  // 2026-12-01 同課程補第二講 → 抽樣數 50 + 1 = 51（課程數不變）
-  // 2026-12-01 同課程補第三講 → 抽樣數 51 + 1 = 52（課程數不變）
-  // 2026-12-15 大組共學補第31講（上）→ 抽樣數 52 + 1 = 53（課程數不變）
-  // 菩薩第31講使該課31份的10%抽樣由3增為4。
-  assert.equal(first.length, 54);
   assert.deepEqual(first.map((target) => target.sourceTranscriptId), second.map((target) => target.sourceTranscriptId));
-  assert.equal(Object.keys(courseCounts).length, 10);
+  assert.deepEqual(Object.keys(courseCounts).sort(), [...new Set(targets.map(t=>t.courseId))].sort());
+  assert.equal(new Set(first.map(t=>t.sourceTranscriptId)).size,first.length);
+  assert.ok(first.every(t=>targets.includes(t)));
   // 每個課程至少要抽到 1 份；只有累積達 minPerCourse 的課程才要求抽滿 3 份。
   // 三主要道目前僅第 01 講完成（批次 0 樣板），尚未達 minPerCourse。
   const perCourse = new Map(targets.map((target) => [target.courseId, 0]));
@@ -87,6 +66,8 @@ test('selects a deterministic risk-stratified sample across every course', () =>
   }
   for (const [courseId, items] of Object.entries(courseCounts)) {
     assert.ok(items.length >= 1, `${courseId} must be sampled`);
+    assert.ok(items.length <= Math.max(3, Math.ceil(perCourse.get(courseId) * 0.1)), `${courseId} must respect the sampling budget`);
+    assert.ok(items.length <= perCourse.get(courseId), `${courseId} cannot sample more than its source inventory`);
     if ((perCourse.get(courseId) ?? 0) >= 3) {
       assert.ok(items.length >= 3, `${courseId} must reach the per-course floor`);
     }
