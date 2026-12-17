@@ -7,14 +7,15 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {rawTextIntegrity} from '../../scripts/check_session.mjs';
 const hash=x=>createHash('sha256').update(x).digest('hex');
-function fixture(){
+function fixture({ancestor=false}={}){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'rawtrack-'));
  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
  git('init','-q');git('config','user.name','Test');git('config','user.email','test@example.invalid');
  const file='courses/test/sessions/session_15.json';fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});
  const base={_meta:{audioSource:{sha256:'a'.repeat(64)}},paragraphs:[{sentences:[{id:'s1',rawText:'舊原文'}]}]};
- fs.writeFileSync(path.join(root,file),JSON.stringify(base));git('add','.');git('commit','-qm','base');const baseRef=git('rev-parse','HEAD');
+ fs.writeFileSync(path.join(root,file),JSON.stringify(base));git('add','.');git('commit','-qm','base');let baseRef=git('rev-parse','HEAD');
  const old={sourceCommit:baseRef,ssotPath:file,rawTextConcat:'舊原文'};
+ if(ancestor){git('commit','--allow-empty','-qm','baseline advances without raw changes');baseRef=git('rev-parse','HEAD');}
  const fresh={segments:[{start:0,end:1,text:'新原文'}],rawTextConcat:'新原文'};
  const previous={sourceCommit:baseRef,ssotPath:file,rawTextConcatSha256:hash(old.rawTextConcat),evidencePath:'reviews/evidence/run/previous.json',evidenceSha256:hash(JSON.stringify(old))};
  const replacement={engine:'faster-whisper',model:'large-v3',computeType:'float16',beam:10,vad:{minSilenceMs:900,padMs:400},promptDigest:hash('prompt'),generatedAt:'2026-12-17T00:00:00Z',audioSha256:'a'.repeat(64),evidencePath:'reviews/evidence/run/new.json',evidenceSha256:hash(JSON.stringify(fresh)),rawTextConcatSha256:hash(fresh.rawTextConcat),reason:'repair',scope:'full-lecture-re-asr',humanProofread:false};
@@ -39,3 +40,17 @@ for(const [name,mutate,code] of cases)test(`raw-track replacement: ${name}`,()=>
 test('replacement cannot authorize finalized correction',()=>{const f=fixture();try{const r=rawTextIntegrity(f.base,f.current,'finalized-correction',f.file,f.save());assert.ok(r.violations.length);}finally{fs.rmSync(f.root,{recursive:true,force:true});}});
 
 test('working-tree evidence cannot replace pinned Git evidence',()=>{const f=fixture();try{const context=f.save();fs.writeFileSync(path.join(f.root,f.replacement.evidencePath),'forged working copy');assert.deepEqual(rawTextIntegrity(f.base,f.current,'structural',f.file,context).violations,[]);const altered=structuredClone(f.current);altered.paragraphs[0].sentences[0].rawText='uncommitted raw';assert.match(rawTextIntegrity(f.base,altered,'structural',f.file,context).violations.join('\n'),/SOURCE/);}finally{fs.rmSync(f.root,{recursive:true,force:true});}});
+
+for(const scenario of ['matching concat','non-ancestor','different concat','invalid source format','missing commit'])test(`ancestor evidence: ${scenario}`,()=>{
+ const f=fixture({ancestor:true});
+ try{
+  if(scenario==='non-ancestor')f.old.sourceCommit=f.git('commit-tree',f.git('rev-parse','HEAD^{tree}'),'-m','unrelated root');
+  if(scenario==='different concat')f.old.rawTextConcat='舊原';
+  if(scenario==='invalid source format')f.old.sourceCommit='HEAD';
+  if(scenario==='missing commit')f.old.sourceCommit='0'.repeat(40);
+  f.previous.evidenceSha256=hash(JSON.stringify(f.old));
+  const result=rawTextIntegrity(f.base,f.current,'structural',f.file,f.save());
+  if(scenario==='matching concat')assert.deepEqual(result.violations,[]);
+  else assert.match(result.violations.join('\n'),/RAW_TRACK_PREVIOUS_TEXT/);
+ }finally{fs.rmSync(f.root,{recursive:true,force:true});}
+});

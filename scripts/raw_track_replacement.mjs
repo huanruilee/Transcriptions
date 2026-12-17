@@ -27,7 +27,11 @@ export function validateRawTrackReplacement(base,current,ssotPath,{rootDir=proce
    }catch(e){fail(`${label}_EVIDENCE`,e.message);return null;}
   };
   const old=read(p,'PREVIOUS'),fresh=read(r,'REPLACEMENT');
-  if(old&&(old.sourceCommit!==baseSha||old.ssotPath!==ssotPath||old.rawTextConcat!==concat(base)||hash(old.rawTextConcat??'')!==p.rawTextConcatSha256))fail('PREVIOUS_TEXT','old evidence must preserve exact baseline concat and source');
+  const isBaselineAncestor=source=>{
+   if(typeof source!=='string'||!/^[a-fA-F0-9]{40}$/.test(source))return false;
+   try{return source===baseSha||git('merge-base','--is-ancestor',source,baseSha)==='';}catch{return false;}
+  };
+  if(old&&(!isBaselineAncestor(old.sourceCommit)||old.ssotPath!==ssotPath||old.rawTextConcat!==concat(base)||hash(old.rawTextConcat??'')!==p.rawTextConcatSha256))fail('PREVIOUS_TEXT','old evidence must preserve exact baseline concat and source');
   if(fresh&&(!Array.isArray(fresh.segments)||fresh.segments.some(s=>typeof s.text!=='string'||!Number.isFinite(s.start)||!Number.isFinite(s.end)||s.end<s.start)||fresh.segments.map(s=>s.text).join('')!==concat(current)||fresh.rawTextConcat!==concat(current)||hash(fresh.rawTextConcat??'')!==r.rawTextConcatSha256))fail('REPLACEMENT_TEXT','new ASR segments/concat must equal target rawText');
   if(!/^[a-f0-9]{64}$/.test(r.audioSha256??'')||r.audioSha256!==base?._meta?.audioSource?.sha256)fail('AUDIO_SHA','audio must match baseline audioSource.sha256');
   if(r.humanProofread!==false||current.qualityReview?.humanProofread===true||current.qualityReview?.humanListened===true)fail('HUMAN_PROOFREAD','replacement must explicitly remain false');
