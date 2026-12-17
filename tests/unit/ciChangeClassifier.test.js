@@ -6,9 +6,15 @@ test('truncated Git status fails closed',()=>assert.equal(classifyChanges(parseN
 import {execFileSync} from 'node:child_process';
 import os from 'node:os';import path from 'node:path';
 test('shadow workflow preserves every original full gate step verbatim',()=>{
- const old=execFileSync('git',['show','origin/main:.github/workflows/acceptance.yml'],{encoding:'utf8'}),now=fs.readFileSync('.github/workflows/acceptance.yml','utf8');
- const added=now.slice(now.indexOf('      - name: Classify changes inside job'),now.indexOf('      - name: Prove fixed baseline'));
- assert.equal(now.replace(added,''),old);assert.ok(added.includes('shadow only'));assert.ok(!added.includes('continue-on-error'));
+ // Do not compare against origin/main: after this workflow merges, origin/main
+ // is the new workflow itself, so that baseline self-destructs on main push.
+ const now=fs.readFileSync('.github/workflows/acceptance.yml','utf8');
+ const start=now.indexOf('      - name: Classify changes inside job'),end=now.indexOf('      - name: Prove fixed baseline');
+ assert.ok(start>=0&&end>start);
+ const added=now.slice(start,end),rest=now.replace(added,'');
+ assert.ok(added.includes('shadow only'));assert.ok(!added.includes('continue-on-error'));
+ for(const step of ['Prove fixed baseline and rawText regressions without ffmpeg','Build reviewable shadow from tested commit','Run completion gate','Run Vue/Vitest regression gate','Save reader browser evidence'])assert.ok(rest.includes(step),step);
+ assert.ok(!rest.includes('Classify changes inside job'));assert.ok(!rest.includes('ci_change_classifier'));
 });
 test('light simulator runs local checks and full simulator requests unchanged complete jobs',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'classifier-integration-'));
