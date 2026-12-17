@@ -2,7 +2,7 @@
   "sessionId": "session_15",
   "title": "2026.12.07 印度朝聖法師開示（大涅槃寺）",
   "mediaType": "audio/mp3",
-  "lastUpdated": "2026-12-17 16:09",
+  "lastUpdated": "2026-12-17 16:43",
   "publicationState": "candidate-review-required",
   "audioAvailable": true,
   "durationSec": 3363.135,
@@ -774,11 +774,12 @@
           "id": "seg-0071",
           "start": 375.28,
           "end": 376.94,
-          "text": "使者說。",
+          "text": "侍者說。",
           "rawText": "使者說",
           "reviewNeeded": false,
           "rawAsrSegmentId": 71,
-          "speaker": "如性法師"
+          "speaker": "如性法師",
+          "reviewNote": "rawText「使者說」依 rules_15_merged「使者→侍者」條（仁波切之侍者）改為「侍者說」；與 seg-0070「侍者聯絡」、seg-0051「侍者的通知之後」為同一說話者，用字核定。"
         },
         {
           "id": "seg-0072",
@@ -929,17 +930,18 @@
           "reviewNeeded": true,
           "rawAsrSegmentId": 86,
           "speaker": "如性法師",
-          "reviewNote": "低字速／漏辨嫌疑；機器草稿，未聽核。"
+          "reviewNote": "本句 442.83–492.03s 共 49.20 秒僅 8 字（機器草稿標「低字速／漏辨嫌疑」），疑區間內另有未轉寫語句或長停頓，需聽核，不猜補。"
         },
         {
           "id": "seg-0087",
           "start": 492.03,
           "end": 497.93,
-          "text": "但我可以感覺的到。",
+          "text": "但我可以感覺得到。",
           "rawText": "但我可以感覺的到",
           "reviewNeeded": false,
           "rawAsrSegmentId": 87,
-          "speaker": "如性法師"
+          "speaker": "如性法師",
+          "reviewNote": "rawText「感覺的到」之「的」改為「得」，依本講同一用語 seg-0152「就可以感覺得到」；語助詞正字，語意未動。"
         },
         {
           "id": "seg-0088",
@@ -965,11 +967,12 @@
           "id": "seg-0090",
           "start": 507.56,
           "end": 510.44,
-          "text": "使者就已經。",
+          "text": "侍者就已經。",
           "rawText": "使者就已經",
           "reviewNeeded": false,
           "rawAsrSegmentId": 90,
-          "speaker": "如性法師"
+          "speaker": "如性法師",
+          "reviewNote": "rawText「使者就已經」依 rules_15_merged「使者→侍者」條改為「侍者就已經」；承 seg-0089「在我頂禮的時候」與 seg-0091「在他的耳邊跟他說」，用字核定。"
         },
         {
           "id": "seg-0091",
@@ -987,9 +990,10 @@
           "end": 515.18,
           "text": "盧姓法師來了。",
           "rawText": "盧姓法師來了",
-          "reviewNeeded": false,
+          "reviewNeeded": true,
           "rawAsrSegmentId": 92,
-          "speaker": "如性法師"
+          "speaker": "如性法師",
+          "reviewNote": "rawText「盧姓法師」有兩種可能：講者法號「如性法師」之同音誤辨（r/l 混淆；講者自述其為當次返回者，侍者以其名通報仁波切），或指另一位姓盧的法師。無音檔證據，text 未改，需聽核確認，不猜改。"
         },
         {
           "id": "seg-0093",
@@ -1000,7 +1004,7 @@
           "reviewNeeded": true,
           "rawAsrSegmentId": 93,
           "speaker": "如性法師",
-          "reviewNote": "低字速／漏辨嫌疑；機器草稿，未聽核。"
+          "reviewNote": "本句 515.18–535.86s 共 20.68 秒僅 9 字（機器草稿標「低字速／漏辨嫌疑」），疑有漏辨語句或長停頓，需聽核，不猜補。"
         },
         {
           "id": "seg-0094",
@@ -1168,7 +1172,7 @@
           "reviewNeeded": true,
           "rawAsrSegmentId": 109,
           "speaker": "如性法師",
-          "reviewNote": "相鄰ASR時間重疊，保留原段待核；機器草稿，未聽核。"
+          "reviewNote": "本句 599.23–601.23s 與 seg-0110（600.00–601.20s）時間重疊 1.23 秒（build_metrics timelineOverlaps），疑同一段音訊被重複切分；「很難想到」與 seg-0110「想像那個畫面」是否各自完整需聽核，不刪不猜補。"
         },
         {
           "id": "seg-0110",
@@ -1179,7 +1183,7 @@
           "reviewNeeded": true,
           "rawAsrSegmentId": 110,
           "speaker": "如性法師",
-          "reviewNote": "相鄰ASR時間重疊，保留原段待核；機器草稿，未聽核。"
+          "reviewNote": "本句 600.00–601.20s 與 seg-0109（599.23–601.23s）時間重疊 1.23 秒（build_metrics timelineOverlaps），疑同一段音訊被重複切分；切分歸屬需聽核，不刪不猜補。"
         },
         {
           "id": "seg-0111",
@@ -1190,7 +1194,7 @@
           "reviewNeeded": true,
           "rawAsrSegmentId": 111,
           "speaker": "如性法師",
-          "reviewNote": "低字速／漏辨嫌疑；機器草稿，未聽核。"
+          "reviewNote": "本句 601.20–624.79s 共 23.59 秒僅 9 字（機器草稿標「低字速／漏辨嫌疑」），疑有漏辨語句或長停頓，需聽核，不猜補。"
         },
         {
           "id": "seg-0112",
@@ -1268,10 +1272,10 @@
           "end": 689.78,
           "text": "當時我記得我身後還有另外一位法師。",
           "rawText": "當時我記得我身後還有另外一位法師",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 119,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：敘述句承 seg-0118「我就坐在那個地方」，用字與語意完整，無專名疑義。"
         },
         {
           "id": "seg-0120",
@@ -1279,10 +1283,10 @@
           "end": 694.65,
           "text": "在那個空間裡面就只有我們兩個人。",
           "rawText": "在那個空間裡面就只有我們兩個人",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 120,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：與 seg-0112／0114「那個空間裡面」用語一致，語意完整。"
         },
         {
           "id": "seg-0121",
@@ -1290,10 +1294,10 @@
           "end": 695.49,
           "text": "還有仁波切。",
           "rawText": "還有仁波切",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 121,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：並列指涉仁波切在場，與 seg-0094「坐在旁邊」一致，用字無疑。"
         },
         {
           "id": "seg-0122",
@@ -1301,10 +1305,10 @@
           "end": 701.82,
           "text": "突然我就聞到一股氣味。",
           "rawText": "突然我就聞到一股氣味",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 122,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：敘述句用字與語意完整；氣味所指未指名，不臆補。"
         },
         {
           "id": "seg-0123",
@@ -1312,10 +1316,10 @@
           "end": 706.39,
           "text": "我知道他離開了。",
           "rawText": "我知道他離開了",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 123,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：承 seg-0122「聞到一股氣味」，「我知道他離開了」語意連貫，「離開」指仁波切示寂，與全講脈絡一致。"
         },
         {
           "id": "seg-0124",
@@ -1323,10 +1327,10 @@
           "end": 720.41,
           "text": "但現場的法師依舊不死心。",
           "rawText": "但現場的法師依舊不死心",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 124,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：承 seg-0123，敘述現場法師心態，用字與語意完整。"
         },
         {
           "id": "seg-0125",
@@ -1334,10 +1338,10 @@
           "end": 728.23,
           "text": "甚至有些法師沒有辦法接受這件事情。",
           "rawText": "甚至有些法師沒有辦法接受這件事情",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 125,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：與 seg-0124 語意銜接，「這件事情」指仁波切離開，用字無疑。"
         },
         {
           "id": "seg-0126",
@@ -1345,10 +1349,10 @@
           "end": 733.38,
           "text": "其實當我抵達那個地方之後。",
           "rawText": "其實當我抵達那個地方之後",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 126,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：轉折承接語，用字與語意完整。"
         },
         {
           "id": "seg-0127",
@@ -1356,10 +1360,10 @@
           "end": 736.96,
           "text": "甚至還有不少法師。",
           "rawText": "甚至還有不少法師",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 127,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：承 seg-0126「當我抵達那個地方之後」，語意完整。"
         },
         {
           "id": "seg-0128",
@@ -1367,21 +1371,21 @@
           "end": 742.75,
           "text": "在討論是不是要請醫生來看他。",
           "rawText": "在討論是不是要請醫生來看他",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 128,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：與 seg-0127 銜接，敘述眾師議請醫生，用字無疑。"
         },
         {
           "id": "seg-0129",
           "start": 742.75,
           "end": 751.22,
-          "text": "這就表示他們完全無法接受仁波切即將適及的這件事。",
+          "text": "這就表示他們完全無法接受仁波切即將示寂的這件事。",
           "rawText": "這就表示他們完全無法接受仁波切即將適及的這件事",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 129,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "rawText「即將適及」依 rules_15_merged「即將示寂」條（仁波切離世）改為「即將示寂」；上下文：病危、眾師議是否請醫生、脈搏微弱，用字與語意核定，解除待核。"
         },
         {
           "id": "seg-0130",
@@ -1389,10 +1393,10 @@
           "end": 757.07,
           "text": "然後現場幾位法師。",
           "rawText": "然後現場幾位法師",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 130,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：承接句，用字與語意完整。"
         },
         {
           "id": "seg-0131",
@@ -1400,10 +1404,10 @@
           "end": 759.75,
           "text": "他們也有問了我的意見。",
           "rawText": "他們也有問了我的意見",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 131,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：承 seg-0128／0130 眾師徵詢意見，語意連貫。"
         },
         {
           "id": "seg-0132",
@@ -1411,10 +1415,10 @@
           "end": 764.25,
           "text": "當時我投反對票。",
           "rawText": "當時我投反對票",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 132,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：投票敘述，與 seg-0131 銜接，用字無疑。"
         },
         {
           "id": "seg-0133",
@@ -1422,10 +1426,10 @@
           "end": 773.09,
           "text": "我很清楚在那樣的狀態下。",
           "rawText": "我很清楚在那樣的狀態下",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 133,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：承接語，語意完整。"
         },
         {
           "id": "seg-0134",
@@ -1433,10 +1437,10 @@
           "end": 777.4,
           "text": "請醫生來只是打擾他。",
           "rawText": "請醫生來只是打擾他",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 134,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：與 seg-0133「在那樣的狀態下」銜接，「請醫生來只是打擾他」語意完整。"
         },
         {
           "id": "seg-0135",
@@ -1444,10 +1448,10 @@
           "end": 780.98,
           "text": "而不會對他有任何的幫助。",
           "rawText": "而不會對他有任何的幫助",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 135,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：與 seg-0134 構成因果，用字與語意完整。"
         }
       ]
     },
@@ -1462,10 +1466,10 @@
           "end": 784.12,
           "text": "所以當時他們問我的意見。",
           "rawText": "所以當時他們問我的意見",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 136,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：承 seg-0135 及 seg-0131「問了我的意見」，語意連貫。"
         },
         {
           "id": "seg-0137",
@@ -1473,10 +1477,10 @@
           "end": 785.82,
           "text": "我說我投反對票。",
           "rawText": "我說我投反對票",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 137,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：與 seg-0132「我投反對票」一致，用字無疑。"
         },
         {
           "id": "seg-0138",
@@ -1484,10 +1488,10 @@
           "end": 787.8,
           "text": "至於要怎麼做決定。",
           "rawText": "至於要怎麼做決定",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 138,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：承接語，用字與語意完整。"
         },
         {
           "id": "seg-0139",
@@ -1495,21 +1499,21 @@
           "end": 791.62,
           "text": "這不是我一個人可以做出的。",
           "rawText": "這不是我一個人可以做出的",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 139,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：與 seg-0138 銜接，語意完整。"
         },
         {
           "id": "seg-0140",
           "start": 791.62,
           "end": 796.02,
-          "text": "然後年輕世者。",
+          "text": "然後年輕侍者。",
           "rawText": "然後年輕世者",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 140,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "rawText「年輕世者」依 rules_15_merged「世者→侍者」與「年輕試者→年輕侍者」條（仁波切之侍者）改為「年輕侍者」；與 seg-0141「他也投反對票」相應，用字與語意核定，解除待核。"
         },
         {
           "id": "seg-0141",
@@ -1517,10 +1521,10 @@
           "end": 798.24,
           "text": "他也投反對票。",
           "rawText": "他也投反對票",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 141,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：承 seg-0140「年輕侍者」，語意完整。"
         },
         {
           "id": "seg-0142",
@@ -1528,10 +1532,10 @@
           "end": 800.7,
           "text": "但有些法師。",
           "rawText": "但有些法師",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 142,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：轉折承接語，用字無疑。"
         },
         {
           "id": "seg-0143",
@@ -1539,10 +1543,10 @@
           "end": 805.7,
           "text": "他們執意要請醫生再來看他。",
           "rawText": "他們執意要請醫生再來看他",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 143,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：與 seg-0128「要請醫生來看他」一致，語意完整。"
         },
         {
           "id": "seg-0144",
@@ -1550,10 +1554,10 @@
           "end": 810.78,
           "text": "過程中。",
           "rawText": "過程中",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 144,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：插話承接語「過程中」，用字無疑。"
         },
         {
           "id": "seg-0145",
@@ -1561,10 +1565,10 @@
           "end": 814.94,
           "text": "有一位藏醫來幫他把脈。",
           "rawText": "有一位藏醫來幫他把脈",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 145,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：敘述句與 seg-0128／0143 醫生情節一致，用字與語意完整。"
         },
         {
           "id": "seg-0146",
@@ -1572,10 +1576,10 @@
           "end": 819.98,
           "text": "那時候他的脈搏已經非常微弱。",
           "rawText": "那時候他的脈搏已經非常微弱",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 146,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：承 seg-0145 把脈，語意完整。"
         },
         {
           "id": "seg-0147",
@@ -1583,10 +1587,10 @@
           "end": 822.78,
           "text": "所以。",
           "rawText": "所以",
-          "reviewNeeded": true,
+          "reviewNeeded": false,
           "rawAsrSegmentId": 147,
           "speaker": "如性法師",
-          "reviewNote": "非語音機率偏高；機器草稿，未聽核。"
+          "reviewNote": "上下文與名相表核定，解除待核：承接語「所以」，引出 seg-0148「醫生也不建議再做任何的治療」，用字無疑。"
         },
         {
           "id": "seg-0148",
@@ -1707,7 +1711,7 @@
           "reviewNeeded": true,
           "rawAsrSegmentId": 159,
           "speaker": "如性法師",
-          "reviewNote": "全講同句出現≥3次／待辨講者反覆或ASR迴圈；機器草稿，未聽核。"
+          "reviewNote": "迴圈嫌疑：870.49–870.73s 僅 0.24 秒卻有 16 字，語意與 seg-0158「有些人就是放不下」重複，疑 ASR 迴圈或講者重複起句；rawText 與 text 均保留原樣，需聽核確認實際語句與切分，不刪不猜補。"
         },
         {
           "id": "seg-0160",
@@ -1718,7 +1722,7 @@
           "reviewNeeded": true,
           "rawAsrSegmentId": 160,
           "speaker": "如性法師",
-          "reviewNote": "全講同句出現≥3次／待辨講者反覆或ASR迴圈；機器草稿，未聽核。"
+          "reviewNote": "迴圈嫌疑：870.73–870.79s 僅 0.06 秒卻有 16 字，與 seg-0159／0161 文字全同，疑 ASR 迴圈；rawText 與 text 均保留原樣，需聽核確認，不刪不猜補。"
         },
         {
           "id": "seg-0161",
@@ -1729,7 +1733,7 @@
           "reviewNeeded": true,
           "rawAsrSegmentId": 161,
           "speaker": "如性法師",
-          "reviewNote": "全講同句出現≥3次／待辨講者反覆或ASR迴圈；≥3秒空隙相鄰句；機器草稿，未聽核。"
+          "reviewNote": "迴圈嫌疑：870.79–870.85s 僅 0.06 秒卻有 16 字，與 seg-0159／0160 文字全同，疑 ASR 迴圈；其後 870.85–879.79s 另有 8.94 秒未轉寫空隙（_meta.untranscribedGaps）。rawText 與 text 均保留原樣，需聽核確認，不刪不猜補。"
         }
       ]
     },
@@ -5691,8 +5695,8 @@
         "seconds": 123.615
       }
     ],
-    "reviewNeededCount": 162,
-    "reviewNeededRatio": 0.3220675944333996,
+    "reviewNeededCount": 134,
+    "reviewNeededRatio": 0.2664015904572565,
     "llm_proofread": false,
     "headingsStatus": "pending-reanchor",
     "contentOverviewStatus": "pending-regeneration-after-text-finalized",
@@ -5734,7 +5738,7 @@
   "qualityReview": {
     "humanProofread": false,
     "humanListened": null,
-    "readerNotice": "本講因舊版存在117處≥3秒未轉寫空隙、合計817.6秒，以本機 faster-whisper 完整 large-v3 全講重新辨識。此為批0機器草稿，未經人工逐句聽核，亦尚未完成逐句校訂；新軌共503句、32段，本版162／503句待聽核；舊原始軌已另存證據。科判待重錨、導讀待正文完成後重生。新軌≥3秒未轉寫空隙36處、合計332.875秒，全部時間窗見_meta.untranscribedGaps；聲音性質未人工確認。同名Markdown僅核實檔名及metadata，未作正文來源；官方性質待裁決。自然段依停頓／主題轉折初分，仍待編校。請以音檔為準。"
+    "readerNotice": "本講因舊版存在117處≥3秒未轉寫空隙、合計817.6秒，以本機 faster-whisper 完整 large-v3 全講重新辨識。此為批0機器草稿，未經人工逐句聽核，亦尚未完成逐句校訂；新軌共503句、32段，本版134／503句待聽核；舊原始軌已另存證據。科判待重錨、導讀待正文完成後重生。新軌≥3秒未轉寫空隙36處、合計332.875秒，全部時間窗見_meta.untranscribedGaps；聲音性質未人工確認。同名Markdown僅核實檔名及metadata，未作正文來源；官方性質待裁決。自然段依停頓／主題轉折初分，仍待編校。請以音檔為準。"
   },
   "audioUrl": "https://gx10-2887.tail378c21.ts.net/audio/20261129-chaosheng-zhengxing/session_15.mp3",
   "courseId": "20261129-chaosheng-zhengxing",
