@@ -5,6 +5,9 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { findPossibleNameLeaks } from './study_group_preflight.mjs';
 
+import {validatePartialGapfill} from './partial_gapfill.mjs';
+import {validateRawTrackReplacement} from './raw_track_replacement.mjs';
+
 const END_PUNCT_RE = /[。？！…」』）"'：；]$/;
 const SIMPLIFIED_ONLY_RE = /[虽却这为体学师义论说对问题发会国经时过还进异间]/g;
 const CURLY_QUOTES_RE = /[“”‘’]/g;
@@ -29,15 +32,19 @@ export function isShortFragment(text) {
   return !STRONG_END_RE.test(txt);
 }
 
-export function rawTextIntegrity(base, current, mode = 'structural', relPath = '') {
+export function rawTextIntegrity(base, current, mode = 'structural', relPath = '', snapshotContext = {}) {
   const flatten = doc => [...(doc?.sentences ?? []), ...(doc?.paragraphs ?? []).flatMap(p => p.sentences ?? [])];
   const old = flatten(base), now = flatten(current), violations = [];
   const location = relPath || `第${current?.sessionId ?? '?'}講`;
   const fail = (code, id, repair) => violations.push(`${code}：${location} ${id ?? ''}；${repair}`);
   const missing = now.filter(s => typeof s.rawText !== 'string');
   for (const row of missing) fail('RAW_TEXT_MISSING', row.id, '請還原原始 rawText 字串；校字請寫入 text。');
-  if (base && old.map(s => s.rawText ?? '').join('') !== now.map(s => s.rawText ?? '').join('')) {
-    fail('RAW_TEXT_CONCAT_CHANGED', now[0]?.id, '全講原始文字串接與基準不同，請還原 rawText；不得以重編 ID 隱藏增刪。');
+  if (base && mode === 'structural' && current?._meta?.gapfill) {
+    violations.push(...validatePartialGapfill(base, current, relPath, snapshotContext));
+  } else if (base && old.map(s => s.rawText ?? '').join('') !== now.map(s => s.rawText ?? '').join('')) {
+    if (mode === 'structural' && current?._meta?.rawTrackReplacement) {
+      violations.push(...validateRawTrackReplacement(base, current, relPath, snapshotContext));
+    } else fail('RAW_TEXT_CONCAT_CHANGED', now[0]?.id, '全講原始文字串接與基準不同，請還原 rawText；不得以重編 ID 隱藏增刪。');
   }
   let rawTextDiffCount = 0;
   if (base && mode === 'structural' && violations.length) {
@@ -64,7 +71,7 @@ export function rawTextIntegrity(base, current, mode = 'structural', relPath = '
 export function computeSessionMetrics(
   session, rootDir = process.cwd(), relPath = '',
   baseRef = process.env.TRANSCRIPT_BASE_SHA || 'origin/main',
-  baseline = undefined, editMode = 'structural',
+  baseline = undefined, editMode = 'structural', snapshotContext = {},
 ) {
   const paras = Array.isArray(session.paragraphs) ? session.paragraphs : [];
   const paraLens = paras.map(p => (Array.isArray(p.sentences) ? p.sentences.length : 0));
@@ -133,7 +140,7 @@ export function computeSessionMetrics(
         const paths = run(['ls-tree', '-r', '--name-only', '-z', resolved, '--', relPath]).split('\0');
         baseSession = paths.includes(relPath) ? JSON.parse(run(['show', `${resolved}:${relPath}`])) : null;
       }
-      integrity = rawTextIntegrity(baseSession, session, editMode, relPath);
+      integrity = rawTextIntegrity(baseSession, session, editMode, relPath, {rootDir, baseRef, headRef: 'INDEX', ...snapshotContext});
     } catch {
       integrity.violations.push(`RAW_TEXT_BASE_UNAVAILABLE：${relPath}；無法讀取 ${baseRef}，請 fetch 精確基準後重跑，禁止略過守衛。`);
     }
