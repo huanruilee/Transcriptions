@@ -41,7 +41,7 @@ Task: T-20261201-AGENT-RELEASE。2026-12-06。本文是 [正式流程](TRANSCRIP
 
 ## 2. 可攜工具與環境
 
-從 repo 根目錄執行；只需 Python 3.11+、Git。完整專案驗收另需 package.json 指定的 Node、`npm ci`、ffmpeg／ffprobe、Playwright Chromium 與該課合法音訊／來源權限。真正終審另需已合法登入、支援所用參數的 `codex` CLI 及 `gpt-6.1-sol` 存取權。
+從 repo 根目錄執行；只需 Python 3.11+、Git。完整專案驗收另需 package.json 指定的 Node、`npm ci`、ffmpeg／ffprobe、Playwright Chromium 與該課合法音訊／來源權限。全套 `npm test` 包含分批驗證測試，先用 `git --attr-source=HEAD rev-parse --show-toplevel` 確認 Git 支援此選項。macOS 若預設 Git 太舊，可用 `"$(xcrun --find git)" --attr-source=HEAD rev-parse --show-toplevel` 檢查 Xcode 的版本，再於任務環境讓支援的 Git 優先。真正終審另需已合法登入、支援所用參數的 `codex` CLI 及 `gpt-6.1-sol` 存取權。
 
 ```sh
 python3 scripts/transcription-release-workflow.py --help
@@ -68,9 +68,22 @@ python3 scripts/transcription-release-workflow.py plan \
 
 portable helper 支援現行 course.json／sessions JSON 的候選公開欄位、`qualityReview.readerNotice`、`contentOverview.sourceDigest`、`reviewNeeded` 與 `_meta.speakerMarking.untranscribedGaps`。其他既有 Schema 不得強行改成這個格式；明列不支援原因，採固定版本的等價 manifest／人工步驟並驗證渲染，不能宣稱工具已自動覆蓋。strict 準備會阻擋未解項與候選狀態；最終確認來源與範圍仍由正式終審和 owner 核驗。
 
+<a id="local-checks"></a>
 ## 3. 真正測試與送審包
 
 固定修改範圍後，檢查 staged 清單，排除無關 dirty、音檔、dist、node_modules。衍生 `correction-dates.html` 只在該課新增／變更講次而頁面必須重生時納入 staged 清單，且必須是正式產生器 `scripts/course_correction_dates.mjs` 的輸出（不得手改）；其他情況一律排除。從 exact index tree 建立隔離測試 checkout，按同一 lockfile 安裝依賴，確認所測 tracked files 與該 tree 相同；不要在仍有 unstaged 內容的工作區測試卻把 index 說成受測版本。
+
+**一般單講送審**可用[本機執行器](../scripts/transcription-checks.py)一次收集下列八項及 staged 預檢。在獨占的乾淨隔離工作樹，完成 §2 契約和 `npm ci` 後執行。先核實比較基準，`ROUND` 指向私有任務目錄下尚未存在的目錄。
+
+```sh
+ROUND="$EVIDENCE/round-01"
+python3 scripts/transcription-checks.py --contract "$EVIDENCE/contract.json" \
+  --base "$COMPARISON_BASE_SHA" --out-dir "$ROUND"
+```
+
+- 先檢查範圍、staged 預檢、strict、閱讀品質、導讀與人工審查包，再做 golden、全套測試、結構化 Vitest 和 build。build 使用 index 的臨時副本，避免 Vite 的日期產生器污染送審工作樹，結束後不保留 dist。每項獨立保存 argv、exit code 與完整 log，失敗即停。只有全數成功才產生 `$ROUND/tests.json`。預檢紀錄在 `$ROUND/checkpoint.json` 內，與八標籤分開。手動收集與此工具擇一，勿照下表再跑一遍。
+- **接續同一輪**時先確認原工作樹、依賴、執行環境及來源未變，排除原故障後在相同指令末尾加 `--resume`。程式核對 HEAD、index tree、完整 diff、base、契約、指令、工具版本、部分環境選項與完成項目的 log 雜湊。失敗的項目重跑並另存 log，已通過的項目不重跑。拒絕未 stage 的變更與未追蹤檔。發現不符、換機、重裝依賴或輸入改變時用新目錄，不複製舊 PASS。
+- 此命令只在受信的本機環境執行專案測試，需支援 POSIX 檔案鎖。無法認證操作者、外部原件或忽略檔。不得從他人提供的目錄直接續跑。不同 context、review mode、來源或封包需依專則重綁，不重用終審收據。FORMAL 分批仍用下方專用 argv 和驗證，不能套用本捷徑。獨立 review、課程稽核、實際瀏覽器與部署仍分開驗收。
 
 八個必要 manifest 標籤及實際命令：
 - `reading-quality`：`npm run audit:reading-quality -- "$COURSE"`
@@ -84,7 +97,7 @@ portable helper 支援現行 course.json／sessions JSON 的候選公開欄位�
 
 另跑課程必要來源／音訊／ledger 稽核。manifest `strict` 是 schema／資料驗證，不是 Codex strict 終審或已人工聽核。
 
-送審前另跑與 CI 相同的變更講次預檢（不取代既有八個 manifest 標籤）：
+手動收集時另跑與 CI 相同的變更講次預檢（不取代既有八個 manifest 標籤）：
 
 ```sh
 node scripts/transcript-publish-preflight.mjs --base "$COMPARISON_BASE_SHA" --head INDEX --strict-sessions
@@ -95,7 +108,7 @@ node scripts/transcript-publish-preflight.mjs --base "$COMPARISON_BASE_SHA" --he
 閱讀器啟用已核可重整版時，以與閱讀器相同的版本驗證與投影核對有效正文；新增無效投影也會阻擋。縮短既有超長段可保留 `legacy`，前提是超長部分只含舊段內連續的句 ID，且字數未增加；不是借用另一段的舊債。
 沒有句 ID 的舊長段，只在段落識別與逐句正文完全相同時保留 `legacy`。有穩定句 ID 的舊發語詞按同一句中的詞與次數比對；修正同句其他字詞不會把未增加的發語詞誤算成新缺陷。
 
-`tests.json` 格式如下（此為格式，不是真測試結果；必須用實際命令、exit code、完整非空 log 與真實 Git 值填寫，八個標籤各一筆）：
+手動收集也將 manifest 放在當輪 `$ROUND/tests.json`。`tests.json` 格式如下（此為格式，不是真測試結果；必須用實際命令、exit code、完整非空 log 與真實 Git 值填寫，八個標籤各一筆）：
 
 ```json
 {
@@ -119,7 +132,7 @@ manifest 的 `command` 必須是 `["python3", "scripts/transcription-vitest-evid
 ```sh
 python3 scripts/transcription-release-workflow.py pack \
   --repo "$REPO" --contract "$EVIDENCE/contract.json" \
-  --tests "$EVIDENCE/tests.json" --source-context "$EVIDENCE/source-evidence.md" \
+  --tests "$ROUND/tests.json" --source-context "$EVIDENCE/source-evidence.md" \
   --out-dir "$EVIDENCE/attempt-01"
 python3 scripts/transcription-release-workflow.py check-packet \
   --packet "$EVIDENCE/attempt-01/packet.json"

@@ -1,6 +1,6 @@
 # Agent 交接與全流程執行手冊（GitHub Handoff Playbook）
 
-本文件為本儲存庫（`huanruilee/Transcriptions`）**任何新進 Agent 讀取 GitHub 即可接手** 的實戰交接手冊。權威依 [正式流程 v1.15](TRANSCRIPTION_WORKFLOW.md)；發布、repo portable CLI 與證據契約依 [發布驗收專則](RELEASE_ACCEPTANCE.md)。以實際來源版本核對工具能力，不假定草稿已合入 `main`，不依賴過期對話、profile skill 或 `~/scripts`。
+本文件為本儲存庫（`huanruilee/Transcriptions`）**任何新進 Agent 讀取 GitHub 即可接手** 的實戰交接手冊。權威依 [正式流程](TRANSCRIPTION_WORKFLOW.md)；發布、repo portable CLI 與證據契約依 [發布驗收專則](RELEASE_ACCEPTANCE.md)。以實際來源版本核對工具能力，不假定草稿已合入 `main`，不依賴過期對話、profile skill 或 `~/scripts`。
 
 開工契約先固定實際 scope、candidate／strict、授權引用（適用時引用流程 §6 standing authorization；confirmed 仍只限使用者明確確認範圍）與停點。早做真瀏覽器／原生下載按鈕及獨立 Codex disclosure 定向檢查；分別留下 content／evidence／reader 三線證據，不能互相代替。正式終審只按專則安排一次固定版本的獨立 Codex（`gpt-6.1-sol`）repo gate，綁定 mode、exact index／context／test hashes 與 terminal receipt，完整 diff 256000 bytes／context 64000 bytes 不得 waived；修正後不得沿用失效證據。依能力、負載與獨立性派工，不以 AGY 或固定人名作唯一 gatekeeper。缺能力為 BLOCKED 並留 checkpoint；工具不能代替授權、實際 source audit／測試／browser capture 或全域通知與人工證據核對。
 
@@ -62,21 +62,14 @@
 
 ## 四、上線驗收標準 SOP（Commit → PR → GitHub Pages → 實頁抽查）
 
-1. **本地四道驗證全綠（缺一不可）**：
-   ```sh
-   npm run summaries:audit   # 必須 complete: true, invalid: 0
-   npm run test:v2
-   npm test
-   npm run build:v2
-   ```
-   另跑正式流程 §8 的 `check:session`／`--strict`、`audit:reading-quality`、golden acceptance 及課程所需來源稽核；以上四道不縮減正式門檻。
-2. **固定證據、獨立終審與 PR 合併**：只 `git add` 本次明確變更檔；依發布專則完成 mode-bound exact-hash Codex 終審，修正合理 findings，確認授權及 PR exact-head 必要 CI 成功後使用 Merge commit 合併（禁止 squash/rebase／force-push）：
+1. **本地驗收與接續**。按[正式流程 §8](TRANSCRIPTION_WORKFLOW.md#verification-scope)判斷改動範圍。依[發布專則 §3](RELEASE_ACCEPTANCE.md#local-checks)收齊同一版本的預檢、八標籤及課程稽核。交接給下一手時附當輪目錄與第一個未過項，不另列一套命令。
+2. **固定證據、獨立終審與 PR 合併**：只 `git add` 本次明確變更檔；依發布專則 §5／§5.1 按模式安排 mode-bound exact-hash Codex 終審，修正合理 findings，確認授權及 PR exact-head 必要 CI 成功後使用 Merge commit 合併（禁止 squash/rebase／force-push）：
    ```sh
    gh pr checks <PR> --watch
    gh pr merge <PR> --merge
    ```
 3. **追蹤 `main` 部署（避開 `skipped` 假警報）**：
-   - PR 合併後，GitHub Actions 會先為舊 commit 產生一筆 `skipped` 的 `deploy.yml`，屬正常現象。
+   - 只追蹤對應 main push 的部署。其他事件的 `skipped` 不算部署結果。
    - 以明確 merge SHA 查出對應 `Completion Acceptance`（Run A）及 `Deploy to GitHub Pages`（Run B）並追蹤至 success；查詢不足須擴大／分頁，不以最近三筆未找到就判定成功或失敗。兩者必須同一 main SHA；auto-merge 啟用不是完成。
 4. **原始線上實頁與原生下載驗收**：真瀏覽器以文字／DOM 優先開啟原始 ORIGINAL URL `https://huanruilee.github.io/Transcriptions/?course=<courseId>#session-<sid>`，核對日期、段落小標、無 `\ufffd` 破字、0 JS 執行期錯誤、公開 JSON、effective annotations 與末句音訊。按原生 TXT 下載按鈕保存實際檔案，核對全文／狀態／gap ranges；不可改造 URL、模擬下載或只驗 HTTP 200。完整證據依發布專則，不能把 PR／AGY 接手視為交付。
 5. **故障、通知與接續**：區分 infrastructure／content／monitor；DNS／TLS 同症狀僅一次安全重試，仍失敗留命令、症狀、缺口、下一步與 BLOCKED，不盲目重跑 pipeline／review。交接附契約、三線證據、mode-bound receipt、exact head／main SHA 與原始 URL／下載路徑。stale／duplicate final／progress 僅 audit，final 後真正新 blocker 才通知；owner 在原授權內繼續直到新的明確 gate，不以通知或交接替代履責。

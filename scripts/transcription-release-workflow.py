@@ -343,6 +343,8 @@ def test_evidence(path, current, read=None):
             log = Path(path).resolve().parent / log
         bound = binding(log, read)
         raw = log.read_bytes() if read is None else read(log)
+        if gate.digest(raw) != bound['sha256'] or ('sha256' in entry and entry['sha256'] != bound['sha256']):
+            raise ValueError('changed test log: ' + entry['name'])
         if not raw.strip():
             raise ValueError('empty test log')
         # Explicitly excerpt logs only. Staged diff and supplied source never truncated.
@@ -457,14 +459,10 @@ def node_tap_totals(output, name):
     return totals
 
 
-def formal_test_evidence(packet, contract, inputs, git, cap):
-    """Derive formal reviewer evidence from the already snapshot-checked logs.
-
-    This validates argv and result controls, not the origin of an operator log.
-    """
+def test_commands(contract):
     course = contract['course']
     session = scope(course, contract['session'])
-    commands = {
+    return {
         'reading-quality': ['node', 'scripts/audit_reading_quality.mjs', course, '--json'],
         'strict': ['node', 'scripts/check_session.mjs', '--file', session, '--strict'],
         'summaries': ['npm', 'run', 'summaries:audit'],
@@ -474,6 +472,16 @@ def formal_test_evidence(packet, contract, inputs, git, cap):
         'build': ['npm', 'run', 'build:v2'],
         'human-review-package': ['python3', 'scripts/build_human_review_package.py', '--check'],
     }
+
+
+def formal_test_evidence(packet, contract, inputs, git, cap):
+    """Derive formal reviewer evidence from the already snapshot-checked logs.
+
+    This validates argv and result controls, not the origin of an operator log.
+    """
+    course = contract['course']
+    session = scope(course, contract['session'])
+    commands = test_commands(contract)
 
     def checked(condition, name, detail='inconsistent or missing success output'):
         if not condition:

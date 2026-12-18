@@ -75,7 +75,14 @@ class ShardPreflightTest(unittest.TestCase):
     def test_large_raw_diff_roundtrips_and_is_deterministic(self):
         # Include non-UTF8 names/content, CRLF, Git binary patch and no final LF.
         marker = b'SYNTHETIC_PAYLOAD_ONLY'
-        self.stage(os.fsdecode(b'\xff odd\nname'), (marker + '漢字'.encode() + b'\xff\r\n') * 10000 + b'tail')
+        # macOS cannot create this filename. Exercise the same raw bytes in the Git index.
+        path = b'\xff odd\nname'
+        data = (marker + '漢字'.encode() + b'\xff\r\n') * 10000 + b'tail'
+        blob = subprocess.check_output(['git', '-C', self.repo, 'hash-object', '-w', '--stdin'],
+                                       input=data, env=self.env).strip()
+        subprocess.run(['git', '-C', self.repo, 'update-index', '-z', '--index-info'],
+                       input=b'100644 ' + blob + b'\t' + path + b'\0', env=self.env, check=True)
+        self.assertEqual(self.git('ls-files', '-z'), path + b'\0')
         self.stage('binary.dat', bytes(range(256)))
         full = self.git(*DIFF_ARGS)
         self.assertGreater(len(full), 256000)

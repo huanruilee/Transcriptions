@@ -66,4 +66,19 @@ export function checkLight({base,head,files}){
  return {classification,effectiveTier:'light',pass:true,checks};
 }
 
-if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){const start=performance.now();try{const {values:v}=parseArgs({options:{base:{type:'string'},head:{type:'string'},files:{type:'string'}}});const result=checkLight({base:v.base,head:v.head,files:v.files?JSON.parse(fs.readFileSync(v.files)):undefined});console.log(JSON.stringify({...result,durationMs:performance.now()-start}));}catch(e){console.log(JSON.stringify({pass:false,error:e.message,...(e.stdout?{stdout:String(e.stdout)}:{}),durationMs:performance.now()-start}));process.exitCode=1;}}
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+  const start = performance.now();
+  try {
+    const {values:v} = parseArgs({options:{
+      base:{type:'string'}, head:{type:'string'}, files:{type:'string'}, 'require-light':{type:'boolean'},
+    }});
+    const result = checkLight({base:v.base, head:v.head, files:v.files ? JSON.parse(fs.readFileSync(v.files)) : undefined});
+    if (v['require-light'] && (v.files || result.effectiveTier !== 'light' || !result.pass)) {
+      throw Error('expected light proof from the actual Git diff');
+    }
+    console.log(JSON.stringify({...result, durationMs:performance.now()-start}));
+  } catch(e) {
+    console.log(JSON.stringify({pass:false, error:e.message, ...(e.stdout ? {stdout:String(e.stdout)} : {}), durationMs:performance.now()-start}));
+    process.exitCode=1;
+  }
+}
