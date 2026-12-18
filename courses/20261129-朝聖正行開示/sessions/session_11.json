@@ -8,7 +8,7 @@
   "durationSec": 2967.640833,
   "publicationState": "candidate-review-required",
   "transcriptStatus": "candidate-review-required",
-  "lastUpdated": "2026-12-19 02:58",
+  "lastUpdated": "2026-12-19 04:44",
   "sentencesFromSegments": 123,
   "paragraphs": [
     {
@@ -268,8 +268,8 @@
           "start": 450.1,
           "end": 467.93,
           "id": "seg-0028",
-          "reviewNeeded": false,
-          "reviewNote": "依小法 2026-12-18 批2裁決機械校正「我指使→我執時」，解除本列待核；非人工聽核。"
+          "reviewNeeded": true,
+          "reviewNote": "依小法 2026-12-18 批2裁決機械校正前半「我指使→我執時」；後半殘留「我指所指使的我」核心名相誤辨疑義，對照同講 seg-0098「我執所執著的我」及 seg-0122／seg-0123 已校並保留待核。2026-12-19 終審 r1 P1 修復：恢復待核，正文不改字；非人工聽核，待聽核裁決。"
         },
         {
           "text": "當我們在說，我的身體，例如，剛才在爬山的時候，如果你的腳開始感到痠痛，這時候我們心中會有一種想法，我要用力的往前跨一步。",
@@ -1401,7 +1401,7 @@
   "qualityReview": {
     "humanProofread": false,
     "humanListened": null,
-    "readerNotice": "本講為待閱校候選稿（candidate-review-required），正文 123 句／27 段／25 句待核（20.33%）。由本機 Whisper ASR（faster-whisper large-v3-turbo）轉寫，未經人工逐句聽核；rawText 保留 ASR 原文。本課無同講官方講記可對校；各內容批僅依具錨點裁決機械校正同音字與名相，非人工聽核。段落及句界沿用既有自動重組與連寫，未人工核定段界；未做說話者分離。低密度以現行 text.trim().length（含標點）計，>8 秒且 <1.2 字／秒，共 10 句；低密度未列待核 0 句，待核與低密度聯集 25／123 句。另以漢字數（不計標點與非漢字）敏感度檢查共 12 句，本次補標 seg-0024、seg-0115，皆保留待核；seg-0016、seg-0067、seg-0073 的原音窗低密度亦保留待核。兩處未轉寫空隙 126.38–129.94 秒（3.56 秒）、2398.02–2402.07 秒（4.05 秒）的聲音性質未核定，不補文。seg-0129 裁決錨點矛盾、seg-0140／seg-0141「再坐」缺獨立錨點，正文原狀保留待聽核；其餘辨識與完整性疑義見逐句校注。待聽核句（25 句）：seg-0001、seg-0016、seg-0020、seg-0024、seg-0039、seg-0067、seg-0073、seg-0092、seg-0100、seg-0109、seg-0110、seg-0111、seg-0113、seg-0115、seg-0120、seg-0122、seg-0123、seg-0129、seg-0133、seg-0134、seg-0136、seg-0137、seg-0138、seg-0140、seg-0141。請以音檔為準。",
+    "readerNotice": "本講為待閱校候選稿（candidate-review-required），正文 123 句／27 段／26 句待核（21.14%）。由本機 Whisper ASR（faster-whisper large-v3-turbo）轉寫，未經人工逐句聽核；rawText 保留 ASR 原文。本課無同講官方講記可對校；各內容批僅依具錨點裁決機械校正同音字與名相，非人工聽核。段落及句界沿用既有自動重組與連寫，未人工核定段界；未做說話者分離。低密度以現行 text.trim().length（含標點）計，>8 秒且 <1.2 字／秒，共 10 句；低密度未列待核 0 句，待核與低密度聯集 26／123 句。另以漢字數（不計標點與非漢字）敏感度檢查共 12 句，本次補標 seg-0024、seg-0115，皆保留待核；seg-0016、seg-0067、seg-0073 的原音窗低密度亦保留待核。兩處未轉寫空隙 126.38–129.94 秒（3.56 秒）、2398.02–2402.07 秒（4.05 秒）的聲音性質未核定，不補文。seg-0129 裁決錨點矛盾、seg-0140／seg-0141「再坐」缺獨立錨點，正文原狀保留待聽核；其餘辨識與完整性疑義見逐句校注。待聽核句（26 句）：seg-0001、seg-0016、seg-0020、seg-0024、seg-0028、seg-0039、seg-0067、seg-0073、seg-0092、seg-0100、seg-0109、seg-0110、seg-0111、seg-0113、seg-0115、seg-0120、seg-0122、seg-0123、seg-0129、seg-0133、seg-0134、seg-0136、seg-0137、seg-0138、seg-0140、seg-0141。請以音檔為準。",
     "typoCorrections": {
       "appliedAt": "2026-12-08T00:46:00+08:00",
       "method": "只對課程已確立、具上下文錨定且無歧義的固定名相套用規則；僅改 sentences[].text，rawText 保留 ASR 原樣。其餘辨識疑義不改字，保留 reviewNeeded 待聽核。 上列規則數、命中數與 reviewNeededSentences 為該次歷史紀錄；現行待核見 _meta.disclosure。",
@@ -2158,8 +2158,8 @@
       "contentOverviewNote": "contentOverview 由 MiniMax-M3（api.minimax.cn，僅輸入本講公開句 id/text，不含原音、raw ASR 或私有證據）於 2026-12-07T16:01:54.298Z 生成，並經 MiniMax-M3 獨立複核 8 條全部 supported；sourceDigest 已綁定 sha256:105b7384383c986578896925576032efe3ae8791eadc6fc73fe1a32a47abccdb，status=ai-reviewed。授權：Henry「都可以放行到 minimax」（本課剩餘講次）。 上述 digest/status 為歷史審查紀錄；本批僅機械同步引用與 digest，未重新進行 AI 或人工內容審查。",
       "currentSnapshot": {
         "sentenceCount": 123,
-        "reviewNeededCount": 25,
-        "pendingIds": ["seg-0001","seg-0016","seg-0020","seg-0024","seg-0039","seg-0067","seg-0073","seg-0092","seg-0100","seg-0109","seg-0110","seg-0111","seg-0113","seg-0115","seg-0120","seg-0122","seg-0123","seg-0129","seg-0133","seg-0134","seg-0136","seg-0137","seg-0138","seg-0140","seg-0141"],
+        "reviewNeededCount": 26,
+        "pendingIds": ["seg-0001","seg-0016","seg-0020","seg-0024","seg-0028","seg-0039","seg-0067","seg-0073","seg-0092","seg-0100","seg-0109","seg-0110","seg-0111","seg-0113","seg-0115","seg-0120","seg-0122","seg-0123","seg-0129","seg-0133","seg-0134","seg-0136","seg-0137","seg-0138","seg-0140","seg-0141"],
         "lowDensityCount": 10,
         "lowDensityIds": [
           "seg-0020",
@@ -2173,9 +2173,9 @@
           "seg-0136",
           "seg-0137"
         ],
-        "reviewOrLowDensityCount": 25,
-        "reviewOrLowDensityIds": ["seg-0001","seg-0016","seg-0020","seg-0024","seg-0039","seg-0067","seg-0073","seg-0092","seg-0100","seg-0109","seg-0110","seg-0111","seg-0113","seg-0115","seg-0120","seg-0122","seg-0123","seg-0129","seg-0133","seg-0134","seg-0136","seg-0137","seg-0138","seg-0140","seg-0141"],
-        "reviewPercent": "20.33",
+        "reviewOrLowDensityCount": 26,
+        "reviewOrLowDensityIds": ["seg-0001","seg-0016","seg-0020","seg-0024","seg-0028","seg-0039","seg-0067","seg-0073","seg-0092","seg-0100","seg-0109","seg-0110","seg-0111","seg-0113","seg-0115","seg-0120","seg-0122","seg-0123","seg-0129","seg-0133","seg-0134","seg-0136","seg-0137","seg-0138","seg-0140","seg-0141"],
+        "reviewPercent": "21.14",
         "note": "finalize 現況實算；歷史規則與審查不等同本次人工聽核。",
         "paragraphCount": 27,
         "lowDensityUnflaggedCount": 0,
@@ -2193,10 +2193,7 @@
           "seg-0136",
           "seg-0137"
         ],
-        "addedReviewIds": [
-          "seg-0024",
-          "seg-0115"
-        ],
+        "addedReviewIds": ["seg-0024","seg-0115","seg-0028"],
         "contentOverviewReview": {
           "reviewedBy": "Codex",
           "sourceDigest": "sha256:c4fe1ce2d689bd6b7088b43b667c0d1538123b5e0c379195fd7a5c4eb1647a53",
@@ -2205,7 +2202,7 @@
           "note": "文字支持核對，非人工聽核。"
         }
       },
-      "readerNotice": "本講為待閱校候選稿（candidate-review-required），正文 123 句／27 段／25 句待核（20.33%）。由本機 Whisper ASR（faster-whisper large-v3-turbo）轉寫，未經人工逐句聽核；rawText 保留 ASR 原文。本課無同講官方講記可對校；各內容批僅依具錨點裁決機械校正同音字與名相，非人工聽核。段落及句界沿用既有自動重組與連寫，未人工核定段界；未做說話者分離。低密度以現行 text.trim().length（含標點）計，>8 秒且 <1.2 字／秒，共 10 句；低密度未列待核 0 句，待核與低密度聯集 25／123 句。另以漢字數（不計標點與非漢字）敏感度檢查共 12 句，本次補標 seg-0024、seg-0115，皆保留待核；seg-0016、seg-0067、seg-0073 的原音窗低密度亦保留待核。兩處未轉寫空隙 126.38–129.94 秒（3.56 秒）、2398.02–2402.07 秒（4.05 秒）的聲音性質未核定，不補文。seg-0129 裁決錨點矛盾、seg-0140／seg-0141「再坐」缺獨立錨點，正文原狀保留待聽核；其餘辨識與完整性疑義見逐句校注。待聽核句（25 句）：seg-0001、seg-0016、seg-0020、seg-0024、seg-0039、seg-0067、seg-0073、seg-0092、seg-0100、seg-0109、seg-0110、seg-0111、seg-0113、seg-0115、seg-0120、seg-0122、seg-0123、seg-0129、seg-0133、seg-0134、seg-0136、seg-0137、seg-0138、seg-0140、seg-0141。請以音檔為準。",
+      "readerNotice": "本講為待閱校候選稿（candidate-review-required），正文 123 句／27 段／26 句待核（21.14%）。由本機 Whisper ASR（faster-whisper large-v3-turbo）轉寫，未經人工逐句聽核；rawText 保留 ASR 原文。本課無同講官方講記可對校；各內容批僅依具錨點裁決機械校正同音字與名相，非人工聽核。段落及句界沿用既有自動重組與連寫，未人工核定段界；未做說話者分離。低密度以現行 text.trim().length（含標點）計，>8 秒且 <1.2 字／秒，共 10 句；低密度未列待核 0 句，待核與低密度聯集 26／123 句。另以漢字數（不計標點與非漢字）敏感度檢查共 12 句，本次補標 seg-0024、seg-0115，皆保留待核；seg-0016、seg-0067、seg-0073 的原音窗低密度亦保留待核。兩處未轉寫空隙 126.38–129.94 秒（3.56 秒）、2398.02–2402.07 秒（4.05 秒）的聲音性質未核定，不補文。seg-0129 裁決錨點矛盾、seg-0140／seg-0141「再坐」缺獨立錨點，正文原狀保留待聽核；其餘辨識與完整性疑義見逐句校注。待聽核句（26 句）：seg-0001、seg-0016、seg-0020、seg-0024、seg-0028、seg-0039、seg-0067、seg-0073、seg-0092、seg-0100、seg-0109、seg-0110、seg-0111、seg-0113、seg-0115、seg-0120、seg-0122、seg-0123、seg-0129、seg-0133、seg-0134、seg-0136、seg-0137、seg-0138、seg-0140、seg-0141。請以音檔為準。",
       "historicalRecord": true
     },
     "reviewPage": "lecture_11_quality_review.html"
@@ -2346,8 +2343,8 @@
     "disclosure": {
       "sentences": 123,
       "paragraphs": 27,
-      "pending": 25,
-      "pendingIds": ["seg-0001","seg-0016","seg-0020","seg-0024","seg-0039","seg-0067","seg-0073","seg-0092","seg-0100","seg-0109","seg-0110","seg-0111","seg-0113","seg-0115","seg-0120","seg-0122","seg-0123","seg-0129","seg-0133","seg-0134","seg-0136","seg-0137","seg-0138","seg-0140","seg-0141"],
+      "pending": 26,
+      "pendingIds": ["seg-0001","seg-0016","seg-0020","seg-0024","seg-0028","seg-0039","seg-0067","seg-0073","seg-0092","seg-0100","seg-0109","seg-0110","seg-0111","seg-0113","seg-0115","seg-0120","seg-0122","seg-0123","seg-0129","seg-0133","seg-0134","seg-0136","seg-0137","seg-0138","seg-0140","seg-0141"],
       "generatedBy": "scripts/disclosure_sync.mjs"
     }
   }
