@@ -223,7 +223,21 @@ export function auditSession(session, opts = {}) {
       message: `Isolated chopped fragment (<=3 chars, no end punctuation) ratio ${(shortFragmentRatio * 100).toFixed(1)}% exceeds ${(cfg.maxShortFragmentRatio * 100).toFixed(1)}% (${shortFragments}/${totalSentences}).`,
     });
   }
-  if (hallucinationMatches > 0 || hasRepeatedLoop) {
+  // Every member of every repeated run must be flagged; disclosure alone is insufficient.
+  let undisclosedLoop = false;
+  const loopDisclosure = /迴圈|seg-\d+\.\.seg-\d+/u.test(session.qualityReview?.readerNotice ?? '');
+  for (let i = 0; i < sentences.length;) {
+    let end = i + 1;
+    const text = String(sentences[i]?.text ?? '').trim();
+    while (end < sentences.length && String(sentences[end]?.text ?? '').trim() === text) end++;
+    const bare = text.replace(/[，。、！？；：「」『』（）《》\s]/g, '');
+    if (bare.length >= 4 && end - i >= (LITURGICAL_CHANT_RE.test(text) ? 4 : 3)) {
+      if (!loopDisclosure || !sentences.slice(i, end).every(s => s.reviewNeeded === true)) undisclosedLoop = true;
+      else warnings.push({code: 'WHISPER_HALLUCINATION', message: `disclosed-loop: ${sentences[i].id}..${sentences[end-1].id}; all reviewNeeded, pending listening.`});
+    }
+    i = end;
+  }
+  if (hallucinationMatches > 0 || (hasRepeatedLoop && undisclosedLoop)) {
     violations.push({
       code: 'WHISPER_HALLUCINATION',
       message: `Detected Whisper hallucination (${hallucinationMatches} phrase match(es), repeatedLoop=${hasRepeatedLoop}).`,
