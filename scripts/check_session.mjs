@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { findPossibleNameLeaks } from './study_group_preflight.mjs';
 
 import {validatePartialGapfill} from './partial_gapfill.mjs';
@@ -39,7 +40,13 @@ export function rawTextIntegrity(base, current, mode = 'structural', relPath = '
   const fail = (code, id, repair) => violations.push(`${code}：${location} ${id ?? ''}；${repair}`);
   const missing = now.filter(s => typeof s.rawText !== 'string');
   for (const row of missing) fail('RAW_TEXT_MISSING', row.id, '請還原原始 rawText 字串；校字請寫入 text。');
-  if (base && mode === 'structural' && current?._meta?.gapfill) {
+  // A retained gapfill declaration describes an already accepted transition.
+  // Revalidate additions only when that declaration or its raw track changes.
+  const rawTrack = rows => rows.map(({id, rawText, start, end}) => ({id, rawText, start, end}));
+  const retainedGapfill = base?._meta?.gapfill &&
+    isDeepStrictEqual(base._meta.gapfill, current?._meta?.gapfill) &&
+    isDeepStrictEqual(rawTrack(old), rawTrack(now));
+  if (base && mode === 'structural' && current?._meta?.gapfill && !retainedGapfill) {
     violations.push(...validatePartialGapfill(base, current, relPath, snapshotContext));
   } else if (base && old.map(s => s.rawText ?? '').join('') !== now.map(s => s.rawText ?? '').join('')) {
     if (mode === 'structural' && current?._meta?.rawTrackReplacement) {
