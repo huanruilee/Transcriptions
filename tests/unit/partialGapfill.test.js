@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {rawTextIntegrity} from '../../scripts/check_session.mjs';
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const file='courses/test/sessions/session_25.json';
-for(const scenario of ['valid','old raw','forged raw','outside','digest','count','collision','missing evidence','same concat','missing old'])test(`partial gapfill: ${scenario}`,()=>{
+for(const scenario of ['valid','old raw','forged raw','outside','digest','count','collision','missing evidence','same concat','missing old','historical','historical raw','historical boundary','historical declaration'])test(`partial gapfill: ${scenario}`,()=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'gapfill-'));
  const git=(...a)=>execFileSync('git',a,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
  const write=(p,v)=>{fs.mkdirSync(path.dirname(path.join(root,p)),{recursive:true});fs.writeFileSync(path.join(root,p),JSON.stringify(v));};
@@ -30,6 +30,17 @@ for(const scenario of ['valid','old raw','forged raw','outside','digest','count'
  if(scenario==='same concat'){s[0].rawText='';s[1].rawText='舊';}
  if(scenario==='missing old')s.shift();
  write(sourcePath,source);write(file,current);git('add','.');git('commit','-qm','head');
+ if(scenario.startsWith('historical')){
+  const historical=structuredClone(current),historicalRef=git('rev-parse','HEAD');
+  if(scenario==='historical raw')current.paragraphs[0].sentences[1].rawText='改';
+  if(scenario==='historical boundary')current.paragraphs[0].sentences[1].end=4;
+  if(scenario==='historical declaration')current._meta.gapfill.pending=0;
+  write(file,current);git('add','.');
+  if(scenario!=='historical')git('commit','-qm','later');
+  const later=rawTextIntegrity(historical,current,'structural',file,{rootDir:root,baseRef:historicalRef,headRef:git('rev-parse','HEAD')});
+  if(scenario==='historical')assert.deepEqual(later.violations,[]);else assert.ok(later.violations.length,scenario);
+  return;
+ }
  const result=rawTextIntegrity(base,current,'structural',file,{rootDir:root,baseRef,headRef:git('rev-parse','HEAD')});
  if(scenario==='valid')assert.deepEqual(result.violations,[]);else assert.ok(result.violations.length,scenario);
  }finally{fs.rmSync(root,{recursive:true,force:true});}
