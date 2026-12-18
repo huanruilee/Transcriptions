@@ -1245,7 +1245,7 @@
   ],
   "contentOverview": {
     "schemaVersion": 1,
-    "status": "draft",
+    "status": "ai-reviewed",
     "sourceTranscriptId": "20261129-chaosheng-zhengxing/session_11",
     "sourceDigest": "sha256:c4fe1ce2d689bd6b7088b43b667c0d1538123b5e0c379195fd7a5c4eb1647a53",
     "generatedBy": "MiniMax-M3",
@@ -1341,57 +1341,60 @@
       }
     ],
     "review": {
-      "reviewedBy": "MiniMax-M3",
+      "reviewedBy": "Codex",
       "items": [
         {
           "group": "mainPoints",
           "index": 0,
           "verdict": "supported",
-          "reason": "原文明言貪為苦根，僅靠禪定不足，須尋我執。"
+          "reason": "主旨1由seg-0002完整引文支持：禪定不足斷貪，須找到我執。"
         },
         {
           "group": "mainPoints",
           "index": 1,
           "verdict": "supported",
-          "reason": "相鄰句明言我異於身心、不可指認且非如實。"
+          "reason": "主旨2由seg-0067與0075支持：獨立之我不可指認，非所想般真實。"
         },
         {
           "group": "discussionTopics",
           "index": 0,
           "verdict": "supported",
-          "reason": "原文直接提出煩惱與我執關聯之疑問。"
+          "reason": "討論1是seg-0002原文直接提出的煩惱與我執關聯問題。"
         },
         {
           "group": "discussionTopics",
           "index": 1,
           "verdict": "supported",
-          "reason": "原文追問心中之我是否存在及其樣貌。"
+          "reason": "討論2由seg-0027與0050的存在及依據問題支持。"
         },
         {
           "group": "discussionTopics",
           "index": 2,
           "verdict": "supported",
-          "reason": "原文明問存在的依據與作用。"
+          "reason": "討論3對應seg-0052對存在依據與作用的直接追問。"
         },
         {
           "group": "discussionTopics",
           "index": 3,
           "verdict": "supported",
-          "reason": "原文討論無我慧連一念猶豫也能壞三有。"
+          "reason": "討論4由seg-0099與0100引偈及解說支持，不據此核定偈文或原音疑字。"
         },
         {
           "group": "referenceViews",
           "index": 0,
           "verdict": "supported",
-          "reason": "原文明辨佛法未否定我，只否定所想的我。"
+          "reason": "參考觀點1與seg-0094否定所想之我、未否定我存在的區分一致。"
         },
         {
           "group": "referenceViews",
           "index": 1,
           "verdict": "supported",
-          "reason": "原文明言解脫只有無我慧，故不可放棄學習。"
+          "reason": "參考觀點2忠於seg-0109解脫之道只有無我慧與不可放棄學習的主張。"
         }
-      ]
+      ],
+      "reviewedAt": "2026-12-18T18:59:42.339Z",
+      "sourceDigest": "sha256:c4fe1ce2d689bd6b7088b43b667c0d1538123b5e0c379195fd7a5c4eb1647a53",
+      "scope": "finalize：既有8項導讀與11處正文引文的文字支持核對；非原音聽核，不解除句級待核。"
     },
     "attemptCount": 1
   },
@@ -2193,7 +2196,14 @@
         "addedReviewIds": [
           "seg-0024",
           "seg-0115"
-        ]
+        ],
+        "contentOverviewReview": {
+          "reviewedBy": "Codex",
+          "sourceDigest": "sha256:c4fe1ce2d689bd6b7088b43b667c0d1538123b5e0c379195fd7a5c4eb1647a53",
+          "items": 8,
+          "evidenceQuotes": 11,
+          "note": "文字支持核對，非人工聽核。"
+        }
       },
       "readerNotice": "本講為待閱校候選稿（candidate-review-required），正文 123 句／27 段／25 句待核（20.33%）。由本機 Whisper ASR（faster-whisper large-v3-turbo）轉寫，未經人工逐句聽核；rawText 保留 ASR 原文。本課無同講官方講記可對校；各內容批僅依具錨點裁決機械校正同音字與名相，非人工聽核。段落及句界沿用既有自動重組與連寫，未人工核定段界；未做說話者分離。低密度以現行 text.trim().length（含標點）計，>8 秒且 <1.2 字／秒，共 10 句；低密度未列待核 0 句，待核與低密度聯集 25／123 句。另以漢字數（不計標點與非漢字）敏感度檢查共 12 句，本次補標 seg-0024、seg-0115，皆保留待核；seg-0016、seg-0067、seg-0073 的原音窗低密度亦保留待核。兩處未轉寫空隙 126.38–129.94 秒（3.56 秒）、2398.02–2402.07 秒（4.05 秒）的聲音性質未核定，不補文。seg-0129 裁決錨點矛盾、seg-0140／seg-0141「再坐」缺獨立錨點，正文原狀保留待聽核；其餘辨識與完整性疑義見逐句校注。待聽核句（25 句）：seg-0001、seg-0016、seg-0020、seg-0024、seg-0039、seg-0067、seg-0073、seg-0092、seg-0100、seg-0109、seg-0110、seg-0111、seg-0113、seg-0115、seg-0120、seg-0122、seg-0123、seg-0129、seg-0133、seg-0134、seg-0136、seg-0137、seg-0138、seg-0140、seg-0141。請以音檔為準。",
       "historicalRecord": true
