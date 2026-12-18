@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { findPossibleNameLeaks } from './study_group_preflight.mjs';
 
+import {validatePartialGapfill} from './partial_gapfill.mjs';
 import {validateRawTrackReplacement} from './raw_track_replacement.mjs';
 
 const END_PUNCT_RE = /[。？！…」』）"'：；]$/;
@@ -38,7 +39,9 @@ export function rawTextIntegrity(base, current, mode = 'structural', relPath = '
   const fail = (code, id, repair) => violations.push(`${code}：${location} ${id ?? ''}；${repair}`);
   const missing = now.filter(s => typeof s.rawText !== 'string');
   for (const row of missing) fail('RAW_TEXT_MISSING', row.id, '請還原原始 rawText 字串；校字請寫入 text。');
-  if (base && old.map(s => s.rawText ?? '').join('') !== now.map(s => s.rawText ?? '').join('')) {
+  if (base && mode === 'structural' && current?._meta?.gapfill) {
+    violations.push(...validatePartialGapfill(base, current, relPath, snapshotContext));
+  } else if (base && old.map(s => s.rawText ?? '').join('') !== now.map(s => s.rawText ?? '').join('')) {
     if (mode === 'structural' && current?._meta?.rawTrackReplacement) {
       violations.push(...validateRawTrackReplacement(base, current, relPath, snapshotContext));
     } else fail('RAW_TEXT_CONCAT_CHANGED', now[0]?.id, '全講原始文字串接與基準不同，請還原 rawText；不得以重編 ID 隱藏增刪。');
