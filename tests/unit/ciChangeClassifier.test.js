@@ -5,14 +5,28 @@ test('NUL Git status includes rename source and target',()=>assert.deepEqual(par
 test('truncated Git status fails closed',()=>assert.equal(classifyChanges(parseNameStatus('M\0')).tier,'full'));
 import {execFileSync} from 'node:child_process';
 import os from 'node:os';import path from 'node:path';
-test('tiered workflow keeps required job names and gates heavy steps individually',()=>{
+test('one foundation proof per run, downstream jobs fail closed and keep their names',()=>{
  const now=fs.readFileSync('.github/workflows/acceptance.yml','utf8');
  for(const name of ['Foundation shadow and rawText guards','Unit and acceptance tests','Reader browser release contract'])assert.ok(now.includes('name: '+name));
- assert.equal((now.match(/id: classify/gu)||[]).length,3);
- assert.equal((now.match(/name: Prove light checks/gu)||[]).length,3);
+ assert.equal((now.match(/id: classify/gu)||[]).length,1);
+ assert.equal((now.match(/name: Prove light checks/gu)||[]).length,1);
  assert.ok(now.includes('node scripts/disclosure_sync.mjs --check'));
  assert.ok(!now.includes('continue-on-error'));assert.ok(!now.includes('shadow only'));
- for(const step of ['Run completion gate','Run Vue/Vitest regression gate','Install dependencies'])assert.ok(now.includes(`name: ${step}\n        if: steps.classify.outputs.tier != 'light'`));
+ assert.equal((now.match(/run: bash scripts\/ci_classify.sh/gu)||[]).length,1);
+ assert.equal((now.match(/node scripts\/ci_light_checks.mjs/gu)||[]).length,1);
+ assert.ok(now.includes('tier: ${{ steps.classify.outputs.tier }}'));
+ assert.ok(now.includes('steps.light.outcome'));
+ for(const job of ['test','reader-browser']){
+   const block=now.split('\n  '+job+':')[1].split(/\n  [a-z-]+:/u)[0];
+   assert.ok(block.includes('needs: foundation'));
+   assert.ok(block.includes('if: ${{ !cancelled() }}'));
+   assert.ok(block.includes('needs.foundation.result'));
+   assert.ok(block.includes('needs.foundation.outputs.tier'));
+   assert.ok(block.includes('needs.foundation.outputs.light'));
+   assert.ok(block.includes('exit 1'));
+   assert.ok(block.includes("if: needs.foundation.outputs.tier != 'light'"));
+ }
+ for(const step of ['Run completion gate','Run Vue/Vitest regression gate','Install dependencies'])assert.ok(now.includes(`name: ${step}\n        if: needs.foundation.outputs.tier != 'light'`));
 });
 test('light simulator runs local checks and full simulator requests unchanged complete jobs',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'classifier-integration-'));
@@ -37,3 +51,38 @@ for (const course of ['四念住','2025釋量論第二品大組共學','入中�
 test('classifier CLI missing event fails closed',()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'classifier-event-'));try {const f=path.join(dir,'files.json');fs.writeFileSync(f,JSON.stringify([{status:'M',path:'courses/20261129-朝聖正行開示/sessions/session_03.json'}]));const env={...process.env};delete env.GITHUB_EVENT_NAME;assert.equal(JSON.parse(execFileSync(process.execPath,['scripts/ci_change_classifier.mjs',f],{env,encoding:'utf8'})).tier,'full');}finally{fs.rmSync(dir,{recursive:true,force:true});}});
 
 test('added session_26 requires full',()=>assert.equal(classifyChanges([{status:'A',path:'courses/20261129-朝聖正行開示/sessions/session_26.json'}]).tier,'full'));
+
+test('a light job cannot accept a full classification as proof',()=>{
+ assert.throws(()=>execFileSync(process.execPath,['scripts/ci_light_checks.mjs','--base','HEAD','--head','HEAD','--require-light'],{encoding:'utf8'}),
+   error=>error.status===1 && JSON.parse(error.stdout).error.includes('expected light'));
+});
+
+import {spawnSync} from 'node:child_process';
+test('both CI consumers accept only complete proof from an applicable event',()=>{
+ const yaml=fs.readFileSync('.github/workflows/acceptance.yml','utf8');
+ const guards=[...yaml.matchAll(/case "\$FOUNDATION:\$TIER:\$LIGHT:\$GITHUB_EVENT_NAME" in[\s\S]*?esac/g)];
+ assert.equal(guards.length,2);
+ for(const [guard] of guards){
+   for(const [FOUNDATION,TIER,LIGHT,GITHUB_EVENT_NAME,expected] of [
+     ['success','light','success','pull_request',0],
+     ['success','full','skipped','pull_request',0],
+     ['success','full','skipped','push',0],
+     ['success','light','success','push',1],
+     ['success','light','skipped','pull_request',1],
+     ['failure','light','success','pull_request',1],
+     ['success','','','pull_request',1],
+     ['success','full','','push',1],
+     ['success','light','failure','pull_request',1],
+   ])assert.equal(spawnSync('bash',['-ec',guard],{env:{FOUNDATION,TIER,LIGHT,GITHUB_EVENT_NAME}}).status,expected);
+ }
+});
+
+test('each acceptance step has exactly one run or uses directive',()=>{
+ const yaml=fs.readFileSync('.github/workflows/acceptance.yml','utf8');
+ const steps=yaml.split(/^      - /mu).slice(1);
+ assert.ok(steps.length>0);
+ for (const step of steps) {
+   const directives=step.match(/^(?:        )?(?:uses|run):/gmu) || [];
+   assert.equal(directives.length,1,step.split('\n')[0]);
+ }
+});

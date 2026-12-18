@@ -6,7 +6,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 
 const workflow=fs.readFileSync('.github/workflows/acceptance.yml','utf8');
-const match=workflow.match(/- name: Install acoustic verification tools\n        if: steps.classify.outputs.tier != 'light'\n        run: \|\n([\s\S]*?)(?=\n      - name:)/);
+const match=workflow.match(/- name: Install acoustic verification tools\n        if: needs.foundation.outputs.tier != 'light'\n        run: \|\n([\s\S]*?)(?=\n      - name:)/);
 assert.ok(match,'Acoustic bootstrap step must remain present');
 const shell=match[1].split('\n').map(l=>l.replace(/^          /,'')).join('\n');
 const source='Types: deb\nURIs: http://azure.archive.ubuntu.com/ubuntu\nSuites: noble noble-updates\nComponents: main universe\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n\nTypes: deb\nURIs: https://security.ubuntu.com/ubuntu\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n';

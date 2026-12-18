@@ -12,10 +12,16 @@ test('portable transcription release tools: synthetic Python regressions (no ven
   ], {
     cwd: root,
     encoding: 'utf8',
-    timeout: 120_000,
+    // macOS process startup across the Git-heavy synthetic suite can exceed 120s.
+    // Keep the Linux CI budget unchanged and bound local execution as well.
+    timeout: process.platform === 'darwin' ? 360_000 : 120_000,
     maxBuffer: 4 * 1024 * 1024,
     env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
   });
+  if (result.error?.code === 'ETIMEDOUT') {
+    const last = result.stderr?.trim().split('\n').at(-1);
+    assert.fail(`Python regression suite timed out. Last diagnostic: ${last || 'no output'}`);
+  }
   assert.ifError(result.error);
   assert.equal(result.signal, null, `Python interrupted: ${result.signal}`);
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);

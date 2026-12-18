@@ -18,6 +18,9 @@ jobs:
     name: Foundation shadow and rawText guards
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      tier: ${{ steps.classify.outputs.tier }}
+      light: ${{ steps.light.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,11 +35,15 @@ jobs:
           TARGET_SHA: ${{ github.sha }}
         run: bash scripts/ci_classify.sh
       - name: Prove light checks
+        id: light
         if: steps.classify.outputs.tier == 'light'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           TARGET_SHA: ${{ github.sha }}
-        run: node scripts/ci_light_checks.mjs --base "$BASE_SHA" --head "$TARGET_SHA"
+        run: |
+          set -euo pipefail
+          node scripts/ci_light_checks.mjs --base "$BASE_SHA" --head "$TARGET_SHA" --require-light |
+            tee "$RUNNER_TEMP/ci-classification/light.json"
       - name: Save CI classification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -62,39 +69,39 @@ jobs:
 
   test:
     name: Unit and acceptance tests
+    needs: foundation
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Require successful classification and applicable proof
+        env:
+          FOUNDATION: ${{ needs.foundation.result }}
+          TIER: ${{ needs.foundation.outputs.tier }}
+          LIGHT: ${{ needs.foundation.outputs.light }}
+        run: |
+          case "$FOUNDATION:$TIER:$LIGHT:$GITHUB_EVENT_NAME" in
+            success:light:success:pull_request|success:full:skipped:pull_request|success:full:skipped:push) ;;
+            *) echo "Missing or inconsistent foundation evidence" >&2; exit 1 ;;
+          esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.foundation.outputs.tier != 'light'
         with:
           fetch-depth: 0
 
-      - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: needs.foundation.outputs.tier != 'light'
         with:
           node-version: '24'
           cache: 'npm'
 
-      - name: Classify changes inside job
-        id: classify
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          TARGET_SHA: ${{ github.sha }}
-        run: bash scripts/ci_classify.sh
-      - name: Prove light checks
-        if: steps.classify.outputs.tier == 'light'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          TARGET_SHA: ${{ github.sha }}
-        run: node scripts/ci_light_checks.mjs --base "$BASE_SHA" --head "$TARGET_SHA"
       - name: Install dependencies
-        if: steps.classify.outputs.tier != 'light'
+        if: needs.foundation.outputs.tier != 'light'
         run: npm ci
 
       - name: Install acoustic verification tools
-        if: steps.classify.outputs.tier != 'light'
+        if: needs.foundation.outputs.tier != 'light'
         run: |
           sources_dir="${APT_SOURCES_DIR:-/etc/apt}"
           # Use an HTTPS Ubuntu archive mirror: archive.ubuntu.com TLS stalls
@@ -111,11 +118,11 @@ jobs:
           ffprobe -version
 
       - name: Verify transcript overview evidence and source digests
-        if: steps.classify.outputs.tier != 'light'
+        if: needs.foundation.outputs.tier != 'light'
         run: npm run summaries:audit
 
       - name: Preflight reading quality for changed lectures
-        if: steps.classify.outputs.tier != 'light'
+        if: needs.foundation.outputs.tier != 'light'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           TARGET_SHA: ${{ github.sha }}
@@ -136,7 +143,7 @@ jobs:
           node scripts/transcript-publish-preflight.mjs --base "$BASE_SHA" --head "$TARGET_SHA" "${args[@]}"
 
       - name: Enforce frozen review-ledger gate on touched ledgers
-        if: steps.classify.outputs.tier != 'light' && github.event_name == 'pull_request'
+        if: needs.foundation.outputs.tier != 'light' && github.event_name == 'pull_request'
         # Only ledgers added or modified by this PR are gated, so an
         # in-progress lecture on another branch cannot block unrelated work.
         env:
@@ -160,72 +167,74 @@ jobs:
           done <<< "$changed"
 
       - name: Verify committed human-review package semantics
-        if: steps.classify.outputs.tier != 'light'
+        if: needs.foundation.outputs.tier != 'light'
         # Rebuilds the review queue in memory without local audio, ignores
         # local-only clip fields, and checks the committed HTML manifest.
         run: python3 scripts/build_human_review_package.py --check
 
       - name: Run completion gate
-        if: steps.classify.outputs.tier != 'light'
+        if: needs.foundation.outputs.tier != 'light'
         env:
           NODE_OPTIONS: --max-old-space-size=4096
           TRANSCRIPT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: npm test
 
       - name: Run Vue/Vitest regression gate
-        if: steps.classify.outputs.tier != 'light'
+        if: needs.foundation.outputs.tier != 'light'
         run: npm run test:v2
 
   reader-browser:
     name: Reader browser release contract
+    needs: foundation
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Require successful classification and applicable proof
+        env:
+          FOUNDATION: ${{ needs.foundation.result }}
+          TIER: ${{ needs.foundation.outputs.tier }}
+          LIGHT: ${{ needs.foundation.outputs.light }}
+        run: |
+          case "$FOUNDATION:$TIER:$LIGHT:$GITHUB_EVENT_NAME" in
+            success:light:success:pull_request|success:full:skipped:pull_request|success:full:skipped:push) ;;
+            *) echo "Missing or inconsistent foundation evidence" >&2; exit 1 ;;
+          esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.foundation.outputs.tier != 'light'
         with:
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: needs.foundation.outputs.tier != 'light'
         with:
           node-version: '24'
           cache: 'npm'
-      - name: Classify changes inside job
-        id: classify
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          TARGET_SHA: ${{ github.sha }}
-        run: bash scripts/ci_classify.sh
-      - name: Prove light checks
-        if: steps.classify.outputs.tier == 'light'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          TARGET_SHA: ${{ github.sha }}
-        run: node scripts/ci_light_checks.mjs --base "$BASE_SHA" --head "$TARGET_SHA"
       - run: npm ci
-        if: steps.classify.outputs.tier != 'light'
+        if: needs.foundation.outputs.tier != 'light'
       - run: npx vite build --base=/Transcriptions/
-        if: steps.classify.outputs.tier != 'light'
+        if: needs.foundation.outputs.tier != 'light'
       - name: Prepare the release artifact
-        if: steps.classify.outputs.tier != 'light'
+        if: needs.foundation.outputs.tier != 'light'
         run: |
           mkdir -p _site
           cp -r dist/* _site/
           rm -rf _site/courses
           cp -r courses _site/courses
       - name: Cache Playwright browsers
-        if: steps.classify.outputs.tier != 'light'
+        if: needs.foundation.outputs.tier != 'light'
         id: playwright-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
       - name: Install release browser binaries
-        if: steps.classify.outputs.tier != 'light' && steps.playwright-cache.outputs.cache-hit != 'true'
+        if: needs.foundation.outputs.tier != 'light' && steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install chromium
       - name: Install release browser OS dependencies
-        if: steps.classify.outputs.tier != 'light'
+        if: needs.foundation.outputs.tier != 'light'
         run: npx playwright install-deps chromium
       - name: Determine browser smoke scope
-        if: steps.classify.outputs.tier != 'light'
+        if: needs.foundation.outputs.tier != 'light'
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             git fetch --no-tags --depth=50 origin "${{ github.base_ref }}"
@@ -246,9 +255,9 @@ jobs:
             echo "Non-UI/non-Ruzhong change -> core browser smoke."
           fi
       - run: bash scripts/test_reader_artifact.sh
-        if: steps.classify.outputs.tier != 'light'
+        if: needs.foundation.outputs.tier != 'light'
       - name: Save reader browser evidence
-        if: always() && steps.classify.outputs.tier != 'light'
+        if: always() && needs.foundation.outputs.tier == 'full'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reader-browser-${{ github.sha }}
