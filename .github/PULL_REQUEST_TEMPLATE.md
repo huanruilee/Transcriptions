@@ -41,10 +41,11 @@ for changed session content or reader behavior.
 - Candidate/strict mode / actual authorization reference / remaining limitations:
 - Source inventory, reviewer access/authorization, rawText/audio/ledger checks (not synthetic proof):
 - Exact precommit HEAD / index tree / diff SHA256 / context SHA256:
-- Real current test commands, exit codes and logs (including reading-quality and staged publish preflight):
+- Reference the existing [test manifest and preflight](../docs/RELEASE_ACCEPTANCE.md#local-checks) by revision and digest. Summarize exits and skips without publishing private logs:
 - Separate content / evidence / reader reviewers and evidence:
 - Early real preview / visible native-download capture / all gap ranges:
-- Real Codex gpt-6.1-sol mode-bound receipt and immediate precommit --check:
+- Strict or precommit review — Codex gpt-6.1-sol mode-bound receipt and immediate precommit --check:
+- If using [candidate deferral](../docs/RELEASE_ACCEPTANCE.md#candidate-review-timing), record review_mode, deferred-to-postpublish, prior tracking issue, owner, deadline, counts and unverified windows:
 - Exact PR head required CI and browser gate / legitimate findings resolved:
 - Current phase, remaining gate, owner, and executable `next_action` (see [stage checkpoints](../docs/RELEASE_ACCEPTANCE.md#stage-checkpoints)):
 

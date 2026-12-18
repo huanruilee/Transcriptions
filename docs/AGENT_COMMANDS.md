@@ -1,6 +1,6 @@
 # Agent 一句話指令執行劇本（SSOT Playbook）
 
-當使用者對任何 Agent 下達 **「Review 第 X 講」** 或 **「建立新逐字稿」** 指令時，一律依 [正式流程 v1.15](TRANSCRIPTION_WORKFLOW.md) 與 [發布驗收專則](RELEASE_ACCEPTANCE.md) 執行本頁劇本，**禁止臨場自創 Prompt 或跳過驗收門檻**。角色依可用能力、負載與獨立性分派，不依固定人名、機器或 AGY 身分取得核可權。
+當使用者對任何 Agent 下達 **「Review 第 X 講」** 或 **「建立新逐字稿」** 指令時，一律依 [正式流程](TRANSCRIPTION_WORKFLOW.md) 與 [發布驗收專則](RELEASE_ACCEPTANCE.md) 執行本頁劇本，**禁止臨場自創 Prompt 或跳過驗收門檻**。角色依可用能力、負載與獨立性分派，不依固定人名、機器或 AGY 身分取得核可權。
 
 **預設交付終點為「實際上線驗收完成並附原始線上閱讀連結」**，不是開 PR 或交給另一 Agent。先訂實際 scope、candidate／strict 模式與授權引用（適用時引用正式流程 §6 常設 candidate 授權；confirmed 仍需使用者明確核定範圍）。完成三線證據 → repo portable gate 獨立 Codex（`gpt-6.1-sol`）終審 → exact-head 必要 CI → 解決合理 findings 並 `--merge` → 同一 main SHA 的 Completion Acceptance／Pages → 真瀏覽器 ORIGINAL URL、日期、公開 JSON、effective annotations、音訊與原生 TXT 全文／狀態／gap ranges 驗收。各步詳見發布驗收專則；不以 HTTP 200 或 auto-merge 啟用宣稱完成。
 
@@ -32,7 +32,7 @@
 1. **檢查現況與奠基**：
    - 讀取 `courses/<課程名>/grounding.json` 與 `courses/<課程名>/COURSE_GUIDE.md`（若存在）。
    - 先跑基準檢查：`node scripts/check_session.mjs --file courses/<課程名>/sessions/session_XX.json --strict`。
-2. **執行標準化單趟校對 CLI（MiniMax 優先）**：
+2. **依[本次改動範圍](TRANSCRIPTION_WORKFLOW.md#verification-scope)選擇校對工作**。單句修正先核對來源並只改目標句及必要衍生物，不重跑整講 ASR 或整篇模型校對。需要整講校對時使用標準化單趟 CLI（MiniMax 優先，仍須符合 provider 授權）：
    ```bash
    python3 scripts/onepass_proofread.py \
      --course <課程名> \
@@ -46,17 +46,7 @@
 3. **Stage 5 定向人工／高階覆核**：
    - 若 `--strict` 仍有違規（例如 `possibleNameLeaks > 0`），只針對標記句子進行去識別化（`學員1`、`學員2`……）。
    - 共學課程適用的必檢重點：開場保留「`禮敬法師`」（不誤改為 `如性法師`）、開場與結尾迴向歸屬 `主持`、經典偈頌與佛法專名正字（如 `伺意知`、`迴向`）。仍須以該課實音／grounding／guide 核對，不把這些範例硬套所有講者或獨講課程。
-4. **全套驗收（全綠才准開 PR）**：
-   ```bash
-   node scripts/check_session.mjs --file courses/<課程名>/sessions/session_XX.json --strict
-   npm run audit:reading-quality -- courses/<課程名>
-   npm run summaries:audit   # 必須 complete: true, invalid: 0
-   npm run test:v2
-   npm test
-   node --test tests/acceptance/goldenStandard.test.js
-   npm run build:v2
-   ```
-   另依正式流程 §8 跑本課來源／ledger 稽核，實際執行並保存當次 log／exit code；不可用證據工具產出一份未執行測試的 PASS。
+4. **送審前一次收齊**。先完成正文、導讀、揭露及日期同步，僅 stage 本次目標。依[發布專則 §3](RELEASE_ACCEPTANCE.md#local-checks)在同一隔離版本執行預檢與八項測試，另跑課程所需來源／音訊／ledger 稽核。中斷時依同節核對 checkpoint，不從第一步重來。
 5. **獨立 Codex 終審、合併與實際上線驗收**：
    - 確認 `git -c core.quotePath=false status --short` 僅含目標檔案，僅 stage 本次目標，先固定 index／context 供提交前終審；此時不要先 commit。
    - 依發布驗收專則執行 repo portable Codex gate，保留與 candidate／strict 模式、exact index／context／test hashes 綁定的 terminal receipt，完整 diff 256000 bytes／context 64000 bytes 限制不得 waived。合理 findings 修正後更新受影響證據，不沿用過期 PASS。角色可交接，但 AGY 不是必要或唯一 gatekeeper。**`candidate`（待閱校版）的終審依專則 §5.1 延後至 postpublish 升級 gate**：此時 precommit 只需八標籤全綠、三線證據、公開揭露、`_meta` 宣告 digest 與 index 實檔 sha256 逐一相符（含 `transcript-publish-preflight` 預檢結果）與 PR body 的 `deferred-to-postpublish` 聲明及終審追蹤 issue 編號，不得因此省略任一揭露或驗收項。
@@ -83,5 +73,5 @@
    - 若課程含研讀講記，產出 `publications/lecture_XX_study_guide.md` 並執行 `python3 scripts/render_study_guide_html.py` 產生 `.html` 與 `.txt`。
    - 同步更新 `course.json`、`toc.json`、`courses/catalog.json`、執行 `node scripts/course_correction_dates.mjs` 更新日期總表，並更新相關講次總數單元測試斷言。
 5. **Step 5 驗收、獨立 Codex 終審與實際上線**：
-   - 跑完指令 A 第 4 步全套驗證＋`npm run build:v2`，再完整執行 A 第 5 步與發布驗收專則；新課程也不得跳過 mode-bound review、same-SHA 部署與原始線上入口／原生 TXT 驗收。
+   - 共用指令 A 第 4、5 步，build 已包含在第 4 步；新課程也不得跳過 mode-bound review、same-SHA 部署與原始線上入口／原生 TXT 驗收。
    - 回報實際結果及直接閱讀連結。candidate 上線不代表 confirmed；不得為了「完成」自動把人工聽核旗標設為 true。
