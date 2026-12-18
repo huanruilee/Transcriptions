@@ -2,6 +2,8 @@
 
 適用本儲存庫全部路徑。本檔為精簡總入口，完整細節與量化門檻一律以 [最新版逐字稿流程（`docs/TRANSCRIPTION_WORKFLOW.md`）](docs/TRANSCRIPTION_WORKFLOW.md) 為單一事實來源（SSOT），不在此重複複述。
 
+先依[改動範圍](docs/TRANSCRIPTION_WORKFLOW.md#verification-scope)選路。定稿、送審與交接共用[同一輪測試證據](docs/RELEASE_ACCEPTANCE.md#local-checks)。課程專屬要求僅套用於相關任務。
+
 ## 開工必走順序
 1. **先同步遠端**：詢問專案現況或啟動任何新計畫前，必須先執行 `git fetch origin` 確認 `origin/main` 最新狀態（不可僅憑本地舊分支或過時快取做判斷）。
 2. **兩層指導必讀**：

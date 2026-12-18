@@ -35,17 +35,7 @@ stdout 最後一行是單行 JSON，可加 `--json /外部/全新檔.json`。成
 
 ## CI 白名單與啟用狀態
 
-`ci_change_classifier.mjs` 接受 JSON `{status,path,oldPath?}[]` 或 `--name-status file`（Git `--name-status -z --no-renames`）。輸出 `{tier,reason,sessions}`，sessions 是排序的 `courses/<course>/session_<id>`。
-
-light 僅允許 A/M、相同課程與講次的下列路徑全部成立：
-
-- `courses/<course>/sessions/session_<數字><可選大寫字母>.json`
-- `courses/<course>/publications/lecture_<id>.txt` 或 `.md`
-- 同上的 `lecture_<id>_reading.txt` 或 `.md`
-
-HTML 是可執行文件，品質頁／彙總、course.json、未知／程式／設定／workflow、跨講、跨課、空輸入、格式損壞、缺 status、刪除、rename/copy 一律 full；拒絕空路徑節、點、上層跳脫及反斜線。理由按字元排序，避免輸入順序影響結果。
-
-workflow 在 foundation job 內記錄分類，另執行 light 候選的本地影子檢查（不使用 ffmpeg/browser）；**所有既有 full 步驟仍無條件執行**。沒有開關讓 PR 自行跳過必要 gate。影子結果不是已切換 CI，<2 分鐘僅為 light 本地執行目標，非遠端 CI 已達成的證明。
+本頁僅保留影子管線說明。實際分級與揭露流程見[現行 CI 分級](CI_TIERING.md)，以 [classifier](../scripts/ci_change_classifier.mjs) 和 [Acceptance](../.github/workflows/acceptance.yml) 為準。
 
 ## 歷史快照與現行揭露
 

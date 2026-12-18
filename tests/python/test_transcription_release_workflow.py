@@ -31,7 +31,7 @@ class WorkflowTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='release-workflow-test-')
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()  # macOS /var is an alias for /private/var
         self.repo = self.root / 'repo'
         self.repo.mkdir()
         self.git('init', '-q')

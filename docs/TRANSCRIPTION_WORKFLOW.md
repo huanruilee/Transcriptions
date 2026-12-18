@@ -1,6 +1,6 @@
 # 逐字稿標準流程
 
-版本：1.17。更新：2026-12-11（Asia/Taipei）。適用：所有課程及所有 Agent。
+版本：1.18。更新：2026-12-18（Asia/Taipei）。適用：所有課程及所有 Agent。
 本文件合併至 `main` 後生效；後續一律讀取 [main 最新版](https://github.com/huanruilee/Transcriptions/blob/main/docs/TRANSCRIPTION_WORKFLOW.md)，並與 [逐字稿排版與編輯標準化計劃](EDITORIAL_FORMATTING_PLAN.md) 及 [Agent 交接與全流程執行手冊](AGENT_HANDOFF_PLAYBOOK.md) 保持一致，不要複製一份自行維護。
 
 ## 1. 權威與適用順序
@@ -167,7 +167,7 @@ python3 scripts/sync_study_guide_to_session.py SID --overview-file tmp/workflow/
    - `studyScaffolding.verses` 內每一首偈頌的中文譯文，必須逐字複製自該課程對應的底本或講記原文（如 `publications/lecture_*_dialogue_transcript.md` 或 `source_text/page_*.txt`），嚴禁由模型憑記憶生成或改寫。
 2. **時間戳必須從定稿逐字稿實際句子反查（禁止估算填寫）**：
    - `verseMappings`、`compassMaps` 與 `pauseBoxes` 的所有時間戳（秒數），必須在逐字稿定稿後，從 `sessions/session_*.json` 內實際對應句子的 `start` 時間程式化反查取得，不得憑印象或分段比例估算。
-   - 提交 PR 前必須跑過 `npm run summaries:audit`、`npm test` 與 `npm run test:v2`，並在部署至 GitHub Pages 後實地開啟線上網頁抽查確認。
+   - 摘要、回歸及閱讀頁驗收併入 [§8 同一輪](#verification-scope)，不在本階段另跑全套。
 
 ## 6. 待閱校版可以先上線
 
@@ -221,18 +221,20 @@ python3 scripts/sync_study_guide_to_session.py SID --overview-file tmp/workflow/
 - **單一 Agent 串行執行**：GX10 本地 Strata（`qwen`）僅有 2 個執行槽，嚴禁同時併發多個 Agent，避免雲端 fallback 時同時搶佔本地算力。
 - **批次腳本低併發上限**：校字、補標點與術語修正腳本採 **15～20 句／批**、`max_workers <= 2`；單句守衛失敗最多重試 1 次即轉 `auto-smart` 或規則收斂，嚴禁高併發（如 16 執行緒）重試 `auto-fast` 造成上游 429／斷路器雪崩。
 - **進度回報解耦**：長任務將階段摘要寫入工作區 `PROGRESS.md`，由外部排程讀取回報 Telegram，避免頻繁以 `peer dm` 打斷主代理迴圈。
-- **提交前全綠與乾淨工作區**：commit 前必跑 `check:session`（確認 `qualityFlags` 無異常）、`audit:reading-quality`、`summaries:audit`、`test:v2` 與全套 `NODE_OPTIONS="--max-old-space-size=4096" npm test`，並檢查 `git diff --name-only` 排除 `correction-dates.html`、`node_modules` 與音檔。
 
-迭代時跑相關測試；固定最終成果後執行：
+<a id="verification-scope"></a>
+### 按改動範圍決定驗證順序
 
-```sh
-npm run audit:reading-quality -- courses/<課程名>
-npm run test:v2
-npm test
-npm run summaries:audit
-node --test tests/acceptance/goldenStandard.test.js
-npm run build:v2
-```
+先讀上一份 checkpoint，記下本次改動、可沿用的證據、第一個缺口及下一步。每個工作樹只由一人寫入。接手者先比對來源、規範版本和變更，不重建相同任務或重送相同通知。
+
+| 情況 | 先做 | 可以沿用 | 必須重驗 |
+|---|---|---|---|
+| 既有講次單句修正、揭露或排版 | 核對句 ID、原音區間、底本與相鄰句，修正有依據的內容 | 未變的原音、ASR、已核實的來源及無關疑點裁決 | 受影響的引文、時間、待核數、日期和衍生頁，定稿後做下方送審 |
+| 新講、換軌或時間軸異常 | 先固定來源與時間基準，確認授權及可審容量 | 僅與來源版本和範圍相符的資料 | 受影響的辨識、校訂、對齊與衍生物，遵守 rawText 保真及已核准換軌契約 |
+| 僅文件或工具，未動課程、音訊或渲染 | 先補行為回歸或檢查文件連結 | 課程專屬驗收註明 N/A 及原因 | 相關測試、全套 repo CI、獨立工程 review、正常合併及部署確認 |
+| 只缺 CI、部署或正式頁證據 | 查固定 SHA 的既有 run，先區分監控失敗與工作失敗 | 仍綁定該版本的本機證據與可用收據 | 只補缺少的階段，正式站須重新實測，不能用預覽代替 |
+
+**迭代只跑相關檢查，送審用一份紀錄。** 正文與段落穩定後才同步摘要、揭露及日期。用 `git diff --cached --name-only` 確認範圍，排除音檔、node_modules、dist 與無關檔。僅依[發布專則 §3](RELEASE_ACCEPTANCE.md#local-checks)納入必要且由產生器重建的本課日期頁。預檢和八項測試使用同一份 staged 版本，指令與續跑規則集中在該節。新講、派工、交接和 PR 表單都引用同一份結果，不另跑一次 build。任何新版本仍須重綁證據，終審與部署依各自時點執行。
 
 另跑本課程所需來源／ledger 稽核；不修改 gate 或測試預期來掩蓋正文錯誤。發現歷史 skip 或門檻只掃部分 engine，報告範圍，不宣稱全庫皆驗證。公開文字要求繁體中文、零適用禁止同音錯字、零殘留純發語詞（`呃/嗯/啊`），且符合下表之最低閱讀品質量化門檻；原始辨識證據（`rawText`）則保留原貌。新訂正規則不能因湊零禁字而誤改實詞。
 
@@ -309,6 +311,7 @@ gh pr merge PR_NUMBER --merge
 
 | 版本 | 日期 | 變更 |
 | --- | --- | --- |
+| 1.18 | 2026-12-18 | 統一 §8 與發布專則 §3 的送審清單，固定版本可從失敗項續跑。明定單句修正、重轉、工程維護的工作範圍及證據失效條件。 |
 | 1.17 | 2026-12-11 | 新增 §9.2 每講耗時量測：每講記錄各階段起訖、API call、token 與 context 峰值，append-only JSONL（`~/.gx10/projects/chaosheng-metrics.jsonl`）＋`scripts/lecture_metrics.py`；60 分鐘／60K context 超標只作流程檢討觸發，不改門檻與放行條件 |
 | 1.16 | 2026-12-06 | 容量與時間軸前移；固定修稿／驗收／owner，採版本綁定疑點帳與五分鐘 checkpoint；定點缺口與重試停損，並行前置不提前放行 |
 | 1.15 | 2026-12-01 | 納入六項發布教訓：開工契約與 candidate 常設授權／confirmed 範圍分離、早期瀏覽器與 Codex disclosure 檢查、content／evidence／reader 三線、mode-bound exact-hash Codex 終審、故障分類與一次安全重試、通知／owner 接續紀律；以 RELEASE_ACCEPTANCE 專則統一 exact-head CI、同 SHA Pages 與原始入口／原生 TXT 真驗收，取消 AGY 唯一 gatekeeper 與 HTTP 200 完成捷徑 |

@@ -5,8 +5,7 @@ PR 全部變更只有已註冊課程（本批僅 `courses/20261129-朝聖正行�
 刪除、rename/copy、多講、多課、publications、程式、測試、文件、evidence、workflow
 皆 full；main push 永遠 full。Classifier 與 workflow 自身變更亦 full。未註冊課程、鎖定清冊內路徑與 CLI 未指定事件皆 full。
 
-三個 required job 保留原名並各自分類；使用 step 條件跳過 light 的 npm ci、ffmpeg、
-unit 與 browser 重步驟，job 本身仍執行。light 檢查失敗即紅燈，不退回成功。
+三個 required job 保留原名。Foundation 依事件的 base／受測 SHA 分類一次，light 只在此執行一次並保存結果。另兩個 job 核對同一 run 的成功狀態、分級和 light 步驟結果。缺件、失敗、分級不一致或 main 企圖使用 light 均阻擋。full 於 Foundation 通過後並行執行 unit 與 browser，未減少檢查。light 不再為另兩個 job 重做 checkout 和 Node 環境。
 
 Light 驗證 JSON 結構、唯一 sentence id、字串 rawText、既有 id 的 rawText 與全講
 rawText 串接保真，並執行 changed-lecture `transcript-publish-preflight.mjs --strict-sessions`。
