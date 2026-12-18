@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import {qaMarksPlugin} from './scripts/qa_marks.mjs';
 import { adjudicationSidecarPlugin } from './scripts/adjudication_sidecar.mjs';
 import { searchIndexPlugin } from './scripts/search_index.mjs';
 import path from 'path';
@@ -8,6 +9,7 @@ import { generateCorrectionDates } from './scripts/course_correction_dates.mjs';
 export default defineConfig({
   plugins: [
     vue(),
+    qaMarksPlugin(),
     adjudicationSidecarPlugin(),
     searchIndexPlugin(),
     {
