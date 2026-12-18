@@ -50,3 +50,24 @@ workflow 在 foundation job 內記錄分類，另執行 light 候選的本地影
 ## 歷史快照與現行揭露
 
 `qualityReview.consolidatedReview` 是帶時間戳的歷史 provenance 快照；其句數保留該次審查事件的狀態，不以現行句數覆寫，也不作現行揭露阻擋。現行揭露 SSOT 為逐句 `reviewNeeded === true` 與 `qualityReview.readerNotice` 明示句數。除既有檢查外，`本版 X／Y 句待…`（亦接受 `/`）必須符合 X＝現行待核句數、Y＝現行總句數；`待聽核句（X 句）`（亦接受半形括號）必須符合現行待核句數，每次出現均校驗。session_11 的 2026-12-07 快照 141 句／30 待核保留，現行 123 句／29 待核以逐句標記及 readerNotice 驗證。
+
+### 全講 re-ASR 的 evidence-bound 換軌契約（第15講試點）
+
+一般 structural／finalized-correction 仍保留原 rawText 守衛；只有 structural 且
+`_meta.rawTrackReplacement` 完整通過共用 validator，才允許全講 concat(rawText) 換軌。
+`previous` 記錄 `sourceCommit, ssotPath, rawTextConcatSha256, evidencePath, evidenceSha256`；
+`replacement` 記錄 `engine, model, computeType, beam, vad, promptDigest, generatedAt,
+audioSha256, evidencePath, evidenceSha256, rawTextConcatSha256, reason,
+scope: "full-lecture-re-asr", humanProofread: false`。
+
+證據必須另存於 `reviews/evidence/` 的新 run 目錄，不覆寫舊 evidence。
+舊 JSON 保存 `sourceCommit, ssotPath, rawTextConcat`；新 JSON 保存原 ASR
+`segments[{start,end,text,...}]` 及 `rawTextConcat`。SHA256 為檔案 UTF-8 bytes／
+concat 原字串的 SHA256（不 trim、不正規化）。validator 從 pinned base/head Git
+snapshot（送審可用 INDEX）實讀 session 與 evidence，驗證來源、逐字全文、兩種 digest、
+音檔 SHA 及未人工核可宣告；不接受 working-tree evidence 自報。
+
+本試點 readerNotice 必須揭露全講重新辨識、舊版117處／817.6秒空隙、未經人工逐句
+聽核，並以「新軌共 N 句、P 段，本版 R／N 句待聽核」綁定實際數量。
+缺宣告維持 `RAW_TEXT_CONCAT_CHANGED`；宣告不全以 `RAW_TRACK_*` 逐項報錯。
+此契約只允許可追溯的機器草稿換軌，不授予人工 confirmed 或發布資格。

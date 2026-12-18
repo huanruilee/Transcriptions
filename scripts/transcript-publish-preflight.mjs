@@ -168,7 +168,7 @@ async function main() {
       // are checked separately above. Both reads come from the pinned snapshots.
       const source = b.read(row.path);
       const baseline = a.read(row.path);
-      const quality = evaluateStrictSession(computeSessionMetrics(source, process.cwd(), row.path, base, baseline, values['edit-mode']));
+      const quality = evaluateStrictSession(computeSessionMetrics(source, process.cwd(), row.path, base, baseline, values['edit-mode'], {headRef:head}));
       const date = evaluateLastUpdatedBump(source.lastUpdated, baseline?.lastUpdated);
       blocking.push(
         ...quality.violations.map(message => ({code:'STRICT_SESSION_QUALITY',message})),

@@ -1,0 +1,4697 @@
+{
+  "source": "/tmp/repair15-batch0b-20261217/audio.mp3",
+  "model": "/root/.cache/huggingface/hub/models--Systran--faster-whisper-large-v3/snapshots/edaa852ec7e145841d8ffdb056a99866b5f0a478",
+  "engine": "faster-whisper large-v3 (Systran) cuda float16",
+  "params": {
+    "beam_size": 10,
+    "temperature": 0,
+    "repetition_penalty": 1.05,
+    "condition_on_previous_text": true,
+    "no_speech_threshold": 0.6,
+    "compression_ratio_threshold": 2.4,
+    "vad_filter": true,
+    "vad_min_silence_ms": 900,
+    "vad_speech_pad_ms": 400,
+    "language": "zh",
+    "chunk_seconds": 600,
+    "initial_prompt": "以下是如性法師在印度朝聖途中，於拘尸那羅大涅槃寺所作的開示錄音。專有名相與人名：大涅槃寺、拘尸那羅、梭羅雙樹、釋迦世尊、佛陀涅槃、臥佛、大般涅槃、聖像、侍者、阿難、大迦葉、示寂、荼毗、舍利、聖教住世、正法住世、五濁惡世、無上甚深微妙法、百千萬劫難遭遇、願解如來真實義、開經偈、迴向、七支供養、承事師長、依止、根本上師、日宗仁波切、拉諦仁波切、夏巴曲傑仁波切、格西、三大寺、甘丹寺、哲蚌寺、色拉寺、密院、譯師、譯師的等流、臺灣弘法、屍臭味、罣礙、殷殷期盼、入菩薩行論、入行論、菩提道次第廣論、菩提道次第略論、寂天論師、宗喀巴大師、達賴喇嘛尊者、樂受、苦受、苦諦、集諦、滅諦、道諦、分別假立、依怙、目犍連、行苦、觀待、生眼智明覺、遺教品、毗奈耶、朝聖、加持、頂禮、供養、發願、菩提心、大悲心、空性、無常。",
+    "continuation_subchunk_seconds": 300
+  },
+  "duration": 3363.135,
+  "n_chunks": 6,
+  "total_segments": 503,
+  "elapsed_seconds": null,
+  "rtf": null,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 1.9,
+      "text": "大眾請合掌",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1992,
+      "compression_ratio": 0.625,
+      "chunk": 0
+    },
+    {
+      "start": 45.78,
+      "end": 52.62,
+      "text": "願解如來真實意",
+      "no_speech_prob": 0.7222,
+      "avg_logprob": -0.1981,
+      "compression_ratio": 1.241,
+      "chunk": 0
+    },
+    {
+      "start": 52.62,
+      "end": 57.65,
+      "text": "請放掌",
+      "no_speech_prob": 0.7222,
+      "avg_logprob": -0.1981,
+      "compression_ratio": 1.241,
+      "chunk": 0
+    },
+    {
+      "start": 57.65,
+      "end": 74.04,
+      "text": "有聲音嗎",
+      "no_speech_prob": 0.7222,
+      "avg_logprob": -0.1981,
+      "compression_ratio": 1.241,
+      "chunk": 0
+    },
+    {
+      "start": 74.04,
+      "end": 97.87,
+      "text": "各位在朝聖的期間",
+      "no_speech_prob": 0.7222,
+      "avg_logprob": -0.1981,
+      "compression_ratio": 1.241,
+      "chunk": 0
+    },
+    {
+      "start": 97.87,
+      "end": 104.16,
+      "text": "到了每個聖地之後",
+      "no_speech_prob": 0.7222,
+      "avg_logprob": -0.1981,
+      "compression_ratio": 1.241,
+      "chunk": 0
+    },
+    {
+      "start": 104.16,
+      "end": 107.91,
+      "text": "會有被充電的感覺嗎",
+      "no_speech_prob": 0.7222,
+      "avg_logprob": -0.1981,
+      "compression_ratio": 1.241,
+      "chunk": 0
+    },
+    {
+      "start": 107.91,
+      "end": 113.85,
+      "text": "還是只想著",
+      "no_speech_prob": 0.7222,
+      "avg_logprob": -0.1981,
+      "compression_ratio": 1.241,
+      "chunk": 0
+    },
+    {
+      "start": 113.85,
+      "end": 117.15,
+      "text": "今天早上我又四點起床",
+      "no_speech_prob": 0.7222,
+      "avg_logprob": -0.1981,
+      "compression_ratio": 1.241,
+      "chunk": 0
+    },
+    {
+      "start": 117.15,
+      "end": 120.09,
+      "text": "坐了好久的車",
+      "no_speech_prob": 0.7222,
+      "avg_logprob": -0.1981,
+      "compression_ratio": 1.241,
+      "chunk": 0
+    },
+    {
+      "start": 120.09,
+      "end": 121.93,
+      "text": "去到了聖地",
+      "no_speech_prob": 0.7222,
+      "avg_logprob": -0.1981,
+      "compression_ratio": 1.241,
+      "chunk": 0
+    },
+    {
+      "start": 121.93,
+      "end": 126.6,
+      "text": "然後又換了一個聖地",
+      "no_speech_prob": 0.7222,
+      "avg_logprob": -0.1981,
+      "compression_ratio": 1.241,
+      "chunk": 0
+    },
+    {
+      "start": 126.6,
+      "end": 129.47,
+      "text": "回去就要吃晚餐",
+      "no_speech_prob": 0.7222,
+      "avg_logprob": -0.1981,
+      "compression_ratio": 1.241,
+      "chunk": 0
+    },
+    {
+      "start": 129.47,
+      "end": 135.12,
+      "text": "朝聖就是這樣",
+      "no_speech_prob": 0.7222,
+      "avg_logprob": -0.1981,
+      "compression_ratio": 1.241,
+      "chunk": 0
+    },
+    {
+      "start": 135.52,
+      "end": 142.14,
+      "text": "照理來說",
+      "no_speech_prob": 0.7222,
+      "avg_logprob": -0.1981,
+      "compression_ratio": 1.241,
+      "chunk": 0
+    },
+    {
+      "start": 142.14,
+      "end": 144.89,
+      "text": "去到每一個聖地完之後",
+      "no_speech_prob": 0.6069,
+      "avg_logprob": -0.173,
+      "compression_ratio": 1.194,
+      "chunk": 0
+    },
+    {
+      "start": 144.89,
+      "end": 148.04,
+      "text": "應該都要有",
+      "no_speech_prob": 0.6069,
+      "avg_logprob": -0.173,
+      "compression_ratio": 1.194,
+      "chunk": 0
+    },
+    {
+      "start": 148.04,
+      "end": 150.64,
+      "text": "被充到電的感覺",
+      "no_speech_prob": 0.6069,
+      "avg_logprob": -0.173,
+      "compression_ratio": 1.194,
+      "chunk": 0
+    },
+    {
+      "start": 150.64,
+      "end": 158.59,
+      "text": "不論你的",
+      "no_speech_prob": 0.6069,
+      "avg_logprob": -0.173,
+      "compression_ratio": 1.194,
+      "chunk": 0
+    },
+    {
+      "start": 158.59,
+      "end": 161.45,
+      "text": "身體狀況如何",
+      "no_speech_prob": 0.6069,
+      "avg_logprob": -0.173,
+      "compression_ratio": 1.194,
+      "chunk": 0
+    },
+    {
+      "start": 161.45,
+      "end": 164.51,
+      "text": "但心裡面",
+      "no_speech_prob": 0.6069,
+      "avg_logprob": -0.173,
+      "compression_ratio": 1.194,
+      "chunk": 0
+    },
+    {
+      "start": 164.51,
+      "end": 166.54,
+      "text": "是充實",
+      "no_speech_prob": 0.6069,
+      "avg_logprob": -0.173,
+      "compression_ratio": 1.194,
+      "chunk": 0
+    },
+    {
+      "start": 166.54,
+      "end": 168.9,
+      "text": "是踏實",
+      "no_speech_prob": 0.6069,
+      "avg_logprob": -0.173,
+      "compression_ratio": 1.194,
+      "chunk": 0
+    },
+    {
+      "start": 168.9,
+      "end": 172.04,
+      "text": "是愉悅的",
+      "no_speech_prob": 0.6069,
+      "avg_logprob": -0.173,
+      "compression_ratio": 1.194,
+      "chunk": 0
+    },
+    {
+      "start": 172.04,
+      "end": 180.72,
+      "text": "畢竟能夠在五浊二世",
+      "no_speech_prob": 0.6069,
+      "avg_logprob": -0.173,
+      "compression_ratio": 1.194,
+      "chunk": 0
+    },
+    {
+      "start": 180.72,
+      "end": 184.11,
+      "text": "親自走一趟聖地",
+      "no_speech_prob": 0.6069,
+      "avg_logprob": -0.173,
+      "compression_ratio": 1.194,
+      "chunk": 0
+    },
+    {
+      "start": 184.11,
+      "end": 188.53,
+      "text": "並且在聖地",
+      "no_speech_prob": 0.6069,
+      "avg_logprob": -0.173,
+      "compression_ratio": 1.194,
+      "chunk": 0
+    },
+    {
+      "start": 188.53,
+      "end": 191.0,
+      "text": "思維法義",
+      "no_speech_prob": 0.6069,
+      "avg_logprob": -0.173,
+      "compression_ratio": 1.194,
+      "chunk": 0
+    },
+    {
+      "start": 191.5,
+      "end": 193.4,
+      "text": "做七支供養",
+      "no_speech_prob": 0.6069,
+      "avg_logprob": -0.173,
+      "compression_ratio": 1.194,
+      "chunk": 0
+    },
+    {
+      "start": 193.4,
+      "end": 195.77,
+      "text": "很認真的發願",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 195.77,
+      "end": 202.15,
+      "text": "這是需要很大的福報的",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 202.15,
+      "end": 206.17,
+      "text": "而且過程中",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 206.17,
+      "end": 211.09,
+      "text": "我們跟世尊結下了",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 211.09,
+      "end": 212.47,
+      "text": "非常深厚的緣分",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 212.47,
+      "end": 220.16,
+      "text": "各位今天來到",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 220.16,
+      "end": 221.82,
+      "text": "沃佛殿",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 221.82,
+      "end": 224.64,
+      "text": "看到世尊的",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 224.64,
+      "end": 227.36,
+      "text": "第一個感覺是什麼",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 227.36,
+      "end": 234.94,
+      "text": "這跟看到",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 234.94,
+      "end": 237.21,
+      "text": "菩提加也的世尊",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 237.21,
+      "end": 240.18,
+      "text": "感覺應該不太一樣吧",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 240.18,
+      "end": 246.05,
+      "text": "我想多數同學",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 246.05,
+      "end": 248.16,
+      "text": "心裡面",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 248.16,
+      "end": 251.52,
+      "text": "應該是處在",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 251.52,
+      "end": 254.3,
+      "text": "悲從之中",
+      "no_speech_prob": 0.2781,
+      "avg_logprob": -0.2322,
+      "compression_ratio": 1.263,
+      "chunk": 0
+    },
+    {
+      "start": 254.32,
+      "end": 267.94,
+      "text": "中來的感覺",
+      "no_speech_prob": 0.7891,
+      "avg_logprob": -0.2583,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 267.94,
+      "end": 271.99,
+      "text": "今天看到沃佛殿的世尊",
+      "no_speech_prob": 0.7891,
+      "avg_logprob": -0.2583,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 271.99,
+      "end": 278.58,
+      "text": "讓我瞬間想起",
+      "no_speech_prob": 0.7891,
+      "avg_logprob": -0.2583,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 278.58,
+      "end": 294.1,
+      "text": "仁波界世級的那一幕",
+      "no_speech_prob": 0.7891,
+      "avg_logprob": -0.2583,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 294.1,
+      "end": 294.8,
+      "text": "在我接到",
+      "no_speech_prob": 0.7891,
+      "avg_logprob": -0.2583,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 294.8,
+      "end": 299.65,
+      "text": "使者的通知之後",
+      "no_speech_prob": 0.7891,
+      "avg_logprob": -0.2583,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 299.65,
+      "end": 303.88,
+      "text": "在最短的時間之內",
+      "no_speech_prob": 0.7891,
+      "avg_logprob": -0.2583,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 303.88,
+      "end": 311.01,
+      "text": "訂了前往南印度的機票",
+      "no_speech_prob": 0.7891,
+      "avg_logprob": -0.2583,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 311.01,
+      "end": 316.03,
+      "text": "然後抵達機場",
+      "no_speech_prob": 0.7891,
+      "avg_logprob": -0.2583,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 316.03,
+      "end": 319.92,
+      "text": "馬上坐車前往寺院",
+      "no_speech_prob": 0.7891,
+      "avg_logprob": -0.2583,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 319.92,
+      "end": 322.27,
+      "text": "從機場到",
+      "no_speech_prob": 0.7891,
+      "avg_logprob": -0.2583,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 322.27,
+      "end": 325.7,
+      "text": "寺院的距離",
+      "no_speech_prob": 0.7891,
+      "avg_logprob": -0.2583,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 325.7,
+      "end": 327.26,
+      "text": "坐車",
+      "no_speech_prob": 0.7891,
+      "avg_logprob": -0.2583,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 327.26,
+      "end": 328.76,
+      "text": "需要六到七個小時",
+      "no_speech_prob": 0.7891,
+      "avg_logprob": -0.2583,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 329.18,
+      "end": 336.74,
+      "text": "那一天我記得是",
+      "no_speech_prob": 0.098,
+      "avg_logprob": -0.2461,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 336.74,
+      "end": 339.83,
+      "text": "晚上",
+      "no_speech_prob": 0.098,
+      "avg_logprob": -0.2461,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 339.83,
+      "end": 343.82,
+      "text": "應該是十一點半",
+      "no_speech_prob": 0.098,
+      "avg_logprob": -0.2461,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 343.82,
+      "end": 347.57,
+      "text": "抵達班加羅爾機場",
+      "no_speech_prob": 0.098,
+      "avg_logprob": -0.2461,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 347.57,
+      "end": 350.52,
+      "text": "然後就坐車",
+      "no_speech_prob": 0.098,
+      "avg_logprob": -0.2461,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 350.52,
+      "end": 353.42,
+      "text": "去到仁波界的寺院",
+      "no_speech_prob": 0.098,
+      "avg_logprob": -0.2461,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 353.42,
+      "end": 358.0,
+      "text": "折磅寺",
+      "no_speech_prob": 0.098,
+      "avg_logprob": -0.2461,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 358.0,
+      "end": 368.72,
+      "text": "那時候早上大概六點多七點",
+      "no_speech_prob": 0.098,
+      "avg_logprob": -0.2461,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 368.72,
+      "end": 369.88,
+      "text": "然後到了寺院",
+      "no_speech_prob": 0.098,
+      "avg_logprob": -0.2461,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 369.88,
+      "end": 372.54,
+      "text": "我就跟",
+      "no_speech_prob": 0.098,
+      "avg_logprob": -0.2461,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 372.54,
+      "end": 375.28,
+      "text": "使者聯絡",
+      "no_speech_prob": 0.098,
+      "avg_logprob": -0.2461,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 375.28,
+      "end": 376.94,
+      "text": "使者說",
+      "no_speech_prob": 0.098,
+      "avg_logprob": -0.2461,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 376.94,
+      "end": 382.89,
+      "text": "我現在就可以過去",
+      "no_speech_prob": 0.098,
+      "avg_logprob": -0.2461,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 382.89,
+      "end": 384.49,
+      "text": "見到仁波界的時候",
+      "no_speech_prob": 0.098,
+      "avg_logprob": -0.2461,
+      "compression_ratio": 1.26,
+      "chunk": 0
+    },
+    {
+      "start": 384.49,
+      "end": 386.76,
+      "text": "他就是這個姿勢",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 386.76,
+      "end": 390.2,
+      "text": "右斜側臥",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 390.2,
+      "end": 397.83,
+      "text": "他那時候已經",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 397.83,
+      "end": 400.28,
+      "text": "連眼睛都張不開了",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 400.28,
+      "end": 405.73,
+      "text": "看上去",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 405.73,
+      "end": 411.8,
+      "text": "就覺得他很疲倦",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 411.8,
+      "end": 420.2,
+      "text": "然後跟仁波界",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 420.2,
+      "end": 426.32,
+      "text": "頂禮完之後",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 426.32,
+      "end": 428.32,
+      "text": "我靠近他的床邊",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 428.32,
+      "end": 439.83,
+      "text": "其實我沒有多說什麼",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 439.83,
+      "end": 441.83,
+      "text": "我只跟他說",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 441.83,
+      "end": 442.83,
+      "text": "我來了",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 442.83,
+      "end": 492.03,
+      "text": "雖然他都沒有說話",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 492.03,
+      "end": 497.93,
+      "text": "但我可以感覺的到",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 497.93,
+      "end": 506.46,
+      "text": "他知道是我回來了",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 506.46,
+      "end": 507.56,
+      "text": "而且在我頂禮的時候",
+      "no_speech_prob": 0.0154,
+      "avg_logprob": -0.1676,
+      "compression_ratio": 1.293,
+      "chunk": 0
+    },
+    {
+      "start": 507.56,
+      "end": 510.44,
+      "text": "使者就已經",
+      "no_speech_prob": 0.1843,
+      "avg_logprob": -0.1748,
+      "compression_ratio": 1.258,
+      "chunk": 0
+    },
+    {
+      "start": 510.44,
+      "end": 512.44,
+      "text": "在他的耳邊跟他說",
+      "no_speech_prob": 0.1843,
+      "avg_logprob": -0.1748,
+      "compression_ratio": 1.258,
+      "chunk": 0
+    },
+    {
+      "start": 512.44,
+      "end": 515.18,
+      "text": "盧姓法師來了",
+      "no_speech_prob": 0.1843,
+      "avg_logprob": -0.1748,
+      "compression_ratio": 1.258,
+      "chunk": 0
+    },
+    {
+      "start": 515.18,
+      "end": 535.86,
+      "text": "那時候他還有呼吸",
+      "no_speech_prob": 0.1843,
+      "avg_logprob": -0.1748,
+      "compression_ratio": 1.258,
+      "chunk": 0
+    },
+    {
+      "start": 535.86,
+      "end": 551.38,
+      "text": "然後我全程就坐在旁邊",
+      "no_speech_prob": 0.1843,
+      "avg_logprob": -0.1748,
+      "compression_ratio": 1.258,
+      "chunk": 0
+    },
+    {
+      "start": 551.38,
+      "end": 556.93,
+      "text": "之後",
+      "no_speech_prob": 0.1843,
+      "avg_logprob": -0.1748,
+      "compression_ratio": 1.258,
+      "chunk": 0
+    },
+    {
+      "start": 556.93,
+      "end": 558.93,
+      "text": "有一群密院的法師",
+      "no_speech_prob": 0.1843,
+      "avg_logprob": -0.1748,
+      "compression_ratio": 1.258,
+      "chunk": 0
+    },
+    {
+      "start": 558.93,
+      "end": 561.93,
+      "text": "到現場為仁波界修法",
+      "no_speech_prob": 0.1843,
+      "avg_logprob": -0.1748,
+      "compression_ratio": 1.258,
+      "chunk": 0
+    },
+    {
+      "start": 561.93,
+      "end": 567.54,
+      "text": "修大衛德金剛",
+      "no_speech_prob": 0.1843,
+      "avg_logprob": -0.1748,
+      "compression_ratio": 1.258,
+      "chunk": 0
+    },
+    {
+      "start": 567.54,
+      "end": 569.54,
+      "text": "密集金剛",
+      "no_speech_prob": 0.1843,
+      "avg_logprob": -0.1748,
+      "compression_ratio": 1.258,
+      "chunk": 0
+    },
+    {
+      "start": 569.54,
+      "end": 575.61,
+      "text": "聖勒金剛的儀軌",
+      "no_speech_prob": 0.1843,
+      "avg_logprob": -0.1748,
+      "compression_ratio": 1.258,
+      "chunk": 0
+    },
+    {
+      "start": 575.61,
+      "end": 577.61,
+      "text": "仁波界在法會的期間",
+      "no_speech_prob": 0.1843,
+      "avg_logprob": -0.1748,
+      "compression_ratio": 1.258,
+      "chunk": 0
+    },
+    {
+      "start": 577.61,
+      "end": 584.32,
+      "text": "都還會結各種的手印",
+      "no_speech_prob": 0.1843,
+      "avg_logprob": -0.1748,
+      "compression_ratio": 1.258,
+      "chunk": 0
+    },
+    {
+      "start": 584.44,
+      "end": 586.32,
+      "text": "這表示",
+      "no_speech_prob": 0.004,
+      "avg_logprob": -0.1831,
+      "compression_ratio": 1.016,
+      "chunk": 0
+    },
+    {
+      "start": 586.32,
+      "end": 588.99,
+      "text": "他聽得到那個聲音",
+      "no_speech_prob": 0.004,
+      "avg_logprob": -0.1831,
+      "compression_ratio": 1.016,
+      "chunk": 0
+    },
+    {
+      "start": 588.99,
+      "end": 590.99,
+      "text": "他也知道",
+      "no_speech_prob": 0.004,
+      "avg_logprob": -0.1831,
+      "compression_ratio": 1.016,
+      "chunk": 0
+    },
+    {
+      "start": 590.99,
+      "end": 592.99,
+      "text": "儀軌正在進行",
+      "no_speech_prob": 0.004,
+      "avg_logprob": -0.1831,
+      "compression_ratio": 1.016,
+      "chunk": 0
+    },
+    {
+      "start": 592.99,
+      "end": 597.01,
+      "text": "而且進行到哪個部分",
+      "no_speech_prob": 0.004,
+      "avg_logprob": -0.1831,
+      "compression_ratio": 1.016,
+      "chunk": 0
+    },
+    {
+      "start": 597.01,
+      "end": 599.23,
+      "text": "各位沒有坐在現場",
+      "no_speech_prob": 0.004,
+      "avg_logprob": -0.1831,
+      "compression_ratio": 1.016,
+      "chunk": 0
+    },
+    {
+      "start": 599.23,
+      "end": 601.23,
+      "text": "很難想到",
+      "no_speech_prob": 0.004,
+      "avg_logprob": -0.1831,
+      "compression_ratio": 1.016,
+      "chunk": 0
+    },
+    {
+      "start": 600.0,
+      "end": 601.2,
+      "text": "想像那個畫面",
+      "no_speech_prob": 0.2698,
+      "avg_logprob": -0.1669,
+      "compression_ratio": 1.344,
+      "chunk": 1
+    },
+    {
+      "start": 601.2,
+      "end": 624.79,
+      "text": "等到法會結束之後",
+      "no_speech_prob": 0.2698,
+      "avg_logprob": -0.1669,
+      "compression_ratio": 1.344,
+      "chunk": 1
+    },
+    {
+      "start": 624.79,
+      "end": 638.37,
+      "text": "我大部分的時間都是待在那個空間裡面",
+      "no_speech_prob": 0.2698,
+      "avg_logprob": -0.1669,
+      "compression_ratio": 1.344,
+      "chunk": 1
+    },
+    {
+      "start": 638.37,
+      "end": 641.84,
+      "text": "除了晚上回去睡覺之外",
+      "no_speech_prob": 0.2698,
+      "avg_logprob": -0.1669,
+      "compression_ratio": 1.344,
+      "chunk": 1
+    },
+    {
+      "start": 641.84,
+      "end": 648.48,
+      "text": "白天只要有空我都是待在那個空間裡面",
+      "no_speech_prob": 0.2698,
+      "avg_logprob": -0.1669,
+      "compression_ratio": 1.344,
+      "chunk": 1
+    },
+    {
+      "start": 648.48,
+      "end": 650.86,
+      "text": "全程我都靜靜地看著它",
+      "no_speech_prob": 0.2698,
+      "avg_logprob": -0.1669,
+      "compression_ratio": 1.344,
+      "chunk": 1
+    },
+    {
+      "start": 650.86,
+      "end": 665.65,
+      "text": "然後過往的點滴都會湧現在心頭",
+      "no_speech_prob": 0.2698,
+      "avg_logprob": -0.1669,
+      "compression_ratio": 1.344,
+      "chunk": 1
+    },
+    {
+      "start": 665.65,
+      "end": 679.24,
+      "text": "應該是我到的第二天",
+      "no_speech_prob": 0.2698,
+      "avg_logprob": -0.1669,
+      "compression_ratio": 1.344,
+      "chunk": 1
+    },
+    {
+      "start": 679.24,
+      "end": 684.06,
+      "text": "我就坐在那個地方",
+      "no_speech_prob": 0.2698,
+      "avg_logprob": -0.1669,
+      "compression_ratio": 1.344,
+      "chunk": 1
+    },
+    {
+      "start": 684.06,
+      "end": 689.78,
+      "text": "當時我記得我身後還有另外一位法師",
+      "no_speech_prob": 0.7358,
+      "avg_logprob": -0.1215,
+      "compression_ratio": 1.271,
+      "chunk": 1
+    },
+    {
+      "start": 689.78,
+      "end": 694.65,
+      "text": "在那個空間裡面就只有我們兩個人",
+      "no_speech_prob": 0.7358,
+      "avg_logprob": -0.1215,
+      "compression_ratio": 1.271,
+      "chunk": 1
+    },
+    {
+      "start": 694.65,
+      "end": 695.49,
+      "text": "還有仁波切",
+      "no_speech_prob": 0.7358,
+      "avg_logprob": -0.1215,
+      "compression_ratio": 1.271,
+      "chunk": 1
+    },
+    {
+      "start": 695.49,
+      "end": 701.82,
+      "text": "突然我就聞到一股氣味",
+      "no_speech_prob": 0.7358,
+      "avg_logprob": -0.1215,
+      "compression_ratio": 1.271,
+      "chunk": 1
+    },
+    {
+      "start": 701.82,
+      "end": 706.39,
+      "text": "我知道他離開了",
+      "no_speech_prob": 0.7358,
+      "avg_logprob": -0.1215,
+      "compression_ratio": 1.271,
+      "chunk": 1
+    },
+    {
+      "start": 706.39,
+      "end": 720.41,
+      "text": "但現場的法師依舊不死心",
+      "no_speech_prob": 0.7358,
+      "avg_logprob": -0.1215,
+      "compression_ratio": 1.271,
+      "chunk": 1
+    },
+    {
+      "start": 720.41,
+      "end": 728.23,
+      "text": "甚至有些法師沒有辦法接受這件事情",
+      "no_speech_prob": 0.7358,
+      "avg_logprob": -0.1215,
+      "compression_ratio": 1.271,
+      "chunk": 1
+    },
+    {
+      "start": 728.23,
+      "end": 733.38,
+      "text": "其實當我抵達那個地方之後",
+      "no_speech_prob": 0.7358,
+      "avg_logprob": -0.1215,
+      "compression_ratio": 1.271,
+      "chunk": 1
+    },
+    {
+      "start": 733.88,
+      "end": 736.96,
+      "text": "甚至還有不少法師",
+      "no_speech_prob": 0.7358,
+      "avg_logprob": -0.1215,
+      "compression_ratio": 1.271,
+      "chunk": 1
+    },
+    {
+      "start": 736.96,
+      "end": 742.75,
+      "text": "在討論是不是要請醫生來看他",
+      "no_speech_prob": 0.7036,
+      "avg_logprob": -0.1754,
+      "compression_ratio": 1.238,
+      "chunk": 1
+    },
+    {
+      "start": 742.75,
+      "end": 751.22,
+      "text": "這就表示他們完全無法接受仁波切即將適及的這件事",
+      "no_speech_prob": 0.7036,
+      "avg_logprob": -0.1754,
+      "compression_ratio": 1.238,
+      "chunk": 1
+    },
+    {
+      "start": 751.22,
+      "end": 757.07,
+      "text": "然後現場幾位法師",
+      "no_speech_prob": 0.7036,
+      "avg_logprob": -0.1754,
+      "compression_ratio": 1.238,
+      "chunk": 1
+    },
+    {
+      "start": 757.07,
+      "end": 759.75,
+      "text": "他們也有問了我的意見",
+      "no_speech_prob": 0.7036,
+      "avg_logprob": -0.1754,
+      "compression_ratio": 1.238,
+      "chunk": 1
+    },
+    {
+      "start": 759.75,
+      "end": 764.25,
+      "text": "當時我投反對票",
+      "no_speech_prob": 0.7036,
+      "avg_logprob": -0.1754,
+      "compression_ratio": 1.238,
+      "chunk": 1
+    },
+    {
+      "start": 764.25,
+      "end": 773.09,
+      "text": "我很清楚在那樣的狀態下",
+      "no_speech_prob": 0.7036,
+      "avg_logprob": -0.1754,
+      "compression_ratio": 1.238,
+      "chunk": 1
+    },
+    {
+      "start": 773.09,
+      "end": 777.4,
+      "text": "請醫生來只是打擾他",
+      "no_speech_prob": 0.7036,
+      "avg_logprob": -0.1754,
+      "compression_ratio": 1.238,
+      "chunk": 1
+    },
+    {
+      "start": 777.4,
+      "end": 780.98,
+      "text": "而不會對他有任何的幫助",
+      "no_speech_prob": 0.7036,
+      "avg_logprob": -0.1754,
+      "compression_ratio": 1.238,
+      "chunk": 1
+    },
+    {
+      "start": 781.2,
+      "end": 784.12,
+      "text": "所以當時他們問我的意見",
+      "no_speech_prob": 0.5957,
+      "avg_logprob": -0.1804,
+      "compression_ratio": 1.25,
+      "chunk": 1
+    },
+    {
+      "start": 784.12,
+      "end": 785.82,
+      "text": "我說我投反對票",
+      "no_speech_prob": 0.5957,
+      "avg_logprob": -0.1804,
+      "compression_ratio": 1.25,
+      "chunk": 1
+    },
+    {
+      "start": 785.82,
+      "end": 787.8,
+      "text": "至於要怎麼做決定",
+      "no_speech_prob": 0.5957,
+      "avg_logprob": -0.1804,
+      "compression_ratio": 1.25,
+      "chunk": 1
+    },
+    {
+      "start": 787.8,
+      "end": 791.62,
+      "text": "這不是我一個人可以做出的",
+      "no_speech_prob": 0.5957,
+      "avg_logprob": -0.1804,
+      "compression_ratio": 1.25,
+      "chunk": 1
+    },
+    {
+      "start": 791.62,
+      "end": 796.02,
+      "text": "然後年輕世者",
+      "no_speech_prob": 0.5957,
+      "avg_logprob": -0.1804,
+      "compression_ratio": 1.25,
+      "chunk": 1
+    },
+    {
+      "start": 796.02,
+      "end": 798.24,
+      "text": "他也投反對票",
+      "no_speech_prob": 0.5957,
+      "avg_logprob": -0.1804,
+      "compression_ratio": 1.25,
+      "chunk": 1
+    },
+    {
+      "start": 798.24,
+      "end": 800.7,
+      "text": "但有些法師",
+      "no_speech_prob": 0.5957,
+      "avg_logprob": -0.1804,
+      "compression_ratio": 1.25,
+      "chunk": 1
+    },
+    {
+      "start": 800.7,
+      "end": 805.7,
+      "text": "他們執意要請醫生再來看他",
+      "no_speech_prob": 0.5957,
+      "avg_logprob": -0.1804,
+      "compression_ratio": 1.25,
+      "chunk": 1
+    },
+    {
+      "start": 805.7,
+      "end": 810.78,
+      "text": "過程中",
+      "no_speech_prob": 0.5957,
+      "avg_logprob": -0.1804,
+      "compression_ratio": 1.25,
+      "chunk": 1
+    },
+    {
+      "start": 810.78,
+      "end": 814.94,
+      "text": "有一位藏醫來幫他把脈",
+      "no_speech_prob": 0.5957,
+      "avg_logprob": -0.1804,
+      "compression_ratio": 1.25,
+      "chunk": 1
+    },
+    {
+      "start": 815.42,
+      "end": 819.98,
+      "text": "那時候他的脈搏已經非常微弱",
+      "no_speech_prob": 0.5957,
+      "avg_logprob": -0.1804,
+      "compression_ratio": 1.25,
+      "chunk": 1
+    },
+    {
+      "start": 819.98,
+      "end": 822.78,
+      "text": "所以",
+      "no_speech_prob": 0.5957,
+      "avg_logprob": -0.1804,
+      "compression_ratio": 1.25,
+      "chunk": 1
+    },
+    {
+      "start": 822.78,
+      "end": 826.16,
+      "text": "醫生也不建議再做任何的治療",
+      "no_speech_prob": 0.1365,
+      "avg_logprob": -0.2636,
+      "compression_ratio": 1.756,
+      "chunk": 1
+    },
+    {
+      "start": 826.16,
+      "end": 836.92,
+      "text": "所以後來就沒有再請醫生來",
+      "no_speech_prob": 0.1365,
+      "avg_logprob": -0.2636,
+      "compression_ratio": 1.756,
+      "chunk": 1
+    },
+    {
+      "start": 836.92,
+      "end": 840.4,
+      "text": "做特別的治療",
+      "no_speech_prob": 0.1365,
+      "avg_logprob": -0.2636,
+      "compression_ratio": 1.756,
+      "chunk": 1
+    },
+    {
+      "start": 840.4,
+      "end": 846.12,
+      "text": "其實過程當中",
+      "no_speech_prob": 0.1365,
+      "avg_logprob": -0.2636,
+      "compression_ratio": 1.756,
+      "chunk": 1
+    },
+    {
+      "start": 846.12,
+      "end": 849.09,
+      "text": "就可以感覺得到",
+      "no_speech_prob": 0.1365,
+      "avg_logprob": -0.2636,
+      "compression_ratio": 1.756,
+      "chunk": 1
+    },
+    {
+      "start": 849.09,
+      "end": 852.98,
+      "text": "現場其實有幾位法師",
+      "no_speech_prob": 0.1365,
+      "avg_logprob": -0.2636,
+      "compression_ratio": 1.756,
+      "chunk": 1
+    },
+    {
+      "start": 852.98,
+      "end": 855.68,
+      "text": "因為也只有比較重要的法師",
+      "no_speech_prob": 0.1365,
+      "avg_logprob": -0.2636,
+      "compression_ratio": 1.756,
+      "chunk": 1
+    },
+    {
+      "start": 855.68,
+      "end": 860.0,
+      "text": "才可以進到那個環境裡面",
+      "no_speech_prob": 0.1365,
+      "avg_logprob": -0.2636,
+      "compression_ratio": 1.756,
+      "chunk": 1
+    },
+    {
+      "start": 860.0,
+      "end": 864.14,
+      "text": "並不是所有人都可以參與討論",
+      "no_speech_prob": 0.1365,
+      "avg_logprob": -0.2636,
+      "compression_ratio": 1.756,
+      "chunk": 1
+    },
+    {
+      "start": 864.14,
+      "end": 868.05,
+      "text": "但可以明顯地感覺到",
+      "no_speech_prob": 0.1365,
+      "avg_logprob": -0.2636,
+      "compression_ratio": 1.756,
+      "chunk": 1
+    },
+    {
+      "start": 868.05,
+      "end": 870.49,
+      "text": "有些人就是放不下",
+      "no_speech_prob": 0.1365,
+      "avg_logprob": -0.2636,
+      "compression_ratio": 1.756,
+      "chunk": 1
+    },
+    {
+      "start": 870.49,
+      "end": 870.73,
+      "text": "但是我認為是有些人就是放不下了",
+      "no_speech_prob": 0.1365,
+      "avg_logprob": -0.2636,
+      "compression_ratio": 1.756,
+      "chunk": 1
+    },
+    {
+      "start": 870.73,
+      "end": 870.79,
+      "text": "但是我認為是有些人就是放不下了",
+      "no_speech_prob": 0.1365,
+      "avg_logprob": -0.2636,
+      "compression_ratio": 1.756,
+      "chunk": 1
+    },
+    {
+      "start": 870.79,
+      "end": 870.85,
+      "text": "但是我認為是有些人就是放不下了",
+      "no_speech_prob": 0.1365,
+      "avg_logprob": -0.2636,
+      "compression_ratio": 1.756,
+      "chunk": 1
+    },
+    {
+      "start": 879.79,
+      "end": 880.29,
+      "text": "說真的",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.276,
+      "compression_ratio": 1.309,
+      "chunk": 1
+    },
+    {
+      "start": 880.29,
+      "end": 883.52,
+      "text": "就算醫生來了",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.276,
+      "compression_ratio": 1.309,
+      "chunk": 1
+    },
+    {
+      "start": 883.52,
+      "end": 886.77,
+      "text": "又能怎麼樣",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.276,
+      "compression_ratio": 1.309,
+      "chunk": 1
+    },
+    {
+      "start": 886.77,
+      "end": 892.85,
+      "text": "多住室個一天",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.276,
+      "compression_ratio": 1.309,
+      "chunk": 1
+    },
+    {
+      "start": 892.85,
+      "end": 897.54,
+      "text": "還是要幫他戴氧氣罩",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.276,
+      "compression_ratio": 1.309,
+      "chunk": 1
+    },
+    {
+      "start": 897.54,
+      "end": 902.88,
+      "text": "這些真的是仁波切想要的嗎",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.276,
+      "compression_ratio": 1.309,
+      "chunk": 1
+    },
+    {
+      "start": 902.88,
+      "end": 907.24,
+      "text": "我想以他的修行",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.276,
+      "compression_ratio": 1.309,
+      "chunk": 1
+    },
+    {
+      "start": 907.24,
+      "end": 912.17,
+      "text": "他根本不需要這些東西",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.276,
+      "compression_ratio": 1.309,
+      "chunk": 1
+    },
+    {
+      "start": 912.17,
+      "end": 925.94,
+      "text": "還好他們最後也沒有做這方面的處置",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.276,
+      "compression_ratio": 1.309,
+      "chunk": 1
+    },
+    {
+      "start": 925.94,
+      "end": 928.54,
+      "text": "就靜靜地",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.276,
+      "compression_ratio": 1.309,
+      "chunk": 1
+    },
+    {
+      "start": 928.54,
+      "end": 931.72,
+      "text": "讓仁波切",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.276,
+      "compression_ratio": 1.309,
+      "chunk": 1
+    },
+    {
+      "start": 931.72,
+      "end": 934.24,
+      "text": "躺在那一張",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.276,
+      "compression_ratio": 1.309,
+      "chunk": 1
+    },
+    {
+      "start": 934.24,
+      "end": 936.82,
+      "text": "平常會客的床上",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.276,
+      "compression_ratio": 1.309,
+      "chunk": 1
+    },
+    {
+      "start": 936.82,
+      "end": 938.22,
+      "text": "我相信仁波切是會客的床上",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.276,
+      "compression_ratio": 1.309,
+      "chunk": 1
+    },
+    {
+      "start": 938.24,
+      "end": 941.18,
+      "text": "我相信有去過南印度的同學",
+      "no_speech_prob": 0.2935,
+      "avg_logprob": -0.245,
+      "compression_ratio": 1.318,
+      "chunk": 1
+    },
+    {
+      "start": 941.18,
+      "end": 944.0,
+      "text": "應該對那個場景",
+      "no_speech_prob": 0.2935,
+      "avg_logprob": -0.245,
+      "compression_ratio": 1.318,
+      "chunk": 1
+    },
+    {
+      "start": 944.0,
+      "end": 948.33,
+      "text": "有印象",
+      "no_speech_prob": 0.2935,
+      "avg_logprob": -0.245,
+      "compression_ratio": 1.318,
+      "chunk": 1
+    },
+    {
+      "start": 948.33,
+      "end": 950.27,
+      "text": "他坐的那張床後面",
+      "no_speech_prob": 0.2935,
+      "avg_logprob": -0.245,
+      "compression_ratio": 1.318,
+      "chunk": 1
+    },
+    {
+      "start": 950.27,
+      "end": 953.19,
+      "text": "掛著兩幅彈卡",
+      "no_speech_prob": 0.2935,
+      "avg_logprob": -0.245,
+      "compression_ratio": 1.318,
+      "chunk": 1
+    },
+    {
+      "start": 953.19,
+      "end": 955.81,
+      "text": "就是平常",
+      "no_speech_prob": 0.2935,
+      "avg_logprob": -0.245,
+      "compression_ratio": 1.318,
+      "chunk": 1
+    },
+    {
+      "start": 955.81,
+      "end": 957.53,
+      "text": "我們在上",
+      "no_speech_prob": 0.2935,
+      "avg_logprob": -0.245,
+      "compression_ratio": 1.318,
+      "chunk": 1
+    },
+    {
+      "start": 957.53,
+      "end": 958.99,
+      "text": "元旗站",
+      "no_speech_prob": 0.2935,
+      "avg_logprob": -0.245,
+      "compression_ratio": 1.318,
+      "chunk": 1
+    },
+    {
+      "start": 958.99,
+      "end": 965.98,
+      "text": "還有二地四地三龜的那兩幅彈卡",
+      "no_speech_prob": 0.2935,
+      "avg_logprob": -0.245,
+      "compression_ratio": 1.318,
+      "chunk": 1
+    },
+    {
+      "start": 965.98,
+      "end": 971.5,
+      "text": "他很喜歡那兩幅彈卡",
+      "no_speech_prob": 0.2935,
+      "avg_logprob": -0.245,
+      "compression_ratio": 1.318,
+      "chunk": 1
+    },
+    {
+      "start": 971.5,
+      "end": 973.62,
+      "text": "喜歡的程度",
+      "no_speech_prob": 0.2935,
+      "avg_logprob": -0.245,
+      "compression_ratio": 1.318,
+      "chunk": 1
+    },
+    {
+      "start": 973.62,
+      "end": 977.37,
+      "text": "令我感到非常訝異",
+      "no_speech_prob": 0.2935,
+      "avg_logprob": -0.245,
+      "compression_ratio": 1.318,
+      "chunk": 1
+    },
+    {
+      "start": 977.37,
+      "end": 980.13,
+      "text": "因為原本他坐的那個位置",
+      "no_speech_prob": 0.2935,
+      "avg_logprob": -0.245,
+      "compression_ratio": 1.318,
+      "chunk": 1
+    },
+    {
+      "start": 980.13,
+      "end": 983.25,
+      "text": "後面掛的是正絕塔",
+      "no_speech_prob": 0.0267,
+      "avg_logprob": -0.2066,
+      "compression_ratio": 1.302,
+      "chunk": 1
+    },
+    {
+      "start": 983.25,
+      "end": 985.05,
+      "text": "釋迦世尊的聖像",
+      "no_speech_prob": 0.0267,
+      "avg_logprob": -0.2066,
+      "compression_ratio": 1.302,
+      "chunk": 1
+    },
+    {
+      "start": 985.05,
+      "end": 994.9,
+      "text": "當我把那兩幅彈卡供養給他之後",
+      "no_speech_prob": 0.0267,
+      "avg_logprob": -0.2066,
+      "compression_ratio": 1.302,
+      "chunk": 1
+    },
+    {
+      "start": 994.9,
+      "end": 996.54,
+      "text": "他看完",
+      "no_speech_prob": 0.0267,
+      "avg_logprob": -0.2066,
+      "compression_ratio": 1.302,
+      "chunk": 1
+    },
+    {
+      "start": 996.54,
+      "end": 999.39,
+      "text": "他馬上交代使者",
+      "no_speech_prob": 0.0267,
+      "avg_logprob": -0.2066,
+      "compression_ratio": 1.302,
+      "chunk": 1
+    },
+    {
+      "start": 999.39,
+      "end": 1002.53,
+      "text": "把世尊的聖像取下來",
+      "no_speech_prob": 0.0267,
+      "avg_logprob": -0.2066,
+      "compression_ratio": 1.302,
+      "chunk": 1
+    },
+    {
+      "start": 1002.53,
+      "end": 1005.83,
+      "text": "放到佛龕的旁邊",
+      "no_speech_prob": 0.0267,
+      "avg_logprob": -0.2066,
+      "compression_ratio": 1.302,
+      "chunk": 1
+    },
+    {
+      "start": 1005.83,
+      "end": 1009.03,
+      "text": "因為他的左手邊有一個佛龕",
+      "no_speech_prob": 0.0267,
+      "avg_logprob": -0.2066,
+      "compression_ratio": 1.302,
+      "chunk": 1
+    },
+    {
+      "start": 1009.03,
+      "end": 1012.83,
+      "text": "放到佛龕的旁邊",
+      "no_speech_prob": 0.0267,
+      "avg_logprob": -0.2066,
+      "compression_ratio": 1.302,
+      "chunk": 1
+    },
+    {
+      "start": 1012.83,
+      "end": 1017.23,
+      "text": "這個舉動讓我有點",
+      "no_speech_prob": 0.0267,
+      "avg_logprob": -0.2066,
+      "compression_ratio": 1.302,
+      "chunk": 1
+    },
+    {
+      "start": 1017.23,
+      "end": 1021.44,
+      "text": "有點驚訝",
+      "no_speech_prob": 0.0267,
+      "avg_logprob": -0.2066,
+      "compression_ratio": 1.302,
+      "chunk": 1
+    },
+    {
+      "start": 1021.44,
+      "end": 1024.24,
+      "text": "我心裡面在想",
+      "no_speech_prob": 0.0267,
+      "avg_logprob": -0.2066,
+      "compression_ratio": 1.302,
+      "chunk": 1
+    },
+    {
+      "start": 1024.24,
+      "end": 1030.22,
+      "text": "這是世尊",
+      "no_speech_prob": 0.0078,
+      "avg_logprob": -0.1818,
+      "compression_ratio": 1.436,
+      "chunk": 1
+    },
+    {
+      "start": 1030.22,
+      "end": 1034.37,
+      "text": "但我沒有問他為什麼這樣做",
+      "no_speech_prob": 0.0078,
+      "avg_logprob": -0.1818,
+      "compression_ratio": 1.436,
+      "chunk": 1
+    },
+    {
+      "start": 1034.37,
+      "end": 1036.85,
+      "text": "然後他就請使者把",
+      "no_speech_prob": 0.0078,
+      "avg_logprob": -0.1818,
+      "compression_ratio": 1.436,
+      "chunk": 1
+    },
+    {
+      "start": 1036.85,
+      "end": 1039.37,
+      "text": "世尊的彈卡取下來",
+      "no_speech_prob": 0.0078,
+      "avg_logprob": -0.1818,
+      "compression_ratio": 1.436,
+      "chunk": 1
+    },
+    {
+      "start": 1039.37,
+      "end": 1042.23,
+      "text": "掛在旁邊的那個空位",
+      "no_speech_prob": 0.0078,
+      "avg_logprob": -0.1818,
+      "compression_ratio": 1.436,
+      "chunk": 1
+    },
+    {
+      "start": 1042.23,
+      "end": 1046.59,
+      "text": "然後把宗大師跟阿底俠尊者的彈卡",
+      "no_speech_prob": 0.0078,
+      "avg_logprob": -0.1818,
+      "compression_ratio": 1.436,
+      "chunk": 1
+    },
+    {
+      "start": 1046.59,
+      "end": 1050.04,
+      "text": "掛了上去",
+      "no_speech_prob": 0.0078,
+      "avg_logprob": -0.1818,
+      "compression_ratio": 1.436,
+      "chunk": 1
+    },
+    {
+      "start": 1050.04,
+      "end": 1053.05,
+      "text": "從那天開始",
+      "no_speech_prob": 0.0078,
+      "avg_logprob": -0.1818,
+      "compression_ratio": 1.436,
+      "chunk": 1
+    },
+    {
+      "start": 1053.05,
+      "end": 1070.95,
+      "text": "那兩幅彈卡就一直在那個地方",
+      "no_speech_prob": 0.0078,
+      "avg_logprob": -0.1818,
+      "compression_ratio": 1.436,
+      "chunk": 1
+    },
+    {
+      "start": 1070.95,
+      "end": 1072.23,
+      "text": "我當時不",
+      "no_speech_prob": 0.0078,
+      "avg_logprob": -0.1818,
+      "compression_ratio": 1.436,
+      "chunk": 1
+    },
+    {
+      "start": 1072.23,
+      "end": 1074.19,
+      "text": "我當時不太好意思問他",
+      "no_speech_prob": 0.0078,
+      "avg_logprob": -0.1818,
+      "compression_ratio": 1.436,
+      "chunk": 1
+    },
+    {
+      "start": 1074.19,
+      "end": 1082.32,
+      "text": "為什麼要這樣做",
+      "no_speech_prob": 0.0078,
+      "avg_logprob": -0.1818,
+      "compression_ratio": 1.436,
+      "chunk": 1
+    },
+    {
+      "start": 1082.32,
+      "end": 1085.16,
+      "text": "但我知道",
+      "no_speech_prob": 0.0078,
+      "avg_logprob": -0.1818,
+      "compression_ratio": 1.436,
+      "chunk": 1
+    },
+    {
+      "start": 1085.16,
+      "end": 1086.28,
+      "text": "他很喜歡那兩幅彈卡",
+      "no_speech_prob": 0.0078,
+      "avg_logprob": -0.1818,
+      "compression_ratio": 1.436,
+      "chunk": 1
+    },
+    {
+      "start": 1086.4,
+      "end": 1096.51,
+      "text": "應該很少人",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1096.51,
+      "end": 1099.54,
+      "text": "會看到那兩幅彈卡",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1099.54,
+      "end": 1103.54,
+      "text": "不感到歡喜的吧",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1103.54,
+      "end": 1107.04,
+      "text": "如果學習的是",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1107.04,
+      "end": 1110.66,
+      "text": "阿底俠尊者",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1110.66,
+      "end": 1113.33,
+      "text": "以及大師的教法",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1113.33,
+      "end": 1117.24,
+      "text": "那樣的彈卡在市面上",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1117.24,
+      "end": 1118.5,
+      "text": "其實很少見",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1118.5,
+      "end": 1121.72,
+      "text": "一幅往左",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1121.72,
+      "end": 1122.74,
+      "text": "一幅往右",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1122.74,
+      "end": 1129.37,
+      "text": "他們是一對的",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1129.37,
+      "end": 1131.29,
+      "text": "所以我每次去拜見仁波切",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1131.29,
+      "end": 1133.33,
+      "text": "我都會看到那兩幅彈卡",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1133.33,
+      "end": 1134.59,
+      "text": "掛在後面",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1134.59,
+      "end": 1138.48,
+      "text": "我想說",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1138.48,
+      "end": 1140.94,
+      "text": "他可能是因為我在場",
+      "no_speech_prob": 0.384,
+      "avg_logprob": -0.1919,
+      "compression_ratio": 1.349,
+      "chunk": 1
+    },
+    {
+      "start": 1142.51,
+      "end": 1145.4,
+      "text": "然後掛個幾天",
+      "no_speech_prob": 0.0351,
+      "avg_logprob": -0.1787,
+      "compression_ratio": 1.387,
+      "chunk": 1
+    },
+    {
+      "start": 1145.4,
+      "end": 1146.8,
+      "text": "因為是我供養",
+      "no_speech_prob": 0.0351,
+      "avg_logprob": -0.1787,
+      "compression_ratio": 1.387,
+      "chunk": 1
+    },
+    {
+      "start": 1146.8,
+      "end": 1148.6,
+      "text": "我在場所以掛個幾天",
+      "no_speech_prob": 0.0351,
+      "avg_logprob": -0.1787,
+      "compression_ratio": 1.387,
+      "chunk": 1
+    },
+    {
+      "start": 1148.6,
+      "end": 1151.11,
+      "text": "沒有",
+      "no_speech_prob": 0.0351,
+      "avg_logprob": -0.1787,
+      "compression_ratio": 1.387,
+      "chunk": 1
+    },
+    {
+      "start": 1151.11,
+      "end": 1156.9,
+      "text": "從那一天開始到他市集",
+      "no_speech_prob": 0.0351,
+      "avg_logprob": -0.1787,
+      "compression_ratio": 1.387,
+      "chunk": 1
+    },
+    {
+      "start": 1156.9,
+      "end": 1162.87,
+      "text": "都一直在那邊",
+      "no_speech_prob": 0.0351,
+      "avg_logprob": -0.1787,
+      "compression_ratio": 1.387,
+      "chunk": 1
+    },
+    {
+      "start": 1162.87,
+      "end": 1166.9,
+      "text": "所以我坐在那個空間裡面",
+      "no_speech_prob": 0.0351,
+      "avg_logprob": -0.1787,
+      "compression_ratio": 1.387,
+      "chunk": 1
+    },
+    {
+      "start": 1166.9,
+      "end": 1169.27,
+      "text": "想了很多的事情",
+      "no_speech_prob": 0.0351,
+      "avg_logprob": -0.1787,
+      "compression_ratio": 1.387,
+      "chunk": 1
+    },
+    {
+      "start": 1169.27,
+      "end": 1176.27,
+      "text": "我還記得我坐在窗邊",
+      "no_speech_prob": 0.0351,
+      "avg_logprob": -0.1787,
+      "compression_ratio": 1.387,
+      "chunk": 1
+    },
+    {
+      "start": 1176.27,
+      "end": 1179.5,
+      "text": "那個窗戶",
+      "no_speech_prob": 0.0351,
+      "avg_logprob": -0.1787,
+      "compression_ratio": 1.387,
+      "chunk": 1
+    },
+    {
+      "start": 1179.5,
+      "end": 1184.21,
+      "text": "有三個小窗戶可以打開",
+      "no_speech_prob": 0.0351,
+      "avg_logprob": -0.1787,
+      "compression_ratio": 1.387,
+      "chunk": 1
+    },
+    {
+      "start": 1184.21,
+      "end": 1188.68,
+      "text": "然後中間的那個窗戶是開著的",
+      "no_speech_prob": 0.0351,
+      "avg_logprob": -0.1787,
+      "compression_ratio": 1.387,
+      "chunk": 1
+    },
+    {
+      "start": 1188.68,
+      "end": 1190.4,
+      "text": "當我聞到那股氣味的時候",
+      "no_speech_prob": 0.0351,
+      "avg_logprob": -0.1787,
+      "compression_ratio": 1.387,
+      "chunk": 1
+    },
+    {
+      "start": 1190.4,
+      "end": 1196.32,
+      "text": "其實我第一個念頭",
+      "no_speech_prob": 0.0331,
+      "avg_logprob": -0.5171,
+      "compression_ratio": 0.804,
+      "chunk": 1
+    },
+    {
+      "start": 1196.32,
+      "end": 1197.84,
+      "text": "仁波切應該走了",
+      "no_speech_prob": 0.0331,
+      "avg_logprob": -0.5171,
+      "compression_ratio": 0.804,
+      "chunk": 1
+    },
+    {
+      "start": 1201.9,
+      "end": 1209.68,
+      "text": "然后后来我要确定一下我到底是不是鼻根之有错乱",
+      "no_speech_prob": 0.0302,
+      "avg_logprob": -0.1028,
+      "compression_ratio": 1.309,
+      "chunk": 2
+    },
+    {
+      "start": 1209.68,
+      "end": 1215.61,
+      "text": "我就靠近窗边用力的吸了一口气",
+      "no_speech_prob": 0.0302,
+      "avg_logprob": -0.1028,
+      "compression_ratio": 1.309,
+      "chunk": 2
+    },
+    {
+      "start": 1215.61,
+      "end": 1222.56,
+      "text": "然后回来再闻一次果然跟刚刚一样",
+      "no_speech_prob": 0.0302,
+      "avg_logprob": -0.1028,
+      "compression_ratio": 1.309,
+      "chunk": 2
+    },
+    {
+      "start": 1222.56,
+      "end": 1225.88,
+      "text": "然后我就很确定他走了",
+      "no_speech_prob": 0.0302,
+      "avg_logprob": -0.1028,
+      "compression_ratio": 1.309,
+      "chunk": 2
+    },
+    {
+      "start": 1225.88,
+      "end": 1232.76,
+      "text": "我讶异的是后面进来的法师他们竟然闻不出任何气味",
+      "no_speech_prob": 0.0302,
+      "avg_logprob": -0.1028,
+      "compression_ratio": 1.309,
+      "chunk": 2
+    },
+    {
+      "start": 1232.76,
+      "end": 1237.73,
+      "text": "因为我后来就出去跟他们说",
+      "no_speech_prob": 0.0302,
+      "avg_logprob": -0.1028,
+      "compression_ratio": 1.309,
+      "chunk": 2
+    },
+    {
+      "start": 1237.73,
+      "end": 1241.15,
+      "text": "我闻到那股气味",
+      "no_speech_prob": 0.8682,
+      "avg_logprob": -0.0687,
+      "compression_ratio": 1.357,
+      "chunk": 2
+    },
+    {
+      "start": 1241.61,
+      "end": 1247.04,
+      "text": "通常修持心法的期间不会有那股气味",
+      "no_speech_prob": 0.8682,
+      "avg_logprob": -0.0687,
+      "compression_ratio": 1.357,
+      "chunk": 2
+    },
+    {
+      "start": 1247.04,
+      "end": 1253.24,
+      "text": "只有意识离开身体的那一瞬间才会有那股气味",
+      "no_speech_prob": 0.8682,
+      "avg_logprob": -0.0687,
+      "compression_ratio": 1.357,
+      "chunk": 2
+    },
+    {
+      "start": 1253.24,
+      "end": 1256.0,
+      "text": "讲白了那股气味就是失臭味",
+      "no_speech_prob": 0.8682,
+      "avg_logprob": -0.0687,
+      "compression_ratio": 1.357,
+      "chunk": 2
+    },
+    {
+      "start": 1256.0,
+      "end": 1265.15,
+      "text": "那个味道跟平常在那个空间里面的气味是完全不同",
+      "no_speech_prob": 0.8682,
+      "avg_logprob": -0.0687,
+      "compression_ratio": 1.357,
+      "chunk": 2
+    },
+    {
+      "start": 1265.15,
+      "end": 1270.56,
+      "text": "但我很讶异的是后面进来的法师",
+      "no_speech_prob": 0.8682,
+      "avg_logprob": -0.0687,
+      "compression_ratio": 1.357,
+      "chunk": 2
+    },
+    {
+      "start": 1270.56,
+      "end": 1273.58,
+      "text": "他们竟然都闻不出来",
+      "no_speech_prob": 0.8682,
+      "avg_logprob": -0.0687,
+      "compression_ratio": 1.357,
+      "chunk": 2
+    },
+    {
+      "start": 1273.58,
+      "end": 1281.76,
+      "text": "有可能是因为他们不想要接受这个事实",
+      "no_speech_prob": 0.7837,
+      "avg_logprob": -0.1319,
+      "compression_ratio": 1.369,
+      "chunk": 2
+    },
+    {
+      "start": 1281.76,
+      "end": 1284.76,
+      "text": "意识影响了根池",
+      "no_speech_prob": 0.7837,
+      "avg_logprob": -0.1319,
+      "compression_ratio": 1.369,
+      "chunk": 2
+    },
+    {
+      "start": 1284.76,
+      "end": 1289.6,
+      "text": "从外表来看看不太出来",
+      "no_speech_prob": 0.7837,
+      "avg_logprob": -0.1319,
+      "compression_ratio": 1.369,
+      "chunk": 2
+    },
+    {
+      "start": 1289.6,
+      "end": 1294.86,
+      "text": "因为我全程都坐在那个地方",
+      "no_speech_prob": 0.7837,
+      "avg_logprob": -0.1319,
+      "compression_ratio": 1.369,
+      "chunk": 2
+    },
+    {
+      "start": 1294.86,
+      "end": 1300.02,
+      "text": "我很清楚我目送着他离开",
+      "no_speech_prob": 0.7837,
+      "avg_logprob": -0.1319,
+      "compression_ratio": 1.369,
+      "chunk": 2
+    },
+    {
+      "start": 1300.02,
+      "end": 1310.46,
+      "text": "当时我以为我会掉眼泪",
+      "no_speech_prob": 0.7837,
+      "avg_logprob": -0.1319,
+      "compression_ratio": 1.369,
+      "chunk": 2
+    },
+    {
+      "start": 1310.74,
+      "end": 1311.58,
+      "text": "但没有",
+      "no_speech_prob": 0.7837,
+      "avg_logprob": -0.1319,
+      "compression_ratio": 1.369,
+      "chunk": 2
+    },
+    {
+      "start": 1311.58,
+      "end": 1326.06,
+      "text": "想想这一路一路以来",
+      "no_speech_prob": 0.7837,
+      "avg_logprob": -0.1319,
+      "compression_ratio": 1.369,
+      "chunk": 2
+    },
+    {
+      "start": 1326.06,
+      "end": 1329.36,
+      "text": "我尝试他的过程",
+      "no_speech_prob": 0.7837,
+      "avg_logprob": -0.1319,
+      "compression_ratio": 1.369,
+      "chunk": 2
+    },
+    {
+      "start": 1329.36,
+      "end": 1338.23,
+      "text": "我对我自己的表现感到满意",
+      "no_speech_prob": 0.7837,
+      "avg_logprob": -0.1319,
+      "compression_ratio": 1.369,
+      "chunk": 2
+    },
+    {
+      "start": 1338.23,
+      "end": 1344.77,
+      "text": "我觉得以他的年纪",
+      "no_speech_prob": 0.7837,
+      "avg_logprob": -0.1319,
+      "compression_ratio": 1.369,
+      "chunk": 2
+    },
+    {
+      "start": 1344.77,
+      "end": 1347.22,
+      "text": "以他的身体状况",
+      "no_speech_prob": 0.7837,
+      "avg_logprob": -0.1319,
+      "compression_ratio": 1.369,
+      "chunk": 2
+    },
+    {
+      "start": 1347.22,
+      "end": 1347.62,
+      "text": "以他的身体状况",
+      "no_speech_prob": 0.7837,
+      "avg_logprob": -0.1319,
+      "compression_ratio": 1.369,
+      "chunk": 2
+    },
+    {
+      "start": 1347.64,
+      "end": 1354.47,
+      "text": "还有他为教法所做出的贡献",
+      "no_speech_prob": 0.771,
+      "avg_logprob": -0.1177,
+      "compression_ratio": 1.277,
+      "chunk": 2
+    },
+    {
+      "start": 1354.47,
+      "end": 1361.76,
+      "text": "其实我们不能再要求太多了",
+      "no_speech_prob": 0.771,
+      "avg_logprob": -0.1177,
+      "compression_ratio": 1.277,
+      "chunk": 2
+    },
+    {
+      "start": 1361.76,
+      "end": 1363.26,
+      "text": "不能要求再多了",
+      "no_speech_prob": 0.771,
+      "avg_logprob": -0.1177,
+      "compression_ratio": 1.277,
+      "chunk": 2
+    },
+    {
+      "start": 1363.26,
+      "end": 1369.14,
+      "text": "他就是我们的典范",
+      "no_speech_prob": 0.771,
+      "avg_logprob": -0.1177,
+      "compression_ratio": 1.277,
+      "chunk": 2
+    },
+    {
+      "start": 1369.14,
+      "end": 1380.22,
+      "text": "除了专注自己的羞耻",
+      "no_speech_prob": 0.771,
+      "avg_logprob": -0.1177,
+      "compression_ratio": 1.277,
+      "chunk": 2
+    },
+    {
+      "start": 1380.22,
+      "end": 1384.68,
+      "text": "也肩负着弘扬教法的使命",
+      "no_speech_prob": 0.771,
+      "avg_logprob": -0.1177,
+      "compression_ratio": 1.277,
+      "chunk": 2
+    },
+    {
+      "start": 1384.68,
+      "end": 1390.95,
+      "text": "即便晚年",
+      "no_speech_prob": 0.771,
+      "avg_logprob": -0.1177,
+      "compression_ratio": 1.277,
+      "chunk": 2
+    },
+    {
+      "start": 1390.95,
+      "end": 1392.49,
+      "text": "年事已高",
+      "no_speech_prob": 0.771,
+      "avg_logprob": -0.1177,
+      "compression_ratio": 1.277,
+      "chunk": 2
+    },
+    {
+      "start": 1392.49,
+      "end": 1395.88,
+      "text": "也经常在世界各地弘法",
+      "no_speech_prob": 0.771,
+      "avg_logprob": -0.1177,
+      "compression_ratio": 1.277,
+      "chunk": 2
+    },
+    {
+      "start": 1395.88,
+      "end": 1403.72,
+      "text": "而且最令我感到讶异的是",
+      "no_speech_prob": 0.771,
+      "avg_logprob": -0.1177,
+      "compression_ratio": 1.277,
+      "chunk": 2
+    },
+    {
+      "start": 1403.72,
+      "end": 1406.7,
+      "text": "他的思绪非常敏捷",
+      "no_speech_prob": 0.771,
+      "avg_logprob": -0.1177,
+      "compression_ratio": 1.277,
+      "chunk": 2
+    },
+    {
+      "start": 1407.18,
+      "end": 1409.77,
+      "text": "即使到了",
+      "no_speech_prob": 0.771,
+      "avg_logprob": -0.1177,
+      "compression_ratio": 1.277,
+      "chunk": 2
+    },
+    {
+      "start": 1409.77,
+      "end": 1411.88,
+      "text": "七八十岁",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1411.88,
+      "end": 1415.16,
+      "text": "他的思绪依旧很敏捷",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1415.16,
+      "end": 1421.98,
+      "text": "在那个期间",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1421.98,
+      "end": 1423.74,
+      "text": "完全没有",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1423.74,
+      "end": 1425.54,
+      "text": "失智的征兆",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1425.54,
+      "end": 1426.88,
+      "text": "一点都没有",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1426.88,
+      "end": 1439.29,
+      "text": "开始有失智的征道是到了",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1439.29,
+      "end": 1441.98,
+      "text": "疫情期间",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1441.98,
+      "end": 1446.65,
+      "text": "因为都没有跟外人接触",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1446.65,
+      "end": 1453.5,
+      "text": "适者为了保护仁波切",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1453.5,
+      "end": 1455.28,
+      "text": "那段期间",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1455.28,
+      "end": 1456.48,
+      "text": "根本不让",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1456.48,
+      "end": 1458.48,
+      "text": "其他人去拜见他",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1458.66,
+      "end": 1461.87,
+      "text": "所以那段期间",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1461.87,
+      "end": 1463.63,
+      "text": "仁波切的状况就",
+      "no_speech_prob": 0.1403,
+      "avg_logprob": -0.1714,
+      "compression_ratio": 1.33,
+      "chunk": 2
+    },
+    {
+      "start": 1463.77,
+      "end": 1466.72,
+      "text": "退化的很快",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1466.72,
+      "end": 1470.29,
+      "text": "然后我从适者",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1470.29,
+      "end": 1471.19,
+      "text": "适者几乎",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1471.19,
+      "end": 1474.83,
+      "text": "每两三周都会传仁波切的照片给我看",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1474.83,
+      "end": 1477.62,
+      "text": "然后跟我讲仁波切的状况",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1477.62,
+      "end": 1480.41,
+      "text": "那因为台湾",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1480.41,
+      "end": 1481.61,
+      "text": "疫情期间",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1481.61,
+      "end": 1483.13,
+      "text": "也不能出国",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1483.13,
+      "end": 1488.92,
+      "text": "那时候要去一趟印度",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1488.92,
+      "end": 1491.36,
+      "text": "几乎是不可能的事情",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1491.36,
+      "end": 1495.96,
+      "text": "光看照片",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1495.96,
+      "end": 1497.5,
+      "text": "就可以知道",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1497.5,
+      "end": 1499.96,
+      "text": "他的状态没有像以前那么好",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1499.96,
+      "end": 1515.68,
+      "text": "唯一让我",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1515.68,
+      "end": 1517.84,
+      "text": "唯一让我感到",
+      "no_speech_prob": 0.2194,
+      "avg_logprob": -0.138,
+      "compression_ratio": 1.324,
+      "chunk": 2
+    },
+    {
+      "start": 1518.76,
+      "end": 1520.76,
+      "text": "比较可惜的是",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1520.76,
+      "end": 1529.51,
+      "text": "在他在世的时候",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1529.51,
+      "end": 1532.41,
+      "text": "他讲述的入行论",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1532.41,
+      "end": 1534.41,
+      "text": "我还没有整理好",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1534.41,
+      "end": 1539.42,
+      "text": "各位没有发现",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1539.42,
+      "end": 1541.86,
+      "text": "略论有序",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1541.86,
+      "end": 1544.89,
+      "text": "但入行论",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1544.89,
+      "end": 1549.64,
+      "text": "没有序吗",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1549.64,
+      "end": 1551.64,
+      "text": "其实这件事情",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1551.64,
+      "end": 1554.73,
+      "text": "他在世的时候",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1554.73,
+      "end": 1556.73,
+      "text": "我有请示过他",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1556.73,
+      "end": 1559.37,
+      "text": "我说仁波切",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1559.37,
+      "end": 1561.37,
+      "text": "可不可以写一下入行论的序",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1561.37,
+      "end": 1563.94,
+      "text": "他说",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1563.94,
+      "end": 1569.88,
+      "text": "我们过一段时间再说",
+      "no_speech_prob": 0.1241,
+      "avg_logprob": -0.1764,
+      "compression_ratio": 1.393,
+      "chunk": 2
+    },
+    {
+      "start": 1569.88,
+      "end": 1572.87,
+      "text": "经缘一过就没了",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1572.87,
+      "end": 1575.16,
+      "text": "所以入行论",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1575.16,
+      "end": 1577.16,
+      "text": "没有序",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1577.16,
+      "end": 1580.31,
+      "text": "也没有问答",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1580.31,
+      "end": 1582.76,
+      "text": "毕竟仁波切都市集了",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1582.76,
+      "end": 1587.54,
+      "text": "哪来的问答",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1587.54,
+      "end": 1591.62,
+      "text": "当初略论讲迹的问答是",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1591.62,
+      "end": 1594.17,
+      "text": "我思考",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1594.17,
+      "end": 1596.17,
+      "text": "一般人在读完那一段之后",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1596.17,
+      "end": 1599.1,
+      "text": "可能会有哪些问题",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1599.1,
+      "end": 1601.1,
+      "text": "甚至为此",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1601.1,
+      "end": 1603.1,
+      "text": "我也去请教了几位善知识",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1603.1,
+      "end": 1605.93,
+      "text": "问问他们",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1605.93,
+      "end": 1607.93,
+      "text": "关于每个章节",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1607.93,
+      "end": 1611.21,
+      "text": "你们平常",
+      "no_speech_prob": 0.4028,
+      "avg_logprob": -0.0843,
+      "compression_ratio": 1.234,
+      "chunk": 2
+    },
+    {
+      "start": 1611.21,
+      "end": 1614.46,
+      "text": "在修行的过程中",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1614.46,
+      "end": 1619.18,
+      "text": "有没有一些问题",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1619.18,
+      "end": 1621.18,
+      "text": "然后将问题整理出来",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1621.18,
+      "end": 1623.18,
+      "text": "按照顺序",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1623.18,
+      "end": 1627.13,
+      "text": "排列清楚",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1627.13,
+      "end": 1629.13,
+      "text": "那找空档私底下去拜见",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1629.13,
+      "end": 1631.13,
+      "text": "仁波切",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1631.13,
+      "end": 1633.13,
+      "text": "把他的回答录下来",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1633.13,
+      "end": 1637.08,
+      "text": "之后整理成文字",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1637.08,
+      "end": 1639.94,
+      "text": "放在略论讲迹当中",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1639.94,
+      "end": 1646.65,
+      "text": "但入行论",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1646.65,
+      "end": 1650.92,
+      "text": "就没有做问答",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1650.92,
+      "end": 1658.46,
+      "text": "所以那时候",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1658.46,
+      "end": 1661.86,
+      "text": "想到这件事情",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1661.86,
+      "end": 1664.38,
+      "text": "心里面有点",
+      "no_speech_prob": 0.0018,
+      "avg_logprob": -0.0438,
+      "compression_ratio": 1.213,
+      "chunk": 2
+    },
+    {
+      "start": 1664.38,
+      "end": 1671.3,
+      "text": "过意不去",
+      "no_speech_prob": 0.0147,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.218,
+      "chunk": 2
+    },
+    {
+      "start": 1671.3,
+      "end": 1674.3,
+      "text": "感觉好像有一件事情",
+      "no_speech_prob": 0.0147,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.218,
+      "chunk": 2
+    },
+    {
+      "start": 1674.3,
+      "end": 1683.21,
+      "text": "还没有做",
+      "no_speech_prob": 0.0147,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.218,
+      "chunk": 2
+    },
+    {
+      "start": 1683.21,
+      "end": 1687.29,
+      "text": "但答应他的事情",
+      "no_speech_prob": 0.0147,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.218,
+      "chunk": 2
+    },
+    {
+      "start": 1687.29,
+      "end": 1689.29,
+      "text": "只要在我的能力范围内",
+      "no_speech_prob": 0.0147,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.218,
+      "chunk": 2
+    },
+    {
+      "start": 1689.29,
+      "end": 1691.29,
+      "text": "一定会",
+      "no_speech_prob": 0.0147,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.218,
+      "chunk": 2
+    },
+    {
+      "start": 1691.29,
+      "end": 1701.93,
+      "text": "全力以赴",
+      "no_speech_prob": 0.0147,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.218,
+      "chunk": 2
+    },
+    {
+      "start": 1701.93,
+      "end": 1704.47,
+      "text": "毕竟能够成事他",
+      "no_speech_prob": 0.0147,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.218,
+      "chunk": 2
+    },
+    {
+      "start": 1704.47,
+      "end": 1706.47,
+      "text": "完成他的心愿",
+      "no_speech_prob": 0.0147,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.218,
+      "chunk": 2
+    },
+    {
+      "start": 1706.47,
+      "end": 1710.36,
+      "text": "这真的是我",
+      "no_speech_prob": 0.0147,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.218,
+      "chunk": 2
+    },
+    {
+      "start": 1710.36,
+      "end": 1725.48,
+      "text": "莫大的荣幸",
+      "no_speech_prob": 0.0147,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.218,
+      "chunk": 2
+    },
+    {
+      "start": 1725.48,
+      "end": 1730.52,
+      "text": "我相信有些同学听过",
+      "no_speech_prob": 0.0147,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.218,
+      "chunk": 2
+    },
+    {
+      "start": 1730.52,
+      "end": 1734.98,
+      "text": "其实到了",
+      "no_speech_prob": 0.0147,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.218,
+      "chunk": 2
+    },
+    {
+      "start": 1734.98,
+      "end": 1742.36,
+      "text": "他八十多岁",
+      "no_speech_prob": 0.0147,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.218,
+      "chunk": 2
+    },
+    {
+      "start": 1742.36,
+      "end": 1744.36,
+      "text": "他都还持续问我一件事情",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1744.36,
+      "end": 1747.8,
+      "text": "那个场景",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1747.8,
+      "end": 1752.36,
+      "text": "我到现在都还记得起来",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1752.36,
+      "end": 1754.65,
+      "text": "他问我说",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1754.65,
+      "end": 1756.65,
+      "text": "你真的不考虑去考格西吗",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1756.65,
+      "end": 1761.62,
+      "text": "我知道他为什么这样问我",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1761.62,
+      "end": 1764.9,
+      "text": "因为他心中",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1764.9,
+      "end": 1767.38,
+      "text": "总有一个挂碍",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1767.38,
+      "end": 1770.5,
+      "text": "我是因为他",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1770.5,
+      "end": 1775.61,
+      "text": "而没有去考格西",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1775.61,
+      "end": 1777.61,
+      "text": "从他多次的表达当中",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1777.61,
+      "end": 1780.18,
+      "text": "我听得出来",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1780.18,
+      "end": 1790.76,
+      "text": "他有点过意不去",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1790.76,
+      "end": 1792.76,
+      "text": "所以他时不时",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1792.76,
+      "end": 1795.56,
+      "text": "虽然频率没有很高",
+      "no_speech_prob": 0.0045,
+      "avg_logprob": -0.0431,
+      "compression_ratio": 1.34,
+      "chunk": 2
+    },
+    {
+      "start": 1795.56,
+      "end": 1797.56,
+      "text": "但他时不时就会问我这件事情",
+      "no_speech_prob": 0.0035,
+      "avg_logprob": -0.1016,
+      "compression_ratio": 0.78,
+      "chunk": 2
+    },
+    {
+      "start": 1800.43,
+      "end": 1811.26,
+      "text": "甚至他跟我说,你可以不用帮我翻译啊,反正我现在讲法的频率已经减低了,你就去做你想做的事情。",
+      "no_speech_prob": 0.182,
+      "avg_logprob": -0.1238,
+      "compression_ratio": 1.26,
+      "chunk": 3
+    },
+    {
+      "start": 1817.46,
+      "end": 1833.04,
+      "text": "有一天,他又问我同一件事情,我就说,我这一生已经没有打算要考格西了。",
+      "no_speech_prob": 0.182,
+      "avg_logprob": -0.1238,
+      "compression_ratio": 1.26,
+      "chunk": 3
+    },
+    {
+      "start": 1836.32,
+      "end": 1842.48,
+      "text": "他说,为什么?考格西有个名,这样不是比较好吗?",
+      "no_speech_prob": 0.182,
+      "avg_logprob": -0.1238,
+      "compression_ratio": 1.26,
+      "chunk": 3
+    },
+    {
+      "start": 1842.48,
+      "end": 1857.76,
+      "text": "这是他跟我讲的,他说考格西有一个名啊,有名的话,要摄受众生比较方便。",
+      "no_speech_prob": 0.8071,
+      "avg_logprob": -0.1014,
+      "compression_ratio": 1.364,
+      "chunk": 3
+    },
+    {
+      "start": 1862.1,
+      "end": 1879.6,
+      "text": "那时候我就跟他说,如果要有名的话,当年的翻译,那个名气还比较大一点,格西满街跑,但日宗仁波切的翻译只有一个。",
+      "no_speech_prob": 0.8071,
+      "avg_logprob": -0.1014,
+      "compression_ratio": 1.364,
+      "chunk": 3
+    },
+    {
+      "start": 1883.48,
+      "end": 1889.6,
+      "text": "而且我不觉得我的名气比那些格西小,虽然讲这句话有点臭屁。",
+      "no_speech_prob": 0.8071,
+      "avg_logprob": -0.1014,
+      "compression_ratio": 1.364,
+      "chunk": 3
+    },
+    {
+      "start": 1889.6,
+      "end": 1901.31,
+      "text": "连尊者都知道,日宗仁波切有一个御用的翻译。",
+      "no_speech_prob": 0.4517,
+      "avg_logprob": -0.1275,
+      "compression_ratio": 1.452,
+      "chunk": 3
+    },
+    {
+      "start": 1905.74,
+      "end": 1915.68,
+      "text": "连尊者都知道,是一个办公室想要借过去都借不成的翻译。",
+      "no_speech_prob": 0.4517,
+      "avg_logprob": -0.1275,
+      "compression_ratio": 1.452,
+      "chunk": 3
+    },
+    {
+      "start": 1921.34,
+      "end": 1928.2,
+      "text": "所以当时我就跟仁波切说,如果要名的话,我当你的翻译还比较有名。",
+      "no_speech_prob": 0.4517,
+      "avg_logprob": -0.1275,
+      "compression_ratio": 1.452,
+      "chunk": 3
+    },
+    {
+      "start": 1928.54,
+      "end": 1941.72,
+      "text": "后来我跟他说,其实仁波切你不用为这件事情挂爱,我完全没有把这件事情放在心上。",
+      "no_speech_prob": 0.4517,
+      "avg_logprob": -0.1275,
+      "compression_ratio": 1.452,
+      "chunk": 3
+    },
+    {
+      "start": 1944.22,
+      "end": 1946.2,
+      "text": "我这一生能够成事您。",
+      "no_speech_prob": 0.4517,
+      "avg_logprob": -0.1275,
+      "compression_ratio": 1.452,
+      "chunk": 3
+    },
+    {
+      "start": 1949.55,
+      "end": 1951.37,
+      "text": "这就是我临终的正规意义。",
+      "no_speech_prob": 0.2654,
+      "avg_logprob": -0.1339,
+      "compression_ratio": 1.494,
+      "chunk": 3
+    },
+    {
+      "start": 1960.53,
+      "end": 1963.81,
+      "text": "我说,这有格西的头衔都换不来。",
+      "no_speech_prob": 0.2654,
+      "avg_logprob": -0.1339,
+      "compression_ratio": 1.494,
+      "chunk": 3
+    },
+    {
+      "start": 1965.99,
+      "end": 1971.13,
+      "text": "我说,我只要想到这件事情,我的临终应该就会多一分保障。",
+      "no_speech_prob": 0.2654,
+      "avg_logprob": -0.1339,
+      "compression_ratio": 1.494,
+      "chunk": 3
+    },
+    {
+      "start": 1973.22,
+      "end": 1981.18,
+      "text": "从那一次起,从那一次起,他就不再问我这件事了。",
+      "no_speech_prob": 0.2654,
+      "avg_logprob": -0.1339,
+      "compression_ratio": 1.494,
+      "chunk": 3
+    },
+    {
+      "start": 1984.94,
+      "end": 1986.8,
+      "text": "我想他对我的回答很满意。",
+      "no_speech_prob": 0.2654,
+      "avg_logprob": -0.1339,
+      "compression_ratio": 1.494,
+      "chunk": 3
+    },
+    {
+      "start": 1987.32,
+      "end": 1994.37,
+      "text": "确实就是如此。",
+      "no_speech_prob": 0.2654,
+      "avg_logprob": -0.1339,
+      "compression_ratio": 1.494,
+      "chunk": 3
+    },
+    {
+      "start": 1999.72,
+      "end": 2005.95,
+      "text": "我不认为考上一等格西,对我的临终会有任何保障。",
+      "no_speech_prob": 0.2654,
+      "avg_logprob": -0.1339,
+      "compression_ratio": 1.494,
+      "chunk": 3
+    },
+    {
+      "start": 2007.07,
+      "end": 2007.59,
+      "text": "我不认为。",
+      "no_speech_prob": 0.2654,
+      "avg_logprob": -0.1339,
+      "compression_ratio": 1.494,
+      "chunk": 3
+    },
+    {
+      "start": 2009.18,
+      "end": 2012.7,
+      "text": "再者,我也不觉得那是一件很困难的事情。",
+      "no_speech_prob": 0.3728,
+      "avg_logprob": -0.1202,
+      "compression_ratio": 1.298,
+      "chunk": 3
+    },
+    {
+      "start": 2014.21,
+      "end": 2015.05,
+      "text": "从来都不觉得。",
+      "no_speech_prob": 0.3728,
+      "avg_logprob": -0.1202,
+      "compression_ratio": 1.298,
+      "chunk": 3
+    },
+    {
+      "start": 2021.39,
+      "end": 2027.34,
+      "text": "拥有那个头衔对我来说,我不觉得有加分的效果。",
+      "no_speech_prob": 0.3728,
+      "avg_logprob": -0.1202,
+      "compression_ratio": 1.298,
+      "chunk": 3
+    },
+    {
+      "start": 2033.35,
+      "end": 2046.72,
+      "text": "所以当初,当我做出要全心帮仁波切翻译的时候,其实寺院大部分的人都没有办法接受。",
+      "no_speech_prob": 0.3728,
+      "avg_logprob": -0.1202,
+      "compression_ratio": 1.298,
+      "chunk": 3
+    },
+    {
+      "start": 2052.09,
+      "end": 2058.56,
+      "text": "甚至有些人觉得我可能被干扰,才会做出一个这么荒唐的决定。",
+      "no_speech_prob": 0.3728,
+      "avg_logprob": -0.1202,
+      "compression_ratio": 1.298,
+      "chunk": 3
+    },
+    {
+      "start": 2058.56,
+      "end": 2068.08,
+      "text": "寺院从上到下,几乎没有人站在我这一边。",
+      "no_speech_prob": 0.1206,
+      "avg_logprob": -0.1939,
+      "compression_ratio": 1.348,
+      "chunk": 3
+    },
+    {
+      "start": 2074.33,
+      "end": 2076.13,
+      "text": "但我这个人的个性就是这样。",
+      "no_speech_prob": 0.1206,
+      "avg_logprob": -0.1939,
+      "compression_ratio": 1.348,
+      "chunk": 3
+    },
+    {
+      "start": 2076.57,
+      "end": 2091.03,
+      "text": "当我想清楚,决定要做一件事情,就算所有人都与我为敌,我都不会放在心上。",
+      "no_speech_prob": 0.1206,
+      "avg_logprob": -0.1939,
+      "compression_ratio": 1.348,
+      "chunk": 3
+    },
+    {
+      "start": 2093.16,
+      "end": 2096.04,
+      "text": "我知道我为什么要这样做。",
+      "no_speech_prob": 0.1206,
+      "avg_logprob": -0.1939,
+      "compression_ratio": 1.348,
+      "chunk": 3
+    },
+    {
+      "start": 2098.62,
+      "end": 2106.14,
+      "text": "我知道怎么做对于圣教的注视才是有帮助的。",
+      "no_speech_prob": 0.1206,
+      "avg_logprob": -0.1939,
+      "compression_ratio": 1.348,
+      "chunk": 3
+    },
+    {
+      "start": 2107.74,
+      "end": 2109.1,
+      "text": "这根本不需要。",
+      "no_speech_prob": 0.1206,
+      "avg_logprob": -0.1939,
+      "compression_ratio": 1.348,
+      "chunk": 3
+    },
+    {
+      "start": 2109.88,
+      "end": 2111.2,
+      "text": "太多时间思考。",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.1058,
+      "compression_ratio": 1.312,
+      "chunk": 3
+    },
+    {
+      "start": 2115.77,
+      "end": 2120.8,
+      "text": "仁波切有传承,有修为。",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.1058,
+      "compression_ratio": 1.312,
+      "chunk": 3
+    },
+    {
+      "start": 2123.97,
+      "end": 2128.42,
+      "text": "他有这么多的弟子,阴阴的期盼他说法。",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.1058,
+      "compression_ratio": 1.312,
+      "chunk": 3
+    },
+    {
+      "start": 2128.68,
+      "end": 2142.26,
+      "text": "他愿意为众生弘法,那才能够使圣教注视。",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.1058,
+      "compression_ratio": 1.312,
+      "chunk": 3
+    },
+    {
+      "start": 2142.7,
+      "end": 2162.87,
+      "text": "我一个没有什么传承,没有什么修为,也没有弟子的人,就算有了一等格西的头衔,出来弘法,到底能做什么?",
+      "no_speech_prob": 0.3235,
+      "avg_logprob": -0.1058,
+      "compression_ratio": 1.312,
+      "chunk": 3
+    },
+    {
+      "start": 2167.36,
+      "end": 2173.61,
+      "text": "所以思考这件事情,对我来说一点都不困难,一点都不困难。",
+      "no_speech_prob": 0.5801,
+      "avg_logprob": -0.2832,
+      "compression_ratio": 1.358,
+      "chunk": 3
+    },
+    {
+      "start": 2177.42,
+      "end": 2191.66,
+      "text": "有些人会觉得我心里面可能很拉拔,但我不觉得,我觉得要做这个决定,对我来说,没有这么困难。",
+      "no_speech_prob": 0.5801,
+      "avg_logprob": -0.2832,
+      "compression_ratio": 1.358,
+      "chunk": 3
+    },
+    {
+      "start": 2194.97,
+      "end": 2212.06,
+      "text": "就像我前几天跟各位讲的,我自认为我医师的等流不错,这一点从我去到三大四,大概四年多五年吧。",
+      "no_speech_prob": 0.5801,
+      "avg_logprob": -0.2832,
+      "compression_ratio": 1.358,
+      "chunk": 3
+    },
+    {
+      "start": 2214.77,
+      "end": 2215.57,
+      "text": "就有这个感觉。",
+      "no_speech_prob": 0.3267,
+      "avg_logprob": -0.1617,
+      "compression_ratio": 1.257,
+      "chunk": 3
+    },
+    {
+      "start": 2219.14,
+      "end": 2219.78,
+      "text": "怎么说呢?",
+      "no_speech_prob": 0.3267,
+      "avg_logprob": -0.1617,
+      "compression_ratio": 1.257,
+      "chunk": 3
+    },
+    {
+      "start": 2222.36,
+      "end": 2236.74,
+      "text": "有一次师父带着一群弟子去达隆沙拉参加勤法团,那时候蒋阳已经离开福祉。",
+      "no_speech_prob": 0.3267,
+      "avg_logprob": -0.1617,
+      "compression_ratio": 1.257,
+      "chunk": 3
+    },
+    {
+      "start": 2241.67,
+      "end": 2254.79,
+      "text": "所以包括翻译法师在内的上座法师,他们不太想要蒋阳去帮师父翻译。",
+      "no_speech_prob": 0.3267,
+      "avg_logprob": -0.1617,
+      "compression_ratio": 1.257,
+      "chunk": 3
+    },
+    {
+      "start": 2257.09,
+      "end": 2262.81,
+      "text": "毕竟师父跟尊者之间有些比较私密的对话。",
+      "no_speech_prob": 0.3267,
+      "avg_logprob": -0.1617,
+      "compression_ratio": 1.257,
+      "chunk": 3
+    },
+    {
+      "start": 2264.29,
+      "end": 2265.31,
+      "text": "他们不想要让。",
+      "no_speech_prob": 0.3267,
+      "avg_logprob": -0.1617,
+      "compression_ratio": 1.257,
+      "chunk": 3
+    },
+    {
+      "start": 2265.41,
+      "end": 2266.49,
+      "text": "蒋阳去当翻译。",
+      "no_speech_prob": 0.7007,
+      "avg_logprob": -0.1109,
+      "compression_ratio": 1.409,
+      "chunk": 3
+    },
+    {
+      "start": 2268.28,
+      "end": 2274.96,
+      "text": "所以他们就一直跟办公室说,希望能够找我去当翻译。",
+      "no_speech_prob": 0.7007,
+      "avg_logprob": -0.1109,
+      "compression_ratio": 1.409,
+      "chunk": 3
+    },
+    {
+      "start": 2280.84,
+      "end": 2296.0,
+      "text": "那个时候我已经在帮上医师的拉地仁波切翻译,然后我也开始接触日宗仁波切,然后帮日宗仁波切翻译。",
+      "no_speech_prob": 0.7007,
+      "avg_logprob": -0.1109,
+      "compression_ratio": 1.409,
+      "chunk": 3
+    },
+    {
+      "start": 2300.76,
+      "end": 2310.54,
+      "text": "我印象很深刻,因为那时候我房间有装电话,翻译法师打电话到我房间来,跟我讲说,",
+      "no_speech_prob": 0.7007,
+      "avg_logprob": -0.1109,
+      "compression_ratio": 1.409,
+      "chunk": 3
+    },
+    {
+      "start": 2310.54,
+      "end": 2313.79,
+      "text": "可不可以去一趟达罗姆萨拉?",
+      "no_speech_prob": 0.7744,
+      "avg_logprob": -0.1408,
+      "compression_ratio": 1.465,
+      "chunk": 3
+    },
+    {
+      "start": 2314.61,
+      "end": 2318.71,
+      "text": "我跟他说,去一趟达罗姆萨拉,我来回去要花掉十天。",
+      "no_speech_prob": 0.7744,
+      "avg_logprob": -0.1408,
+      "compression_ratio": 1.465,
+      "chunk": 3
+    },
+    {
+      "start": 2320.89,
+      "end": 2325.55,
+      "text": "从我住的地方坐火车坐到德里,要坐四十个钟头。",
+      "no_speech_prob": 0.7744,
+      "avg_logprob": -0.1408,
+      "compression_ratio": 1.465,
+      "chunk": 3
+    },
+    {
+      "start": 2326.42,
+      "end": 2329.56,
+      "text": "各位现在坐的是什么三四个钟头哀哀叫的。",
+      "no_speech_prob": 0.7744,
+      "avg_logprob": -0.1408,
+      "compression_ratio": 1.465,
+      "chunk": 3
+    },
+    {
+      "start": 2330.46,
+      "end": 2336.42,
+      "text": "我从南印度坐火车坐到德里要坐四十个小时,而且是没有冷气的。",
+      "no_speech_prob": 0.7744,
+      "avg_logprob": -0.1408,
+      "compression_ratio": 1.465,
+      "chunk": 3
+    },
+    {
+      "start": 2340.64,
+      "end": 2349.52,
+      "text": "在车上要睡两个晚上,吃的都是车上简易的餐点。",
+      "no_speech_prob": 0.7744,
+      "avg_logprob": -0.1408,
+      "compression_ratio": 1.465,
+      "chunk": 3
+    },
+    {
+      "start": 2349.52,
+      "end": 2365.08,
+      "text": "到了德里之后,早上到德里,下午要坐往达罗姆萨拉的巴士,五点开车,隔天早上七点,八点到达罗姆萨拉。",
+      "no_speech_prob": 0.0574,
+      "avg_logprob": -0.1094,
+      "compression_ratio": 1.392,
+      "chunk": 3
+    },
+    {
+      "start": 2367.62,
+      "end": 2384.51,
+      "text": "我印象很深刻,到了达罗姆萨拉之后,下了车你都还觉得感觉好像路都在晃,一路从南印度晃到北印度,大部分的时间都坐在车上。",
+      "no_speech_prob": 0.0574,
+      "avg_logprob": -0.1094,
+      "compression_ratio": 1.392,
+      "chunk": 3
+    },
+    {
+      "start": 2386.86,
+      "end": 2388.52,
+      "text": "各位现在坐这个巴士。",
+      "no_speech_prob": 0.0574,
+      "avg_logprob": -0.1094,
+      "compression_ratio": 1.392,
+      "chunk": 3
+    },
+    {
+      "start": 2389.38,
+      "end": 2399.3,
+      "text": "我们来说小意思,小意思,就像我刚刚说的,从寺院坐车坐到班加罗尔国际机场。",
+      "no_speech_prob": 0.002,
+      "avg_logprob": -0.1756,
+      "compression_ratio": 1.01,
+      "chunk": 3
+    },
+    {
+      "start": 2400.14,
+      "end": 2426.95,
+      "text": "路好一點的話六七個小時,路差一點的話八個小時,中間我都記得我只需要上一次洗手間,我在想說你們怎麼到每一個地方都要上洗手間啊,剛剛才剛從旅館出來,然後去到世尊最後喝水的地方,回來之後就要上洗手間。",
+      "no_speech_prob": 0.0474,
+      "avg_logprob": -0.1359,
+      "compression_ratio": 1.335,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2426.95,
+      "end": 2453.44,
+      "text": "然後那時候翻譯法師打電話給我,他說可不可以去一趟達賴喇嘛,我說太遠了,沒有這個想法,他說沒關係啊,我們可以幫你訂機票啊,我說我不想。",
+      "no_speech_prob": 0.8613,
+      "avg_logprob": -0.122,
+      "compression_ratio": 1.319,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2455.63,
+      "end": 2472.0,
+      "text": "哇,他在那通電話裡面百般的說服我,他一直希望我去當尊者的翻譯,然後他說了一句,難道尊者不是你的根本上司嗎?",
+      "no_speech_prob": 0.8613,
+      "avg_logprob": -0.122,
+      "compression_ratio": 1.319,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2472.0,
+      "end": 2478.25,
+      "text": "各位覺得這樣的話能對我造成任何影響嗎?",
+      "no_speech_prob": 0.8042,
+      "avg_logprob": -0.1857,
+      "compression_ratio": 1.375,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2480.44,
+      "end": 2485.3,
+      "text": "我反問他一句,那拉地仁波切跟日宗仁波切不是我的根本上司嗎?",
+      "no_speech_prob": 0.8042,
+      "avg_logprob": -0.1857,
+      "compression_ratio": 1.375,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2486.87,
+      "end": 2497.63,
+      "text": "我那時候的回答很清楚,我絕對不會為了幫尊者翻譯,哎,對,倒帶一下,倒帶一下。",
+      "no_speech_prob": 0.8042,
+      "avg_logprob": -0.1857,
+      "compression_ratio": 1.375,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2498.81,
+      "end": 2504.37,
+      "text": "我說,如果我去達賴喇幫尊者翻譯的話,那這些師長怎麼辦?",
+      "no_speech_prob": 0.8042,
+      "avg_logprob": -0.1857,
+      "compression_ratio": 1.375,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2504.99,
+      "end": 2507.81,
+      "text": "他說,可以請別人幫忙翻譯啊。",
+      "no_speech_prob": 0.8042,
+      "avg_logprob": -0.1857,
+      "compression_ratio": 1.375,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2509.9,
+      "end": 2510.86,
+      "text": "我那時候跟他講。",
+      "no_speech_prob": 0.8042,
+      "avg_logprob": -0.1857,
+      "compression_ratio": 1.375,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2510.86,
+      "end": 2523.21,
+      "text": "我說,這種話你都說得出口啊,我都不好意思說你啊,雖然他是上座法師啊,但我講話很直接啊,在鳳山寺是出名的。",
+      "no_speech_prob": 0.2039,
+      "avg_logprob": -0.1129,
+      "compression_ratio": 1.532,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2525.91,
+      "end": 2542.61,
+      "text": "我都經常跟寺院的法師說,我在寺院的時候你都還不知道在哪裡了,你看到我應該是要頂禮的,不說這個啊,即便他是上座法師啊,我講話都很直接。",
+      "no_speech_prob": 0.2039,
+      "avg_logprob": -0.1129,
+      "compression_ratio": 1.532,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2545.97,
+      "end": 2554.99,
+      "text": "我說,你這樣的話都說得出口啊,我說,在任何情況下。",
+      "no_speech_prob": 0.2039,
+      "avg_logprob": -0.1129,
+      "compression_ratio": 1.532,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2555.51,
+      "end": 2565.8,
+      "text": "我都不會捨棄我的師長,我絕對不會為了當尊者的翻譯,而把我原本的師長放在一旁。",
+      "no_speech_prob": 0.0172,
+      "avg_logprob": -0.1254,
+      "compression_ratio": 1.369,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2566.52,
+      "end": 2586.17,
+      "text": "我說,這樣的事情,我不會做啊,在那個時候根本沒有人教我道次第,根本沒有人教我應該要如何醫治師長,但這種對我來說的基本觀念我都有。",
+      "no_speech_prob": 0.0172,
+      "avg_logprob": -0.1254,
+      "compression_ratio": 1.369,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2588.46,
+      "end": 2594.96,
+      "text": "大家會覺得能夠幫尊者翻譯是很有福報的。",
+      "no_speech_prob": 0.0172,
+      "avg_logprob": -0.1254,
+      "compression_ratio": 1.369,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2594.98,
+      "end": 2630.16,
+      "text": "而且在尊者的身旁,那個光芒不一樣啊,但在那個時候我從來沒有動過這個念頭,從來沒有,因為我在寺院是拿地仁波切把我帶大的,在學習佛法的這條道路上,就像前幾天說的,我的道次第是仁波切教的。",
+      "no_speech_prob": 0.0617,
+      "avg_logprob": -0.2019,
+      "compression_ratio": 1.328,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2633.08,
+      "end": 2639.41,
+      "text": "所以對我來說,完全不可能把他們放在一旁,當他們需要翻譯的時候。",
+      "no_speech_prob": 0.0617,
+      "avg_logprob": -0.2019,
+      "compression_ratio": 1.328,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2640.15,
+      "end": 2657.03,
+      "text": "還需要去找其他的翻譯,我說這件事情我做不到,我做不到啊,我說你不要想要用那個理由說服我,最後他也拿我沒辦法,然後就不了了之。",
+      "no_speech_prob": 0.0079,
+      "avg_logprob": -0.1601,
+      "compression_ratio": 1.307,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2664.79,
+      "end": 2691.88,
+      "text": "所以後期仁波切到台灣紅髮,我幾乎都會陪在旁邊,所以就回到剛剛講的,我覺得能夠成事他,真的是我莫大的福報。",
+      "no_speech_prob": 0.0079,
+      "avg_logprob": -0.1601,
+      "compression_ratio": 1.307,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2693.82,
+      "end": 2698.58,
+      "text": "畢竟他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.0079,
+      "avg_logprob": -0.1601,
+      "compression_ratio": 1.307,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2698.76,
+      "end": 2701.27,
+      "text": "他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.4443,
+      "avg_logprob": -0.2047,
+      "compression_ratio": 9.492,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2701.27,
+      "end": 2703.27,
+      "text": "他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.4443,
+      "avg_logprob": -0.2047,
+      "compression_ratio": 9.492,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2703.27,
+      "end": 2705.27,
+      "text": "他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.4443,
+      "avg_logprob": -0.2047,
+      "compression_ratio": 9.492,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2705.27,
+      "end": 2709.27,
+      "text": "他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.4443,
+      "avg_logprob": -0.2047,
+      "compression_ratio": 9.492,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2709.27,
+      "end": 2711.27,
+      "text": "他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.4443,
+      "avg_logprob": -0.2047,
+      "compression_ratio": 9.492,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2711.27,
+      "end": 2713.27,
+      "text": "他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.4443,
+      "avg_logprob": -0.2047,
+      "compression_ratio": 9.492,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2713.27,
+      "end": 2715.27,
+      "text": "他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.4443,
+      "avg_logprob": -0.2047,
+      "compression_ratio": 9.492,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2715.27,
+      "end": 2717.27,
+      "text": "他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.4443,
+      "avg_logprob": -0.2047,
+      "compression_ratio": 9.492,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2717.27,
+      "end": 2719.27,
+      "text": "他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.4443,
+      "avg_logprob": -0.2047,
+      "compression_ratio": 9.492,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2719.27,
+      "end": 2721.27,
+      "text": "他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.4443,
+      "avg_logprob": -0.2047,
+      "compression_ratio": 9.492,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2721.27,
+      "end": 2723.27,
+      "text": "他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.4443,
+      "avg_logprob": -0.2047,
+      "compression_ratio": 9.492,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2723.27,
+      "end": 2725.27,
+      "text": "他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.4443,
+      "avg_logprob": -0.2047,
+      "compression_ratio": 9.492,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2725.27,
+      "end": 2727.27,
+      "text": "他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.4443,
+      "avg_logprob": -0.2047,
+      "compression_ratio": 9.492,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2727.27,
+      "end": 2729.27,
+      "text": "他講話的口音,不要說外國人。",
+      "no_speech_prob": 0.4443,
+      "avg_logprob": -0.2047,
+      "compression_ratio": 9.492,
+      "chunk": 4,
+      "subchunk": 8
+    },
+    {
+      "start": 2700.0,
+      "end": 2718.86,
+      "text": "连藏人自己都听不太懂,这件事情我原本不知道,我原本以为藏人应该都可以听得懂,直到有一次金教师问我说,你是真的听得懂仁波切讲话是吗?",
+      "no_speech_prob": 0.0341,
+      "avg_logprob": -0.1268,
+      "compression_ratio": 1.156,
+      "chunk": 4,
+      "subchunk": 9
+    },
+    {
+      "start": 2718.86,
+      "end": 2748.73,
+      "text": "我说怎么了?他说他很想要去听仁波切讲法,但他尝试过几遍,他说他只听得懂六成,仁波切讲话有一个口音在,没有经过特别的练习,强迫自己去听,很多人会听不懂,听不懂他就不会想要再去听,但他们知道仁波切的修行很好,",
+      "no_speech_prob": 0.8667,
+      "avg_logprob": -0.0614,
+      "compression_ratio": 1.33,
+      "chunk": 4,
+      "subchunk": 9
+    },
+    {
+      "start": 2748.73,
+      "end": 2774.73,
+      "text": "所以他们会想要去医治仁波切,或者是听仁波切上课,但我发现我没有这方面的问题,我从一开始听他讲话,我就觉得大部分我都可以听得懂,这真的就是宿生的缘分。",
+      "no_speech_prob": 0.8442,
+      "avg_logprob": -0.0766,
+      "compression_ratio": 1.342,
+      "chunk": 4,
+      "subchunk": 9
+    },
+    {
+      "start": 2778.31,
+      "end": 2791.41,
+      "text": "所以当我跟仁波切说,你不需要再为这件事情挂心了,这就是我临终的正轨意,他后来就没有再提过这件事情。",
+      "no_speech_prob": 0.8442,
+      "avg_logprob": -0.0766,
+      "compression_ratio": 1.342,
+      "chunk": 4,
+      "subchunk": 9
+    },
+    {
+      "start": 2791.43,
+      "end": 2832.14,
+      "text": "然后还有一幕我印象很深刻,有一次他去做全身的健康检查,他突然跟周围的人说,他说法师就是我的嘴巴,我能够在亚洲地区这样弘法都是因为有法师在,法师就是我的嘴巴,没有法师的话我就跟哑巴一样,听了这段真的是有够温暖的。",
+      "no_speech_prob": 0.4053,
+      "avg_logprob": -0.0804,
+      "compression_ratio": 1.359,
+      "chunk": 4,
+      "subchunk": 9
+    },
+    {
+      "start": 2840.57,
+      "end": 2841.65,
+      "text": "所以想想,",
+      "no_speech_prob": 0.4053,
+      "avg_logprob": -0.0804,
+      "compression_ratio": 1.359,
+      "chunk": 4,
+      "subchunk": 9
+    },
+    {
+      "start": 2841.75,
+      "end": 2883.68,
+      "text": "我们之间互动的场景,他走的那一瞬间,我并没有流眼泪,而且我知道不久之后我们会再次碰面,相同的各位来到这个地方,或许一开始心里面会觉得很悲伤,但仔细想想,世尊从来没有离开过我们,只是他的化身,示现了市集的这个面貌,涅槃的面貌。",
+      "no_speech_prob": 0.2871,
+      "avg_logprob": -0.0681,
+      "compression_ratio": 1.239,
+      "chunk": 4,
+      "subchunk": 9
+    },
+    {
+      "start": 2883.68,
+      "end": 2928.8,
+      "text": "但他的心永远牵挂着我们,所以这时候我们不应该带着很感伤的心离开这个地方,而是要问问自己,我该怎么做才能够报答世尊的恩,有哪些地方我能够做得更好,就像我当初想要完成仁波戒的心愿,想要完成他为众生弘法的心愿。",
+      "no_speech_prob": 0.1776,
+      "avg_logprob": -0.063,
+      "compression_ratio": 1.284,
+      "chunk": 4,
+      "subchunk": 9
+    },
+    {
+      "start": 2932.15,
+      "end": 2954.14,
+      "text": "各位应该也可以往这个方向思考,在学法的期间,我们要如何喝淡如来的佳业,把这件事情当成是一件极为庄严的事,而不要把它视为负担。",
+      "no_speech_prob": 0.2196,
+      "avg_logprob": -0.0798,
+      "compression_ratio": 1.259,
+      "chunk": 4,
+      "subchunk": 9
+    },
+    {
+      "start": 2954.6,
+      "end": 2971.01,
+      "text": "这样做久了之后,你就会发现,在佛法传递的过程中,我们真的有付出一份心力。",
+      "no_speech_prob": 0.2196,
+      "avg_logprob": -0.0798,
+      "compression_ratio": 1.259,
+      "chunk": 4,
+      "subchunk": 9
+    },
+    {
+      "start": 2973.41,
+      "end": 2977.53,
+      "text": "然后等到五年十年之后,再回过头来看看。",
+      "no_speech_prob": 0.2196,
+      "avg_logprob": -0.0798,
+      "compression_ratio": 1.259,
+      "chunk": 4,
+      "subchunk": 9
+    },
+    {
+      "start": 2977.57,
+      "end": 2999.98,
+      "text": "我相信你会很随喜自己,所以要怎么做才能够完成世尊的心愿,要怎么做才能够完成。",
+      "no_speech_prob": 0.4897,
+      "avg_logprob": -0.1461,
+      "compression_ratio": 1.111,
+      "chunk": 4,
+      "subchunk": 9
+    },
+    {
+      "start": 3000.0,
+      "end": 3034.52,
+      "text": "成师长的心愿,这是每一个佛弟子都应该谨记在心的一件事,而不要只因为外相、世尊示现了涅槃的样子而就感到悲伤,反而是要提醒自己,世尊把法传下来,现在传到我的手上,那我能怎么做?我该怎么做?我还能不能做得更好一点?",
+      "no_speech_prob": 0.2327,
+      "avg_logprob": -0.1021,
+      "compression_ratio": 1.246,
+      "chunk": 5,
+      "subchunk": 10
+    },
+    {
+      "start": 3034.52,
+      "end": 3074.52,
+      "text": "然后在世尊的圣像前,真的发一个大愿,是你时时都能够想到的一个大愿,即便离开这个地方,回到自己的国家,想到今年到印度朝圣期间自己发过的大愿,我相信每一个愿,应该说我相信每一次的发愿都能成为我们未来学法的助人。",
+      "no_speech_prob": 0.8433,
+      "avg_logprob": -0.0546,
+      "compression_ratio": 1.335,
+      "chunk": 5,
+      "subchunk": 10
+    },
+    {
+      "start": 3074.54,
+      "end": 3115.95,
+      "text": "毕竟在这里发愿,跟在家里发愿是完全不一样的,所以等一下我们离开的时候,一样,每一个人各自发愿,在自己的缘起点上发一个自己真的愿意做,愿意持续做,愿意持续努力做,而且不会忘失的一个愿。",
+      "no_speech_prob": 0.3552,
+      "avg_logprob": -0.0687,
+      "compression_ratio": 1.415,
+      "chunk": 5,
+      "subchunk": 10
+    },
+    {
+      "start": 3116.35,
+      "end": 3120.78,
+      "text": "这不是开一张空头支票。",
+      "no_speech_prob": 0.3552,
+      "avg_logprob": -0.0687,
+      "compression_ratio": 1.415,
+      "chunk": 5,
+      "subchunk": 10
+    },
+    {
+      "start": 3123.99,
+      "end": 3147.67,
+      "text": "而是在圣地,世尊的面前,立下一个誓言,将来不论遇到任何的挫折,不论身处何处,不论自己学法遇到了什么样的障碍,都不要轻言放弃。",
+      "no_speech_prob": 0.1293,
+      "avg_logprob": -0.0622,
+      "compression_ratio": 1.389,
+      "chunk": 5,
+      "subchunk": 10
+    },
+    {
+      "start": 3150.88,
+      "end": 3164.33,
+      "text": "我想这是世尊最想要看到的,而不是我们供养再多的金钱,做再多的布施,或者是对他做再多的礼拜。",
+      "no_speech_prob": 0.1293,
+      "avg_logprob": -0.0622,
+      "compression_ratio": 1.389,
+      "chunk": 5,
+      "subchunk": 10
+    },
+    {
+      "start": 3167.72,
+      "end": 3170.5,
+      "text": "他最想要看到的,其实是我们。",
+      "no_speech_prob": 0.1293,
+      "avg_logprob": -0.0622,
+      "compression_ratio": 1.389,
+      "chunk": 5,
+      "subchunk": 10
+    },
+    {
+      "start": 3170.6,
+      "end": 3218.98,
+      "text": "我们应该要告诉自己,我该长大了,所以等一下离开之前,请各位花个一两分钟想一想,我可以在这个地方,世尊的圣像前,发一个什么样的愿,是能够让我牢记不忘,而且回去之后,我真的愿意认真实践。",
+      "no_speech_prob": 0.3442,
+      "avg_logprob": -0.1114,
+      "compression_ratio": 1.219,
+      "chunk": 5,
+      "subchunk": 10
+    },
+    {
+      "start": 3219.44,
+      "end": 3226.86,
+      "text": "好,那剩下的时间就留给各位。",
+      "no_speech_prob": 0.3442,
+      "avg_logprob": -0.1114,
+      "compression_ratio": 1.219,
+      "chunk": 5,
+      "subchunk": 10
+    },
+    {
+      "start": 3227.93,
+      "end": 3233.53,
+      "text": "现在是5点03分,那留三分钟的时间给各位。",
+      "no_speech_prob": 0.0248,
+      "avg_logprob": -0.0728,
+      "compression_ratio": 0.907,
+      "chunk": 5,
+      "subchunk": 10
+    },
+    {
+      "start": 3235.32,
+      "end": 3239.52,
+      "text": "那等我们都发愿完之后,就直接回饭店。",
+      "no_speech_prob": 0.0248,
+      "avg_logprob": -0.0728,
+      "compression_ratio": 0.907,
+      "chunk": 5,
+      "subchunk": 10
+    }
+  ],
+  "provenance": {
+    "reason": "brief-authorized bounded retry following wrapper disappearance; original final output discovered and preserved separately; chunks0–3 reused unchanged",
+    "subchunks": [
+      {
+        "parentChunk": 4,
+        "offset": 2400.0,
+        "duration": 300.0,
+        "condition_on_previous_text": true,
+        "elapsed": 329.5
+      },
+      {
+        "parentChunk": 4,
+        "offset": 2700.0,
+        "duration": 300.0,
+        "condition_on_previous_text": true,
+        "elapsed": 254.6
+      },
+      {
+        "parentChunk": 5,
+        "offset": 3000.0,
+        "duration": 300.0,
+        "condition_on_previous_text": true,
+        "elapsed": 189.8
+      },
+      {
+        "parentChunk": 5,
+        "offset": 3300.0,
+        "duration": 63.135,
+        "condition_on_previous_text": true,
+        "elapsed": 0.1
+      }
+    ],
+    "attempts": [
+      {
+        "part": 8,
+        "start": "2026-12-17T07:19:19.110342+00:00",
+        "seconds": 338.6639736099751,
+        "exit_code": 0,
+        "condition_on_previous_text": true
+      },
+      {
+        "part": 9,
+        "start": "2026-12-17T07:24:57.796065+00:00",
+        "seconds": 264.2105192889576,
+        "exit_code": 0,
+        "condition_on_previous_text": true
+      },
+      {
+        "part": 10,
+        "start": "2026-12-17T07:29:22.031176+00:00",
+        "seconds": 198.28873490699334,
+        "exit_code": 0,
+        "condition_on_previous_text": true
+      },
+      {
+        "part": 11,
+        "start": "2026-12-17T07:32:40.332736+00:00",
+        "seconds": 8.383360515988898,
+        "exit_code": 0,
+        "condition_on_previous_text": true
+      }
+    ],
+    "priorFullRunObservedElapsedSeconds": 3348.5,
+    "resumeWallSeconds": 809.5465883219149,
+    "originalFirstFourDecodeSeconds": 1662.9,
+    "sourceCaches": [
+      {
+        "path": "/home/henry/repair15-batch0b-evidence-20261217/chunk_000.json",
+        "sha256": "fa337e8f584c21e2ea71902dfa9c8ddeef0b83a74effe5334613ce90767b3fe0"
+      },
+      {
+        "path": "/home/henry/repair15-batch0b-evidence-20261217/chunk_001.json",
+        "sha256": "0a75149fdbef29d1ce58abee47f029242274dec7903431c0f09bcc981c173e95"
+      },
+      {
+        "path": "/home/henry/repair15-batch0b-evidence-20261217/chunk_002.json",
+        "sha256": "e48d2e7c545209617bda328afb874998ae72a66eaa95abe2053dc9d20777e0f5"
+      },
+      {
+        "path": "/home/henry/repair15-batch0b-evidence-20261217/chunk_003.json",
+        "sha256": "f25d066e4d32e864601b930f29db2fa233bc5007fce089735270401759e390cf"
+      }
+    ],
+    "timeline": "native clip-relative segment times retained in chunk payloads; global times add clip offset once; no clipping or deduplication"
+  },
+  "rawTextConcat": "大眾請合掌願解如來真實意請放掌有聲音嗎各位在朝聖的期間到了每個聖地之後會有被充電的感覺嗎還是只想著今天早上我又四點起床坐了好久的車去到了聖地然後又換了一個聖地回去就要吃晚餐朝聖就是這樣照理來說去到每一個聖地完之後應該都要有被充到電的感覺不論你的身體狀況如何但心裡面是充實是踏實是愉悅的畢竟能夠在五浊二世親自走一趟聖地並且在聖地思維法義做七支供養很認真的發願這是需要很大的福報的而且過程中我們跟世尊結下了非常深厚的緣分各位今天來到沃佛殿看到世尊的第一個感覺是什麼這跟看到菩提加也的世尊感覺應該不太一樣吧我想多數同學心裡面應該是處在悲從之中中來的感覺今天看到沃佛殿的世尊讓我瞬間想起仁波界世級的那一幕在我接到使者的通知之後在最短的時間之內訂了前往南印度的機票然後抵達機場馬上坐車前往寺院從機場到寺院的距離坐車需要六到七個小時那一天我記得是晚上應該是十一點半抵達班加羅爾機場然後就坐車去到仁波界的寺院折磅寺那時候早上大概六點多七點然後到了寺院我就跟使者聯絡使者說我現在就可以過去見到仁波界的時候他就是這個姿勢右斜側臥他那時候已經連眼睛都張不開了看上去就覺得他很疲倦然後跟仁波界頂禮完之後我靠近他的床邊其實我沒有多說什麼我只跟他說我來了雖然他都沒有說話但我可以感覺的到他知道是我回來了而且在我頂禮的時候使者就已經在他的耳邊跟他說盧姓法師來了那時候他還有呼吸然後我全程就坐在旁邊之後有一群密院的法師到現場為仁波界修法修大衛德金剛密集金剛聖勒金剛的儀軌仁波界在法會的期間都還會結各種的手印這表示他聽得到那個聲音他也知道儀軌正在進行而且進行到哪個部分各位沒有坐在現場很難想到想像那個畫面等到法會結束之後我大部分的時間都是待在那個空間裡面除了晚上回去睡覺之外白天只要有空我都是待在那個空間裡面全程我都靜靜地看著它然後過往的點滴都會湧現在心頭應該是我到的第二天我就坐在那個地方當時我記得我身後還有另外一位法師在那個空間裡面就只有我們兩個人還有仁波切突然我就聞到一股氣味我知道他離開了但現場的法師依舊不死心甚至有些法師沒有辦法接受這件事情其實當我抵達那個地方之後甚至還有不少法師在討論是不是要請醫生來看他這就表示他們完全無法接受仁波切即將適及的這件事然後現場幾位法師他們也有問了我的意見當時我投反對票我很清楚在那樣的狀態下請醫生來只是打擾他而不會對他有任何的幫助所以當時他們問我的意見我說我投反對票至於要怎麼做決定這不是我一個人可以做出的然後年輕世者他也投反對票但有些法師他們執意要請醫生再來看他過程中有一位藏醫來幫他把脈那時候他的脈搏已經非常微弱所以醫生也不建議再做任何的治療所以後來就沒有再請醫生來做特別的治療其實過程當中就可以感覺得到現場其實有幾位法師因為也只有比較重要的法師才可以進到那個環境裡面並不是所有人都可以參與討論但可以明顯地感覺到有些人就是放不下但是我認為是有些人就是放不下了但是我認為是有些人就是放不下了但是我認為是有些人就是放不下了說真的就算醫生來了又能怎麼樣多住室個一天還是要幫他戴氧氣罩這些真的是仁波切想要的嗎我想以他的修行他根本不需要這些東西還好他們最後也沒有做這方面的處置就靜靜地讓仁波切躺在那一張平常會客的床上我相信仁波切是會客的床上我相信有去過南印度的同學應該對那個場景有印象他坐的那張床後面掛著兩幅彈卡就是平常我們在上元旗站還有二地四地三龜的那兩幅彈卡他很喜歡那兩幅彈卡喜歡的程度令我感到非常訝異因為原本他坐的那個位置後面掛的是正絕塔釋迦世尊的聖像當我把那兩幅彈卡供養給他之後他看完他馬上交代使者把世尊的聖像取下來放到佛龕的旁邊因為他的左手邊有一個佛龕放到佛龕的旁邊這個舉動讓我有點有點驚訝我心裡面在想這是世尊但我沒有問他為什麼這樣做然後他就請使者把世尊的彈卡取下來掛在旁邊的那個空位然後把宗大師跟阿底俠尊者的彈卡掛了上去從那天開始那兩幅彈卡就一直在那個地方我當時不我當時不太好意思問他為什麼要這樣做但我知道他很喜歡那兩幅彈卡應該很少人會看到那兩幅彈卡不感到歡喜的吧如果學習的是阿底俠尊者以及大師的教法那樣的彈卡在市面上其實很少見一幅往左一幅往右他們是一對的所以我每次去拜見仁波切我都會看到那兩幅彈卡掛在後面我想說他可能是因為我在場然後掛個幾天因為是我供養我在場所以掛個幾天沒有從那一天開始到他市集都一直在那邊所以我坐在那個空間裡面想了很多的事情我還記得我坐在窗邊那個窗戶有三個小窗戶可以打開然後中間的那個窗戶是開著的當我聞到那股氣味的時候其實我第一個念頭仁波切應該走了然后后来我要确定一下我到底是不是鼻根之有错乱我就靠近窗边用力的吸了一口气然后回来再闻一次果然跟刚刚一样然后我就很确定他走了我讶异的是后面进来的法师他们竟然闻不出任何气味因为我后来就出去跟他们说我闻到那股气味通常修持心法的期间不会有那股气味只有意识离开身体的那一瞬间才会有那股气味讲白了那股气味就是失臭味那个味道跟平常在那个空间里面的气味是完全不同但我很讶异的是后面进来的法师他们竟然都闻不出来有可能是因为他们不想要接受这个事实意识影响了根池从外表来看看不太出来因为我全程都坐在那个地方我很清楚我目送着他离开当时我以为我会掉眼泪但没有想想这一路一路以来我尝试他的过程我对我自己的表现感到满意我觉得以他的年纪以他的身体状况以他的身体状况还有他为教法所做出的贡献其实我们不能再要求太多了不能要求再多了他就是我们的典范除了专注自己的羞耻也肩负着弘扬教法的使命即便晚年年事已高也经常在世界各地弘法而且最令我感到讶异的是他的思绪非常敏捷即使到了七八十岁他的思绪依旧很敏捷在那个期间完全没有失智的征兆一点都没有开始有失智的征道是到了疫情期间因为都没有跟外人接触适者为了保护仁波切那段期间根本不让其他人去拜见他所以那段期间仁波切的状况就退化的很快然后我从适者适者几乎每两三周都会传仁波切的照片给我看然后跟我讲仁波切的状况那因为台湾疫情期间也不能出国那时候要去一趟印度几乎是不可能的事情光看照片就可以知道他的状态没有像以前那么好唯一让我唯一让我感到比较可惜的是在他在世的时候他讲述的入行论我还没有整理好各位没有发现略论有序但入行论没有序吗其实这件事情他在世的时候我有请示过他我说仁波切可不可以写一下入行论的序他说我们过一段时间再说经缘一过就没了所以入行论没有序也没有问答毕竟仁波切都市集了哪来的问答当初略论讲迹的问答是我思考一般人在读完那一段之后可能会有哪些问题甚至为此我也去请教了几位善知识问问他们关于每个章节你们平常在修行的过程中有没有一些问题然后将问题整理出来按照顺序排列清楚那找空档私底下去拜见仁波切把他的回答录下来之后整理成文字放在略论讲迹当中但入行论就没有做问答所以那时候想到这件事情心里面有点过意不去感觉好像有一件事情还没有做但答应他的事情只要在我的能力范围内一定会全力以赴毕竟能够成事他完成他的心愿这真的是我莫大的荣幸我相信有些同学听过其实到了他八十多岁他都还持续问我一件事情那个场景我到现在都还记得起来他问我说你真的不考虑去考格西吗我知道他为什么这样问我因为他心中总有一个挂碍我是因为他而没有去考格西从他多次的表达当中我听得出来他有点过意不去所以他时不时虽然频率没有很高但他时不时就会问我这件事情甚至他跟我说,你可以不用帮我翻译啊,反正我现在讲法的频率已经减低了,你就去做你想做的事情。有一天,他又问我同一件事情,我就说,我这一生已经没有打算要考格西了。他说,为什么?考格西有个名,这样不是比较好吗?这是他跟我讲的,他说考格西有一个名啊,有名的话,要摄受众生比较方便。那时候我就跟他说,如果要有名的话,当年的翻译,那个名气还比较大一点,格西满街跑,但日宗仁波切的翻译只有一个。而且我不觉得我的名气比那些格西小,虽然讲这句话有点臭屁。连尊者都知道,日宗仁波切有一个御用的翻译。连尊者都知道,是一个办公室想要借过去都借不成的翻译。所以当时我就跟仁波切说,如果要名的话,我当你的翻译还比较有名。后来我跟他说,其实仁波切你不用为这件事情挂爱,我完全没有把这件事情放在心上。我这一生能够成事您。这就是我临终的正规意义。我说,这有格西的头衔都换不来。我说,我只要想到这件事情,我的临终应该就会多一分保障。从那一次起,从那一次起,他就不再问我这件事了。我想他对我的回答很满意。确实就是如此。我不认为考上一等格西,对我的临终会有任何保障。我不认为。再者,我也不觉得那是一件很困难的事情。从来都不觉得。拥有那个头衔对我来说,我不觉得有加分的效果。所以当初,当我做出要全心帮仁波切翻译的时候,其实寺院大部分的人都没有办法接受。甚至有些人觉得我可能被干扰,才会做出一个这么荒唐的决定。寺院从上到下,几乎没有人站在我这一边。但我这个人的个性就是这样。当我想清楚,决定要做一件事情,就算所有人都与我为敌,我都不会放在心上。我知道我为什么要这样做。我知道怎么做对于圣教的注视才是有帮助的。这根本不需要。太多时间思考。仁波切有传承,有修为。他有这么多的弟子,阴阴的期盼他说法。他愿意为众生弘法,那才能够使圣教注视。我一个没有什么传承,没有什么修为,也没有弟子的人,就算有了一等格西的头衔,出来弘法,到底能做什么?所以思考这件事情,对我来说一点都不困难,一点都不困难。有些人会觉得我心里面可能很拉拔,但我不觉得,我觉得要做这个决定,对我来说,没有这么困难。就像我前几天跟各位讲的,我自认为我医师的等流不错,这一点从我去到三大四,大概四年多五年吧。就有这个感觉。怎么说呢?有一次师父带着一群弟子去达隆沙拉参加勤法团,那时候蒋阳已经离开福祉。所以包括翻译法师在内的上座法师,他们不太想要蒋阳去帮师父翻译。毕竟师父跟尊者之间有些比较私密的对话。他们不想要让。蒋阳去当翻译。所以他们就一直跟办公室说,希望能够找我去当翻译。那个时候我已经在帮上医师的拉地仁波切翻译,然后我也开始接触日宗仁波切,然后帮日宗仁波切翻译。我印象很深刻,因为那时候我房间有装电话,翻译法师打电话到我房间来,跟我讲说,可不可以去一趟达罗姆萨拉?我跟他说,去一趟达罗姆萨拉,我来回去要花掉十天。从我住的地方坐火车坐到德里,要坐四十个钟头。各位现在坐的是什么三四个钟头哀哀叫的。我从南印度坐火车坐到德里要坐四十个小时,而且是没有冷气的。在车上要睡两个晚上,吃的都是车上简易的餐点。到了德里之后,早上到德里,下午要坐往达罗姆萨拉的巴士,五点开车,隔天早上七点,八点到达罗姆萨拉。我印象很深刻,到了达罗姆萨拉之后,下了车你都还觉得感觉好像路都在晃,一路从南印度晃到北印度,大部分的时间都坐在车上。各位现在坐这个巴士。我们来说小意思,小意思,就像我刚刚说的,从寺院坐车坐到班加罗尔国际机场。路好一點的話六七個小時,路差一點的話八個小時,中間我都記得我只需要上一次洗手間,我在想說你們怎麼到每一個地方都要上洗手間啊,剛剛才剛從旅館出來,然後去到世尊最後喝水的地方,回來之後就要上洗手間。然後那時候翻譯法師打電話給我,他說可不可以去一趟達賴喇嘛,我說太遠了,沒有這個想法,他說沒關係啊,我們可以幫你訂機票啊,我說我不想。哇,他在那通電話裡面百般的說服我,他一直希望我去當尊者的翻譯,然後他說了一句,難道尊者不是你的根本上司嗎?各位覺得這樣的話能對我造成任何影響嗎?我反問他一句,那拉地仁波切跟日宗仁波切不是我的根本上司嗎?我那時候的回答很清楚,我絕對不會為了幫尊者翻譯,哎,對,倒帶一下,倒帶一下。我說,如果我去達賴喇幫尊者翻譯的話,那這些師長怎麼辦?他說,可以請別人幫忙翻譯啊。我那時候跟他講。我說,這種話你都說得出口啊,我都不好意思說你啊,雖然他是上座法師啊,但我講話很直接啊,在鳳山寺是出名的。我都經常跟寺院的法師說,我在寺院的時候你都還不知道在哪裡了,你看到我應該是要頂禮的,不說這個啊,即便他是上座法師啊,我講話都很直接。我說,你這樣的話都說得出口啊,我說,在任何情況下。我都不會捨棄我的師長,我絕對不會為了當尊者的翻譯,而把我原本的師長放在一旁。我說,這樣的事情,我不會做啊,在那個時候根本沒有人教我道次第,根本沒有人教我應該要如何醫治師長,但這種對我來說的基本觀念我都有。大家會覺得能夠幫尊者翻譯是很有福報的。而且在尊者的身旁,那個光芒不一樣啊,但在那個時候我從來沒有動過這個念頭,從來沒有,因為我在寺院是拿地仁波切把我帶大的,在學習佛法的這條道路上,就像前幾天說的,我的道次第是仁波切教的。所以對我來說,完全不可能把他們放在一旁,當他們需要翻譯的時候。還需要去找其他的翻譯,我說這件事情我做不到,我做不到啊,我說你不要想要用那個理由說服我,最後他也拿我沒辦法,然後就不了了之。所以後期仁波切到台灣紅髮,我幾乎都會陪在旁邊,所以就回到剛剛講的,我覺得能夠成事他,真的是我莫大的福報。畢竟他講話的口音,不要說外國人。他講話的口音,不要說外國人。他講話的口音,不要說外國人。他講話的口音,不要說外國人。他講話的口音,不要說外國人。他講話的口音,不要說外國人。他講話的口音,不要說外國人。他講話的口音,不要說外國人。他講話的口音,不要說外國人。他講話的口音,不要說外國人。他講話的口音,不要說外國人。他講話的口音,不要說外國人。他講話的口音,不要說外國人。他講話的口音,不要說外國人。他講話的口音,不要說外國人。连藏人自己都听不太懂,这件事情我原本不知道,我原本以为藏人应该都可以听得懂,直到有一次金教师问我说,你是真的听得懂仁波切讲话是吗?我说怎么了?他说他很想要去听仁波切讲法,但他尝试过几遍,他说他只听得懂六成,仁波切讲话有一个口音在,没有经过特别的练习,强迫自己去听,很多人会听不懂,听不懂他就不会想要再去听,但他们知道仁波切的修行很好,所以他们会想要去医治仁波切,或者是听仁波切上课,但我发现我没有这方面的问题,我从一开始听他讲话,我就觉得大部分我都可以听得懂,这真的就是宿生的缘分。所以当我跟仁波切说,你不需要再为这件事情挂心了,这就是我临终的正轨意,他后来就没有再提过这件事情。然后还有一幕我印象很深刻,有一次他去做全身的健康检查,他突然跟周围的人说,他说法师就是我的嘴巴,我能够在亚洲地区这样弘法都是因为有法师在,法师就是我的嘴巴,没有法师的话我就跟哑巴一样,听了这段真的是有够温暖的。所以想想,我们之间互动的场景,他走的那一瞬间,我并没有流眼泪,而且我知道不久之后我们会再次碰面,相同的各位来到这个地方,或许一开始心里面会觉得很悲伤,但仔细想想,世尊从来没有离开过我们,只是他的化身,示现了市集的这个面貌,涅槃的面貌。但他的心永远牵挂着我们,所以这时候我们不应该带着很感伤的心离开这个地方,而是要问问自己,我该怎么做才能够报答世尊的恩,有哪些地方我能够做得更好,就像我当初想要完成仁波戒的心愿,想要完成他为众生弘法的心愿。各位应该也可以往这个方向思考,在学法的期间,我们要如何喝淡如来的佳业,把这件事情当成是一件极为庄严的事,而不要把它视为负担。这样做久了之后,你就会发现,在佛法传递的过程中,我们真的有付出一份心力。然后等到五年十年之后,再回过头来看看。我相信你会很随喜自己,所以要怎么做才能够完成世尊的心愿,要怎么做才能够完成。成师长的心愿,这是每一个佛弟子都应该谨记在心的一件事,而不要只因为外相、世尊示现了涅槃的样子而就感到悲伤,反而是要提醒自己,世尊把法传下来,现在传到我的手上,那我能怎么做?我该怎么做?我还能不能做得更好一点?然后在世尊的圣像前,真的发一个大愿,是你时时都能够想到的一个大愿,即便离开这个地方,回到自己的国家,想到今年到印度朝圣期间自己发过的大愿,我相信每一个愿,应该说我相信每一次的发愿都能成为我们未来学法的助人。毕竟在这里发愿,跟在家里发愿是完全不一样的,所以等一下我们离开的时候,一样,每一个人各自发愿,在自己的缘起点上发一个自己真的愿意做,愿意持续做,愿意持续努力做,而且不会忘失的一个愿。这不是开一张空头支票。而是在圣地,世尊的面前,立下一个誓言,将来不论遇到任何的挫折,不论身处何处,不论自己学法遇到了什么样的障碍,都不要轻言放弃。我想这是世尊最想要看到的,而不是我们供养再多的金钱,做再多的布施,或者是对他做再多的礼拜。他最想要看到的,其实是我们。我们应该要告诉自己,我该长大了,所以等一下离开之前,请各位花个一两分钟想一想,我可以在这个地方,世尊的圣像前,发一个什么样的愿,是能够让我牢记不忘,而且回去之后,我真的愿意认真实践。好,那剩下的时间就留给各位。现在是5点03分,那留三分钟的时间给各位。那等我们都发愿完之后,就直接回饭店。"
+}
