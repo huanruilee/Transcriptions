@@ -26,7 +26,7 @@ test('one foundation proof per run, downstream jobs fail closed and keep their n
    assert.ok(block.includes('exit 1'));
    assert.ok(block.includes("if: needs.foundation.outputs.tier != 'light'"));
  }
- for(const step of ['Run completion gate','Run Vue/Vitest regression gate','Install dependencies'])assert.ok(now.includes(`name: ${step}\n        if: needs.foundation.outputs.tier != 'light'`));
+ for(const step of ['Run completion gate','Run Vue/Vitest regression gate','Install dependencies','Verify reproducible QA marking sidecars'])assert.ok(now.includes(`name: ${step}\n        if: needs.foundation.outputs.tier != 'light'`));
 });
 test('light simulator runs local checks and full simulator requests unchanged complete jobs',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'classifier-integration-'));
