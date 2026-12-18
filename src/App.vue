@@ -529,7 +529,6 @@
             @seek="seekToTime"
           />
 
-          <QaReadingScope :marks="qaMarks.rows.value" :time="playerStore.currentTime" @seek="seekToTime">
           <div
             v-for="p in paragraphs"
             :key="p.id"
@@ -716,7 +715,6 @@
             </section>
           </div>
 
-          </QaReadingScope>
           <!-- 講末自動導引推薦卡片 -->
           <p v-if="!navInfo.hasNext"><a :href="correctionDatesUrl">下一頁：各講最後校訂日期總表 →</a></p>
           <EndOfSessionCard
@@ -1006,7 +1004,6 @@ import {
 } from './composables/useTranscriptOverview';
 import { buildDeepLink, parseDeepLink, resolveSegmentAtTime } from './utils/deepLink';
 import BookmarkPanel from './components/BookmarkPanel.vue';
-import QaReadingScope from './components/QaReadingScope.vue';
 import QaParagraphLabel from './components/QaParagraphLabel.vue';
 import {useQaMarks} from './composables/useQaMarks';
 import BookmarkButton from './components/BookmarkButton.vue';

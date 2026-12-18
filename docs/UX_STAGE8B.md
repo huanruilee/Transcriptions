@@ -1,6 +1,6 @@
-# Reader UX Stage 8b：QA / MAIN 段落標記
+# Reader UX Stage 8b-1：QA / MAIN 段落標記
 
-Task UX-STAGE8B-20261217，基準 `8de07f74a4dc13973b82e7b6107d4705c807395e`。本機交付，停 merge gate；不 push、不開 PR、不 merge。正文與 rawText 不修改。
+Task UX-STAGE8B-20261217，更新基準 `be8d6a3`（2026-12-18 乙案）。本機交付，停 merge gate；不 push、不開 PR、不 merge。正文與 rawText 不修改。
 
 ## 資料先行
 
@@ -40,7 +40,7 @@ READER_SMOKE_SCOPE=stage8b npm run test:reader-smoke
 
 ## 閱讀與安全
 
-[導航元件](../src/components/QaNavigation.vue)提供全部、QA、MAIN、未標記篩選；離散文字標籤不只靠顏色。「下一問答段」跳至下一來源 QA 範圍的第一個段落，講末回到第一個，保留可開新分頁的 `?t=` 連結並移除舊句 ID 與書籤定位參數，使用既有播放器 seek；跳轉先恢復全部段落，避免目標被篩選隱藏。中文 IME Enter 與 keyCode 229 不觸發原生連結。無 QA 的已標記講次明示無可導航問答。缺檔、壞檔、未知版本、漂移或切講時不保留舊標記；沒有分類證據的整講不顯示導航及標籤。讀者既有導讀模式的可見性仍適用。
+[段落標籤](../src/components/QaParagraphLabel.vue)以離散文字顯示 QA / MAIN 與「AI 整理待閱校」，不只靠顏色，不顯示待核百分比。Stage 8b-1 僅含資料管線與靜態標籤，已移除 QaNavigation 與 QaReadingScope。缺檔、壞檔、未知版本、漂移或切講時不保留舊標記；沒有分類證據的整講不顯示標籤，正文保留。
 
 所有新增標記資產沒有正文或旁註；可自由輸入的 metadata 不進資產，來源 metadata 採白名單。抽驗文字使用 Stage 6 [共用淨化器](../src/utils/quoteSanitizer.js)，不從 DOM 抄文。旁註顯示、複製、搜尋、書籤與匯出的既有邊界不變。只新增同源 sidecar GET，無第三方請求、匿名分析或遙測。版權文案維持：
 
@@ -48,6 +48,10 @@ READER_SMOKE_SCOPE=stage8b npm run test:reader-smoke
 
 ## 驗收邊界
 
-新增 unit_v2 驗證錨點、跨界、未知降級、重現一致性、metadata 及旁註淨化、篩選、IME、漂移與同源載入。新增 browser spec 雙端驗證標籤、篩選、時間深連結、捲動、未知及漂移降級，截圖與效能量測以 STAGE8B_EVIDENCE 指定目錄。篩選狀態保留在導航元件，外層以 CSS :has 隱藏不合類型的段落，避免 slot 重算整講句子。只有具有標記的講次啟用段落 content-visibility 與預估高度，離屏正文仍保留在 DOM 並可捲動。桌面 warm 篩選 p95 小於 300ms，二十次原生 select change 事件到雙影格繪製的手機主執行緒 longTask 至多 50ms，門檻不放寬。手機為 Chromium viewport 加 CPU 模擬，非實機；新 spec 使用無音訊回應 fixture，實際音訊播放另由既有 Stage 7 回歸覆蓋。
+unit_v2 驗證錨點、跨界、未知降級、重現一致性、metadata 及旁註淨化、正文與 tocSignature 漂移、同源載入及靜態標籤。browser spec 驗證標籤、揭露、無洩漏、未知與 stale fail-closed。
 
-完整數字、逐課覆蓋、來源樣本與未決項見 repo 外 `~/stage8b-20261217/stage8b-report.md`。本機測試不等於 CI、獨立核閱或正式上線驗收。
+效能量測對已掛載標籤的 session_01 執行 20 次捲動步進，每步等待雙 rAF；desktop p95 <300ms、mobile p95 <800ms、longTask max ≤50ms。mobile 為 390×844、4x CPU，維持 trace retain-on-failure。先 mobile probe 一輪，失敗最多一次唯讀診斷重跑，仍超標即還原並 BLOCKED；通過後雙端各連續兩輪。截圖及 metrics 寫 STAGE8B_EVIDENCE。
+
+limitations：本版不含跳轉與篩選，未涵蓋 seekToTime 路徑，不宣稱 seek longTask 已解決；Chromium viewport/CPU 模擬不代表實機，音訊回應 fixture 已移除音訊。後續 Stage 8b-2 明列 QaNavigation 跳轉、QaReadingScope 篩選；閱讀器渲染邊界及 activeSentenceId 隔離重構另案處理，不採正文虛擬捲動。
+
+本機測試不等於 CI、獨立核閱或正式上線驗收。實測證據見 `~/codex-stage8b-yi-20261218.md`。

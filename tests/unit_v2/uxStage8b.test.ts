@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {deriveQaMarks,matchingMarks,nextQa,paragraphSignature} from '../../src/utils/qaMarks.js';
+import {deriveQaMarks,matchingMarks,paragraphSignature} from '../../src/utils/qaMarks.js';
 const p=(id:string,start:number,end:number)=>({id,start,end,sentences:[{id:`sent-${id}`,text:'正文[旁註:秘密]。'}]});
 const nodes=[{id:'q',sessionId:'01',paragraphId:'a',start_time:10,kind:'qa',title:'問答[旁註:秘密]',outlineSource:'ai-generated',reviewStatus:'pending-review'},{id:'m',sessionId:'01',paragraphId:'c',start_time:30,kind:'lecture',title:'正文'}];
 describe('Stage 8b evidence-only marks',()=>{
@@ -24,16 +24,12 @@ describe('Stage 8b evidence-only marks',()=>{
   const ps=[p('a',10,19),p('c',30,40)];expect(deriveQaMarks({nodes},ps,'01')).toEqual(deriveQaMarks({nodes},ps,'01'));
   expect(paragraphSignature(ps)).toBe(paragraphSignature(ps.map(p=>({...p,sentences:p.sentences.map(s=>({...s,text:s.text.replace('秘密','私密')}))}))));
  });
- it('navigates QA blocks once, wraps, and skips adjacent QA paragraphs',()=>{
-  const marks=[{kind:'QA',start:10,source:{sourceId:'q'}},{kind:'QA',start:20,source:{sourceId:'q'}},{kind:'MAIN',start:30},{kind:'QA',start:40,source:{sourceId:'q2'}}];
-  expect(nextQa(marks,10)?.start).toBe(40);expect(nextQa(marks,50)?.start).toBe(10);expect(nextQa([],0)).toBeNull();
- });
+
 });
 
 import {mount,flushPromises} from '@vue/test-utils';
 import {ref,defineComponent} from 'vue';
 import {vi,afterEach} from 'vitest';
-import QaNavigation from '../../src/components/QaNavigation.vue';
 import QaParagraphLabel from '../../src/components/QaParagraphLabel.vue';
 import {useQaMarks} from '../../src/composables/useQaMarks';
 import {generateQaMarks} from '../../scripts/qa_marks.mjs';
@@ -41,15 +37,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 afterEach(()=>vi.unstubAllGlobals());
-it('navigation offers distinct labels/filter and ignores IME Enter',async()=>{
+it('labels QA and MAIN with disclosure and no private notes',()=>{
  const marks=deriveQaMarks({nodes},[p('a',10,19),p('c',30,40)],'01').marks;
- const wrapper=mount(QaNavigation,{props:{marks,time:0}});
- expect(wrapper.text()).toContain('AI 整理待閱校');expect(wrapper.text()).not.toMatch(/秘密|旁註|%/);
- const composing=new KeyboardEvent('keydown',{key:'Enter',isComposing:true,cancelable:true});wrapper.find('a').element.dispatchEvent(composing);expect(composing.defaultPrevented).toBe(true);expect(wrapper.emitted('seek')).toBeUndefined();
- await wrapper.find('select').setValue('QA');expect(wrapper.attributes('data-qa-filter')).toBe('QA');
- await wrapper.find('a').trigger('click');expect(wrapper.emitted('seek')?.[0]).toEqual([10]);
- expect(wrapper.find('a').attributes('href')).toContain('t=10');wrapper.unmount();
- const label=mount(QaParagraphLabel,{props:{mark:marks[0]}});expect(label.text()).toContain('QA 問答範圍');expect(label.text()).toContain('AI 整理待閱校');
+ for(const mark of marks){
+  const label=mount(QaParagraphLabel,{props:{mark}});
+  expect(label.text()).toContain(mark.kind==='QA'?'QA 問答範圍':'MAIN 正文');
+  expect(label.text()).toContain('AI 整理待閱校');expect(label.text()).not.toMatch(/秘密|旁註|%/);label.unmount();
+ }
 });
 it('loads same-origin sidecar, filters known marks, and clears stale session data',async()=>{
  const paragraphs=ref([p('a',10,19),p('c',30,40)]),course=ref('course'),session=ref('01'),loading=ref(false);
@@ -84,19 +78,6 @@ it('rejects stale source anchors even when body geometry is unchanged',()=>{
  expect(matchingMarks(data,ps,{nodes},'01')).toHaveLength(2);
  expect(matchingMarks(data,ps,{nodes:[{...nodes[0],kind:'lecture'},nodes[1]]},'01')).toEqual([]);
 });
-import QaReadingScope from '../../src/components/QaReadingScope.vue';
-it('keeps filter changes inside navigation without rerendering the transcript slot',async()=>{
- const slot=vi.fn(()=> '正文'),marks=deriveQaMarks({nodes},[p('a',10,19),p('c',30,40)],'01').marks;
- const wrapper=mount(QaReadingScope,{props:{marks,time:0},slots:{default:slot}});
- const calls=slot.mock.calls.length;await wrapper.find('select').setValue('QA');
- expect(slot.mock.calls.length).toBe(calls);expect(wrapper.find('.qa-navigation').attributes('data-qa-filter')).toBe('QA');wrapper.unmount();
-});
 it('fails closed for malformed mark rows',()=>{
  const ps=[p('a',10,19)],data=deriveQaMarks({nodes},ps,'01');expect(matchingMarks({...data,marks:[null]},ps)).toEqual([]);
-});
-it('QA links discard stale sentence and bookmark anchors',()=>{
- window.history.replaceState({},'','/?course=course&segId=old&sentence=old&segment=old&bookmarkId=old#session-01');
- const marks=deriveQaMarks({nodes},[p('a',10,19)],'01').marks;
- const wrapper=mount(QaNavigation,{props:{marks,time:0}}),href=wrapper.find('a').attributes('href');
- expect(href).toContain('t=10');expect(href).toContain('course=course');expect(href).not.toMatch(/segId|sentence|segment|bookmarkId/);wrapper.unmount();
 });

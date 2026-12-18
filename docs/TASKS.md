@@ -109,4 +109,4 @@
 
 - [ ] RUZHONG01-STUDY-35A：依使用者指定35A形式重做01研讀講記、原話對照、測試及正式發布（見 RUZHONG01_STUDY_GUIDE.md）。
 
-- [ ] UX-STAGE8B-20261217：QA / MAIN 結構證據衍生管線、待閱校標記與問答導航；本機驗收與 merge gate 邊界見 [UX_STAGE8B.md](UX_STAGE8B.md)。發布仍待獨立核閱及 Lee 授權。
+- [ ] UX-STAGE8B-20261217：Stage 8b-1 乙案：QA / MAIN 結構證據衍生管線與靜態待閱校標籤；跳轉／篩選列 Stage 8b-2 follow-up，未涵蓋 seek 路徑；本機驗收與 merge gate 邊界見 [UX_STAGE8B.md](UX_STAGE8B.md)。發布仍待獨立核閱及 Lee 授權。
