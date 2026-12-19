@@ -252,9 +252,13 @@ def source_summary(source):
     if not isinstance(notice, str) or not notice.strip() or not isinstance(source.get('lastUpdated'), str) or not source['lastUpdated'].strip():
         raise ValueError('source requires actual readerNotice and lastUpdated')
     speaker = source.get('_meta', {}).get('speakerMarking', {})
-    gaps = speaker.get('untranscribedGaps', [])
+    # null means no speaker analysis; preserve it in the packet and retain
+    # the complete reader notice, including any publicly disclosed windows.
+    if speaker is not None and not isinstance(speaker, dict):
+        raise ValueError('invalid speakerMarking')
+    gaps = speaker.get('untranscribedGaps', []) if speaker is not None else []
     ranges = gap_ranges(gaps)
-    if 'untranscribedGapCount' in speaker and (type(speaker['untranscribedGapCount']) is not int or speaker['untranscribedGapCount'] != len(gaps)):
+    if speaker is not None and 'untranscribedGapCount' in speaker and (type(speaker['untranscribedGapCount']) is not int or speaker['untranscribedGapCount'] != len(gaps)):
         raise ValueError('inconsistent source gap count')
     pending = [s for s in ss if s.get('reviewNeeded') is True]
     digest_value, digest_location = None, None

@@ -114,6 +114,32 @@ class WorkflowTests(unittest.TestCase):
         return w.verify_reader(self.out / 'packet.json', self.page, self.txt,
                                'https://reader.example.invalid/#session-01', 'preview', self.receipt, **kwargs)
 
+    def test_speaker_marking_null_dict_and_missing(self):
+        original = copy.deepcopy(self.source)
+        windows = ' '.join(f'{i}:00–{i}:04' for i in range(21))
+        for state in ('null', 'dict', 'missing'):
+            with self.subTest(state=state):
+                self.source = copy.deepcopy(original)
+                if state == 'null':
+                    self.source['_meta']['speakerMarking'] = None
+                elif state == 'missing':
+                    del self.source['_meta']['speakerMarking']
+                self.source['qualityReview']['readerNotice'] += ' Unverified windows: ' + windows
+                before = copy.deepcopy(self.source)
+                summary = w.source_summary(self.source)
+                self.assertEqual(self.source, before)
+                self.assertEqual(summary['readerNotice'], before['qualityReview']['readerNotice'])
+                self.assertIn(windows, summary['readerNotice'])
+                self.assertEqual(summary['speakerMarking'], before['_meta'].get('speakerMarking', {}))
+                self.assertEqual(summary['counts']['gaps'], 2 if state == 'dict' else 0)
+                self.stage_source()
+                self.manifest()
+                self.out = self.root / ('attempt-' + state)
+                self.pack()
+                w.validate_packet(self.out / 'packet.json')
+                self.artifacts()
+                self.verify(all_sentences=True)
+
     def test_outside_to_course_rename_is_not_scope_bypass(self):
         original = self.repo / 'outside-course.txt'
         original.write_text('outside baseline file')
