@@ -38,7 +38,9 @@ const SESSION_PATH = path.join(
 // （點名式「好，X，我確認一下」「謝謝。X，那我想再請…」等，無師姐／師兄後綴故
 // leak detector 未攔），改為 學員N 各 +2 字；另 1 處「以上如是」的裸名刪去 -2 字。
 // 淨 +10。逐條見 PR 說明。
-const EXPECTED_TOTAL_CHARS = 37837;
+// 37837 -> 37840：v3.5 勘誤把「體相異」還原為「反體相異」（sent-0112 +2 字）、
+// 另一處同型補「反」（sent-0110 +1 字），淨 +3。逐條見 PR 說明。
+const EXPECTED_TOTAL_CHARS = 37840;
 
 function loadSession() {
   return JSON.parse(fs.readFileSync(SESSION_PATH, 'utf8'));
