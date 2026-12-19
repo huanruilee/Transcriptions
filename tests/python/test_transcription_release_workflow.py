@@ -1528,10 +1528,64 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.pack(source_context=ctx)
         self.assertFalse(self.out.exists())
+        with self.assertRaises(ValueError):
+            self.pack(source_context=ctx, split_context=True)
         (self.repo / 'large.txt').write_text('x' * 256001)
         self.git('add', 'large.txt')
         with self.assertRaises(ValueError):
             self.pack()
+
+    def test_split_context_complete_metadata_and_tamper_fail_closed(self):
+        course = self.repo / self.course / 'course.json'
+        metadata = json.loads(course.read_text())
+        metadata['description'] = '完整課程證據\n' * 12000
+        course.write_text(json.dumps(metadata, ensure_ascii=False))
+        self.git('add', str(course))
+        self.manifest()
+        ctx = self.root / 'source.md'
+        ctx.write_text('Complete supplied source; do not truncate. END')
+        with self.assertRaises(ValueError):
+            self.pack(source_context=ctx)
+        packet = self.pack(source_context=ctx, split_context=True)
+        evidence = packet['context_evidence']
+        parts = [self.out / e['file'] for e in evidence['parts']]
+        raw = b''.join(p.read_bytes() for p in parts)
+        self.assertEqual(json.loads(raw), packet['course_sources'])
+        self.assertEqual(w.gate.digest(raw), evidence['sha256'])
+        self.assertEqual(len(raw), evidence['bytes'])
+        self.assertGreater(len(parts), 1)
+        for part in parts:
+            self.assertLessEqual(part.stat().st_size, w.gate.MAX_CONTEXT_BYTES)
+            part.read_bytes().decode('utf-8')
+        self.assertLessEqual((self.out / 'context.md').stat().st_size, w.gate.MAX_CONTEXT_BYTES)
+        self.assertIn(ctx.read_text(), (self.out / 'context.md').read_text())
+        self.assertIn(self.source['qualityReview']['readerNotice'], (self.out / 'context.md').read_text())
+        self.assertEqual(w.validate_packet(self.out / 'packet.json'), packet)
+        self.artifacts()
+        receipt = self.verify(all_sentences=True)
+        self.assertEqual(receipt['status'], 'artifact_checks_passed')
+        for part in parts:
+            original = part.read_bytes()
+            for changed in (original[:-1], original + b'extra'):
+                part.write_bytes(changed)
+                with self.assertRaises(ValueError):
+                    w.validate_packet(self.out / 'packet.json')
+            part.unlink()
+            with self.assertRaises((OSError, ValueError)):
+                w.validate_packet(self.out / 'packet.json')
+            part.write_bytes(original)
+        # A resealed manifest cannot make omission/reordering authoritative.
+        for replacement in (evidence['parts'][:-1], list(reversed(evidence['parts']))):
+            altered = copy.deepcopy(packet)
+            altered['context_evidence']['parts'] = replacement
+            altered.pop('integrity_sha256')
+            w.save(self.out / 'packet.json', w.seal(altered))
+            with self.assertRaises(ValueError):
+                w.validate_packet(self.out / 'packet.json')
+        w.save(self.out / 'packet.json', packet)
+        ctx.write_text('truncated')
+        with self.assertRaises(ValueError):
+            w.validate_packet(self.out / 'packet.json')
 
     def test_supplied_source_complete_and_bound(self):
         ctx = self.root / 'source.md'
