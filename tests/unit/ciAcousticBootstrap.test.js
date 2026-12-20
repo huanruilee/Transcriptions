@@ -32,7 +32,7 @@ test('legacy sources.list layout also replaces the Azure mirror',()=>{
 });
 test('CI acoustic bootstrap uses signed HTTPS Ubuntu mirror and bounded acquisition',()=>{
  const r=run();assert.equal(r.status,0,r.stderr);
- assert.equal(r.sources,source.replace('http://azure.archive.ubuntu.com/ubuntu','https://mirrors.edge.kernel.org/ubuntu'));
+ assert.equal(r.sources,source.replace('http://azure.archive.ubuntu.com/ubuntu','https://mirrors.mit.edu/ubuntu'));
  const apt=r.log.trim().split('\n').slice(0,2);
  for(const line of apt){assert.match(line,/Acquire::Retries=2/);assert.match(line,/Acquire::http::Timeout=20/);assert.match(line,/Acquire::https::Timeout=20/);}
  assert.match(r.log,/install --no-install-recommends -y ffmpeg/);
@@ -43,7 +43,7 @@ test('canonical archive timeout route is replaced in deb822, legacy and mirror-l
  for(const [legacy,mirror] of [[false,false],[true,false],[false,true]]){
   const input=source.replace('http://azure.archive.ubuntu.com/ubuntu','https://archive.ubuntu.com/ubuntu');
   const r=run('',legacy,mirror,input);assert.equal(r.status,0,r.stderr);
-  assert.equal(r.sources,input.replace('https://archive.ubuntu.com/ubuntu','https://mirrors.edge.kernel.org/ubuntu'));
+  assert.equal(r.sources,input.replace('https://archive.ubuntu.com/ubuntu','https://mirrors.mit.edu/ubuntu'));
   assert.ok(r.sources.includes('Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg'));
   assert.ok(r.sources.includes('https://security.ubuntu.com/ubuntu'));
  }
