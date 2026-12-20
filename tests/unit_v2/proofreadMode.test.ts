@@ -144,3 +144,83 @@ describe('double-click proofreading',()=>{
   wrapper.unmount();
  });
 });
+
+describe('durable drafts and reviewed imports',()=>{
+ it('restores changed drafts across sessions and warns before unloading',async()=>{
+  const wrapper=mount(ProofreadPanel,{props});
+  await wrapper.get('[data-action=edit]').trigger('click');
+  await wrapper.get('[data-testid=proofread-inline]').setValue('尚未確認的草稿');
+  expect(wrapper.text()).toContain('✎ 未儲存');
+  const event=new Event('beforeunload',{cancelable:true});window.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(true);
+  await wrapper.setProps({session:'02'});expect(wrapper.find('[data-testid=proofread-inline]').exists()).toBe(false);
+  await wrapper.setProps({session:'01'});
+  expect((wrapper.get('[data-testid=proofread-inline]').element as HTMLTextAreaElement).value).toBe('尚未確認的草稿');
+  await wrapper.get('[data-action=save]').trigger('click');
+  expect(wrapper.text()).toContain('✓ 本機已存（尚未回寫 GitHub）');
+  wrapper.unmount();
+ });
+ it('previews imports, cancels safely and switches retained conflict versions',async()=>{
+  const wrapper=mount(ProofreadPanel,{props});
+  await wrapper.get('[data-action=edit]').trigger('click');
+  await wrapper.get('[data-testid=proofread-inline]').setValue('本機舊版');
+  await wrapper.get('[data-action=save]').trigger('click');
+  const data={version:1,corrections:[{course:'course-a',session:'01',segId:'seg-1',originalText:'原校文',correctedText:'匯入新版',action:'edit',time:new Date().toISOString()}]};
+  // File reading uses the same public preview handler as pasted JSON.
+  await (wrapper.vm as any).previewJson(JSON.stringify(data));
+  expect(wrapper.get('[data-testid=import-preview]').text()).toContain('將覆蓋 1 句');
+  await wrapper.get('[data-action=cancel-import]').trigger('click');
+  expect(wrapper.get('.proofread-corrected').text()).toBe('本機舊版');
+  await (wrapper.vm as any).previewJson(JSON.stringify(data));
+  await wrapper.get('[data-testid=proofread-json]').trigger('click');
+  await wrapper.get('[data-action=confirm-import]').trigger('click');
+  expect(wrapper.find('[data-testid=proofread-export]').exists()).toBe(false);
+  expect(wrapper.get('.proofread-corrected').text()).toBe('匯入新版');
+  expect(wrapper.get('[data-testid=alternate-version]').text()).toContain('本機舊版');
+  await wrapper.get('[data-action=switch-version]').trigger('click');
+  expect(wrapper.get('.proofread-corrected').text()).toBe('本機舊版');
+  expect(wrapper.get('.proofread-raw').text()).toBe('原始');wrapper.unmount();
+ });
+});
+
+describe('offline durability and local storage errors',()=>{
+ it('queues offline edits, retries locally on reconnect and keeps delivery data exportable',async()=>{
+  const {vi}=await import('vitest');
+  const online=vi.spyOn(navigator,'onLine','get').mockReturnValue(false);
+  const wrapper=mount(ProofreadPanel,{props});
+  await wrapper.get('[data-action=edit]').trigger('click');await wrapper.get('[data-testid=proofread-inline]').setValue('離線修訂');
+  await wrapper.get('[data-action=save]').trigger('click');
+  expect(wrapper.text()).toContain('☷ 離線：已排入本機佇列');
+  expect(JSON.parse(localStorage.getItem('reader-proofread-queue:v1')!).corrections[0].correctedText).toBe('離線修訂');
+  online.mockReturnValue(true);window.dispatchEvent(new Event('online'));await new Promise(r=>setTimeout(r,0));
+  expect(wrapper.text()).toContain('✓ 本機已存（尚未回寫 GitHub）');
+  expect(JSON.parse(localStorage.getItem('reader-proofread-queue:v1')!).corrections).toHaveLength(1);
+  expect(wrapper.text()).not.toContain('已存雲端');wrapper.unmount();online.mockRestore();
+ });
+ it('keeps failed edits and offers a working retry without losing the draft',async()=>{
+  const {vi}=await import('vitest');
+  const wrapper=mount(ProofreadPanel,{props});
+  await wrapper.get('[data-action=edit]').trigger('click');await wrapper.get('[data-testid=proofread-inline]').setValue('失敗後重試');
+  const write=vi.spyOn(localStorage,'setItem').mockImplementation(()=>{throw new Error('QuotaExceededError');});
+  await wrapper.get('[data-action=save]').trigger('click');
+  expect(wrapper.text()).toContain('⚠ 失敗');expect(wrapper.find('[data-testid=proofread-inline]').exists()).toBe(true);
+  write.mockRestore();await wrapper.get('[data-action=retry]').trigger('click');await new Promise(r=>setTimeout(r,0));
+  expect(JSON.parse(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')!).correctedText).toBe('失敗後重試');
+  await wrapper.get('[data-action=save]').trigger('click');wrapper.unmount();
+ });
+ it('does not overwrite an unreadable queue',async()=>{
+  localStorage.setItem('reader-proofread-queue:v1','unreadable backup');
+  const wrapper=mount(ProofreadPanel,{props});await wrapper.get('[data-action=accept]').trigger('click');
+  expect(localStorage.getItem('reader-proofread-queue:v1')).toBe('unreadable backup');
+  expect(wrapper.text()).toContain('⚠ 失敗');wrapper.unmount();
+ });
+});
+
+it('does not resurrect an earlier draft after the text is restored to its saved version',async()=>{
+ const wrapper=mount(ProofreadPanel,{props});await wrapper.get('[data-action=edit]').trigger('click');
+ await wrapper.get('[data-testid=proofread-inline]').setValue('暫時改字');
+ expect(localStorage.getItem('reader-proofread-draft:v1:course-a:01')).not.toBeNull();
+ await wrapper.get('[data-testid=proofread-inline]').setValue('原校文');
+ wrapper.unmount();const restored=mount(ProofreadPanel,{props});
+ expect(restored.find('[data-testid=proofread-inline]').exists()).toBe(false);restored.unmount();
+});

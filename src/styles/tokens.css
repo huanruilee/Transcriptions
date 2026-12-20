@@ -24,7 +24,7 @@ body[data-theme='parchment'] {
   --surface-bg: #FAF6EE;
   --input-bg: #FFFFFF;
   --text-main: #2B2623;
-  --text-muted: #6B635B;
+  --text-muted: #62584E;
   --primary-color: #7C2D12;
   --accent-color: #B45309;
   --highlight-bg: #FEF08A;
@@ -50,7 +50,7 @@ body[data-theme='zen-dark'] {
   --surface-bg: #2B2825;
   --input-bg: #1B1A19;
   --text-main: #EDE7DC;
-  --text-muted: #A8A196;
+  --text-muted: #C4BCB1;
   --primary-color: #FB923C;
   --accent-color: #F59E0B;
   --highlight-bg: rgba(245, 158, 11, 0.28);
@@ -76,7 +76,7 @@ body[data-theme='sepia'] {
   --surface-bg: #EFE4CC;
   --input-bg: #FCF9F2;
   --text-main: #3D3022;
-  --text-muted: #756653;
+  --text-muted: #62513E;
   --primary-color: #7C2D12;
   --accent-color: #9A3412;
   --highlight-bg: #FDE68A;
@@ -92,4 +92,14 @@ body[data-theme='sepia'] {
   --diff-del-text: #9B1C1C;
   --diff-ins-bg: #DEF7EC;
   --diff-ins-text: #03543F;
+}
+
+/* A visible shape, independent of theme colors, for all keyboard controls. */
+:where(button,a,input,textarea,select,summary,[tabindex]):focus-visible {
+  outline: 3px solid var(--text-main, #2b2623);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--card-bg, #fff);
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
 }
