@@ -1,0 +1,118 @@
+import {describe,it,expect,beforeEach} from 'vitest';
+import {mount} from '@vue/test-utils';
+import ProofreadPanel from '../../src/components/ProofreadPanel.vue';
+const sentences = [{id:'seg-1',rawText:'原始',text:'原校文',reviewNeeded:true,start_time:1,end_time:3},{id:'seg-2',text:'第二句',start_time:4,end_time:6}];
+const props={course:'course-a',session:'01',sentences};
+beforeEach(()=>localStorage.clear());
+describe('reader proofreading',()=>{
+ it('filters awaiting, persists scoped decisions and exports unchanged source with edits',async()=>{
+  const wrapper=mount(ProofreadPanel,{props});
+  await wrapper.get('[data-testid="proofread-filter"]').setValue(true);
+  expect(wrapper.findAll('.proofread-row')).toHaveLength(1);
+  await wrapper.get('textarea').setValue('修正文');
+  await wrapper.get('[data-action="edit"]').trigger('click');
+  expect(wrapper.findAll('.proofread-row')).toHaveLength(0);
+  wrapper.unmount();
+  const restored=mount(ProofreadPanel,{props});
+  expect((restored.findAll('textarea')[0].element as HTMLTextAreaElement).value).toBe('修正文');
+  await restored.get('[data-testid="proofread-json"]').trigger('click');
+  const data=JSON.parse((restored.get('[data-testid="proofread-export"]').element as HTMLTextAreaElement).value);
+  expect(data.version).toBe(1);
+  expect(data.corrections[0]).toMatchObject({course:'course-a',session:'01',segId:'seg-1',originalText:'原校文',correctedText:'修正文',action:'edit'});
+  expect(Number.isNaN(Date.parse(data.corrections[0].time))).toBe(false);
+  expect(sentences[0].rawText).toBe('原始');expect(sentences[0].text).toBe('原校文');
+  const other=mount(ProofreadPanel,{props:{...props,session:'02'}});
+  expect((other.findAll('textarea')[0].element as HTMLTextAreaElement).value).toBe('原校文');
+ });
+ it('accepts, reopens awaiting and emits exact sentence playback bounds',async()=>{
+  const wrapper=mount(ProofreadPanel,{props});
+  await wrapper.findAll('[data-action="accept"]')[0].trigger('click');
+  expect(wrapper.get('[role="status"]').text()).toContain('已校 1');
+  await wrapper.findAll('[data-action="awaiting"]')[0].trigger('click');
+  expect(wrapper.get('[role="status"]').text()).toContain('待核 1');
+  await wrapper.findAll('[data-action="play"]')[0].trigger('click');
+  expect(wrapper.emitted('play')?.[0]).toEqual([sentences[0]]);
+ });
+ it('ignores stale local edits when the repository text changes',async()=>{
+  const wrapper=mount(ProofreadPanel,{props});
+  await wrapper.findAll('[data-action="accept"]')[0].trigger('click');wrapper.unmount();
+  const next=mount(ProofreadPanel,{props:{...props,sentences:[{...sentences[0],text:'新版'}]}});
+  expect(next.get('[role="status"]').text()).toContain('已校 0');
+ });
+});
+
+describe('double-click proofreading',()=>{
+ it('opens the corrected sentence inline, confirms and restores scoped edits for export',async()=>{
+  const wrapper=mount(ProofreadPanel,{props,attachTo:document.body});
+  await wrapper.get('.proofread-corrected').trigger('dblclick');
+  const editor=wrapper.get('[data-testid="proofread-inline"]');
+  expect((editor.element as HTMLTextAreaElement).value).toBe('原校文');
+  expect(document.activeElement).toBe(editor.element);
+  await editor.setValue('雙擊修正文');
+  await editor.trigger('keydown',{key:'Enter'});
+  expect(wrapper.find('[data-testid="proofread-inline"]').exists()).toBe(false);
+  expect(wrapper.get('[role="status"]').text()).toContain('已校 1／待核 0');
+  const saved=localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]');
+  expect(JSON.parse(saved!)).toMatchObject({originalText:'原校文',correctedText:'雙擊修正文',action:'edit'});
+  await wrapper.get('[data-testid="proofread-json"]').trigger('click');
+  const data=JSON.parse((wrapper.get('[data-testid="proofread-export"]').element as HTMLTextAreaElement).value);
+  expect(data.version).toBe(1);
+  expect(data.corrections).toEqual([JSON.parse(saved!)]);
+  expect(sentences[0]).toMatchObject({text:'原校文',rawText:'原始'});
+  wrapper.unmount();
+  const restored=mount(ProofreadPanel,{props});
+  await restored.get('.proofread-corrected').trigger('dblclick');
+  expect((restored.get('[data-testid="proofread-inline"]').element as HTMLTextAreaElement).value).toBe('雙擊修正文');
+  restored.unmount();
+ });
+ it('cancels without changing a saved decision or a panel draft, even if blur follows Escape',async()=>{
+  const wrapper=mount(ProofreadPanel,{props});
+  await wrapper.get('textarea').setValue('面板草稿');
+  await wrapper.get('.proofread-corrected').trigger('dblclick');
+  const editor=wrapper.get('[data-testid="proofread-inline"]');
+  await editor.setValue('取消此修正');
+  await editor.trigger('keydown',{key:'Escape'});
+  await editor.trigger('blur');
+  expect(localStorage.length).toBe(0);
+  expect(wrapper.get('[role="status"]').text()).toContain('已校 0／待核 1');
+  expect((wrapper.get('textarea').element as HTMLTextAreaElement).value).toBe('面板草稿');
+  await wrapper.get('[data-action="edit"]').trigger('click');
+  const saved=localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]');
+  await wrapper.get('.proofread-corrected').trigger('dblclick');
+  await wrapper.get('[data-testid="proofread-inline"]').setValue('再取消');
+  await wrapper.get('[data-testid="proofread-inline"]').trigger('keydown',{key:'Escape'});
+  expect(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')).toBe(saved);
+  wrapper.unmount();
+ });
+ it('saves changed text on blur, but only confirms unchanged text with Enter',async()=>{
+  const wrapper=mount(ProofreadPanel,{props});
+  await wrapper.get('.proofread-corrected').trigger('dblclick');
+  await wrapper.get('[data-testid="proofread-inline"]').trigger('blur');
+  expect(localStorage.length).toBe(0);
+  await wrapper.get('.proofread-corrected').trigger('dblclick');
+  await wrapper.get('[data-testid="proofread-inline"]').trigger('keydown',{key:'Enter',isComposing:true});
+  expect(wrapper.find('[data-testid="proofread-inline"]').exists()).toBe(true);
+  expect(localStorage.length).toBe(0);
+  await wrapper.get('[data-testid="proofread-inline"]').trigger('keydown',{key:'Enter'});
+  expect(wrapper.get('[role="status"]').text()).toContain('已校 1');
+  expect(JSON.parse(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')!).action).toBe('accept');
+  await wrapper.get('[data-action="awaiting"]').trigger('click');
+  await wrapper.get('[data-testid="proofread-filter"]').setValue(true);
+  await wrapper.get('.proofread-corrected').trigger('dblclick');
+  await wrapper.get('[data-testid="proofread-inline"]').setValue('離焦儲存');
+  await wrapper.get('[data-testid="proofread-inline"]').trigger('blur');
+  expect(wrapper.findAll('.proofread-row')).toHaveLength(0);
+  expect(JSON.parse(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')!).correctedText).toBe('離焦儲存');
+  wrapper.unmount();
+ });
+ it('rejects blank inline edits without checking the sentence',async()=>{
+  const wrapper=mount(ProofreadPanel,{props});
+  await wrapper.get('.proofread-corrected').trigger('dblclick');
+  await wrapper.get('[data-testid="proofread-inline"]').setValue('  ');
+  await wrapper.get('[data-testid="proofread-inline"]').trigger('keydown',{key:'Enter'});
+  expect(localStorage.length).toBe(0);
+  expect(wrapper.text()).toContain('校正文不可空白');
+  expect(wrapper.get('[role="status"]').text()).toContain('已校 0');
+  wrapper.unmount();
+ });
+});

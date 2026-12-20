@@ -13,4 +13,6 @@ reader_server_pid=$!
 export READER_BASE_URL=http://127.0.0.1:4173/Transcriptions/
 export READER_SMOKE_PHASE=artifact
 node --input-type=module -e 'const u=process.env.READER_BASE_URL; for(let i=0;i<30;i++){try{if((await fetch(u)).ok)process.exit(0)}catch{} await new Promise(r=>setTimeout(r,1000))}process.exit(1)'
-npm run test:reader-smoke
+# Throttled long-task measurements need an isolated browser, not CPU contention
+# from other tests. Keep every selected test and the existing 50ms assertions.
+npm run test:reader-smoke -- --workers=1

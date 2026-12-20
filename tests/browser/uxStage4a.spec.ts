@@ -111,7 +111,7 @@ test('Stage 4a: all-course filter and cross-session audition retain existing ver
  await panel.getByLabel('講次',{exact:true}).selectOption('');
  const other=panel.locator('.adjudication-row').filter({hasText:'第 10 講'}).first();await expect(other).toBeVisible();
  await other.getByRole('button',{name:'試聽 3 秒',exact:true}).click();
- await expect(page.locator('.session-article-title')).toContainText('2026.12.04 印度朝聖法師開示（第五次問答）');
+ await expect(page.locator('.session-article-title')).toContainText('第五次問答（2026.12.04印度朝聖法師開示）');
  await expect(panel.getByText('音檔不可用或 YouTube 尚未就緒，無法試聽。',{exact:true})).toBeVisible();
  await panel.getByRole('button',{name:'產生事件 JSON'}).click();
  const events=JSON.parse(await panel.locator('textarea').inputValue());expect(events).toHaveLength(1);expect(events[0].decision).toBe('keep');expect(events[0].sessionId).toBe('07');

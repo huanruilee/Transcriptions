@@ -2,11 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {auditLightSnapshot} from '../../scripts/ci_light_checks.mjs';
-import {loadSnapshot} from '../../scripts/transcript_pipeline.mjs';
 import {COURSE} from '../../scripts/build_derived_artifacts.mjs';
 import {computeSourceDigest} from '../../scripts/content_overview_pipeline.mjs';
 import {renderCorrectionDates,correctionDate} from '../../scripts/course_correction_dates.mjs';
-const original=loadSnapshot('HEAD',COURSE);original.toc=JSON.parse(fs.readFileSync(`courses/${COURSE}/toc.json`));
+// Keep the fixture on one working-tree snapshot, including staged course edits.
+const course=JSON.parse(fs.readFileSync(`courses/${COURSE}/course.json`));
+const original={course,sessions:Object.fromEntries(course.sessions.map(({sessionId})=>[
+ String(sessionId),JSON.parse(fs.readFileSync(`courses/${COURSE}/sessions/session_${sessionId}.json`)),
+])),toc:JSON.parse(fs.readFileSync(`courses/${COURSE}/toc.json`))};
 const page=fs.readFileSync(`courses/${COURSE}/correction-dates.html`,'utf8');
 function changed(){return structuredClone(original);}
 function audit(snapshot,p=page){return auditLightSnapshot({...snapshot,baselines:original.sessions,read:f=>f==='correction-dates.html'?p:fs.readFileSync(`courses/${COURSE}/${f}`,'utf8')});}

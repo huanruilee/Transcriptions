@@ -252,9 +252,13 @@ def source_summary(source):
     if not isinstance(notice, str) or not notice.strip() or not isinstance(source.get('lastUpdated'), str) or not source['lastUpdated'].strip():
         raise ValueError('source requires actual readerNotice and lastUpdated')
     speaker = source.get('_meta', {}).get('speakerMarking', {})
-    gaps = speaker.get('untranscribedGaps', [])
+    # null means no speaker analysis; preserve it in the packet and retain
+    # the complete reader notice, including any publicly disclosed windows.
+    if speaker is not None and not isinstance(speaker, dict):
+        raise ValueError('invalid speakerMarking')
+    gaps = speaker.get('untranscribedGaps', []) if speaker is not None else []
     ranges = gap_ranges(gaps)
-    if 'untranscribedGapCount' in speaker and (type(speaker['untranscribedGapCount']) is not int or speaker['untranscribedGapCount'] != len(gaps)):
+    if speaker is not None and 'untranscribedGapCount' in speaker and (type(speaker['untranscribedGapCount']) is not int or speaker['untranscribedGapCount'] != len(gaps)):
         raise ValueError('inconsistent source gap count')
     pending = [s for s in ss if s.get('reviewNeeded') is True]
     digest_value, digest_location = None, None
@@ -605,7 +609,26 @@ def assert_staged_scope(repo, c, git=gate.git):
             raise ValueError('staged paths exceed the exact authorized file scope')
 
 
-def packet_material(repo, c, before, diff, contract_path, tests, source_context, *, read=None, git=gate.git) -> tuple[dict, bytes]:
+def context_evidence(course_sources):
+    """Preserve complete course metadata as ordered, bounded UTF-8 evidence."""
+    raw = json.dumps(course_sources, ensure_ascii=False, indent=2, sort_keys=True).encode('utf-8')
+    gate.assert_safe(raw)
+    parts, offset = [], 0
+    while offset < len(raw):
+        end = min(offset + gate.MAX_CONTEXT_BYTES, len(raw))
+        while end < len(raw) and raw[end] & 0xc0 == 0x80:
+            end -= 1
+        if end == offset:
+            raise ValueError('context cap cannot fit UTF-8 code point')
+        chunk = raw[offset:end]
+        parts.append({'file': f'course-context-{len(parts) + 1:06d}.json.part',
+                      'offset': offset, 'bytes': len(chunk), 'sha256': gate.digest(chunk)})
+        offset = end
+    return {'kind': 'complete_course_metadata', 'bytes': len(raw),
+            'sha256': gate.digest(raw), 'parts': parts}, raw
+
+
+def packet_material(repo, c, before, diff, contract_path, tests, source_context, *, read=None, git=gate.git, split_context=False) -> tuple[dict, bytes]:
     assert_staged_scope(repo, c, git)
     evidence = test_evidence(tests, before, read)
     name = scope(c['course'], c['session'])
@@ -633,11 +656,19 @@ def packet_material(repo, c, before, diff, contract_path, tests, source_context,
     compact = {k: v for k, v in summary.items() if k not in ('sentences', 'qualityReview', 'pending_sentences')}
     compact['course_metadata_status'] = ('supplied from exact index' if any(x['binding']['path'] == c['course'] + '/course.json' for x in course_sources) else 'not supplied; not verified')
     compact['pending_sentences'] = [{k: s[k] for k in ('id', 'start', 'end', 'reviewNote') if k in s} for s in summary['pending_sentences']]
+    extra = {}
+    context_courses = course_sources
+    if split_context:
+        descriptor, _ = context_evidence(course_sources)
+        extra['context_evidence'] = descriptor
+        context_courses = {'complete_evidence': descriptor,
+                           'instruction': 'Read ALL ordered evidence parts alongside this context. '
+                                          'References are not a substitute for reviewing original bytes.'}
     context = ('# Prepared context — NOT reviewed, NOT human acceptance\n'
                'Separate review lanes: content fidelity; evidence completeness; reader/download acceptance.\n'
                'No Codex PASS. Candidate authorization is not a strict waiver.\n' +
                json.dumps({'contract': c, 'state': before, 'session': compact,
-                           'course_sources': course_sources, 'tests': evidence}, ensure_ascii=False, indent=2) +
+                           'course_sources': context_courses, 'tests': evidence}, ensure_ascii=False, indent=2) +
                '\n' + source_text).encode()
     if len(context) > gate.MAX_CONTEXT_BYTES:
         raise ValueError('oversize context; split evidence deliberately, never truncate supplied source')
@@ -647,10 +678,10 @@ def packet_material(repo, c, before, diff, contract_path, tests, source_context,
              'contract': binding(contract_path, read), 'tests_manifest': binding(tests, read),
              'test_evidence': evidence, 'source_context': supplied,
              'source': bound, 'session': summary, 'course_sources': course_sources,
-             'context_sha256': gate.digest(context), 'diff_sha256': gate.digest(diff)}, context)
+             'context_sha256': gate.digest(context), 'diff_sha256': gate.digest(diff), **extra}, context)
 
 
-def pack(repo, contract_path, tests, out_dir, source_context=None):
+def pack(repo, contract_path, tests, out_dir, source_context=None, split_context=False):
     repo = repository(repo)
     out_dir = outside(out_dir, repo)
     if out_dir.exists() and any(out_dir.iterdir()):
@@ -658,7 +689,8 @@ def pack(repo, contract_path, tests, out_dir, source_context=None):
     c = contract(contract_path, repo)
     before, diff = gate.state(repo)
     gate.assert_safe(diff)
-    material, context = packet_material(repo, c, before, diff, contract_path, tests, source_context)
+    material, context = packet_material(repo, c, before, diff, contract_path, tests, source_context,
+                                        split_context=split_context)
     packet = seal(dict(material, version=VERSION, type='release_packet'))
     gate.assert_safe(encoded(packet))
     if gate.state(repo)[0] != before:
@@ -668,6 +700,10 @@ def pack(repo, contract_path, tests, out_dir, source_context=None):
         if b and binding(b['path']) != b:
             raise ValueError('input changed during preparation')
     out_dir.mkdir(parents=True, exist_ok=True)
+    if split_context:
+        descriptor, raw = context_evidence(packet['course_sources'])
+        for part in descriptor['parts']:
+            atomic_bytes(out_dir / part['file'], raw[part['offset']:part['offset'] + part['bytes']])
     atomic_bytes(out_dir / 'context.md', context)
     save(out_dir / 'packet.json', packet)
     return packet
@@ -700,6 +736,22 @@ def validate_packet(path):
         cb, cr = indexed(repo, current['tree'], item['binding']['path'])
         if cb != item['binding'] or json.loads(cr) != item['content']:
             raise ValueError('packet course content mismatch')
+    if 'context_evidence' in p:
+        expected, _ = packet_material(
+            repo, c, current, diff, p['contract']['path'], p['tests_manifest']['path'],
+            None if p['source_context'] is None else p['source_context']['path'], split_context=True)
+        if expected['context_evidence'] != p['context_evidence']:
+            raise ValueError('changed context evidence manifest')
+        descriptor, raw = context_evidence(p['course_sources'])
+        actual_files = {f.name for f in Path(path).parent.glob('course-context-*')}
+        if actual_files != {part['file'] for part in descriptor['parts']}:
+            raise ValueError('missing or extra context evidence')
+        for part in descriptor['parts']:
+            actual = Path(path).with_name(part['file']).read_bytes()
+            if actual != raw[part['offset']:part['offset'] + part['bytes']]:
+                raise ValueError('changed context evidence bytes')
+        if expected['context_sha256'] != p['context_sha256']:
+            raise ValueError('changed reconstructed context')
     context = Path(path).with_name('context.md').read_bytes()
     if len(context) > gate.MAX_CONTEXT_BYTES or gate.digest(context) != p['context_sha256']:
         raise ValueError('changed context')
@@ -919,6 +971,8 @@ def verify_reader(packet_path, page_text, download, page_url, phase, out, all_se
     for key in ('contract', 'tests_manifest', 'source_context'):
         if raw_packet.get(key):
             protected.append(raw_packet[key]['path'])
+    protected.extend(Path(packet_path).with_name(e['file'])
+                     for e in raw_packet.get('context_evidence', {}).get('parts', []))
     protected.extend(e['log']['path'] for e in raw_packet.get('test_evidence', []))
     if target in {Path(x).resolve() for x in protected}:
         raise ValueError('receipt output must not overwrite evidence inputs')
@@ -1020,6 +1074,8 @@ def main(argv=None):
     for flag in ('repo', 'contract', 'tests', 'out-dir'):
         p.add_argument('--' + flag, required=True)
     p.add_argument('--source-context')
+    p.add_argument('--split-context', action='store_true',
+                   help='bind complete course metadata in separate bounded evidence parts; no review')
     p.add_argument('--sharded', action='store_true', help='prepare local sharded packet v1; no review')
     p.add_argument('--max-shard-bytes', type=int, help=f'with --sharded only (default {DEFAULT_SHARD_BYTES})')
     p = sub.add_parser('verify-reader')
@@ -1043,6 +1099,9 @@ def main(argv=None):
         elif action == 'pack':
             args['contract_path'] = args.pop('contract')
             cap = args.pop('max_shard_bytes')
+            if sharded:
+                if args.pop('split_context'):
+                    raise ValueError('--split-context is not supported by the sharded review protocol')
             if not sharded and cap is not None:
                 raise ValueError('--max-shard-bytes requires --sharded')
             result = (pack_sharded(**args, cap=DEFAULT_SHARD_BYTES if cap is None else cap)

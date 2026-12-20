@@ -142,6 +142,18 @@ python3 scripts/transcription-release-workflow.py check-packet \
 
 **正式單包完整 diff 上限 256000 bytes、context 上限 64000 bytes**；正式送審超限就有意義地拆分審核範圍，不截斷 diff 或必要來源，不提高上限。只有明示為摘要的 test log 節錄可縮短，完整 log hash 與原檔須保留。
 
+**完整課程 metadata 分離證據**：單包 `pack --split-context` 可將完整 indexed
+`course_sources` 序列化為獨立 `course-context-000001.json.part` 等證據；每片至多
+64000 bytes，依 UTF-8 字元邊界切分，不刪除任何欄位或揭露。`context.md` 仍至多
+64000 bytes，保留本講完整 readerNotice、待核、來源原文及測試綁定，並列出完整
+metadata 的大小／SHA256、各片順序／offset／bytes／SHA256。packet 仍保留完整
+metadata；`check-packet` 從當下 index 與原件重建，逐片逐位元組核對，拒絕缺片、
+多片、截斷、重排或竄改。未加旗標時仍以原上限 fail closed；來源本身放不進
+context 時仍阻擋。本模式不與 `--sharded` 混用，不改 diff 上限或其他 gates。
+這是完整證據準備，不是正式終審 receipt：獨立審查必須實際讀取全部分離證據及
+packet 原件；不得只把短 context 或 digest 送入既有單包 Codex gate 冒充完整審核。
+所有產物僅存本機，不提交或上傳；candidate 的終審追蹤仍依 §5.1。
+
 **選用本機分片準備 v1（不是正式送審）**：在上例 `pack` 與 `check-packet` 都加 `--sharded`。`pack` 可加 `--max-shard-bytes`（預設 192000，最多 256000）；完整 context 仍限 64000 bytes。`--out-dir` 必須是工作樹及 Git 管理目錄之外、本人持有的私有目錄（例如 `0700`）下的新子目錄；契約、測試 manifest、log 與選用來源都放在同一私有父目錄下，使用無連結且不可供群組或他人寫入的本人檔案。測試 manifest 仍使用當下 HEAD／index tree 與上文完整 Git diff 命令所得 SHA256，不用單包 `state()` 跨過上限。
 
 分片檢查重讀原件、完整 diff、context、canonical manifest 與每片原始位元組。請獨占工作樹與證據目錄；若失敗，使用新 attempt。即使檢查成功也只回傳 `prepared_not_reviewed`；不得提交、上傳、當成 receipt 或替代正式 Codex／讀者驗收。分片準備本身不改任何發布條件。
