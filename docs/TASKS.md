@@ -2,6 +2,7 @@
 
 ## 流程權威入口（2026-10-23）
 
+- [x] **READER-P1-20261220**：校核單一編輯框、組字保護、手機操作、焦點歸還、列內錯誤及固定匯出工具列。
 - [x] **READER-DBLCLICK-20261220**：校核模式雙擊校正文開啟 inline 編輯；Enter 確認、離焦儲存改字、Esc 取消，沿用本機校定與 JSON schema，保留既有面板及手機操作。交付範圍依 Lee 核准 brief 為本機測試、commit 與 Git bundle，不 push／部署；未改課程或 rawText。
 
 - [ ] **T-20261218-CHECKS**：統一[逐字稿送審與續跑](RELEASE_ACCEPTANCE.md#local-checks)，合併 CI 重複驗證，保留獨立審查與正式站驗收。
