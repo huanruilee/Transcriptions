@@ -8,12 +8,13 @@ test('proofread real session: local persistence, export, deep link and mobile co
  await expect(panel).toBeVisible();
  await expect(page.locator('#seg-0033')).toHaveClass(/proofread-linked/);
  await expect(page.locator('#seg-0033 .proofread-raw')).toContainText('然後禮拜的時候');
+ await page.locator('#seg-0033 [data-action="edit"]').click();
  const original=await page.locator('#seg-0033 textarea').inputValue();
  const raw=await page.locator('#seg-0033 .proofread-raw').textContent();
  await page.locator('#seg-0033 textarea').fill(original+'（校核測試）');
- await page.locator('#seg-0033 [data-action="edit"]').click();
+ await page.locator('#seg-0033 [data-action="save"]').click();
  await page.reload();
- await expect(page.locator('#seg-0033 textarea')).toHaveValue(original+'（校核測試）');
+ await expect(page.locator('#seg-0033 .proofread-corrected')).toHaveText(original+'（校核測試）');
  await expect(page.locator('#seg-0033 .proofread-raw')).toHaveText(raw!);
  // The panel renders before the async mount finishes restoring the deep link.
  // Wait for the reader store too, so restoration cannot race the playback click.
@@ -98,6 +99,8 @@ test('double-click inline edit confirms, cancels, persists and downloads the exi
  await expect(inline).toHaveValue(original+'（雙擊校定）');
  await inline.fill(original+'（離焦校定）');
  await row.locator('.proofread-raw').click();
+ await expect(inline).toBeVisible();
+ await row.locator('[data-action=save]').click();
  await expect(inline).toHaveCount(0);
  await expect(sentence).toHaveText(original+'（離焦校定）');
  const downloadPromise=page.waitForEvent('download');
@@ -116,4 +119,58 @@ test('double-click inline edit confirms, cancels, persists and downloads the exi
  await page.locator('#seg-0033').dblclick();
  await expect(page.getByTestId('proofread-inline')).toHaveCount(0);
  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).correctedText,key)).toBe(original+'（離焦校定）');
+});
+
+test('session 12 keeps a single draft through IME, playback and awaiting, with sticky exports',async({page})=>{
+ await page.route('**/*.mp3',route=>route.abort());
+ await page.goto('?course=20261129-chaosheng-zhengxing&proofread=1#session-12');
+ const panel=page.locator('.proofread-panel');
+ const toolbar=panel.locator('.proofread-toolbar');
+ await expect(toolbar.locator('button:disabled')).toHaveCount(3);
+ await expect(panel.locator('textarea')).toHaveCount(0);
+ const row=panel.locator('.proofread-row').nth(20);
+ const text=row.locator('.proofread-corrected');
+ await text.evaluate(el=>el.scrollIntoView({block:'center'}));
+ await expect(toolbar).toBeInViewport({ratio:0.95});
+ await expect(toolbar).toHaveCSS('position','sticky');
+ await expect(text).toHaveCSS('touch-action','manipulation');
+ await expect(text).toHaveAttribute('role','button');
+ await expect(text).toHaveAttribute('tabindex','0');
+ await text.press('Enter');
+ const input=row.locator('textarea');
+ await expect(input).toBeFocused();
+ await input.dispatchEvent('compositionstart');
+ await input.evaluate((el:HTMLTextAreaElement)=>{
+   el.value='組字完成';
+   el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+   el.blur();
+   el.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}));
+   el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+ });
+ await expect(input).toHaveValue('組字完成');
+ await expect(toolbar.locator('button:disabled')).toHaveCount(3);
+ await row.locator('[data-action=play]').click();
+ await expect(input).toHaveValue('組字完成');
+ await row.locator('[data-action=awaiting]').click();
+ await expect(input).toHaveValue('組字完成');
+ await expect(toolbar.getByTestId('proofread-json')).toBeEnabled();
+ await panel.locator('.proofread-row').nth(21).locator('[data-action=edit]').click();
+ await expect(panel.locator('textarea')).toHaveCount(1);
+ await expect(input).toHaveValue('組字完成');
+ await input.fill(' ');
+ await row.locator('[data-action=save]').click();
+ await expect(input).toHaveAttribute('aria-invalid','true');
+ await expect(row.getByRole('alert')).toBeVisible();
+ await row.locator('[data-action=cancel]').click();
+ await expect(text).toBeFocused();
+ await expect(text).not.toHaveText('組字完成');
+ await row.locator('[data-action=edit]').click();
+ await input.fill('手機校定');
+ if(await page.evaluate(()=>navigator.maxTouchPoints>0))await row.locator('[data-action=save]').tap();
+ else await row.locator('[data-action=save]').press('Space');
+ await expect(text).toBeFocused();
+ await expect(text).toHaveText('手機校定');
+ await toolbar.getByTestId('proofread-json').click();
+ await expect(panel.getByTestId('proofread-export')).toBeFocused();
+ await expect(panel.getByTestId('proofread-export')).toBeInViewport();
 });
