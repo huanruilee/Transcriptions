@@ -1652,7 +1652,8 @@
           "start": 2143.55,
           "end": 2157.39,
           "id": "seg-0161",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "新增待核：「師等善」疑為「施等善」（師／施同音），缺本組候選正字的實際引句錨點；不憑通行偈頌套改全文。非人工聽核。"
         },
         {
           "text": "你念一萬遍都不會有效。因為坐在你旁邊的人，就是你最討厭的人。",
@@ -1676,7 +1677,8 @@
           "start": 2180.38,
           "end": 2191.26,
           "id": "seg-0164",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "新增待核：「令人作惡」在氣味語境疑為「令人作嘔」（惡／嘔近音），但缺本組「作嘔」實際引句錨點，保留原文；非人工聽核。"
         }
       ]
     },
@@ -1852,7 +1854,8 @@
           "start": 2400.5,
           "end": 2436.35,
           "id": "seg-0182",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "新增待核：「剁這邊／剁另外一邊」疑為近音誤辨，無足夠本組同詞錨點定字；原文保留，不猜改「躲」等候選。非人工聽核。"
         }
       ]
     },
@@ -1868,7 +1871,8 @@
           "start": 2436.35,
           "end": 2451.4,
           "id": "seg-0183",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "新增待核：稱呼「蘇琳」缺獨立姓名正字證據，原文保留，不猜同音姓名；非人工聽核。"
         },
         {
           "text": "我供養他之後，他跟我說已經有人供養他了。他把原來的我供養他的，他還給我，來跟我說謝謝。",
@@ -1877,7 +1881,7 @@
           "end": 2496.08,
           "id": "seg-0184",
           "reviewNeeded": true,
-          "reviewNote": "前有 33.07 秒未轉寫空隙（2451.40–2484.47，40:51–41:24），聲音性質（靜音／音樂／未辨識發言）未經人工確認，不補文。"
+          "reviewNote": "前有 33.07 秒未轉寫空隙（2451.40–2484.47，40:51–41:24），聲音性質（靜音／音樂／未辨識發言）未經人工確認，不補文。本輪僅文字覆核，保留待核；非人工聽核。"
         },
         {
           "text": "然後我就覺得很恐慌。我想請示一下師父，我該如何調整一下我的心態。謝謝。",
@@ -1910,7 +1914,7 @@
           "end": 2530.47,
           "id": "seg-0187",
           "reviewNeeded": true,
-          "reviewNote": "「那個老僧人很有禮物給我」疑為「很有禮貌」，正文保留 ASR 原樣，待聽核。「法師有明有說」疑為「明明有說」，正文保留 ASR 原樣，待聽核。"
+          "reviewNote": "原文保留待核：「很有禮物給我」疑涉及「很有禮貌」，seg-0189有「老僧人很有禮貌」引句旁證，但本句「給我」的銜接仍不明，不做局部替換掩蓋疑義。「法師有明有說」疑為「明明有說」等措辭，缺完整引句錨點，未改。非人工聽核。"
         },
         {
           "text": "可是我還是沒有聽到為什麼恐慌啊。",
@@ -1958,7 +1962,8 @@
           "start": 2587.13,
           "end": 2594.58,
           "id": "seg-0192",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "新增待核：「供養的物件」指人，疑為「供養的對象」，但物件／對象不滿足同音近音條件，不憑語意改字；保留原文。非人工聽核。"
         },
         {
           "text": "所以變成是，如果他人不在現場，是可以不用供養。但如果你的想法是，不論他有沒有在場，他可能現在去上洗手間。",
@@ -4020,7 +4025,7 @@
   "qualityReview": {
     "humanProofread": false,
     "humanListened": null,
-    "readerNotice": "本講為本機 Whisper ASR（faster-whisper large-v3-turbo, GPU）轉寫的待閱校版，未經人工逐句聽核，請以音檔為準。本課無同講官方講記可對校；正文為 ASR 繁化＋標點規範化，另套 60 條有上下文錨定的固定名相規則（188 次，逐條見 typoCorrections），未經 LLM 逐句改寫；rawText 一律保留 ASR 詞序列。其餘疑似同音誤辨（如「生與意」「一切變質」「菩提加野」）保留 ASR 原樣並逐句標記待聽核，未代改。段落由字數與句末標點自動重組（未逐段人工校讀段界，段落切分不一定等同話題切分）。本講未做說話者分離，後半問答的提問者與主講者無法區分。本講有 1 段未轉寫空隙（≥5 秒）：40:51–41:24（33.07s）；聲音性質（靜音／音樂／未辨識發言）未經人工確認，不補文。另有 3 處 ASR 段起始時間夾回：1800.02→1800.95、3000.01→3000.69、4200.11→4200.57 秒；夾回的是段邊界，含該段的句子起點為 seg-0150（1800.95）、seg-0243（3000.69）、seg-0396（4200.57），段首可能落在前一段尾音，開頭數字未經人工確認。另有 1 處 chunk 交界同文（4196.75–4200.57 連續兩句「沒有發生車禍嗎？」，清理報告記錄 4200.57–4201.57 另有一段同文已移除），與 1 處 0.02 秒重疊（1200.01／1200.03）；交界處文字未經聽核。另清除 9 句句中以標點夾住的純發語詞（15 個，rawText 保留原樣；問句「嗯？」不動）。待聽核 53 句（397 句的 13.35%），清單與疑點見品質頁。未轉寫空隙以 ≥5 秒為揭露門檻；另有 599.45–602.63 秒（3.18 秒）與 seg-0181 尾至 seg-0182 首（1.99 秒）的段間空白未達門檻，未逐項列出。 本次修復批1（seg-0001–seg-0010）依文字裁決新增校字4句10字：seg-0003、seg-0004「生→身」共6字；seg-0005、seg-0006「眉尖／心尖→眉間／心間」共4字，均非人工聽核。seg-0001、seg-0002依文字錨點解除待核；seg-0005新增待核。本批新增句0、刪句0、冗詞刪除0句0字；歷史60條規則188次與9句15個發語詞清除不是本批新增。新增逐句before／after及依據見qualityReview.batchRepairs；其餘疑義保留待核。全講導讀覆蓋與段界重錨待finalize，這次僅同步本批引句及直接對應用字。 本次修復批2（seg-0011–seg-0033）依文字裁決新增校字3句3字：seg-0011「拉蒂仁波切→拉諦仁波切」、seg-0016「禮敬之→禮敬支」、seg-0031「身與意→身語意」，均非人工聽核；後兩句新增待核。本批新增句0、刪句0、冗詞刪除0句0字；逐句before／after與依據見qualityReview.batchRepairs，歷史typoCorrections及發語詞清除不計入本批。 本次修復批3（seg-0034–seg-0051）機械套用17句裁決，新增校字1句1字：seg-0039「神辨→神變」，仍待聽核；seg-0048否定詞兩讀，原文保留新增待核；seg-0051不補缺字、續留待核。seg-0035裁決所稱session_19校字依據錨點未實存，整列deferred保留進場原狀，待重新裁決，並非已確認無疑義。本批新增句0、刪句0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs；歷史typoCorrections與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批4（seg-0052–seg-0081）機械套用30句裁決，新增校字1句1字：seg-0074「心不甘情不怨他，拿去吧。」→「心不甘情不願他，拿去吧。」（怨／願同音與既有同課、同師錨點），改字後仍待聽核；seg-0069「照以」與seg-0077「令主僧團」原文保留新增待核。本批待核0→3，未宣稱人工聽核。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs。歷史typoCorrections（提伯達多→提婆達多、處心紀律→處心積慮）與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批5（seg-0082–seg-0094）機械套用8句裁決，新增校字1句1字：seg-0089「信仲→信眾」，改字後新增待核，均非人工聽核。本批待核4→5；seg-0082、seg-0086、seg-0090、seg-0091、seg-0092因裁決來源錨點不實或欄位缺漏，整列deferred保留進場原狀，詳qualityReview.batchRepairs。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及數量見batchRepairs。歷史typoCorrections（提婆達多、目犍連等）與9句15個發語詞清除不計入本批。全講導讀覆蓋與段界重錨待finalize。 本次修復proposed-1（seg-0120–seg-0159）依已核對來源的文字裁決機械套用40句；校字5句16字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。",
+    "readerNotice": "本講為本機 Whisper ASR（faster-whisper large-v3-turbo, GPU）轉寫的待閱校版，未經人工逐句聽核，請以音檔為準。本課無同講官方講記可對校；正文為 ASR 繁化＋標點規範化，另套 60 條有上下文錨定的固定名相規則（188 次，逐條見 typoCorrections），未經 LLM 逐句改寫；rawText 一律保留 ASR 詞序列。其餘疑似同音誤辨（如「生與意」「一切變質」「菩提加野」）保留 ASR 原樣並逐句標記待聽核，未代改。段落由字數與句末標點自動重組（未逐段人工校讀段界，段落切分不一定等同話題切分）。本講未做說話者分離，後半問答的提問者與主講者無法區分。本講有 1 段未轉寫空隙（≥5 秒）：40:51–41:24（33.07s）；聲音性質（靜音／音樂／未辨識發言）未經人工確認，不補文。另有 3 處 ASR 段起始時間夾回：1800.02→1800.95、3000.01→3000.69、4200.11→4200.57 秒；夾回的是段邊界，含該段的句子起點為 seg-0150（1800.95）、seg-0243（3000.69）、seg-0396（4200.57），段首可能落在前一段尾音，開頭數字未經人工確認。另有 1 處 chunk 交界同文（4196.75–4200.57 連續兩句「沒有發生車禍嗎？」，清理報告記錄 4200.57–4201.57 另有一段同文已移除），與 1 處 0.02 秒重疊（1200.01／1200.03）；交界處文字未經聽核。另清除 9 句句中以標點夾住的純發語詞（15 個，rawText 保留原樣；問句「嗯？」不動）。待聽核 58 句（397 句的 14.61%），清單與疑點見品質頁。未轉寫空隙以 ≥5 秒為揭露門檻；另有 599.45–602.63 秒（3.18 秒）與 seg-0181 尾至 seg-0182 首（1.99 秒）的段間空白未達門檻，未逐項列出。 本次修復批1（seg-0001–seg-0010）依文字裁決新增校字4句10字：seg-0003、seg-0004「生→身」共6字；seg-0005、seg-0006「眉尖／心尖→眉間／心間」共4字，均非人工聽核。seg-0001、seg-0002依文字錨點解除待核；seg-0005新增待核。本批新增句0、刪句0、冗詞刪除0句0字；歷史60條規則188次與9句15個發語詞清除不是本批新增。新增逐句before／after及依據見qualityReview.batchRepairs；其餘疑義保留待核。全講導讀覆蓋與段界重錨待finalize，這次僅同步本批引句及直接對應用字。 本次修復批2（seg-0011–seg-0033）依文字裁決新增校字3句3字：seg-0011「拉蒂仁波切→拉諦仁波切」、seg-0016「禮敬之→禮敬支」、seg-0031「身與意→身語意」，均非人工聽核；後兩句新增待核。本批新增句0、刪句0、冗詞刪除0句0字；逐句before／after與依據見qualityReview.batchRepairs，歷史typoCorrections及發語詞清除不計入本批。 本次修復批3（seg-0034–seg-0051）機械套用17句裁決，新增校字1句1字：seg-0039「神辨→神變」，仍待聽核；seg-0048否定詞兩讀，原文保留新增待核；seg-0051不補缺字、續留待核。seg-0035裁決所稱session_19校字依據錨點未實存，整列deferred保留進場原狀，待重新裁決，並非已確認無疑義。本批新增句0、刪句0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs；歷史typoCorrections與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批4（seg-0052–seg-0081）機械套用30句裁決，新增校字1句1字：seg-0074「心不甘情不怨他，拿去吧。」→「心不甘情不願他，拿去吧。」（怨／願同音與既有同課、同師錨點），改字後仍待聽核；seg-0069「照以」與seg-0077「令主僧團」原文保留新增待核。本批待核0→3，未宣稱人工聽核。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs。歷史typoCorrections（提伯達多→提婆達多、處心紀律→處心積慮）與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批5（seg-0082–seg-0094）機械套用8句裁決，新增校字1句1字：seg-0089「信仲→信眾」，改字後新增待核，均非人工聽核。本批待核4→5；seg-0082、seg-0086、seg-0090、seg-0091、seg-0092因裁決來源錨點不實或欄位缺漏，整列deferred保留進場原狀，詳qualityReview.batchRepairs。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及數量見batchRepairs。歷史typoCorrections（提婆達多、目犍連等）與9句15個發語詞清除不計入本批。全講導讀覆蓋與段界重錨待finalize。 本次修復proposed-1（seg-0120–seg-0159）依已核對來源的文字裁決機械套用40句；校字5句16字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-2（seg-0160–seg-0199）依已核對來源的文字裁決機械套用40句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。",
     "typoCorrections": {
       "appliedAt": "2026-12-05T16:00:00+08:00",
       "method": "只對課程已確立、具上下文錨定且無歧義的固定名相套用規則；rawText 保留 ASR 原樣。其餘辨識疑義不改字，保留 reviewNeeded 待聽核。",
@@ -7055,6 +7060,1317 @@
             "fillerRemovedCharacters": 0
           }
         ]
+      },
+      {
+        "batch": "proposed-2",
+        "base": "dfd226ae0782663b008884331257f61862772be5",
+        "humanListened": false,
+        "textChangedSentences": 0,
+        "replacedCharacters": 0,
+        "addedSentences": 0,
+        "removedSentences": 0,
+        "insertedCharacters": 0,
+        "deletedCharacters": 0,
+        "fillerRemovedSentences": 0,
+        "fillerRemovedCharacters": 0,
+        "deferred": [],
+        "decisionPath": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/unblock-20261220/proposed-2-corrected-decisions.json",
+        "decisionSha256": "86debd2f71151dcb905f6748a9bdb34a68372be5b55059306149234fda7910c2",
+        "prefillSha256": "078e160a2bcad6027579dd8bba56cf3b06f9db03381a5d4a2d9facda889a688d",
+        "rows": [
+          {
+            "id": "seg-0160",
+            "before": "與其這樣想，你還倒不如問自己，我想不想要利益那個討厭的人。集中火力思考，還比較有力。",
+            "after": "與其這樣想，你還倒不如問自己，我想不想要利益那個討厭的人。集中火力思考，還比較有力。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0160",
+                "quote": "與其這樣想，你還倒不如問自己，我想不想要利益那個討厭的人。集中火力思考，還比較有力。",
+                "assessment": "「利益那個討厭的人」承接念經與實際發心的對照；「集中火力」為口語譬喻，無明顯誤字，不縮寫。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0160",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "與其這樣想你還倒不如問自己我想不想要利益那個討厭的人集中火力思考還比較有力",
+            "paragraph_id": "p-028",
+            "start": 2127.9,
+            "end": 2143.55,
+            "deletionCount": 0,
+            "reason": "「利益那個討厭的人」承接念經與實際發心的對照；「集中火力」為口語譬喻，無明顯誤字，不縮寫。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0161",
+            "before": "花一堆的時間，念一堆的經文。諸佛，正法，眾中尊，直至菩提我，皈依。我以所行，師等善，為利眾生，願成佛。",
+            "after": "花一堆的時間，念一堆的經文。諸佛，正法，眾中尊，直至菩提我，皈依。我以所行，師等善，為利眾生，願成佛。",
+            "reviewNeeded": true,
+            "reviewNote": "新增待核：「師等善」疑為「施等善」（師／施同音），缺本組候選正字的實際引句錨點；不憑通行偈頌套改全文。非人工聽核。",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0161",
+                "quote": "花一堆的時間，念一堆的經文。諸佛，正法，眾中尊，直至菩提我，皈依。我以所行，師等善，為利眾生，願成佛。",
+                "assessment": "經偈中的「師等善」疑為「施等善」（師／施同音）；現有本組沒有候選正字的獨立引句錨點。不可憑熟悉的經偈整段套換；原標點亦不按通行本重排。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0161",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留待核",
+            "rawText": "花一堆的時間念一堆的經文諸佛正法眾中尊直至菩提我歸一我以所行師等善為利眾生願成佛",
+            "paragraph_id": "p-028",
+            "start": 2143.55,
+            "end": 2157.39,
+            "deletionCount": 0,
+            "reason": "經偈中的「師等善」疑為「施等善」（師／施同音）；現有本組沒有候選正字的獨立引句錨點。不可憑熟悉的經偈整段套換；原標點亦不按通行本重排。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0162",
+            "before": "你念一萬遍都不會有效。因為坐在你旁邊的人，就是你最討厭的人。",
+            "after": "你念一萬遍都不會有效。因為坐在你旁邊的人，就是你最討厭的人。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0162",
+                "quote": "你念一萬遍都不會有效。因為坐在你旁邊的人，就是你最討厭的人。",
+                "assessment": "「一萬遍」與「最討厭的人」構成講者反差說明，沒有需要刪去的重複。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0162",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "你念一萬遍都不會有效因為坐在你旁邊的人就是你最討厭的人",
+            "paragraph_id": "p-028",
+            "start": 2157.39,
+            "end": 2163.51,
+            "deletionCount": 0,
+            "reason": "「一萬遍」與「最討厭的人」構成講者反差說明，沒有需要刪去的重複。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0163",
+            "before": "然後嘴巴念，為利眾生，願成佛，為利眾生，願成佛。然後看到他，怎麼跟這個人坐在一起啊？真是有夠倒楣啊。",
+            "after": "然後嘴巴念，為利眾生，願成佛，為利眾生，願成佛。然後看到他，怎麼跟這個人坐在一起啊？真是有夠倒楣啊。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0163",
+                "quote": "然後嘴巴念，為利眾生，願成佛，為利眾生，願成佛。然後看到他，怎麼跟這個人坐在一起啊？真是有夠倒楣啊。",
+                "assessment": "兩次「為利眾生，願成佛」為示範口誦，後接抱怨形成反差；屬有意引用，不刪。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0163",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "然後嘴巴念為利眾生願成佛為利眾生願成佛然後看到他怎麼跟這個人坐在一起啊真是有夠倒楣啊",
+            "paragraph_id": "p-028",
+            "start": 2163.51,
+            "end": 2180.38,
+            "deletionCount": 0,
+            "reason": "兩次「為利眾生，願成佛」為示範口誦，後接抱怨形成反差；屬有意引用，不刪。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0164",
+            "before": "不要說看到這個人，光聞到他身上的氣味都令人作惡，然後就想換一個座位。然後嘴巴一直念，為利眾生，願成佛。",
+            "after": "不要說看到這個人，光聞到他身上的氣味都令人作惡，然後就想換一個座位。然後嘴巴一直念，為利眾生，願成佛。",
+            "reviewNeeded": true,
+            "reviewNote": "新增待核：「令人作惡」在氣味語境疑為「令人作嘔」（惡／嘔近音），但缺本組「作嘔」實際引句錨點，保留原文；非人工聽核。",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0164",
+                "quote": "不要說看到這個人，光聞到他身上的氣味都令人作惡，然後就想換一個座位。然後嘴巴一直念，為利眾生，願成佛。",
+                "assessment": "「氣味都令人作惡」疑為「作嘔」（惡／嘔近音），上下文為嗅覺厭惡而非行惡；但本組無「作嘔」實際引句可核定，保留待核。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0164",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留待核",
+            "rawText": "不要說看到這個人光聞到他身上的氣味都令人作惡然後就想換一個座位然後嘴巴一直念為利眾生願成佛",
+            "paragraph_id": "p-028",
+            "start": 2180.38,
+            "end": 2191.26,
+            "deletionCount": 0,
+            "reason": "「氣味都令人作惡」疑為「作嘔」（惡／嘔近音），上下文為嗅覺厭惡而非行惡；但本組無「作嘔」實際引句可核定，保留待核。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0165",
+            "before": "這也太假了吧。當你發現自己有這樣的情況時，請馬上停下來你正在做的這個動作，不要自欺欺人。",
+            "after": "這也太假了吧。當你發現自己有這樣的情況時，請馬上停下來你正在做的這個動作，不要自欺欺人。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0165",
+                "quote": "這也太假了吧。當你發現自己有這樣的情況時，請馬上停下來你正在做的這個動作，不要自欺欺人。",
+                "assessment": "「停下來你正在做的這個動作」雖口語倒裝，仍可解，不能當冗詞任意改寫。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0165",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "這也太假了吧當你發現自己有這樣的情況時請馬上停下來你正在做的這個動作不要自欺欺人",
+            "paragraph_id": "p-029",
+            "start": 2191.26,
+            "end": 2204.24,
+            "deletionCount": 0,
+            "reason": "「停下來你正在做的這個動作」雖口語倒裝，仍可解，不能當冗詞任意改寫。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0166",
+            "before": "某方面，這是在打妄語。某方面這是在打妄語。明明就不想要利益，明明就不想要利益一切有情。",
+            "after": "某方面，這是在打妄語。某方面這是在打妄語。明明就不想要利益，明明就不想要利益一切有情。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0166",
+                "quote": "某方面，這是在打妄語。某方面這是在打妄語。明明就不想要利益，明明就不想要利益一切有情。",
+                "assessment": "「某方面這是在打妄語」重述兩次；「明明就不想要利益」為接續擴說前的重起。未有音訊證據可認定ASR重複，全部保留；現稿「有情」不回退成raw的「友情」。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0166",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "某方面這是在打妄語某方面這是在打妄語明明就不想要利益明明就不想要利益一切友情",
+            "paragraph_id": "p-029",
+            "start": 2204.24,
+            "end": 2223.4,
+            "deletionCount": 0,
+            "reason": "「某方面這是在打妄語」重述兩次；「明明就不想要利益」為接續擴說前的重起。未有音訊證據可認定ASR重複，全部保留；現稿「有情」不回退成raw的「友情」。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0167",
+            "before": "嘴巴不停地說這句話，某方面就是在打妄語。所以當我們觀察到自己的起心動念，我們就應該意識到噢，我的這個行為是需要做出調整的。停下你當下在做的事情，重新再想一遍。",
+            "after": "嘴巴不停地說這句話，某方面就是在打妄語。所以當我們觀察到自己的起心動念，我們就應該意識到噢，我的這個行為是需要做出調整的。停下你當下在做的事情，重新再想一遍。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0167",
+                "quote": "嘴巴不停地說這句話，某方面就是在打妄語。所以當我們觀察到自己的起心動念，我們就應該意識到噢，我的這個行為是需要做出調整的。停下你當下在做的事情，重新再想一遍。",
+                "assessment": "由觀察起心動念轉為調整行為，內容連貫；「噢」及「重新再」保留口語，不以精簡理由刪除。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0167",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "嘴巴不停地說這句話某方面就是在打妄語所以當我們觀察到自己的起心動念我們就應該意識到噢我的這個行為是需要做出調整的停下你當下在做的事情重新再想一遍",
+            "paragraph_id": "p-029",
+            "start": 2223.4,
+            "end": 2249.88,
+            "deletionCount": 0,
+            "reason": "由觀察起心動念轉為調整行為，內容連貫；「噢」及「重新再」保留口語，不以精簡理由刪除。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0168",
+            "before": "我坐在這裡到底是為了什麼？我想要追隨世尊。我真的想要追隨世尊嗎？",
+            "after": "我坐在這裡到底是為了什麼？我想要追隨世尊。我真的想要追隨世尊嗎？",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0168",
+                "quote": "我坐在這裡到底是為了什麼？我想要追隨世尊。我真的想要追隨世尊嗎？",
+                "assessment": "「想要追隨世尊」及緊接的自問不是無意重複；保留發心檢驗的修辭。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0168",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "我坐在這裡到底是為了什麼我想要追隨世尊我真的想要追隨世尊嗎",
+            "paragraph_id": "p-029",
+            "start": 2249.88,
+            "end": 2258.78,
+            "deletionCount": 0,
+            "reason": "「想要追隨世尊」及緊接的自問不是無意重複；保留發心檢驗的修辭。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0169",
+            "before": "就像我們剛才說的，世尊是無上的智者。世尊是無上的說法者。我真的想要成為這樣的人嗎？",
+            "after": "就像我們剛才說的，世尊是無上的智者。世尊是無上的說法者。我真的想要成為這樣的人嗎？",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0169",
+                "quote": "就像我們剛才說的，世尊是無上的智者。世尊是無上的說法者。我真的想要成為這樣的人嗎？",
+                "assessment": "「無上的智者／無上的說法者」為並列功德，不能合併省去第二次「世尊」。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0169",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "就像我們剛才說的世尊是無上的智者世尊是無上的說法者我真的想要成為這樣的人嗎",
+            "paragraph_id": "p-030",
+            "start": 2258.78,
+            "end": 2274.26,
+            "deletionCount": 0,
+            "reason": "「無上的智者／無上的說法者」為並列功德，不能合併省去第二次「世尊」。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0170",
+            "before": "還是，我只是想要解決今生的苦樂問題而已。重新把學過的內容再想過一遍。這樣會比較有效。",
+            "after": "還是，我只是想要解決今生的苦樂問題而已。重新把學過的內容再想過一遍。這樣會比較有效。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0170",
+                "quote": "還是，我只是想要解決今生的苦樂問題而已。重新把學過的內容再想過一遍。這樣會比較有效。",
+                "assessment": "「今生的苦樂問題」承接追隨世尊的自問；「重新／再」不是有證據的ASR迴圈，不刪。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0170",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "還是我只是想要解決今生的苦樂問題而已重新把學過的內容再想過一遍這樣會比較有效",
+            "paragraph_id": "p-030",
+            "start": 2274.26,
+            "end": 2289.98,
+            "deletionCount": 0,
+            "reason": "「今生的苦樂問題」承接追隨世尊的自問；「重新／再」不是有證據的ASR迴圈，不刪。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0171",
+            "before": "所以剛才我們提到的是皈依僧。我們用什麼樣的心態念皈依僧。各位可以做個實驗。",
+            "after": "所以剛才我們提到的是皈依僧。我們用什麼樣的心態念皈依僧。各位可以做個實驗。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0171",
+                "quote": "所以剛才我們提到的是皈依僧。我們用什麼樣的心態念皈依僧。各位可以做個實驗。",
+                "assessment": "現稿「皈依僧」與下一句實驗一致，raw「歸一生」不構成新改字；第二句的陳述式標點不擅自改成問號。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0171",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "所以剛才我們提到的是歸一生我們用什麼樣的心態念歸一生各位可以做個實驗",
+            "paragraph_id": "p-030",
+            "start": 2289.98,
+            "end": 2305.51,
+            "deletionCount": 0,
+            "reason": "現稿「皈依僧」與下一句實驗一致，raw「歸一生」不構成新改字；第二句的陳述式標點不擅自改成問號。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0172",
+            "before": "等一下，調整心態念皈依僧。你甚至不需要念皈依佛、皈依法。你只要念皈依僧。皈依僧。皈依僧。",
+            "after": "等一下，調整心態念皈依僧。你甚至不需要念皈依佛、皈依法。你只要念皈依僧。皈依僧。皈依僧。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0172",
+                "quote": "等一下，調整心態念皈依僧。你甚至不需要念皈依佛、皈依法。你只要念皈依僧。皈依僧。皈依僧。",
+                "assessment": "多次「皈依僧」是實驗示範念誦，保留全部次數；「皈依佛、皈依法」為對照項。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0172",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "等一下調整心態念歸一生你甚至不需要念歸一佛歸一法你只要念歸一生歸一生歸一生",
+            "paragraph_id": "p-030",
+            "start": 2305.51,
+            "end": 2318.5,
+            "deletionCount": 0,
+            "reason": "多次「皈依僧」是實驗示範念誦，保留全部次數；「皈依佛、皈依法」為對照項。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0173",
+            "before": "再刻意地去看看你不喜歡看到的那些景象。或者是去回想你昨天發生的事情。皈依僧。",
+            "after": "再刻意地去看看你不喜歡看到的那些景象。或者是去回想你昨天發生的事情。皈依僧。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0173",
+                "quote": "再刻意地去看看你不喜歡看到的那些景象。或者是去回想你昨天發生的事情。皈依僧。",
+                "assessment": "「看看／回想」是兩種實驗方法，末尾「皈依僧」接續示範，無多餘文字可刪。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0173",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "再刻意地去看看你不喜歡看到的那些景象或者是去回想你昨天發生的事情歸一生",
+            "paragraph_id": "p-030",
+            "start": 2318.5,
+            "end": 2330.17,
+            "deletionCount": 0,
+            "reason": "「看看／回想」是兩種實驗方法，末尾「皈依僧」接續示範，無多餘文字可刪。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0174",
+            "before": "你看看你心裡面會有什麼聲音冒出來。這兩件事情應該是對立的。",
+            "after": "你看看你心裡面會有什麼聲音冒出來。這兩件事情應該是對立的。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0174",
+                "quote": "你看看你心裡面會有什麼聲音冒出來。這兩件事情應該是對立的。",
+                "assessment": "「這兩件事情」指念皈依與面對不喜歡的景象；下文再解釋對立，指代成立。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0174",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "你看看你心裡面會有什麼聲音冒出來這兩件事情應該是對立的",
+            "paragraph_id": "p-031",
+            "start": 2330.17,
+            "end": 2337.9,
+            "deletionCount": 0,
+            "reason": "「這兩件事情」指念皈依與面對不喜歡的景象；下文再解釋對立，指代成立。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0175",
+            "before": "一方面說皈依僧。一方面又看到自己不想要看到的僧。這兩件事情是對立。",
+            "after": "一方面說皈依僧。一方面又看到自己不想要看到的僧。這兩件事情是對立。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0175",
+                "quote": "一方面說皈依僧。一方面又看到自己不想要看到的僧。這兩件事情是對立。",
+                "assessment": "「不想要看到的僧」與皈依僧構成對立；句末「是對立」為口語收束，不補「的」。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0175",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "一方面說歸一生一方面又看到自己不想要看到的生這兩件事情是對立",
+            "paragraph_id": "p-031",
+            "start": 2337.9,
+            "end": 2345.91,
+            "deletionCount": 0,
+            "reason": "「不想要看到的僧」與皈依僧構成對立；句末「是對立」為口語收束，不補「的」。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0176",
+            "before": "就是要讓心中產生這種對立的格局。碰撞出來的火花就是我們心裡面的聲音。",
+            "after": "就是要讓心中產生這種對立的格局。碰撞出來的火花就是我們心裡面的聲音。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0176",
+                "quote": "就是要讓心中產生這種對立的格局。碰撞出來的火花就是我們心裡面的聲音。",
+                "assessment": "「對立的格局／碰撞出來的火花」為同一譬喻；不把譬喻改成抽象說明。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0176",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "就是要讓心中產生這種對立的格局碰撞出來的火花就是我們心裡面的聲音",
+            "paragraph_id": "p-031",
+            "start": 2345.91,
+            "end": 2355.49,
+            "deletionCount": 0,
+            "reason": "「對立的格局／碰撞出來的火花」為同一譬喻；不把譬喻改成抽象說明。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0177",
+            "before": "而那個聲音才是你需要請教善知識的內容。而不是老是問一些有一搭沒搭的問題。",
+            "after": "而那個聲音才是你需要請教善知識的內容。而不是老是問一些有一搭沒搭的問題。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0177",
+                "quote": "而那個聲音才是你需要請教善知識的內容。而不是老是問一些有一搭沒搭的問題。",
+                "assessment": "「善知識」為請教對象，「有一搭沒搭」為口語評語，未見需核定的同音誤字。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0177",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "而那個聲音才是你需要請教善知識的內容而不是老是問一些有一搭沒搭的問題",
+            "paragraph_id": "p-031",
+            "start": 2355.49,
+            "end": 2366.65,
+            "deletionCount": 0,
+            "reason": "「善知識」為請教對象，「有一搭沒搭」為口語評語，未見需核定的同音誤字。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0178",
+            "before": "這種才是實修的時候需要問的問題。",
+            "after": "這種才是實修的時候需要問的問題。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0178",
+                "quote": "這種才是實修的時候需要問的問題。",
+                "assessment": "「實修的時候需要問的問題」承接真正內心疑問；短句完整，無刪除。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0178",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "這種才是實修的時候需要問的問題",
+            "paragraph_id": "p-031",
+            "start": 2366.65,
+            "end": 2370.82,
+            "deletionCount": 0,
+            "reason": "「實修的時候需要問的問題」承接真正內心疑問；短句完整，無刪除。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0179",
+            "before": "我心裡面原本是這樣想，但對境的時候卻不是如此。",
+            "after": "我心裡面原本是這樣想，但對境的時候卻不是如此。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0179",
+                "quote": "我心裡面原本是這樣想，但對境的時候卻不是如此。",
+                "assessment": "現稿「對境」符合實修遇境而非原先想像的對照；raw「對勁」不回退，無新增修正。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0179",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "我心裡面原本是這樣想但對勁的時候卻不是如此",
+            "paragraph_id": "p-031",
+            "start": 2370.82,
+            "end": 2378.39,
+            "deletionCount": 0,
+            "reason": "現稿「對境」符合實修遇境而非原先想像的對照；raw「對勁」不回退，無新增修正。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0180",
+            "before": "當你發現自己卡在這個地方，這個問題才值得拿出來提問。",
+            "after": "當你發現自己卡在這個地方，這個問題才值得拿出來提問。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0180",
+                "quote": "當你發現自己卡在這個地方，這個問題才值得拿出來提問。",
+                "assessment": "「卡在這個地方」是實修阻礙的口語說法；無必要刪「自己／這個」。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0180",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "當你發現自己卡在這個地方這個問題才值得拿出來提問",
+            "paragraph_id": "p-031",
+            "start": 2378.39,
+            "end": 2385.75,
+            "deletionCount": 0,
+            "reason": "「卡在這個地方」是實修阻礙的口語說法；無必要刪「自己／這個」。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0181",
+            "before": "這是真正有在實修之後會提出的問題。",
+            "after": "這是真正有在實修之後會提出的問題。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0181",
+                "quote": "這是真正有在實修之後會提出的問題。",
+                "assessment": "「真正有在實修之後」雖有口語助詞，仍表達實修後才會提出的問題，全部保留。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0181",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "這是真正有在實修之後會提出的問題",
+            "paragraph_id": "p-032-1",
+            "start": 2385.75,
+            "end": 2398.51,
+            "deletionCount": 0,
+            "reason": "「真正有在實修之後」雖有口語助詞，仍表達實修後才會提出的問題，全部保留。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0182",
+            "before": "而不是到了實修的現場依舊在問字面的意思。講完這一段之後可能沒有人敢提問。你們都是這樣嗎？不是剁這邊就是剁另外一邊。要麼就是完全不加思索的亂問。要麼就是完全不敢問。不是這樣的，而是告訴各位應該要怎麼樣提問。",
+            "after": "而不是到了實修的現場依舊在問字面的意思。講完這一段之後可能沒有人敢提問。你們都是這樣嗎？不是剁這邊就是剁另外一邊。要麼就是完全不加思索的亂問。要麼就是完全不敢問。不是這樣的，而是告訴各位應該要怎麼樣提問。",
+            "reviewNeeded": true,
+            "reviewNote": "新增待核：「剁這邊／剁另外一邊」疑為近音誤辨，無足夠本組同詞錨點定字；原文保留，不猜改「躲」等候選。非人工聽核。",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0182",
+                "quote": "而不是到了實修的現場依舊在問字面的意思。講完這一段之後可能沒有人敢提問。你們都是這樣嗎？不是剁這邊就是剁另外一邊。要麼就是完全不加思索的亂問。要麼就是完全不敢問。不是這樣的，而是告訴各位應該要怎麼樣提問。",
+                "assessment": "「不是剁這邊就是剁另外一邊」中的兩個「剁」疑為同音近音誤辨；可能讀作「躲」等，但僅靠兩極提問情境不足定字，沒有本組候選同詞引句，不改不猜。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-9-decision-prefill.json",
+                "id": "seg-0182",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留待核",
+            "rawText": "而不是到了實修的現場依舊在問字面的意思講完這一段之後可能沒有人敢提問你們都是這樣嗎不是剁這邊就是剁另外一邊要麼就是完全不加思索的亂問要麼就是完全不敢問不是這樣的而是告訴各位應該要怎麼樣提問",
+            "paragraph_id": "p-032-1",
+            "start": 2400.5,
+            "end": 2436.35,
+            "deletionCount": 0,
+            "reason": "「不是剁這邊就是剁另外一邊」中的兩個「剁」疑為同音近音誤辨；可能讀作「躲」等，但僅靠兩極提問情境不足定字，沒有本組候選同詞引句，不改不猜。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0183",
+            "before": "9點。來，你們有什麼問題嗎？蘇琳請說。",
+            "after": "9點。來，你們有什麼問題嗎？蘇琳請說。",
+            "reviewNeeded": true,
+            "reviewNote": "新增待核：稱呼「蘇琳」缺獨立姓名正字證據，原文保留，不猜同音姓名；非人工聽核。",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0183",
+                "quote": "9點。來，你們有什麼問題嗎？蘇琳請說。",
+                "assessment": "問答轉場可讀；「蘇琳」是人名，現有本組只見此稱呼，無獨立姓名正字證據。保留人名，新增待核，不猜成其他同音姓名；「9點」不改成章節或九點整。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0183",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留待核",
+            "rawText": "9點來你們有什麼問題嗎蘇琳請說",
+            "paragraph_id": "p-032-2",
+            "start": 2436.35,
+            "end": 2451.4,
+            "deletionCount": 0,
+            "reason": "問答轉場可讀；「蘇琳」是人名，現有本組只見此稱呼，無獨立姓名正字證據。保留人名，新增待核，不猜成其他同音姓名；「9點」不改成章節或九點整。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0184",
+            "before": "我供養他之後，他跟我說已經有人供養他了。他把原來的我供養他的，他還給我，來跟我說謝謝。",
+            "after": "我供養他之後，他跟我說已經有人供養他了。他把原來的我供養他的，他還給我，來跟我說謝謝。",
+            "reviewNeeded": true,
+            "reviewNote": "前有 33.07 秒未轉寫空隙（2451.40–2484.47，40:51–41:24），聲音性質（靜音／音樂／未辨識發言）未經人工確認，不補文。本輪僅文字覆核，保留待核；非人工聽核。",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0184",
+                "quote": "我供養他之後，他跟我說已經有人供養他了。他把原來的我供養他的，他還給我，來跟我說謝謝。",
+                "assessment": "供養被退回的敘述與下文恐慌一致；原有33.07秒空隙仍未確認聲音性質，不補提問前半。句中「他／他的／他」為口語重起，不刪。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0184",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留待核",
+            "rawText": "我供養他之後他跟我說已經有人供養他了他把原來的我供養他的他還給我來跟我說謝謝",
+            "paragraph_id": "p-032-2",
+            "start": 2484.47,
+            "end": 2496.08,
+            "deletionCount": 0,
+            "reason": "供養被退回的敘述與下文恐慌一致；原有33.07秒空隙仍未確認聲音性質，不補提問前半。句中「他／他的／他」為口語重起，不刪。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0185",
+            "before": "然後我就覺得很恐慌。我想請示一下師父，我該如何調整一下我的心態。謝謝。",
+            "after": "然後我就覺得很恐慌。我想請示一下師父，我該如何調整一下我的心態。謝謝。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0185",
+                "quote": "然後我就覺得很恐慌。我想請示一下師父，我該如何調整一下我的心態。謝謝。",
+                "assessment": "恐慌及請示調整心態的問句連貫；兩個「一下」分屬不同述語，不以重複刪除。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0185",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "然後我就覺得很恐慌我想請示一下師父我該如何調整一下我的心態謝謝",
+            "paragraph_id": "p-032-2",
+            "start": 2496.08,
+            "end": 2506.18,
+            "deletionCount": 0,
+            "reason": "恐慌及請示調整心態的問句連貫；兩個「一下」分屬不同述語，不以重複刪除。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0186",
+            "before": "恐慌？為什麼要恐慌啊？",
+            "after": "恐慌？為什麼要恐慌啊？",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0186",
+                "quote": "恐慌？為什麼要恐慌啊？",
+                "assessment": "重述「恐慌」後追問原因為正常回應，不刪第一次「恐慌」。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0186",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "恐慌為什麼要恐慌啊",
+            "paragraph_id": "p-033",
+            "start": 2506.18,
+            "end": 2509.03,
+            "deletionCount": 0,
+            "reason": "重述「恐慌」後追問原因為正常回應，不刪第一次「恐慌」。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0187",
+            "before": "不是，因為我覺得那個老僧人很有禮物給我。不然我覺得說，那我該如何，後來我還是收了。然後因為當初在供養之前，法師有明有說，就是不要重複供養。謝謝。",
+            "after": "不是，因為我覺得那個老僧人很有禮物給我。不然我覺得說，那我該如何，後來我還是收了。然後因為當初在供養之前，法師有明有說，就是不要重複供養。謝謝。",
+            "reviewNeeded": true,
+            "reviewNote": "原文保留待核：「很有禮物給我」疑涉及「很有禮貌」，seg-0189有「老僧人很有禮貌」引句旁證，但本句「給我」的銜接仍不明，不做局部替換掩蓋疑義。「法師有明有說」疑為「明明有說」等措辭，缺完整引句錨點，未改。非人工聽核。",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0187",
+                "quote": "不是，因為我覺得那個老僧人很有禮物給我。不然我覺得說，那我該如何，後來我還是收了。然後因為當初在供養之前，法師有明有說，就是不要重複供養。謝謝。",
+                "assessment": "seg-0189實際有「老僧人很有禮貌」引句，支持「禮物」疑為「禮貌」的方向；但「給我」如何銜接、是否涉及其他漏誤仍未定，不只換一字假裝完成。「法師有明有說」也無可核定完整措辭，兩處原文保留待核。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0187",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0189",
+                "quote": "不是，因為那個老僧人很有禮貌讓你感到恐慌了。不是啊，本來就不應該重複供養啊。",
+                "assessment": "後兩句實際覆述；只支持禮貌候選，不足決定給我等其餘字。"
+              }
+            ],
+            "verdict": "原文保留待核",
+            "rawText": "不是因為我覺得那個老生人很有禮物給我不然我覺得說那我該如何後來我還是收了然後因為當初在供養之前法師有明有說就是不要重複供養謝謝",
+            "paragraph_id": "p-033",
+            "start": 2509.03,
+            "end": 2530.47,
+            "deletionCount": 0,
+            "reason": "seg-0189實際有「老僧人很有禮貌」引句，支持「禮物」疑為「禮貌」的方向；但「給我」如何銜接、是否涉及其他漏誤仍未定，不只換一字假裝完成。「法師有明有說」也無可核定完整措辭，兩處原文保留待核。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0188",
+            "before": "可是我還是沒有聽到為什麼恐慌啊。",
+            "after": "可是我還是沒有聽到為什麼恐慌啊。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0188",
+                "quote": "可是我還是沒有聽到為什麼恐慌啊。",
+                "assessment": "「還是沒有聽到為什麼恐慌」承接追問；「還是」有實際承接意義，不刪。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0188",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "可是我還是沒有聽到為什麼恐慌啊",
+            "paragraph_id": "p-033",
+            "start": 2530.47,
+            "end": 2533.47,
+            "deletionCount": 0,
+            "reason": "「還是沒有聽到為什麼恐慌」承接追問；「還是」有實際承接意義，不刪。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0189",
+            "before": "不是，因為那個老僧人很有禮貌讓你感到恐慌了。不是啊，本來就不應該重複供養啊。",
+            "after": "不是，因為那個老僧人很有禮貌讓你感到恐慌了。不是啊，本來就不應該重複供養啊。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0189",
+                "quote": "不是，因為那個老僧人很有禮貌讓你感到恐慌了。不是啊，本來就不應該重複供養啊。",
+                "assessment": "回應重述「老僧人很有禮貌」並提出不重複供養，與前後問答一致；不擅改為反問句或代改「不是」。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0189",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "不是因為那個老生人很有禮貌讓你感到恐慌了不是啊本來就不應該重複供養啊",
+            "paragraph_id": "p-033",
+            "start": 2533.47,
+            "end": 2549.18,
+            "deletionCount": 0,
+            "reason": "回應重述「老僧人很有禮貌」並提出不重複供養，與前後問答一致；不擅改為反問句或代改「不是」。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0190",
+            "before": "第一種情況經常出現，也就是供養分成兩種。一種是，一開始就作意，我要供養，比如說我們到寺院去供養。一開始就跟執事法師說，我是要供養寺院所有的法師。這是一種。",
+            "after": "第一種情況經常出現，也就是供養分成兩種。一種是，一開始就作意，我要供養，比如說我們到寺院去供養。一開始就跟執事法師說，我是要供養寺院所有的法師。這是一種。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0190",
+                "quote": "第一種情況經常出現，也就是供養分成兩種。一種是，一開始就作意，我要供養，比如說我們到寺院去供養。一開始就跟執事法師說，我是要供養寺院所有的法師。這是一種。",
+                "assessment": "供養所有法師的第一類意向說明完整；兩次「一開始」各有指涉，保留，不刪示例。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0190",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "第一種情況經常出現也就是供養分成兩種一種是一開始就作意我要供養比如說我們到寺院去供養一開始就跟執事法師說我是要供養寺院所有的法師這是一種",
+            "paragraph_id": "p-033",
+            "start": 2549.18,
+            "end": 2574.57,
+            "deletionCount": 0,
+            "reason": "供養所有法師的第一類意向說明完整；兩次「一開始」各有指涉，保留，不刪示例。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0191",
+            "before": "另外一種，我要供養的是，來現場參加法會的法師。那不是所有的僧人都會去現場參加法會。",
+            "after": "另外一種，我要供養的是，來現場參加法會的法師。那不是所有的僧人都會去現場參加法會。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0191",
+                "quote": "另外一種，我要供養的是，來現場參加法會的法師。那不是所有的僧人都會去現場參加法會。",
+                "assessment": "第二類限定為來參加法會的法師；「不是所有的僧人」解釋範圍，不視為贅述。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0191",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "另外一種我要供養的是來現場參加法會的法師那不是所有的僧人都會去現場參加法會",
+            "paragraph_id": "p-034",
+            "start": 2574.57,
+            "end": 2587.13,
+            "deletionCount": 0,
+            "reason": "第二類限定為來參加法會的法師；「不是所有的僧人」解釋範圍，不視為贅述。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0192",
+            "before": "那這時候他選擇供養的物件是，來參加法會的法師。那這就沒有問題啊。",
+            "after": "那這時候他選擇供養的物件是，來參加法會的法師。那這就沒有問題啊。",
+            "reviewNeeded": true,
+            "reviewNote": "新增待核：「供養的物件」指人，疑為「供養的對象」，但物件／對象不滿足同音近音條件，不憑語意改字；保留原文。非人工聽核。",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0192",
+                "quote": "那這時候他選擇供養的物件是，來參加法會的法師。那這就沒有問題啊。",
+                "assessment": "「供養的物件是，來參加法會的法師」疑應為「對象」，由seg-0191所限定的人員範圍支持語意；但「物件／對象」不具同音近音條件，不能只憑語意改字，原文保留待核。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0192",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0191",
+                "quote": "另外一種，我要供養的是，來現場參加法會的法師。那不是所有的僧人都會去現場參加法會。",
+                "assessment": "前一句指人範圍，不是物件／對象的語音證據。"
+              }
+            ],
+            "verdict": "原文保留待核",
+            "rawText": "那這時候他選擇供養的物件是來參加法會的法師那這就沒有問題啊",
+            "paragraph_id": "p-034",
+            "start": 2587.13,
+            "end": 2594.58,
+            "deletionCount": 0,
+            "reason": "「供養的物件是，來參加法會的法師」疑應為「對象」，由seg-0191所限定的人員範圍支持語意；但「物件／對象」不具同音近音條件，不能只憑語意改字，原文保留待核。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0193",
+            "before": "所以變成是，如果他人不在現場，是可以不用供養。但如果你的想法是，不論他有沒有在場，他可能現在去上洗手間。",
+            "after": "所以變成是，如果他人不在現場，是可以不用供養。但如果你的想法是，不論他有沒有在場，他可能現在去上洗手間。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0193",
+                "quote": "所以變成是，如果他人不在現場，是可以不用供養。但如果你的想法是，不論他有沒有在場，他可能現在去上洗手間。",
+                "assessment": "「但如果」後的假設由下一句續說，並非可刪的殘句；不上補未說出的結論。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0193",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "所以變成是如果他人不在現場是可以不用供養但如果你的想法是不論他有沒有在場他可能現在去上洗手間",
+            "paragraph_id": "p-034",
+            "start": 2594.58,
+            "end": 2608.28,
+            "deletionCount": 0,
+            "reason": "「但如果」後的假設由下一句續說，並非可刪的殘句；不上補未說出的結論。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0194",
+            "before": "不過我們在寺院也不是這種情況。只要他法會的現場有來，就算供養的期間，他去上洗手間，我們也會把供養金放在他的座位上。",
+            "after": "不過我們在寺院也不是這種情況。只要他法會的現場有來，就算供養的期間，他去上洗手間，我們也會把供養金放在他的座位上。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0194",
+                "quote": "不過我們在寺院也不是這種情況。只要他法會的現場有來，就算供養的期間，他去上洗手間，我們也會把供養金放在他的座位上。",
+                "assessment": "到場而暫離上洗手間仍留供養金，與前句假設連貫；不整理為書面語。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0194",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "不過我們在寺院也不是這種情況只要他法會的現場有來就算供養的期間他去上洗手間我們也會把供養金放在他的座位上",
+            "paragraph_id": "p-034",
+            "start": 2608.28,
+            "end": 2619.65,
+            "deletionCount": 0,
+            "reason": "到場而暫離上洗手間仍留供養金，與前句假設連貫；不整理為書面語。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0195",
+            "before": "因為他有來參加法會嘛。那如果他沒有來參加法會，他在房間睡覺，假設。那這時候我們就不會去敲他的房門說，我想要供養你。不會。",
+            "after": "因為他有來參加法會嘛。那如果他沒有來參加法會，他在房間睡覺，假設。那這時候我們就不會去敲他的房門說，我想要供養你。不會。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0195",
+                "quote": "因為他有來參加法會嘛。那如果他沒有來參加法會，他在房間睡覺，假設。那這時候我們就不會去敲他的房門說，我想要供養你。不會。",
+                "assessment": "未參加法會者不敲門供養的反例；「假設」與末尾「不會」具口語限定及強調作用，不刪。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0195",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "因為他有來參加法會嘛那如果他沒有來參加法會他在房間睡覺假設那這時候我們就不會去敲他的房門說我想要供養你不會",
+            "paragraph_id": "p-034",
+            "start": 2619.65,
+            "end": 2633.97,
+            "deletionCount": 0,
+            "reason": "未參加法會者不敲門供養的反例；「假設」與末尾「不會」具口語限定及強調作用，不刪。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0196",
+            "before": "甚至早期我在寺院，糾察師，他會宣佈，明天早上有法會，沒有到場的，就沒有供養金。讓僧人自己決定要不要去參加法會。",
+            "after": "甚至早期我在寺院，糾察師，他會宣佈，明天早上有法會，沒有到場的，就沒有供養金。讓僧人自己決定要不要去參加法會。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0196",
+                "quote": "甚至早期我在寺院，糾察師，他會宣佈，明天早上有法會，沒有到場的，就沒有供養金。讓僧人自己決定要不要去參加法會。",
+                "assessment": "糾察師宣布無到場即無供養金，與前述發放條件相符；保留職稱及原敘事。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0196",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "甚至早期我在寺院糾察師他會宣佈明天早上有法會沒有到場的就沒有供養金讓僧人自己決定要不要去參加法會",
+            "paragraph_id": "p-035",
+            "start": 2633.97,
+            "end": 2655.63,
+            "deletionCount": 0,
+            "reason": "糾察師宣布無到場即無供養金，與前述發放條件相符；保留職稱及原敘事。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0197",
+            "before": "跟漢系的早晚課不太一樣。漢系的早晚課是沒有在發供養金，除非請假，不然都要到場。藏傳有些法會是有規定，一定要到場，不論有沒有供養。有些是可以讓僧人稍作選擇。",
+            "after": "跟漢系的早晚課不太一樣。漢系的早晚課是沒有在發供養金，除非請假，不然都要到場。藏傳有些法會是有規定，一定要到場，不論有沒有供養。有些是可以讓僧人稍作選擇。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0197",
+                "quote": "跟漢系的早晚課不太一樣。漢系的早晚課是沒有在發供養金，除非請假，不然都要到場。藏傳有些法會是有規定，一定要到場，不論有沒有供養。有些是可以讓僧人稍作選擇。",
+                "assessment": "漢系早晚課與藏傳部分法會的到場規則作比較，沒有把「漢系」硬改成「漢傳」的必要。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0197",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "跟漢系的早晚課不太一樣漢系的早晚課是沒有在發供養金除非請假不然都要到場藏傳有些法會是有規定一定要到場不論有沒有供養有些是可以讓僧人稍作選擇",
+            "paragraph_id": "p-035",
+            "start": 2655.63,
+            "end": 2678.86,
+            "deletionCount": 0,
+            "reason": "漢系早晚課與藏傳部分法會的到場規則作比較，沒有把「漢系」硬改成「漢傳」的必要。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0198",
+            "before": "畢竟晚上有時候辯論，我在的時候有時候會辯到凌晨12點1點，隔天早上5點起來做早課。所以如果不是非常重要的法會，住持他們不會管那麼嚴。不像漢傳的法師，8、9點就睡覺了。",
+            "after": "畢竟晚上有時候辯論，我在的時候有時候會辯到凌晨12點1點，隔天早上5點起來做早課。所以如果不是非常重要的法會，住持他們不會管那麼嚴。不像漢傳的法師，8、9點就睡覺了。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0198",
+                "quote": "畢竟晚上有時候辯論，我在的時候有時候會辯到凌晨12點1點，隔天早上5點起來做早課。所以如果不是非常重要的法會，住持他們不會管那麼嚴。不像漢傳的法師，8、9點就睡覺了。",
+                "assessment": "「辯論／辯到」語境一致，現稿已用辯而非raw的變；時間數字是原敘述，不另做事實糾正或改成時間區間。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0198",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "畢竟晚上有時候辯論我在的時候有時候會變到凌晨12點1點隔天早上5點起來做早課所以如果不是非常重要的法會住持他們不會管那麼嚴不像漢傳的法師89點就睡覺了",
+            "paragraph_id": "p-035",
+            "start": 2678.86,
+            "end": 2700.41,
+            "deletionCount": 0,
+            "reason": "「辯論／辯到」語境一致，現稿已用辯而非raw的變；時間數字是原敘述，不另做事實糾正或改成時間區間。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0199",
+            "before": "那早上不起來要做什麼？還想要睡到自然醒？都已經8、9點入睡了。那早上當然要起來做早課啊。",
+            "after": "那早上不起來要做什麼？還想要睡到自然醒？都已經8、9點入睡了。那早上當然要起來做早課啊。",
+            "reviewNeeded": false,
+            "reviewNote": "",
+            "evidence": [
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/sentences.tsv",
+                "id": "seg-0199",
+                "quote": "那早上不起來要做什麼？還想要睡到自然醒？都已經8、9點入睡了。那早上當然要起來做早課啊。",
+                "assessment": "「8、9點入睡」承接前句「8、9點就睡覺」；兩個問句為講者反問，保留全部口語。"
+              },
+              {
+                "source": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/batch-10-decision-prefill.json",
+                "id": "seg-0199",
+                "assessment": "與隔離prefill的before、rawText逐字比對一致；模板UNDECIDED不作既有裁決證據。"
+              }
+            ],
+            "verdict": "原文保留",
+            "rawText": "那早上不起來要做什麼還想要睡到自然醒都已經89點入睡了那早上當然要起來做早課啊",
+            "paragraph_id": "p-036",
+            "start": 2700.41,
+            "end": 2710.85,
+            "deletionCount": 0,
+            "reason": "「8、9點入睡」承接前句「8、9點就睡覺」；兩個問句為講者反問，保留全部口語。",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          }
+        ]
       }
     ]
   },
@@ -7110,7 +8426,7 @@
     "disclosure": {
       "sentences": 397,
       "paragraphs": 64,
-      "pending": 53,
+      "pending": 58,
       "pendingIds": [
         "seg-0003",
         "seg-0004",
@@ -7141,8 +8457,13 @@
         "seg-0148",
         "seg-0150",
         "seg-0151",
+        "seg-0161",
+        "seg-0164",
+        "seg-0182",
+        "seg-0183",
         "seg-0184",
         "seg-0187",
+        "seg-0192",
         "seg-0233",
         "seg-0236",
         "seg-0239",
