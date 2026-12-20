@@ -2409,7 +2409,8 @@
           "start": 2977.52,
           "end": 2983.06,
           "id": "seg-0240",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "逐字比對 prefill.json／sentences.tsv 一致（僅標點斷句差異）；與 seg-0239「慢慢慢慢變乾淨」、seg-0241「我拜完三拜就完全乾淨了」語意連貫，無同音誤辨或無義填語，未改字。"
         },
         {
           "text": "但應該不會出現，我拜完三拜就完全乾淨了。",
@@ -2417,7 +2418,8 @@
           "start": 2983.06,
           "end": 2991.3,
           "id": "seg-0241",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "否定式「不會出現」完整保留；句中「三拜」為數量詞，無音檔佐證亦無誤辨跡象，依規則不改、不標待核；前後語意連貫。"
         },
         {
           "text": "然後等我們自己變乾淨之後那就要隨喜。",
@@ -2425,7 +2427,8 @@
           "start": 2992.3,
           "end": 3000.69,
           "id": "seg-0242",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "正文已作教法用語「隨喜」（rawText 仍作「隨行」，逐字保留）。同講改字紀錄已定此寫法並有下句錨點，本次無新增依據，未改字。"
         },
         {
           "text": "今天我來這個地方，認真的拜佛，認真的懺悔，我要隨喜自己。這就是我們當天的成長。那你就要思考到說，我為什麼懂得這些道理？我為什麼知道自己要懺悔？我為什麼知道自己有造下惡業？我為什麼知道要來禮拜世尊？回想起來，你就會隨喜自己。",
@@ -2434,7 +2437,7 @@
           "end": 3030.22,
           "id": "seg-0243",
           "reviewNeeded": true,
-          "reviewNote": "本句起點為清理報告記錄的段首夾回（3000.01→3000.69），段首可能落在前一段尾音，開頭數字未經人工確認。"
+          "reviewNote": "文字內容無同音誤辨、無無義填語；既有待核為段首夾回（3000.01→3000.69）之時間戳與段首歸屬，非用字問題，無決定性新證據，reviewNeeded 維持 true，未改字。"
         }
       ]
     },
@@ -2451,7 +2454,7 @@
           "end": 3074.49,
           "id": "seg-0244",
           "reviewNeeded": true,
-          "reviewNote": "「素生」疑為誤辨，原文用詞待聽核。"
+          "reviewNote": "正文已作「宿生」「值遇」（rawText 仍作「素生」「執育」）。同音誤辨之固定用語有跨講錨點，但原音未聽核，無決定性新證據，reviewNeeded 維持 true，未改字。"
         },
         {
           "text": "就是錯了。所有的法類都是相同。",
@@ -2459,7 +2462,8 @@
           "start": 3074.49,
           "end": 3078.27,
           "id": "seg-0245",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「法類」為法義用語，非同音誤辨；本句與 seg-0244 末「那就表示我們思維的方式」跨句相承，斷句屬標點層面問題，不涉用字，未改字。"
         }
       ]
     },
@@ -2476,7 +2480,7 @@
           "end": 3140.97,
           "id": "seg-0246",
           "reviewNeeded": true,
-          "reviewNote": "學員提問多處詞語不可辨（如「鳳鴨」「顏色的奶」「簽名」「生人不可以這樣」），句意不完整，整段待聽核。"
+          "reviewNote": "學員提問多處不可辨（「鳳鴨」「顏色的奶」「簽名」「生人」），全課無同詞錨點、無音檔證據，依規則保留原文並維持 reviewNeeded true；可刪填語已由本講 fillerCleanup 規則先行清除，本次無新增刪改。"
         }
       ]
     },
@@ -2493,7 +2497,7 @@
           "end": 3179.34,
           "id": "seg-0247",
           "reviewNeeded": true,
-          "reviewNote": "學員提問多處詞語不可辨（如「生人」「這筆修學」「過苗裡」），句意不完整，整段待聽核。"
+          "reviewNote": "學員提問多處不可辨（「生人」「這筆修學」「過苗裡」），同講無錨點、無音檔證據，保留原文並維持 reviewNeeded true；「喔」「欸」等填語已依本講 fillerCleanup 規則先行清除，本次無新增刪改。"
         },
         {
           "text": "關於第一個問題，春茂提到，我不確定他可不可以這樣子，剛剛有聽到這句話嗎？",
@@ -2501,7 +2505,8 @@
           "start": 3179.34,
           "end": 3194.31,
           "id": "seg-0248",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "句中「春茂」為提問學員稱名；同講與他講皆以 ASR 原樣保留且同樣待聽核，姓名寫法無音檔佐證，依規則保留原文並升為待核（reviewNeeded 由 false 改 true），未改字。"
         },
         {
           "text": "剛剛有聽到這句話嗎？我不確定他可不可以這樣，這根本不需要想，他可以也好，不可以也好，他的出現，應該是，照出了我們心中有煩惱的相狀。",
@@ -2509,7 +2514,8 @@
           "start": 3194.31,
           "end": 3210.92,
           "id": "seg-0249",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "正文已作法相用語「相狀」（rawText 作「像狀」，逐字保留）；同講改字紀錄與鄰句重述均支持「相狀」，無需再改。"
         }
       ]
     },
@@ -2525,7 +2531,8 @@
           "start": 3210.92,
           "end": 3219.4,
           "id": "seg-0250",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「一面鏡子」譬喻完整，「相狀」已為定稿正字；全句無同音誤辨與無義填語，未改字。"
         },
         {
           "text": "他可以，不可以，都無所謂，關鍵是我起煩惱，這個才是重點。",
@@ -2533,7 +2540,8 @@
           "start": 3219.4,
           "end": 3229.66,
           "id": "seg-0251",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「他可以，不可以，都無所謂」之讓步否定結構完整，「關鍵是我起煩惱」為論旨重點，兩者皆保護不改。"
         },
         {
           "text": "那，當我們起煩惱之後，我認為佈施，在你不想給的情況下，即便給出去，那也不能稱為佈施或供養。",
@@ -2541,7 +2549,8 @@
           "start": 3229.66,
           "end": 3247.76,
           "id": "seg-0252",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「即便…那也不能稱為」之否定結構完整，「在你不想給的情況下」限定語保留；「佈施／供養」為本講常用法義用語（session_09 內多處），未改字。"
         },
         {
           "text": "所謂的佈施，指的就是捨心。",
@@ -2549,7 +2558,8 @@
           "start": 3247.76,
           "end": 3251.19,
           "id": "seg-0253",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「捨心」為「舍心」之繁體正字，且與同講 seg-0254「不想要捨」、seg-0255「把它捨掉」用字一致，非誤辨；rawText「舍心」逐字保留，未改字。"
         },
         {
           "text": "那如果我們心裡面不想要捨，縱使行為，把錢拿給對方，這都不能稱為佈施。",
@@ -2557,7 +2567,8 @@
           "start": 3251.19,
           "end": 3262.41,
           "id": "seg-0254",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「縱使…這都不能稱為」否定結構完整，「捨」「佈施」用字與同講一致；「縱使行為，把錢拿給對方」略顯樸拙但語意明確，不作改寫。"
         },
         {
           "text": "因為你的心沒有把它捨掉，所以錢到了對方的手裡面，依舊覺得，那是我的錢啊，那是我的錢啊。",
@@ -2565,7 +2576,8 @@
           "start": 3262.41,
           "end": 3274.66,
           "id": "seg-0255",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「那是我的錢啊，那是我的錢啊」為修辭重複強調，依規則保護重複，不刪不改。"
         },
         {
           "text": "我們用自己的心把錢跟自己緊緊的綁在一起，他並沒有離開我們的視線範圍。",
@@ -2573,7 +2585,8 @@
           "start": 3274.66,
           "end": 3281.8,
           "id": "seg-0256",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "全句用字無同音誤辨，與前句「捨心未捨」及後句「管轄範圍」語意連貫，未改字。"
         }
       ]
     },
@@ -2589,15 +2602,17 @@
           "start": 3281.8,
           "end": 3288.39,
           "id": "seg-0257",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「仁波切」「供養」為本講固定稱謂與法義用語（多講一致），無同音誤辨；「這就像」為譬喻引導詞，保留。"
         },
         {
-          "text": "比如說，供養了一盒水果，供養完之後就會交代旁邊的使者，這個一定要切給仁波切吃喔。",
+          "text": "比如說，供養了一盒水果，供養完之後就會交代旁邊的侍者，這個一定要切給仁波切吃喔。",
           "rawText": "比如說供養了一盒水果供養完之後就會交代旁邊的使者這個一定要切給仁波切吃喔",
           "start": 3288.39,
           "end": 3300.31,
           "id": "seg-0258",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "提出同音改字「使者→侍者」：使者（shǐ zhě）／侍者（shì zhě）近同音，本句被交代者為仁波切身邊服侍者，同課「使者／侍者」誤辨與「師長身邊侍者」敘事有既定錨點（session_15 seg-0051 待核紀錄、session_12 改「試者／逝者→侍者」、本講 seg-0092「逝者」疑為「侍者」）。依同課先例（seg-0051 正文作「侍者」且仍待聽核）本輪一併升為待核：無音檔佐證，實際用字仍須聽核，rawText 不動。替換 1 處（使者→侍者）；等長替換 1 字（使→侍）；無新增或刪除字元，「者」不變。"
         },
         {
           "text": "早就不在你的管轄範圍了，仁波切要不要吃，這不在你的管轄範圍。",
@@ -2605,7 +2620,8 @@
           "start": 3300.31,
           "end": 3306.45,
           "id": "seg-0259",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "全句用字無同音誤辨；「管轄範圍」與 seg-0256 一致，修辭對比完整，未改字。"
         },
         {
           "text": "甚至前面一個人供養，後面一個人，仁波切直接把那個水果送給下面一個信眾。",
@@ -3861,7 +3877,7 @@
     "schemaVersion": 1,
     "status": "ai-reviewed",
     "sourceTranscriptId": "20261129-chaosheng-zhengxing/session_09",
-    "sourceDigest": "sha256:ea077dfd33c5fde49871c714632f115edc4fd306bf0adade72a480134241de23",
+    "sourceDigest": "sha256:e84de6e70a9175cd4fc2b1d361f78954f34e055b60bb101f71577f74275f8078",
     "generatedBy": "MiniMax-M3",
     "generatedAt": "2026-12-05T07:54:45.183Z",
     "mainPoints": [
@@ -4028,7 +4044,7 @@
   "qualityReview": {
     "humanProofread": false,
     "humanListened": null,
-    "readerNotice": "本講為本機 Whisper ASR（faster-whisper large-v3-turbo, GPU）轉寫的待閱校版，未經人工逐句聽核，請以音檔為準。本課無同講官方講記可對校；正文為 ASR 繁化＋標點規範化，另套 60 條有上下文錨定的固定名相規則（188 次，逐條見 typoCorrections），未經 LLM 逐句改寫；rawText 一律保留 ASR 詞序列。其餘疑似同音誤辨（如「生與意」「一切變質」「菩提加野」）保留 ASR 原樣並逐句標記待聽核，未代改。段落由字數與句末標點自動重組（未逐段人工校讀段界，段落切分不一定等同話題切分）。本講未做說話者分離，後半問答的提問者與主講者無法區分。本講有 1 段未轉寫空隙（≥5 秒）：40:51–41:24（33.07s）；聲音性質（靜音／音樂／未辨識發言）未經人工確認，不補文。另有 3 處 ASR 段起始時間夾回：1800.02→1800.95、3000.01→3000.69、4200.11→4200.57 秒；夾回的是段邊界，含該段的句子起點為 seg-0150（1800.95）、seg-0243（3000.69）、seg-0396（4200.57），段首可能落在前一段尾音，開頭數字未經人工確認。另有 1 處 chunk 交界同文（4196.75–4200.57 連續兩句「沒有發生車禍嗎？」，清理報告記錄 4200.57–4201.57 另有一段同文已移除），與 1 處 0.02 秒重疊（1200.01／1200.03）；交界處文字未經聽核。另清除 9 句句中以標點夾住的純發語詞（15 個，rawText 保留原樣；問句「嗯？」不動）。待聽核 61 句（397 句的 15.37%），清單與疑點見品質頁。未轉寫空隙以 ≥5 秒為揭露門檻；另有 599.45–602.63 秒（3.18 秒）與 seg-0181 尾至 seg-0182 首（1.99 秒）的段間空白未達門檻，未逐項列出。 本次修復批1（seg-0001–seg-0010）依文字裁決新增校字4句10字：seg-0003、seg-0004「生→身」共6字；seg-0005、seg-0006「眉尖／心尖→眉間／心間」共4字，均非人工聽核。seg-0001、seg-0002依文字錨點解除待核；seg-0005新增待核。本批新增句0、刪句0、冗詞刪除0句0字；歷史60條規則188次與9句15個發語詞清除不是本批新增。新增逐句before／after及依據見qualityReview.batchRepairs；其餘疑義保留待核。全講導讀覆蓋與段界重錨待finalize，這次僅同步本批引句及直接對應用字。 本次修復批2（seg-0011–seg-0033）依文字裁決新增校字3句3字：seg-0011「拉蒂仁波切→拉諦仁波切」、seg-0016「禮敬之→禮敬支」、seg-0031「身與意→身語意」，均非人工聽核；後兩句新增待核。本批新增句0、刪句0、冗詞刪除0句0字；逐句before／after與依據見qualityReview.batchRepairs，歷史typoCorrections及發語詞清除不計入本批。 本次修復批3（seg-0034–seg-0051）機械套用17句裁決，新增校字1句1字：seg-0039「神辨→神變」，仍待聽核；seg-0048否定詞兩讀，原文保留新增待核；seg-0051不補缺字、續留待核。seg-0035裁決所稱session_19校字依據錨點未實存，整列deferred保留進場原狀，待重新裁決，並非已確認無疑義。本批新增句0、刪句0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs；歷史typoCorrections與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批4（seg-0052–seg-0081）機械套用30句裁決，新增校字1句1字：seg-0074「心不甘情不怨他，拿去吧。」→「心不甘情不願他，拿去吧。」（怨／願同音與既有同課、同師錨點），改字後仍待聽核；seg-0069「照以」與seg-0077「令主僧團」原文保留新增待核。本批待核0→3，未宣稱人工聽核。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs。歷史typoCorrections（提伯達多→提婆達多、處心紀律→處心積慮）與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批5（seg-0082–seg-0094）機械套用8句裁決，新增校字1句1字：seg-0089「信仲→信眾」，改字後新增待核，均非人工聽核。本批待核4→5；seg-0082、seg-0086、seg-0090、seg-0091、seg-0092因裁決來源錨點不實或欄位缺漏，整列deferred保留進場原狀，詳qualityReview.batchRepairs。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及數量見batchRepairs。歷史typoCorrections（提婆達多、目犍連等）與9句15個發語詞清除不計入本批。全講導讀覆蓋與段界重錨待finalize。 本次修復proposed-1（seg-0120–seg-0159）依已核對來源的文字裁決機械套用40句；校字5句16字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-2（seg-0160–seg-0199）依已核對來源的文字裁決機械套用40句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-3（seg-0200–seg-0239）依已核對來源的文字裁決機械套用40句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。",
+    "readerNotice": "本講為本機 Whisper ASR（faster-whisper large-v3-turbo, GPU）轉寫的待閱校版，未經人工逐句聽核，請以音檔為準。本課無同講官方講記可對校；正文為 ASR 繁化＋標點規範化，另套 60 條有上下文錨定的固定名相規則（188 次，逐條見 typoCorrections），未經 LLM 逐句改寫；rawText 一律保留 ASR 詞序列。其餘疑似同音誤辨（如「生與意」「一切變質」「菩提加野」）保留 ASR 原樣並逐句標記待聽核，未代改。段落由字數與句末標點自動重組（未逐段人工校讀段界，段落切分不一定等同話題切分）。本講未做說話者分離，後半問答的提問者與主講者無法區分。本講有 1 段未轉寫空隙（≥5 秒）：40:51–41:24（33.07s）；聲音性質（靜音／音樂／未辨識發言）未經人工確認，不補文。另有 3 處 ASR 段起始時間夾回：1800.02→1800.95、3000.01→3000.69、4200.11→4200.57 秒；夾回的是段邊界，含該段的句子起點為 seg-0150（1800.95）、seg-0243（3000.69）、seg-0396（4200.57），段首可能落在前一段尾音，開頭數字未經人工確認。另有 1 處 chunk 交界同文（4196.75–4200.57 連續兩句「沒有發生車禍嗎？」，清理報告記錄 4200.57–4201.57 另有一段同文已移除），與 1 處 0.02 秒重疊（1200.01／1200.03）；交界處文字未經聽核。另清除 9 句句中以標點夾住的純發語詞（15 個，rawText 保留原樣；問句「嗯？」不動）。待聽核 63 句（397 句的 15.87%），清單與疑點見品質頁。未轉寫空隙以 ≥5 秒為揭露門檻；另有 599.45–602.63 秒（3.18 秒）與 seg-0181 尾至 seg-0182 首（1.99 秒）的段間空白未達門檻，未逐項列出。 本次修復批1（seg-0001–seg-0010）依文字裁決新增校字4句10字：seg-0003、seg-0004「生→身」共6字；seg-0005、seg-0006「眉尖／心尖→眉間／心間」共4字，均非人工聽核。seg-0001、seg-0002依文字錨點解除待核；seg-0005新增待核。本批新增句0、刪句0、冗詞刪除0句0字；歷史60條規則188次與9句15個發語詞清除不是本批新增。新增逐句before／after及依據見qualityReview.batchRepairs；其餘疑義保留待核。全講導讀覆蓋與段界重錨待finalize，這次僅同步本批引句及直接對應用字。 本次修復批2（seg-0011–seg-0033）依文字裁決新增校字3句3字：seg-0011「拉蒂仁波切→拉諦仁波切」、seg-0016「禮敬之→禮敬支」、seg-0031「身與意→身語意」，均非人工聽核；後兩句新增待核。本批新增句0、刪句0、冗詞刪除0句0字；逐句before／after與依據見qualityReview.batchRepairs，歷史typoCorrections及發語詞清除不計入本批。 本次修復批3（seg-0034–seg-0051）機械套用17句裁決，新增校字1句1字：seg-0039「神辨→神變」，仍待聽核；seg-0048否定詞兩讀，原文保留新增待核；seg-0051不補缺字、續留待核。seg-0035裁決所稱session_19校字依據錨點未實存，整列deferred保留進場原狀，待重新裁決，並非已確認無疑義。本批新增句0、刪句0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs；歷史typoCorrections與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批4（seg-0052–seg-0081）機械套用30句裁決，新增校字1句1字：seg-0074「心不甘情不怨他，拿去吧。」→「心不甘情不願他，拿去吧。」（怨／願同音與既有同課、同師錨點），改字後仍待聽核；seg-0069「照以」與seg-0077「令主僧團」原文保留新增待核。本批待核0→3，未宣稱人工聽核。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs。歷史typoCorrections（提伯達多→提婆達多、處心紀律→處心積慮）與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批5（seg-0082–seg-0094）機械套用8句裁決，新增校字1句1字：seg-0089「信仲→信眾」，改字後新增待核，均非人工聽核。本批待核4→5；seg-0082、seg-0086、seg-0090、seg-0091、seg-0092因裁決來源錨點不實或欄位缺漏，整列deferred保留進場原狀，詳qualityReview.batchRepairs。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及數量見batchRepairs。歷史typoCorrections（提婆達多、目犍連等）與9句15個發語詞清除不計入本批。全講導讀覆蓋與段界重錨待finalize。 本次修復proposed-1（seg-0120–seg-0159）依已核對來源的文字裁決機械套用40句；校字5句16字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-2（seg-0160–seg-0199）依已核對來源的文字裁決機械套用40句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-3（seg-0200–seg-0239）依已核對來源的文字裁決機械套用40句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-4a（seg-0240–seg-0259）依已核對來源的文字裁決機械套用20句；校字1句1字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。",
     "typoCorrections": {
       "appliedAt": "2026-12-05T16:00:00+08:00",
       "method": "只對課程已確立、具上下文錨定且無歧義的固定名相套用規則；rawText 保留 ASR 原樣。其餘辨識疑義不改字，保留 reviewNeeded 待聽核。",
@@ -9404,6 +9420,435 @@
             "fillerRemovedCharacters": 0
           }
         ]
+      },
+      {
+        "batch": "proposed-4a",
+        "base": "99ce8e98bd2339fc69a6f9c0ec2da6e0be279efa",
+        "humanListened": false,
+        "textChangedSentences": 1,
+        "replacedCharacters": 1,
+        "addedSentences": 0,
+        "removedSentences": 0,
+        "insertedCharacters": 0,
+        "deletedCharacters": 0,
+        "fillerRemovedSentences": 0,
+        "fillerRemovedCharacters": 0,
+        "deferred": [],
+        "decisionPath": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/resume-proposed4-20261220/proposed-4a/decisions-counts-corrected.json",
+        "decisionSha256": "e2e162b714f7cefc769312848609cffef616b6da39c443bd7fc3d11cad00c7c5",
+        "prefillSha256": "fd7a05e61f1176d34272c1f1736b24c92efcc8b19a527235e3446a97ce626941",
+        "rows": [
+          {
+            "id": "seg-0240",
+            "before": "那當你發現，我的狀態已經變乾淨那你就可以收尾了。",
+            "after": "那當你發現，我的狀態已經變乾淨那你就可以收尾了。",
+            "reviewNeeded": false,
+            "reviewNote": "逐字比對 prefill.json／sentences.tsv 一致（僅標點斷句差異）；與 seg-0239「慢慢慢慢變乾淨」、seg-0241「我拜完三拜就完全乾淨了」語意連貫，無同音誤辨或無義填語，未改字。",
+            "evidence": [
+              "prefill.json seg-0240 before「那當你發現，我的狀態已經變乾淨那你就可以收尾了。」與 evidence/sentences.tsv seg-0240 rawText「那當你發現我的狀態已經變乾淨那你就可以收尾了」逐字同字，僅標點斷句不同，無同音誤辨可改。",
+              "context.json seg-0239「也就是拜的這個人從原本的烏七抹黑，慢慢慢慢變乾淨。」→ seg-0240 → seg-0241「但應該不會出現，我拜完三拜就完全乾淨了。」：「變乾淨」「收尾」敘事相承，「我的狀態」為講者引述受教者自述，非錯字。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "那當你發現我的狀態已經變乾淨那你就可以收尾了",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0241",
+            "before": "但應該不會出現，我拜完三拜就完全乾淨了。",
+            "after": "但應該不會出現，我拜完三拜就完全乾淨了。",
+            "reviewNeeded": false,
+            "reviewNote": "否定式「不會出現」完整保留；句中「三拜」為數量詞，無音檔佐證亦無誤辨跡象，依規則不改、不標待核；前後語意連貫。",
+            "evidence": [
+              "prefill.json seg-0241 before「但應該不會出現，我拜完三拜就完全乾淨了。」＝ evidence/sentences.tsv seg-0241 rawText「但應該不會出現我拜完三拜就完全乾淨了」，僅差標點。",
+              "context.json seg-0240 末「…那你就可以收尾了。」與 seg-0242「然後等我們自己變乾淨之後那就要隨喜。」：否定與肯定語意相銜，「三拜」用字無疑義。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "但應該不會出現我拜完三拜就完全乾淨了",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0242",
+            "before": "然後等我們自己變乾淨之後那就要隨喜。",
+            "after": "然後等我們自己變乾淨之後那就要隨喜。",
+            "reviewNeeded": false,
+            "reviewNote": "正文已作教法用語「隨喜」（rawText 仍作「隨行」，逐字保留）。同講改字紀錄已定此寫法並有下句錨點，本次無新增依據，未改字。",
+            "evidence": [
+              "wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0242 text「然後等我們自己變乾淨之後那就要隨喜。」對 rawText「然後等我們自己變乾淨之後那就要隨行」：正文已用「隨喜」，rawText 原樣保留。",
+              "wt/courses/20261129-朝聖正行開示/sessions/session_09.json 改字紀錄 from「隨行」to「隨喜」anchor「那就要隨喜」basis「下句即「我要隨喜自己」，屬隨喜支」；同檔 seg-0243 text「…我要隨喜自己…你就會隨喜自己」為同講用詞錨點。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "然後等我們自己變乾淨之後那就要隨行",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0243",
+            "before": "今天我來這個地方，認真的拜佛，認真的懺悔，我要隨喜自己。這就是我們當天的成長。那你就要思考到說，我為什麼懂得這些道理？我為什麼知道自己要懺悔？我為什麼知道自己有造下惡業？我為什麼知道要來禮拜世尊？回想起來，你就會隨喜自己。",
+            "after": "今天我來這個地方，認真的拜佛，認真的懺悔，我要隨喜自己。這就是我們當天的成長。那你就要思考到說，我為什麼懂得這些道理？我為什麼知道自己要懺悔？我為什麼知道自己有造下惡業？我為什麼知道要來禮拜世尊？回想起來，你就會隨喜自己。",
+            "reviewNeeded": true,
+            "reviewNote": "文字內容無同音誤辨、無無義填語；既有待核為段首夾回（3000.01→3000.69）之時間戳與段首歸屬，非用字問題，無決定性新證據，reviewNeeded 維持 true，未改字。",
+            "evidence": [
+              "evidence/resume-proposed4-20261220/proposed-4a/prefill.json seg-0243 reviewNote「本句起點為清理報告記錄的段首夾回（3000.01→3000.69），段首可能落在前一段尾音，開頭數字未經人工確認。」與 evidence/sentences.tsv seg-0243 同一 reviewNote 逐字一致。",
+              "wt/courses/20261129-朝聖正行開示/publications/lecture_09_quality_review.html seg-0243「本句起點為清理報告記錄的段首夾回（3000.01→3000.69），段首可能落在前一段尾音，開頭數字未經人工確認。」",
+              "context.json seg-0242 末「…那就要隨喜。」→ seg-0243「今天我來這個地方，認真的拜佛…」→ seg-0244「啊，因為我有，我宿生有累積到善根…」：提問—回答銜接自然，全句用字無疑義。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "今天我來這個地方認真的拜佛認真的懺悔我要隨喜自己這就是我們當天的成長那你就要思考到說我為什麼懂得這些道理我為什麼知道自己要懺悔我為什麼知道自己有造下惡業我為什麼知道要來禮拜世尊回想起來你就會隨喜自己",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0244",
+            "before": "啊，因為我有，我宿生有累積到善根，我今生值遇了佛法，值遇了師長，我學習了很多佛法的道理，這個時候你就要隨喜自己。而不要因為懺悔而讓自己陷下去。所有佛法的教義，都是為了提升我們的心而說的。所以沒有任何一個法，是在思維完之後，心會整個沉下去而浮不上來。如果有，那就表示我們思維的方式。",
+            "after": "啊，因為我有，我宿生有累積到善根，我今生值遇了佛法，值遇了師長，我學習了很多佛法的道理，這個時候你就要隨喜自己。而不要因為懺悔而讓自己陷下去。所有佛法的教義，都是為了提升我們的心而說的。所以沒有任何一個法，是在思維完之後，心會整個沉下去而浮不上來。如果有，那就表示我們思維的方式。",
+            "reviewNeeded": true,
+            "reviewNote": "正文已作「宿生」「值遇」（rawText 仍作「素生」「執育」）。同音誤辨之固定用語有跨講錨點，但原音未聽核，無決定性新證據，reviewNeeded 維持 true，未改字。",
+            "evidence": [
+              "wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0244 text「啊，因為我有，我宿生有累積到善根，我今生值遇了佛法，值遇了師長…」；rawText 同句作「我素生…我今生執育了佛法執育了師長」；同檔改字紀錄 from「執育」to「值遇」basis「值遇為固定用語」、from「素生」to「宿生」basis「宿生為固定用語」。",
+              "wt/courses/20261129-朝聖正行開示/sessions/session_10.json seg-0042 reviewNote「全課標準寫法為「宿生」（session_02 seg-0330、session_06 seg-1414、session_09 seg-0244、session_15 seg-0264）」；同課 session_06.json seg-1414 text「這就表示宿生沒有依止的等流…這都是宿生」。",
+              "wt/courses/20261129-朝聖正行開示/sessions/session_11.json seg-0113 text「並且在投生之後，一定會值遇與我們相應的，必然會值遇與我們有緣的善知識。」且同檔改字紀錄 to「值遇」basis「值遇為固定用語；本課各講作「值遇」」：「執育／值遇」同音誤辨有跨講固定用語錨點。",
+              "wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0244 reviewNote「「素生」疑為誤辨，原文用詞待聽核。」：無音檔證據，保留待核。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "啊因為我有我素生有累積到善根我今生執育了佛法執育了師長我學習了很多佛法的道理這個時候你就要隨喜自己而不要因為懺悔而讓自己陷下去所有佛法的教義都是為了提升我們的心而說的所以沒有任何一個法是在思維完之後心會整個沉下去而浮不上來如果有那就表示我們思維的方式",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0245",
+            "before": "就是錯了。所有的法類都是相同。",
+            "after": "就是錯了。所有的法類都是相同。",
+            "reviewNeeded": false,
+            "reviewNote": "「法類」為法義用語，非同音誤辨；本句與 seg-0244 末「那就表示我們思維的方式」跨句相承，斷句屬標點層面問題，不涉用字，未改字。",
+            "evidence": [
+              "prefill.json seg-0245 before「就是錯了。所有的法類都是相同。」＝ evidence/sentences.tsv seg-0245 rawText「就是錯了所有的法類都是相同」。",
+              "context.json seg-0244 末「如果有，那就表示我們思維的方式。」→ seg-0245「就是錯了。所有的法類都是相同。」：「方式／就是錯了」語意連貫，僅句界標點問題，用字無誤。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "就是錯了所有的法類都是相同",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0246",
+            "before": "兩個問題是跟鳳鴨有，就是我一次在街上的時候，然後遇到一位，那，然後我就開啟提包，然後要拿鳳鴨。那最後就是我提包說，就是我裡面有一百塊，那他就說，啊，我可以要顏色的奶。裡面其實沒有商品，那麼多這樣子。那，可是我後來想是，是要對自我的簽名，因為其實我還是起了煩惱，就是說，那個那個，確定，生人不可以這樣，然後遇到這樣。",
+            "after": "兩個問題是跟鳳鴨有，就是我一次在街上的時候，然後遇到一位，那，然後我就開啟提包，然後要拿鳳鴨。那最後就是我提包說，就是我裡面有一百塊，那他就說，啊，我可以要顏色的奶。裡面其實沒有商品，那麼多這樣子。那，可是我後來想是，是要對自我的簽名，因為其實我還是起了煩惱，就是說，那個那個，確定，生人不可以這樣，然後遇到這樣。",
+            "reviewNeeded": true,
+            "reviewNote": "學員提問多處不可辨（「鳳鴨」「顏色的奶」「簽名」「生人」），全課無同詞錨點、無音檔證據，依規則保留原文並維持 reviewNeeded true；可刪填語已由本講 fillerCleanup 規則先行清除，本次無新增刪改。",
+            "evidence": [
+              "wt/courses/20261129-朝聖正行開示/sessions/session_09.json fillerCleanup 紀錄 id「seg-0246」removedTokens「嗯」「嗯」before「嗯，兩個問題是跟鳳鴨有…遇到一位，那，嗯，然後我就開啟提包…」after「兩個問題是跟鳳鴨有…遇到一位，那，然後我就開啟提包…」：本次 prefill.before 已是清理後版本，句首「嗯」已不復存在，無殘留可刪填語。",
+              "wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0246 reviewNote「學員提問多處詞語不可辨（如「鳳鴨」「顏色的奶」「簽名」「生人不可以這樣」），句意不完整，整段待聽核。」",
+              "evidence/sentences.tsv seg-0246 rawText「…那他就說，啊，我可以要顏色的奶。裡面其實沒有商品…確定，生人不可以這樣，然後遇到這樣」：檢索全課僅本講出現「鳳鴨」「過苗裡」，無他講用詞可比，無音檔佐證，保留原文不猜改。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "嗯兩個問題是跟鳳鴨有就是我一次在街上的時候然後遇到一位那嗯然後我就開啟提包然後要拿鳳鴨那最後就是我提包說就是我裡面有一百塊那他就說啊我可以要顏色的奶裡面其實沒有商品那麼多這樣子那可是我後來想是是要對自我的簽名因為其實我還是起了煩惱就是說那個那個確定生人不可以這樣然後遇到這樣",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0247",
+            "before": "第二個問題有點累，就是，有一次我，有一位生人，然後我說，就是，這筆修學，讓你去修學，就是，提供給你學習方面的。但是，後來呢，過了一段時間，我就說，那因為我的家人又起來，所以我把這筆叫家人。那，我就，我就，我就說，可是我只要過苗裡，要去家人，所以我也是，不遇到這樣子。",
+            "after": "第二個問題有點累，就是，有一次我，有一位生人，然後我說，就是，這筆修學，讓你去修學，就是，提供給你學習方面的。但是，後來呢，過了一段時間，我就說，那因為我的家人又起來，所以我把這筆叫家人。那，我就，我就，我就說，可是我只要過苗裡，要去家人，所以我也是，不遇到這樣子。",
+            "reviewNeeded": true,
+            "reviewNote": "學員提問多處不可辨（「生人」「這筆修學」「過苗裡」），同講無錨點、無音檔證據，保留原文並維持 reviewNeeded true；「喔」「欸」等填語已依本講 fillerCleanup 規則先行清除，本次無新增刪改。",
+            "evidence": [
+              "wt/courses/20261129-朝聖正行開示/sessions/session_09.json fillerCleanup 紀錄 id「seg-0247」removedTokens「喔」「欸」before「…我就說，喔，那因為我的家人又起來…那，我就，我就，我就說，欸，可是我只要過苗裡…」after「…我就說，那因為我的家人又起來…那，我就，我就，我就說，可是我只要過苗裡…」：本次 before 已是清理後版本。",
+              "wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0247 reviewNote「學員提問多處詞語不可辨（如「生人」「這筆修學」「過苗裡」），句意不完整，整段待聽核。」",
+              "evidence/sentences.tsv seg-0247 rawText「有一次我有一位生人…這筆修學，讓你去修學…我把這筆叫家人…我只要過苗裡，要去家人」：除本講外全課檢索無同詞命中，無音檔佐證，保留原文不猜改。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "第二個問題有點累就是有一次我有一位生人然後我說就是這筆修學讓你去修學就是提供給你學習方面的但是後來呢過了一段時間我就說喔那因為我的家人又起來所以我把這筆叫家人那我就我就我就說欸可是我只要過苗裡要去家人所以我也是不遇到這樣子",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0248",
+            "before": "關於第一個問題，春茂提到，我不確定他可不可以這樣子，剛剛有聽到這句話嗎？",
+            "after": "關於第一個問題，春茂提到，我不確定他可不可以這樣子，剛剛有聽到這句話嗎？",
+            "reviewNeeded": true,
+            "reviewNote": "句中「春茂」為提問學員稱名；同講與他講皆以 ASR 原樣保留且同樣待聽核，姓名寫法無音檔佐證，依規則保留原文並升為待核（reviewNeeded 由 false 改 true），未改字。",
+            "evidence": [
+              "wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0248 text「關於第一個問題，春茂提到，我不確定他可不可以這樣子，剛剛有聽到這句話嗎？」rawText 同作「春茂提到」；同檔 seg-0233 reviewNote 提及「同型命名見 seg-0183「蘇琳請說」、seg-0248「春茂提到」」，可見「春茂」為學員稱名。",
+              "wt/courses/20261129-朝聖正行開示/sessions/session_12.json seg-0299 text「距離就大概我跟春茂的這個距離。」reviewNote「「我跟春茂的這個距離」疑為人名，正文保留 ASR 原樣，待聽核。」：跨講同名亦未經聽核。",
+              "evidence/sentences.tsv seg-0248 text「關於第一個問題，春茂提到，我不確定他可不可以這樣子，剛剛有聽到這句話嗎？」：除姓名外全句用字無同音誤辨，無音檔證據故不臆改姓名。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "關於第一個問題春茂提到我不確定他可不可以這樣子剛剛有聽到這句話嗎",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0249",
+            "before": "剛剛有聽到這句話嗎？我不確定他可不可以這樣，這根本不需要想，他可以也好，不可以也好，他的出現，應該是，照出了我們心中有煩惱的相狀。",
+            "after": "剛剛有聽到這句話嗎？我不確定他可不可以這樣，這根本不需要想，他可以也好，不可以也好，他的出現，應該是，照出了我們心中有煩惱的相狀。",
+            "reviewNeeded": false,
+            "reviewNote": "正文已作法相用語「相狀」（rawText 作「像狀」，逐字保留）；同講改字紀錄與鄰句重述均支持「相狀」，無需再改。",
+            "evidence": [
+              "wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0249 text「…應該是，照出了我們心中有煩惱的相狀。」對 rawText「…照出了我們心中有煩惱的像狀」；同檔改字紀錄 from「像狀」to「相狀」anchor「照出了我們心中有煩惱的相狀」basis「相狀為法相用語」。",
+              "wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0250 text「他就像是一面鏡子，他照出了我們心中有煩惱的相狀。」：同講重述錨點，用字一致。",
+              "context.json seg-0248 末「剛剛有聽到這句話嗎？」與本句起首同句，屬講者回述，非重複贅語，保留。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "剛剛有聽到這句話嗎我不確定他可不可以這樣這根本不需要想他可以也好不可以也好他的出現應該是照出了我們心中有煩惱的像狀",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0250",
+            "before": "他就像是一面鏡子，他照出了我們心中有煩惱的相狀。",
+            "after": "他就像是一面鏡子，他照出了我們心中有煩惱的相狀。",
+            "reviewNeeded": false,
+            "reviewNote": "「一面鏡子」譬喻完整，「相狀」已為定稿正字；全句無同音誤辨與無義填語，未改字。",
+            "evidence": [
+              "prefill.json seg-0250 before「他就像是一面鏡子，他照出了我們心中有煩惱的相狀。」＝ evidence/sentences.tsv seg-0250 rawText「他就像是一面鏡子他照出了我們心中有煩惱的像狀」（rawText 保留「像狀」原樣）。",
+              "wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0250 與改字紀錄 from「像狀」to「相狀」basis「相狀為法相用語」：正文用字已合固定法相用語。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "他就像是一面鏡子他照出了我們心中有煩惱的像狀",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0251",
+            "before": "他可以，不可以，都無所謂，關鍵是我起煩惱，這個才是重點。",
+            "after": "他可以，不可以，都無所謂，關鍵是我起煩惱，這個才是重點。",
+            "reviewNeeded": false,
+            "reviewNote": "「他可以，不可以，都無所謂」之讓步否定結構完整，「關鍵是我起煩惱」為論旨重點，兩者皆保護不改。",
+            "evidence": [
+              "prefill.json seg-0251 before「他可以，不可以，都無所謂，關鍵是我起煩惱，這個才是重點。」＝ evidence/sentences.tsv seg-0251 rawText「他可以不可以都無所謂關鍵是我起煩惱這個才是重點」。",
+              "context.json seg-0249「他可以也好，不可以也好…」，seg-0252「那，當我們起煩惱之後…那也不能稱為佈施或供養。」：本句為二者之論旨提煉，語意與邏輯完整，無同音誤辨。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "他可以不可以都無所謂關鍵是我起煩惱這個才是重點",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0252",
+            "before": "那，當我們起煩惱之後，我認為佈施，在你不想給的情況下，即便給出去，那也不能稱為佈施或供養。",
+            "after": "那，當我們起煩惱之後，我認為佈施，在你不想給的情況下，即便給出去，那也不能稱為佈施或供養。",
+            "reviewNeeded": false,
+            "reviewNote": "「即便…那也不能稱為」之否定結構完整，「在你不想給的情況下」限定語保留；「佈施／供養」為本講常用法義用語（session_09 內多處），未改字。",
+            "evidence": [
+              "prefill.json seg-0252 before「那，當我們起煩惱之後，我認為佈施，在你不想給的情況下，即便給出去，那也不能稱為佈施或供養。」＝ evidence/sentences.tsv seg-0252 rawText 同字。",
+              "wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0253 text「所謂的佈施，指的就是捨心。」與 seg-0254「…這都不能稱為佈施。」：本講「佈施」用字一致，無誤辨跡象。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "那當我們起煩惱之後我認為佈施在你不想給的情況下即便給出去那也不能稱為佈施或供養",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0253",
+            "before": "所謂的佈施，指的就是捨心。",
+            "after": "所謂的佈施，指的就是捨心。",
+            "reviewNeeded": false,
+            "reviewNote": "「捨心」為「舍心」之繁體正字，且與同講 seg-0254「不想要捨」、seg-0255「把它捨掉」用字一致，非誤辨；rawText「舍心」逐字保留，未改字。",
+            "evidence": [
+              "prefill.json seg-0253 before「所謂的佈施，指的就是捨心。」對 evidence/sentences.tsv seg-0253 rawText「所謂的佈施指的就是舍心」：僅「舍／捨」繁簡字形之別，同指捨心。",
+              "context.json seg-0254「那如果我們心裡面不想要捨…」、seg-0255「因為你的心沒有把它捨掉…」：同一詞在本講三處皆作「捨」，一致無歧。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "所謂的佈施指的就是舍心",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0254",
+            "before": "那如果我們心裡面不想要捨，縱使行為，把錢拿給對方，這都不能稱為佈施。",
+            "after": "那如果我們心裡面不想要捨，縱使行為，把錢拿給對方，這都不能稱為佈施。",
+            "reviewNeeded": false,
+            "reviewNote": "「縱使…這都不能稱為」否定結構完整，「捨」「佈施」用字與同講一致；「縱使行為，把錢拿給對方」略顯樸拙但語意明確，不作改寫。",
+            "evidence": [
+              "prefill.json seg-0254 before「那如果我們心裡面不想要捨，縱使行為，把錢拿給對方，這都不能稱為佈施。」＝ evidence/sentences.tsv seg-0254 rawText「那如果我們心裡面不想要舍縱使行為把錢拿給對方這都不能稱為佈施」。",
+              "context.json seg-0252「即便給出去，那也不能稱為佈施或供養。」→ seg-0253「所謂的佈施，指的就是捨心。」→ seg-0254：論證鏈連續，用字無疑義。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "那如果我們心裡面不想要舍縱使行為把錢拿給對方這都不能稱為佈施",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0255",
+            "before": "因為你的心沒有把它捨掉，所以錢到了對方的手裡面，依舊覺得，那是我的錢啊，那是我的錢啊。",
+            "after": "因為你的心沒有把它捨掉，所以錢到了對方的手裡面，依舊覺得，那是我的錢啊，那是我的錢啊。",
+            "reviewNeeded": false,
+            "reviewNote": "「那是我的錢啊，那是我的錢啊」為修辭重複強調，依規則保護重複，不刪不改。",
+            "evidence": [
+              "prefill.json seg-0255 before「因為你的心沒有把它捨掉，所以錢到了對方的手裡面，依舊覺得，那是我的錢啊，那是我的錢啊。」對 evidence/sentences.tsv seg-0255 rawText「…依舊覺得那是我的錢啊那是我的錢啊」：重複在 rawText 亦有，非轉錄增生。",
+              "context.json seg-0256「我們用自己的心把錢跟自己緊緊的綁在一起，他並沒有離開我們的視線範圍。」：後句承接「捨心未捨」之意，重複為語氣強調。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "因為你的心沒有把它舍掉所以錢到了對方的手裡面依舊覺得那是我的錢啊那是我的錢啊",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0256",
+            "before": "我們用自己的心把錢跟自己緊緊的綁在一起，他並沒有離開我們的視線範圍。",
+            "after": "我們用自己的心把錢跟自己緊緊的綁在一起，他並沒有離開我們的視線範圍。",
+            "reviewNeeded": false,
+            "reviewNote": "全句用字無同音誤辨，與前句「捨心未捨」及後句「管轄範圍」語意連貫，未改字。",
+            "evidence": [
+              "prefill.json seg-0256 before「我們用自己的心把錢跟自己緊緊的綁在一起，他並沒有離開我們的視線範圍。」＝ evidence/sentences.tsv seg-0256 rawText 同字。",
+              "context.json seg-0259「早就不在你的管轄範圍了…」：同一「管轄範圍」用語在本講前後一致。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "我們用自己的心把錢跟自己緊緊的綁在一起他並沒有離開我們的視線範圍",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0257",
+            "before": "這就像，很多人去拜見仁波切，會供養他喜歡的東西。",
+            "after": "這就像，很多人去拜見仁波切，會供養他喜歡的東西。",
+            "reviewNeeded": false,
+            "reviewNote": "「仁波切」「供養」為本講固定稱謂與法義用語（多講一致），無同音誤辨；「這就像」為譬喻引導詞，保留。",
+            "evidence": [
+              "prefill.json seg-0257 before「這就像，很多人去拜見仁波切，會供養他喜歡的東西。」＝ evidence/sentences.tsv seg-0257 rawText 同字。",
+              "context.json seg-0258「比如說，供養了一盒水果…」，seg-0259「仁波切要不要吃…」：供養情境連貫，「仁波切」為本講通用稱謂。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "這就像很多人去拜見仁波切會供養他喜歡的東西",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0258",
+            "before": "比如說，供養了一盒水果，供養完之後就會交代旁邊的使者，這個一定要切給仁波切吃喔。",
+            "after": "比如說，供養了一盒水果，供養完之後就會交代旁邊的侍者，這個一定要切給仁波切吃喔。",
+            "reviewNeeded": true,
+            "reviewNote": "提出同音改字「使者→侍者」：使者（shǐ zhě）／侍者（shì zhě）近同音，本句被交代者為仁波切身邊服侍者，同課「使者／侍者」誤辨與「師長身邊侍者」敘事有既定錨點（session_15 seg-0051 待核紀錄、session_12 改「試者／逝者→侍者」、本講 seg-0092「逝者」疑為「侍者」）。依同課先例（seg-0051 正文作「侍者」且仍待聽核）本輪一併升為待核：無音檔佐證，實際用字仍須聽核，rawText 不動。替換 1 處（使者→侍者）；等長替換 1 字（使→侍）；無新增或刪除字元，「者」不變。",
+            "evidence": [
+              "wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0258 text「比如說，供養了一盒水果，供養完之後就會交代旁邊的使者，這個一定要切給仁波切吃喔。」rawText 同作「使者」；同檔 seg-0092 reviewNote「「所有的逝者都會很恭敬地承示他」疑為「侍者…承事」」：本講確用「侍者」一詞（同音誤辨族）。",
+              "wt/courses/20261129-朝聖正行開示/PENDING_REVIEW.md「seg-0051 294.8–299.65s：…rawText 為「使者的通知之後」，正文依師長身邊侍者通知的敘事正為「侍者的通知之後」；使者／侍者同音，…實際用字及通知者身分仍須聽核，未改 text、未解除待核。正文：侍者的通知之後。」：同課已確立「使者／侍者」同音誤辨與「師長身邊侍者」語境。",
+              "wt/courses/20261129-朝聖正行開示/publications/lecture_12_quality_review.html「試者 → 侍者（1 處；seg-0337）錨點：請試者打電話給我 依據：藏文敬語段落指寺院侍者」、「逝者 → 侍者（4 處；seg-0241、seg-0242、seg-0244、seg-0343）錨點：對逝者講話不會用禁語 依據：同段作「侍者」；此處非指亡者」（此為 lecture_12 自身段號）：本課「侍者」專指寺院／仁波切身邊服侍者。",
+              "wt/courses/20261129-朝聖正行開示/sessions/session_13.json seg-0071 text「你是阿難。你是世尊的侍者。」：同課「侍者」之固定稱謂寫法（同音誤辨「試者／逝者」均以「侍者」正之）。",
+              "context.json seg-0257「很多人去拜見仁波切，會供養他喜歡的東西。」→ seg-0258「…就會交代旁邊的…，這個一定要切給仁波切吃喔」→ seg-0259「仁波切要不要吃，這不在你的管轄範圍」：被交代者負責切果奉仁波切，語境為侍者而非遞送訊息之「使者」。"
+            ],
+            "verdict": "CONFIRMED_CORRECTION",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "比如說供養了一盒水果供養完之後就會交代旁邊的使者這個一定要切給仁波切吃喔",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 1,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0259",
+            "before": "早就不在你的管轄範圍了，仁波切要不要吃，這不在你的管轄範圍。",
+            "after": "早就不在你的管轄範圍了，仁波切要不要吃，這不在你的管轄範圍。",
+            "reviewNeeded": false,
+            "reviewNote": "全句用字無同音誤辨；「管轄範圍」與 seg-0256 一致，修辭對比完整，未改字。",
+            "evidence": [
+              "prefill.json seg-0259 before「早就不在你的管轄範圍了，仁波切要不要吃，這不在你的管轄範圍。」＝ evidence/sentences.tsv seg-0259 rawText 同字。",
+              "context.json seg-0256「他並沒有離開我們的視線範圍。」與 seg-0260「仁波切直接把那個水果送給下面一個信眾。」：前後論旨為「捨心」與非管轄，語意連貫。"
+            ],
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "rawText": "早就不在你的管轄範圍了仁波切要不要吃這不在你的管轄範圍",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          }
+        ]
       }
     ]
   },
@@ -9459,7 +9904,7 @@
     "disclosure": {
       "sentences": 397,
       "paragraphs": 64,
-      "pending": 61,
+      "pending": 63,
       "pendingIds": [
         "seg-0003",
         "seg-0004",
@@ -9507,6 +9952,8 @@
         "seg-0244",
         "seg-0246",
         "seg-0247",
+        "seg-0248",
+        "seg-0258",
         "seg-0264",
         "seg-0303",
         "seg-0313",
