@@ -1,5 +1,8 @@
 import {test,expect} from '@playwright/test';
 test('proofread real session: local persistence, export, deep link and mobile controls',async({page})=>{
+ // Native transport is stubbed below; remote metadata must not restore t=557
+ // between the controlled playback click and the relative seek assertion.
+ await page.route('**/*.mp3',route=>route.abort());
  await page.goto('?course=20261129-chaosheng-zhengxing&t=557&segId=seg-0033&proofread=1#session-09');
  const panel=page.locator('.proofread-panel');
  await expect(panel).toBeVisible();
@@ -12,6 +15,9 @@ test('proofread real session: local persistence, export, deep link and mobile co
  await page.reload();
  await expect(page.locator('#seg-0033 textarea')).toHaveValue(original+'（校核測試）');
  await expect(page.locator('#seg-0033 .proofread-raw')).toHaveText(raw!);
+ // The panel renders before the async mount finishes restoring the deep link.
+ // Wait for the reader store too, so restoration cannot race the playback click.
+ await expect(page.locator('.time-readout')).toHaveText('9:17');
  // Stub only native media transport; exercise the real reader seek and end-bound handler.
  await page.evaluate(()=>{
   const audio=document.getElementById('audio-element') as HTMLAudioElement;
@@ -27,7 +33,7 @@ test('proofread real session: local persistence, export, deep link and mobile co
  // This session uses MP3; the footer +10 button belongs only to YouTube.
  // L invokes the same public seekRelative(10) path for either media type.
  await page.keyboard.press('l');
- expect(await page.evaluate(()=>(window as any).__proofreadMedia.time)).toBe(565.51);
+ await expect.poll(()=>page.evaluate(()=>(window as any).__proofreadMedia.time)).toBe(565.51);
  await page.evaluate(()=>{const audio=document.getElementById('audio-element') as HTMLAudioElement;audio.currentTime=600;audio.dispatchEvent(new Event('timeupdate'));});
  expect(await page.evaluate(()=>(window as any).__proofreadMedia.pauses)).toBe(pausesBeforeSeek);
  await page.locator('#seg-0033 [data-action="play"]').click();
