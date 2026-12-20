@@ -479,3 +479,34 @@ it('keeps an earlier retry failure visible after a later sentence saves successf
   expect(w.find('#seg-1 [data-action=retry-row]').exists()).toBe(true);
  }finally{write.mockRestore();w.unmount();}
 });
+
+it('retains a durable draft through a failed correction write and unmount, restores it, and clears it after retry',async()=>{
+ const draftKey='reader-proofread-draft:v1:course-a:01';
+ const original=localStorage.setItem.bind(localStorage);
+ const write=vi.spyOn(localStorage,'setItem').mockImplementation((key,value)=>{
+  if(key.startsWith('reader-proofread:v1:'))throw new DOMException('Quota exceeded','QuotaExceededError');
+  original(key,value);
+ });
+ let w=mount(ProofreadPanel,{props});
+ try{
+  await w.get('[data-action=edit]').trigger('click');
+  await w.get('[data-testid=proofread-inline]').setValue('保留持久草稿');
+  expect(JSON.parse(localStorage.getItem(draftKey)!)).toMatchObject({text:'保留持久草稿'});
+  await w.get('[data-action=save]').trigger('click');
+  expect((w.vm as any).dirty).toBe(true);
+  expect((w.vm as any).pendingWork).toBe(true);
+  expect(w.emitted('pending')?.at(-1)).toEqual([true]);
+  expect(JSON.parse(localStorage.getItem(draftKey)!)).toMatchObject({text:'保留持久草稿'});
+  w.unmount();
+  expect(JSON.parse(localStorage.getItem(draftKey)!)).toMatchObject({text:'保留持久草稿'});
+  w=mount(ProofreadPanel,{props});
+  expect((w.get('[data-testid=proofread-inline]').element as HTMLTextAreaElement).value).toBe('保留持久草稿');
+  await w.get('[data-action=save]').trigger('click');
+  write.mockRestore();
+  await w.get('[data-action=retry]').trigger('click');
+  await new Promise(r=>setTimeout(r,0));
+  expect(localStorage.getItem(draftKey)).toBeNull();
+  expect((w.vm as any).dirty).toBe(false);
+  expect((w.vm as any).pendingWork).toBe(false);
+ }finally{write.mockRestore();w.unmount();}
+});

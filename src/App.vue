@@ -619,6 +619,7 @@
                 'has-note': Boolean(annotationStore.notes[s.id])
               }"
               :title="getSentenceTitle(s)"
+              @pointerdown="startSentenceSelection"
               @click="handleSentenceClick(s)"
               @touchstart="handleSentenceTouchStart($event, s)"
               @touchend="handleSentenceTouchEnd"
@@ -686,6 +687,7 @@
                     'has-note': Boolean(annotationStore.notes[vs.id])
                   }"
                   :title="getSentenceTitle(vs)"
+                  @pointerdown="startSentenceSelection"
                   @click.stop="handleSentenceClick(vs)"
                   @touchstart="handleSentenceTouchStart($event, vs)"
                   @touchend="handleSentenceTouchEnd"
@@ -2795,8 +2797,41 @@ function isAutoScrollFrozen(): boolean {
 }
 
 // 單擊立即跳播 (保留瀏覽器 User Activation 用戶手勢，防止被 Autoplay 策略攔截) vs 雙擊編輯
+let sentenceSelectionPointer: {id:number;x:number;y:number;moved:boolean}|null=null;
+let sentenceDragUntil=0;
+function startSentenceSelection(event:PointerEvent) {
+  if(event.button!==0)return;
+  sentenceDragUntil=0;
+  sentenceSelectionPointer={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
+}
+function moveSentenceSelection(event:PointerEvent) {
+  const pointer=sentenceSelectionPointer;
+  if(pointer && pointer.id===event.pointerId && Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)>5)pointer.moved=true;
+}
+function endSentenceSelection(event:PointerEvent) {
+  if(!sentenceSelectionPointer || sentenceSelectionPointer.id!==event.pointerId)return;
+  moveSentenceSelection(event);
+  if(sentenceSelectionPointer.moved)sentenceDragUntil=performance.now()+650;
+  sentenceSelectionPointer=null;
+}
+function cancelSentenceSelection() {sentenceSelectionPointer=null;}
+onMounted(()=>{
+  window.addEventListener('pointermove',moveSentenceSelection,{passive:true});
+  window.addEventListener('pointerup',endSentenceSelection);
+  window.addEventListener('pointercancel',cancelSentenceSelection);
+});
+onUnmounted(()=>{
+  window.removeEventListener('pointermove',moveSentenceSelection);
+  window.removeEventListener('pointerup',endSentenceSelection);
+  window.removeEventListener('pointercancel',cancelSentenceSelection);
+});
 function handleSentenceClick(s: any) {
-  if(window.getSelection() && !window.getSelection()!.isCollapsed)return;
+  // Native double-click selects a word; suppress only selection from a pointer drag.
+  if(performance.now()<sentenceDragUntil && window.getSelection()?.isCollapsed===false){
+    lastClickTime=0;
+    lastClickTarget='';
+    return;
+  }
   const now = Date.now();
   const clickTarget = `${currentSessionId.value}:${s.id}`;
   if (now - lastClickTime < 450 && lastClickTime > 0 && lastClickTarget === clickTarget) {

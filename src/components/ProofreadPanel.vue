@@ -137,7 +137,7 @@ const online=ref(navigator.onLine);
 const incoming=ref<ProofreadCorrection[]>([]);
 const importSummary=computed(()=>previewImport(incoming.value,corrections.value));
 const scopedQueue=computed(()=>queue.value.filter(c=>c.course===props.course && c.session===props.session));
-const dirty=computed(()=>{const source=props.sentences.find(s=>s.id===inlineEdit.value?.id);return !!source && !!inlineEdit.value && inlineEdit.value.text!==savedText(source);});
+const dirty=computed(()=>{const source=props.sentences.find(s=>s.id===inlineEdit.value?.id);return !!source && !!inlineEdit.value && (states.value[source.id]==='failed' || inlineEdit.value.text!==savedText(source));});
 const pendingWork=computed(()=>dirty.value || Object.values(states.value).includes('failed'));
 watch(pendingWork,value=>emit('pending',value));
 const overviewState=computed<SyncState>(()=>Object.values(states.value).includes('failed')?'failed':dirty.value?'unsaved':!online.value && scopedQueue.value.length?'queued':Object.values(states.value).includes('syncing')?'syncing':'local');
@@ -176,8 +176,8 @@ function doubleClick(s:ProofreadSentence){
 function persistDraft(){
  const edit=inlineEdit.value;
  if(!edit)return;
- if(!dirty.value || !edit.text.trim()){clearDraft();return;}
- try{localStorage.setItem(draftKey(props.course,props.session),JSON.stringify({version:1,id:edit.id,text:edit.text,originalText:props.sentences.find(s=>s.id===edit.id)?.text}));states.value[edit.id]='unsaved';}
+ if(!dirty.value || (!edit.text.trim() && states.value[edit.id]!=='failed')){clearDraft();return;}
+ try{localStorage.setItem(draftKey(props.course,props.session),JSON.stringify({version:1,id:edit.id,text:edit.text,originalText:props.sentences.find(s=>s.id===edit.id)?.text}));if(states.value[edit.id]!=='failed')states.value[edit.id]='unsaved';}
  catch{states.value[edit.id]='failed';message.value='⚠ 草稿儲存失敗，請保留文字並重試。';}
 }
 watch(()=>inlineEdit.value?.text,persistDraft,{flush:'sync'});

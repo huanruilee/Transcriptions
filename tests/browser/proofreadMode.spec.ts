@@ -467,3 +467,28 @@ test('768px keeps mobile disclosure closed across resize and uses the mobile sid
  await expect(page.locator('.sidebar')).toHaveClass(/mobile-open/);
  await expect(page.locator('#sidebar-toggle')).toHaveAttribute('aria-expanded','true');
 });
+
+test('ordinary reader ignores dragged selection and opens the editor on native double-click',async({page})=>{
+ await page.route(/^https:\/\//,route=>route.abort());
+ await page.goto('?course=20261129-chaosheng-zhengxing#session-09');
+ const sentence=page.locator('.paragraph-block > .sentence').first();
+ await expect(sentence).toBeVisible();
+ await sentence.scrollIntoViewIfNeeded();
+ const box=await sentence.evaluate(el=>{
+  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+  let node:Node|null;
+  while((node=walker.nextNode()))if(node.textContent!.trim().length>5){
+   const range=document.createRange();range.selectNodeContents(node);
+   const rect=range.getClientRects()[0];return {x:rect.x,y:rect.y,width:rect.width,height:rect.height};
+  }
+  throw new Error('Sentence has no selectable text');
+ });
+ const before=await page.evaluate(()=>(window as any).__TEST_API__.getState().currentTime);
+ await page.mouse.move(box.x+2,box.y+box.height/2);await page.mouse.down();
+ await page.mouse.move(box.x+Math.min(box.width-2,100),box.y+box.height/2,{steps:8});await page.mouse.up();
+ expect(await page.evaluate(()=>window.getSelection()?.isCollapsed)).toBe(false);
+ await expect(page.locator('.modal-dialog[aria-labelledby="editor-title"]')).toHaveCount(0);
+ expect(await page.evaluate(()=>(window as any).__TEST_API__.getState().currentTime)).toBe(before);
+ await page.mouse.dblclick(box.x+10,box.y+box.height/2);
+ await expect(page.locator('.modal-dialog[aria-labelledby="editor-title"]')).toBeVisible();
+});
