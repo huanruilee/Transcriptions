@@ -5,52 +5,84 @@ const props = defineProps<{course:string;session:string;sentences:ProofreadSente
 const emit = defineEmits<{play:[sentence:ProofreadSentence]}>();
 const onlyAwaiting = ref(false);
 const corrections = ref<Record<string,ProofreadCorrection>>({});
-const drafts = ref<Record<string,string>>({});
+const filterInput = ref<HTMLInputElement>();
+const canExport = computed(()=>Object.keys(corrections.value).length>0);
 const message = ref('');
 const exportJson = ref('');
-const inlineEdit = ref<{id:string;text:string;original:string}|null>(null);
-function focusInline(element:unknown){
-  if(element instanceof HTMLTextAreaElement)element.focus();
-}
+const inlineEdit = ref<{id:string;text:string;invalid:boolean;composing:boolean;ended:number}|null>(null);
+const savedText=(s:ProofreadSentence)=>corrections.value[s.id]?.correctedText ?? s.text;
 function beginInline(s:ProofreadSentence){
-  const text=corrections.value[s.id]?.correctedText ?? s.text;
-  inlineEdit.value={id:s.id,text,original:text};
+  if(inlineEdit.value){
+    message.value='請先儲存或取消正在編輯的句子。';
+    document.querySelector<HTMLTextAreaElement>('.proofread-row textarea')?.focus();
+    return;
+  }
+  inlineEdit.value={id:s.id,text:savedText(s),invalid:false,composing:false,ended:-Infinity};
 }
-function finishInline(s:ProofreadSentence,confirm=false){
+function restoreFocus(s:ProofreadSentence){
+  const index=props.sentences.indexOf(s);
+  nextTick(()=>{
+    const target=visible.value.includes(s) ? s :
+      props.sentences.slice(index+1).find(row=>visible.value.includes(row)) ?? visible.value[0];
+    const element=target && document.getElementById(target.id)?.querySelector<HTMLElement>('.proofread-corrected');
+    (element || filterInput.value)?.focus();
+  });
+}
+function closeInline(s:ProofreadSentence,save:boolean){
   const edit=inlineEdit.value;
-  if(!edit || edit.id!==s.id)return;
-  if(!confirm && edit.text===edit.original){inlineEdit.value=null;return;}
-  if(decide(s,edit.text===s.text?'accept':'edit',edit.text))inlineEdit.value=null;
+  if(!edit || edit.id!==s.id || edit.composing)return;
+  if(save){
+    if(!edit.text.trim()){
+      edit.invalid=true;
+      document.getElementById(s.id)?.querySelector('textarea')?.focus();
+      return;
+    }
+    decide(s,edit.text===s.text?'accept':'edit',edit.text);
+  }
+  inlineEdit.value=null;
+  restoreFocus(s);
+}
+function endComposition(event:CompositionEvent){
+  const edit=inlineEdit.value;
+  if(!edit)return;
+  edit.text=(event.target as HTMLTextAreaElement).value;
+  edit.composing=false;
+  edit.ended=performance.now();
 }
 function inlineKeydown(event:KeyboardEvent,s:ProofreadSentence){
-  // Enter/Escape must remain available to Chinese IME composition.
-  if(event.isComposing || event.keyCode===229)return;
-  if(event.key==='Escape'){event.preventDefault();inlineEdit.value=null;}
-  else if(event.key==='Enter' && !event.shiftKey){event.preventDefault();finishInline(s,true);}
+  const edit=inlineEdit.value;
+  if(!edit || edit.composing || event.isComposing || event.keyCode===229)return;
+  if(event.key==='Escape' || (event.key==='Enter' && !event.shiftKey)){
+    event.preventDefault();
+    // WebKit can deliver the confirming Enter just after compositionend.
+    if(performance.now()-edit.ended<60)return;
+    closeInline(s,event.key==='Enter');
+  }
 }
 const linkedId = ref(new URLSearchParams(location.search).get('segId') || new URLSearchParams(location.search).get('sentence') || new URLSearchParams(location.search).get('segment') || '');
 watch(()=>[props.course,props.session,props.sentences],()=>{
-  inlineEdit.value=null;corrections.value={};drafts.value={};exportJson.value='';message.value='';
+  inlineEdit.value=null;corrections.value={};exportJson.value='';message.value='';
   for(const s of props.sentences){
     let saved:ProofreadCorrection|null=null;
     try { saved=loadCorrection(localStorage,props.course,props.session,s); } catch { message.value='本機儲存不可用，請匯出保存。'; }
     if(saved)corrections.value[s.id]=saved;
-    drafts.value[s.id]=saved?.correctedText ?? s.text;
+
   }
   nextTick(()=>{if(linkedId.value)document.getElementById(linkedId.value)?.scrollIntoView?.({block:'center'});});
 },{immediate:true});
 const awaiting = (s:ProofreadSentence)=>corrections.value[s.id] ? corrections.value[s.id].action==='awaiting' : isAwaiting(s);
-const visible = computed(()=>props.sentences.filter(s=>!onlyAwaiting.value || awaiting(s) || s.id===linkedId.value));
+const visible = computed(()=>props.sentences.filter(s=>!onlyAwaiting.value || awaiting(s) || s.id===inlineEdit.value?.id || s.id===linkedId.value));
 const checked = computed(()=>Object.values(corrections.value).filter(c=>c.action!=='awaiting').length);
 const pending = computed(()=>props.sentences.filter(awaiting).length);
-function decide(s:ProofreadSentence,action:ProofreadAction,text=drafts.value[s.id]){
+function decide(s:ProofreadSentence,action:ProofreadAction,text=savedText(s)){
   if(!text?.trim()){message.value='校正文不可空白。';return false;}
-  drafts.value[s.id]=text;
+
   const correction:ProofreadCorrection={course:props.course,session:props.session,segId:s.id,originalText:s.text,correctedText:text,action,time:new Date().toISOString()};
   corrections.value[s.id]=correction;
   exportJson.value='';
   try{localStorage.setItem(proofreadKey(props.course,props.session,s.id),JSON.stringify(correction));message.value='已存於此瀏覽器。';}
   catch{message.value='本機儲存失敗，請立即匯出保存，重開將不保留。';}
+  if(!inlineEdit.value && !visible.value.includes(s))restoreFocus(s);
   return true;
 }
 function json(){
@@ -70,35 +102,63 @@ const playable=(s:ProofreadSentence)=>!s.playbackBlockedReason && Number.isFinit
 </script>
 <template>
   <section class="proofread-panel" aria-label="逐句校核" @copy.stop>
-    <p>校核只保存在此瀏覽器；雙擊校正文可直接編輯，Enter 確認、離焦儲存改字、Esc 取消（Shift+Enter 換行）。也可使用下方面板儲存後再匯出交給 agent 回寫。面板未按儲存的輸入不會匯出。rawText 原始辨識唯讀。</p>
-    <p role="status" aria-live="polite">本講 已校 {{ checked }}／待核 {{ pending }}／總句數 {{ sentences.length }}（其餘為未校未標記）</p>
-    <label class="proofread-filter"><input data-testid="proofread-filter" v-model="onlyAwaiting" type="checkbox">只顯示待核句</label>
+    <p>校核只保存在此瀏覽器；雙擊校正文或按編輯，Enter 儲存、Esc 取消、Shift+Enter 換行。離焦保留草稿，標待核及匯出只使用已存文字。rawText 原始辨識唯讀。</p>
+    <div class="proofread-toolbar">
+    <p role="status" aria-live="polite">本講 已校 {{ checked }}／待核 {{ pending }}／總句數 {{ sentences.length }}</p>
+    <label class="proofread-filter"><input ref="filterInput" data-testid="proofread-filter" v-model="onlyAwaiting" type="checkbox">只顯示待核句</label>
     <p v-if="onlyAwaiting && linkedId">深連結目標保留顯示，可取消定位後只看待核。<button @click="linkedId=''">取消定位</button></p>
     <div class="proofread-actions">
-      <button @click="download">下載修正 JSON</button><button @click="copy">複製修正 JSON</button><button data-testid="proofread-json" @click="json">顯示 JSON</button>
+      <button :disabled="!canExport" @click="download">下載修正 JSON</button><button :disabled="!canExport" @click="copy">複製修正 JSON</button><button :disabled="!canExport" data-testid="proofread-json" @click="json">顯示 JSON</button>
     </div>
-    <p aria-live="polite">{{ message }}</p>
+    <p v-if="message" aria-live="polite">{{ message }}</p>
+    </div>
     <textarea v-if="exportJson" data-testid="proofread-export" aria-label="修正 JSON（唯讀）" :value="exportJson" readonly rows="8" />
     <p v-if="!visible.length">目前沒有待核句。</p>
     <article v-for="s in visible" :key="s.id" :id="s.id" class="proofread-row" :class="{'proofread-linked':s.id===linkedId}">
       <p>{{ s.id }} · {{ awaiting(s)?'待核':corrections[s.id]?'已校（本機）':'未校' }} · {{ s.start_time }}–{{ s.end_time }} 秒</p>
       <div class="proofread-compare">
         <div><strong>rawText 原始辨識</strong><p class="proofread-raw">{{ s.rawText ?? '此句未提供 rawText' }}</p></div>
-        <div :class="{'proofread-different':s.rawText!==drafts[s.id]}">
-          <textarea v-if="inlineEdit?.id===s.id" :ref="focusInline" data-testid="proofread-inline" :aria-label="`編輯校正文 ${s.id}`" v-model="inlineEdit.text" rows="3" @keydown.stop="inlineKeydown($event,s)" @blur="finishInline(s)" />
-          <p v-else class="proofread-corrected" @dblclick="beginInline(s)">{{ corrections[s.id]?.correctedText ?? s.text }}</p>
-          <label :for="`proofread-edit-${s.id}`">校正文（{{ s.rawText===drafts[s.id]?'與原始相同':'與原始不同' }}）</label><textarea :id="`proofread-edit-${s.id}`" v-model="drafts[s.id]" rows="3" /></div>
+        <div :class="{'proofread-different':s.rawText!==savedText(s)}">
+          <strong>校正文（{{ s.rawText===savedText(s)?'與原始相同':'與原始不同' }}）</strong>
+          <template v-if="inlineEdit?.id===s.id">
+            <textarea @vue:mounted="($event)=>$event.el.focus()" data-testid="proofread-inline"
+              :aria-label="`編輯校正文 ${s.id}`" :aria-invalid="inlineEdit.invalid"
+              :aria-describedby="inlineEdit.invalid ? `error-${s.id}` : undefined"
+              v-model="inlineEdit.text" rows="3" @input="inlineEdit.invalid=false"
+              @compositionstart="inlineEdit.composing=true" @compositionend="endComposition"
+              @keydown.stop="inlineKeydown($event,s)" />
+            <p v-if="inlineEdit.invalid" :id="`error-${s.id}`" role="alert">校正文不可空白。</p>
+            <div class="proofread-actions">
+              <button data-action="save" @click="closeInline(s,true)">儲存</button>
+              <button data-action="cancel" @click="closeInline(s,false)">取消</button>
+            </div>
+          </template>
+          <p v-else class="proofread-corrected" role="button" tabindex="0"
+            @keydown.enter.stop.prevent="beginInline(s)" @keydown.space.stop.prevent="beginInline(s)"
+            @dblclick="beginInline(s)">{{ savedText(s) }}</p>
+        </div>
       </div>
       <div class="proofread-actions">
-        <button data-action="accept" @click="decide(s,'accept')">✓ 接受</button>
-        <button data-action="edit" @click="decide(s,'edit')">儲存改字</button>
-        <button data-action="awaiting" @click="decide(s,'awaiting')">? 標待核</button>
-        <button data-action="play" :disabled="!playable(s)" @click="emit('play',s)">▶ 播放該句</button>
+        <template v-if="inlineEdit?.id!==s.id">
+          <button data-action="accept" @click="decide(s,'accept')">✓ 接受</button>
+          <button data-action="edit" @click="beginInline(s)">編輯</button>
+        </template>
+        <button data-action="awaiting" @mousedown.prevent @click="decide(s,'awaiting')">? 標待核</button>
+        <button data-action="play" @mousedown.prevent :disabled="!playable(s)" @click="emit('play',s)">▶ 播放該句</button>
       </div>
-      <p v-if="drafts[s.id] !== (corrections[s.id]?.correctedText ?? s.text)">有未儲存改字</p>
+      <p v-if="inlineEdit?.id===s.id && inlineEdit.text!==savedText(s)">有未儲存改字</p>
     </article>
   </section>
 </template>
 <style scoped>
+.proofread-toolbar{position:sticky;top:var(--reader-header-height,var(--header-height,0px));z-index:41;background:var(--card-bg,#fff);display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .75rem;border-bottom:1px solid var(--border-color,#999)}
+.proofread-toolbar p{margin:0;font-size:.9rem}
+.proofread-toolbar .proofread-actions{gap:.25rem}
+.proofread-toolbar button{padding:.25rem;font-size:.85rem}
+.proofread-panel button,.proofread-corrected{touch-action:manipulation}
+.proofread-corrected{user-select:none;-webkit-user-select:none}
+.proofread-row :is(button,textarea,.proofread-corrected){scroll-margin-top:calc(var(--reader-header-height,60px) + 12rem)}
+[aria-invalid=true]{outline:2px solid #c44}
+
 .proofread-panel{margin-block:1rem;overflow-wrap:anywhere}.proofread-row{border:1px solid var(--border-color,#999);border-radius:8px;margin-block:1rem;padding:1rem;scroll-margin-top:100px}.proofread-linked{outline:3px solid var(--accent-color,#b86920)}.proofread-compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.proofread-raw,.proofread-corrected{white-space:pre-wrap}.proofread-corrected{cursor:text}.proofread-panel textarea{box-sizing:border-box;width:100%;min-height:88px;font:inherit;color:inherit;background:var(--bg-main,#fff);border:1px solid #888;padding:.5rem}.proofread-different{border-inline-start:3px solid var(--accent-color,#b86920);padding-inline-start:.6rem}.proofread-actions{display:flex;flex-wrap:wrap;gap:.5rem}.proofread-panel button,.proofread-filter{min-height:44px;min-width:44px;padding:.5rem;cursor:pointer}.proofread-filter{display:flex;align-items:center;gap:.5rem}.proofread-filter input{width:24px;height:24px}@media(max-width:600px){.proofread-compare{grid-template-columns:1fr}.proofread-row{padding:.7rem}}
 </style>

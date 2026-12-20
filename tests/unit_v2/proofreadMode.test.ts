@@ -9,12 +9,13 @@ describe('reader proofreading',()=>{
   const wrapper=mount(ProofreadPanel,{props});
   await wrapper.get('[data-testid="proofread-filter"]').setValue(true);
   expect(wrapper.findAll('.proofread-row')).toHaveLength(1);
-  await wrapper.get('textarea').setValue('修正文');
   await wrapper.get('[data-action="edit"]').trigger('click');
+  await wrapper.get('textarea').setValue('修正文');
+  await wrapper.get('[data-action="save"]').trigger('click');
   expect(wrapper.findAll('.proofread-row')).toHaveLength(0);
   wrapper.unmount();
   const restored=mount(ProofreadPanel,{props});
-  expect((restored.findAll('textarea')[0].element as HTMLTextAreaElement).value).toBe('修正文');
+  expect(restored.get('.proofread-corrected').text()).toBe('修正文');
   await restored.get('[data-testid="proofread-json"]').trigger('click');
   const data=JSON.parse((restored.get('[data-testid="proofread-export"]').element as HTMLTextAreaElement).value);
   expect(data.version).toBe(1);
@@ -22,7 +23,7 @@ describe('reader proofreading',()=>{
   expect(Number.isNaN(Date.parse(data.corrections[0].time))).toBe(false);
   expect(sentences[0].rawText).toBe('原始');expect(sentences[0].text).toBe('原校文');
   const other=mount(ProofreadPanel,{props:{...props,session:'02'}});
-  expect((other.findAll('textarea')[0].element as HTMLTextAreaElement).value).toBe('原校文');
+  expect(other.get('.proofread-corrected').text()).toBe('原校文');
  });
  it('accepts, reopens awaiting and emits exact sentence playback bounds',async()=>{
   const wrapper=mount(ProofreadPanel,{props});
@@ -65,9 +66,9 @@ describe('double-click proofreading',()=>{
   expect((restored.get('[data-testid="proofread-inline"]').element as HTMLTextAreaElement).value).toBe('雙擊修正文');
   restored.unmount();
  });
- it('cancels without changing a saved decision or a panel draft, even if blur follows Escape',async()=>{
+ it('cancels without changing a saved decision, even if blur follows Escape',async()=>{
   const wrapper=mount(ProofreadPanel,{props});
-  await wrapper.get('textarea').setValue('面板草稿');
+  expect(wrapper.findAll('textarea')).toHaveLength(0);
   await wrapper.get('.proofread-corrected').trigger('dblclick');
   const editor=wrapper.get('[data-testid="proofread-inline"]');
   await editor.setValue('取消此修正');
@@ -75,8 +76,9 @@ describe('double-click proofreading',()=>{
   await editor.trigger('blur');
   expect(localStorage.length).toBe(0);
   expect(wrapper.get('[role="status"]').text()).toContain('已校 0／待核 1');
-  expect((wrapper.get('textarea').element as HTMLTextAreaElement).value).toBe('面板草稿');
-  await wrapper.get('[data-action="edit"]').trigger('click');
+  await wrapper.get('.proofread-corrected').trigger('dblclick');
+  await wrapper.get('textarea').setValue('面板草稿');
+  await wrapper.get('[data-action="save"]').trigger('click');
   const saved=localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]');
   await wrapper.get('.proofread-corrected').trigger('dblclick');
   await wrapper.get('[data-testid="proofread-inline"]').setValue('再取消');
@@ -84,13 +86,21 @@ describe('double-click proofreading',()=>{
   expect(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')).toBe(saved);
   wrapper.unmount();
  });
- it('saves changed text on blur, but only confirms unchanged text with Enter',async()=>{
+ it('retains changed text on blur, but only confirms unchanged text with Enter',async()=>{
   const wrapper=mount(ProofreadPanel,{props});
   await wrapper.get('.proofread-corrected').trigger('dblclick');
   await wrapper.get('[data-testid="proofread-inline"]').trigger('blur');
   expect(localStorage.length).toBe(0);
-  await wrapper.get('.proofread-corrected').trigger('dblclick');
-  await wrapper.get('[data-testid="proofread-inline"]').trigger('keydown',{key:'Enter',isComposing:true});
+  const editor=wrapper.get('textarea');
+  await editor.trigger('compositionstart');
+  await editor.trigger('keydown',{key:'Enter'});
+  await editor.trigger('blur');
+  expect(localStorage.length).toBe(0);
+  await editor.trigger('compositionend');
+  await editor.trigger('keydown',{key:'Enter'});
+  expect(localStorage.length).toBe(0);
+  await new Promise(resolve=>setTimeout(resolve,100));
+  await editor.trigger('keydown',{key:'Enter',isComposing:true});
   expect(wrapper.find('[data-testid="proofread-inline"]').exists()).toBe(true);
   expect(localStorage.length).toBe(0);
   await wrapper.get('[data-testid="proofread-inline"]').trigger('keydown',{key:'Enter'});
@@ -101,6 +111,8 @@ describe('double-click proofreading',()=>{
   await wrapper.get('.proofread-corrected').trigger('dblclick');
   await wrapper.get('[data-testid="proofread-inline"]').setValue('離焦儲存');
   await wrapper.get('[data-testid="proofread-inline"]').trigger('blur');
+  expect(wrapper.findAll('textarea')).toHaveLength(1);
+  await wrapper.get('[data-action="save"]').trigger('click');
   expect(wrapper.findAll('.proofread-row')).toHaveLength(0);
   expect(JSON.parse(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')!).correctedText).toBe('離焦儲存');
   wrapper.unmount();
@@ -111,7 +123,8 @@ describe('double-click proofreading',()=>{
   await wrapper.get('[data-testid="proofread-inline"]').setValue('  ');
   await wrapper.get('[data-testid="proofread-inline"]').trigger('keydown',{key:'Enter'});
   expect(localStorage.length).toBe(0);
-  expect(wrapper.text()).toContain('校正文不可空白');
+  expect(wrapper.get('.proofread-row [role=alert]').text()).toContain('校正文不可空白');
+  expect(wrapper.get('textarea').attributes('aria-invalid')).toBe('true');
   expect(wrapper.get('[role="status"]').text()).toContain('已校 0');
   wrapper.unmount();
  });
