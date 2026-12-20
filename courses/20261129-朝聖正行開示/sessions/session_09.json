@@ -3233,7 +3233,8 @@
           "start": 3734.71,
           "end": 3735.71,
           "id": "seg-0320",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "本句與前句 seg-0319「還有嗎？法師問喔。」末段完全同文，且時間碼相接（seg-0319 end 3734.71 = seg-0320 start 3734.71），疑為 ASR 切段時把同一發語重複輸出一次；本句僅 1.0 秒。無音檔直證，不刪字、不併句、不改字，僅新增待核。"
         },
         {
           "text": "上的痕跡啊，我發現我在聽的過程當中，我的內心生起，有一點點的小看。就是說，當然以我們修心而言，我們確實應該要這樣。可是我的內心就會放棄住。這樣我們會變成一個很，然後不被是非的人。",
@@ -3242,7 +3243,7 @@
           "end": 3765.16,
           "id": "seg-0321",
           "reviewNeeded": true,
-          "reviewNote": "學員提問開頭「上的痕跡啊」與後段「放棄住」語意不完整，待聽核。"
+          "reviewNote": "開頭「上的痕跡啊」為承前殘句（承接 seg-0320 提問），「放棄住」「變成一個很，然後不被是非的人」語意不完整，疑音檔缺詞；無音檔直證，依規則不補字、不刪字、不代改，維持原有 reviewNeeded=true。"
         },
         {
           "text": "所以說，有些情況確實沒有，或者是說，也許在一些事件的情況，也確實有時候，例如說，你如果太，有些人確實也會假扮生了，之類的。",
@@ -3251,7 +3252,7 @@
           "end": 3780.63,
           "id": "seg-0322",
           "reviewNeeded": true,
-          "reviewNote": "學員提問多處斷續（「假扮生了」等），待聽核。"
+          "reviewNote": "學員提問多處斷續（「你如果太」後缺詞、「假扮生了」）。「生/僧」近音（shēng/sēng）且同講本段正辨真/假僧人（seg-0334），惟改成「假扮僧人」須補入「人」字、屬補詞，且無音檔直證，依規則不代改、不補字，維持原有 reviewNeeded=true。"
         }
       ]
     },
@@ -3268,7 +3269,7 @@
           "end": 3792.94,
           "id": "seg-0323",
           "reviewNeeded": true,
-          "reviewNote": "「會不會造成一個猖獗」用詞疑義，正文保留 ASR 原樣，待聽核。學員提問「造成一個猖獗」用詞疑義，待聽核。"
+          "reviewNote": "學員提問用詞「造成一個猖獗」與「狀況」搭配略怪，但「猖獗」（chāng jué）為常用詞，無同音替代候選可據以改寫；無音檔直證，依規則保留 ASR 原樣、不代改，維持原有 reviewNeeded=true。"
         },
         {
           "text": "就是，就是，我自己在一次，就想說，當然，好，我想要這樣。",
@@ -3277,7 +3278,7 @@
           "end": 3800.81,
           "id": "seg-0324",
           "reviewNeeded": true,
-          "reviewNote": "學員提問多處斷續，句意不完整，待聽核。"
+          "reviewNote": "口語斷續，「我自己在一次」疑殘缺（後無受詞），句意不完整；無音檔直證，不補字、不刪字，維持原有 reviewNeeded=true。"
         },
         {
           "text": "就是說，我們在對經常人，說過一種，例如說，那種爛好的，或者是說一種，就是，或者說，對一個境界的智慧上。",
@@ -3286,15 +3287,16 @@
           "end": 3819.41,
           "id": "seg-0325",
           "reviewNeeded": true,
-          "reviewNote": "學員提問多處斷續（「對經常人」「爛好的」），待聽核。"
+          "reviewNote": "「對經常人」「那種爛好的」皆非可解詞；同課他講僅 session_25 出現 1 處「蠻好」，不足以支持在本講代改（且「經常」與何字對應不明），依規則保留 ASR 原樣、不補字，維持原有 reviewNeeded=true。"
         },
         {
-          "text": "我覺得不會。我們最欠缺，我們最欠缺的智慧，不是去分析外境，而是分析自信。",
+          "text": "我覺得不會。我們最欠缺，我們最欠缺的智慧，不是去分析外境，而是分析自心。",
           "rawText": "我覺得不會我們最欠缺我們最欠缺的智慧不是去分析外境而是分析自信",
           "start": 3819.41,
           "end": 3831.54,
           "id": "seg-0326",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "改字保留待核：「自信」→「自心」。本講同段落以「外境／自心」對舉，且次句即續言「自己的心如何運作」；自信/自心 近音（xìn/xīn），本批套用前只計 sentences[].text（不含 rawText、reviewNote、ledger），「自心」6 處、「自信」1 處且義不通（分析自信非法義），故改「自心」。僅改 1 字（信→心），rawText 不動。無音檔直證，未經人耳聽核，保留待核。"
         },
         {
           "text": "我們最愚痴的部分，就是我們不懂得自己的心如何運作，該如何把它放在正確的位置上。這才是我們學法的原因。",
@@ -3302,7 +3304,8 @@
           "start": 3831.54,
           "end": 3848.71,
           "id": "seg-0327",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「愚痴」為本講既定用字（本批套用前 session_09 正文 2 處（不含 rawText、reviewNote、ledger），全課 0 處作「愚癡」），不作正體統一；「該如何把它放在正確的位置上」否定與語序完整，程度詞「最」保護；句末因果句「這才是我們學法的原因」完整。未改字。"
         }
       ]
     },
@@ -3318,7 +3321,8 @@
           "start": 3848.71,
           "end": 3858.75,
           "id": "seg-0328",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「無明」為固定名相且與同講 seg-0348 待改的「無名」形成同型對照（見該列證據）；「所以…就表示…」因果句完整，否定與動詞無誤。未改字。"
         },
         {
           "text": "所以我不覺得，剛才的那種練習，會讓我們變得愚痴。",
@@ -3326,7 +3330,8 @@
           "start": 3858.75,
           "end": 3864.35,
           "id": "seg-0329",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "否定句「我不覺得…會讓我們變得愚痴」完整，否定與「變得」程度表述皆保護不改；「剛才的那種練習」承接 seg-0325 學員所述練習，無同音可疑。未改字。"
         },
         {
           "text": "再者，我們要怎麼分辨真跟假？",
@@ -3334,7 +3339,8 @@
           "start": 3864.35,
           "end": 3869.76,
           "id": "seg-0330",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "設問句，rawText 同文；「真跟假」直接承接 seg-0329 所答，無同音可疑；問號為本講標點規範化，非改字。未改字。"
         },
         {
           "text": "請問要怎麼分辨？",
@@ -3342,7 +3348,8 @@
           "start": 3869.76,
           "end": 3874.07,
           "id": "seg-0331",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "重問句（重複 seg-0330「要怎麼分辨」），屬講者設問強調，依規則保護重複、不併句、不刪；rawText 同文，無同音可疑。未改字。"
         },
         {
           "text": "而且如果我們真的有能力分辨真、假，分辨完之後，我們會繼續分辨。",
@@ -3350,7 +3357,8 @@
           "start": 3874.07,
           "end": 3880.24,
           "id": "seg-0332",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「分辨」三度重出為講者遞進強調（分辨真假→分辨完→繼續分辨），依規則保護重複不改不刪；條件句「如果我們真的有能力…」完整，副詞「真的」「繼續」保護。未改字。"
         },
         {
           "text": "有修行，沒修行。即便是真的，有修行，沒修行。",
@@ -3358,7 +3366,8 @@
           "start": 3880.24,
           "end": 3884.75,
           "id": "seg-0333",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「有修行，沒修行」同句重出兩次，為講者逐項列舉（先列真假，再就「真的」細分有修／無修），非贅詞，依規則保護重複不刪；「即便是真的」條件讓步語保護。rawText 同文，未改字。"
         },
         {
           "text": "如果我們真的會能夠分辨出來的話，這是真的，這是真的僧人，那是假的僧人。",
@@ -3366,7 +3375,8 @@
           "start": 3884.75,
           "end": 3894.03,
           "id": "seg-0334",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「真的會能夠」為口語情態疊用（會／能夠），非誤字，刪一詞即改寫講者語氣，依規則不代刪；「這是真的，這是真的僧人」重出為指認時的強調，保護不刪；「真的僧人／假的僧人」與 seg-0335 對舉一致。未改字。"
         },
         {
           "text": "那相同的，以這樣的習性，我們會進一步分辨，這是有修行的僧人，還是沒有修行的僧人。",
@@ -3374,7 +3384,8 @@
           "start": 3894.03,
           "end": 3903.39,
           "id": "seg-0335",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「習性」為本講用字（本批套用前 session_09 正文 1 處（不含 rawText、reviewNote、ledger），全講無「習氣」），不作改寫；「進一步」「還是」遞進與選擇問保護；「有修行的僧人／沒有修行的僧人」承接 seg-0334 對舉。rawText 同文，未改字。"
         }
       ]
     },
@@ -3390,7 +3401,8 @@
           "start": 3903.39,
           "end": 3912.64,
           "id": "seg-0336",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "「歸僧」非本講固定詞形，疑為「皈依僧」之省音／誤聽：本段正辨別真假僧人、有修行無修行僧人，而同講全篇作「皈依僧」（本批套用前只計正文為32處，不含 rawText、reviewNote、ledger；另有小節標題「皈依僧不排除特定對象」），且同講 seg-0130／seg-0131 有 rawText「歸生／生」改「皈依僧／僧」之同型先例（改字保留待核）。惟改「皈依僧」須補入「依」字，屬補詞，無音檔直證，依規則不代改、不補字，保留原字並新增待核。"
         },
         {
           "text": "所以供養的時候，我覺得，不是說完全不需要簡別，而是說，有沒有必要做這樣的簡別。",
@@ -3398,7 +3410,8 @@
           "start": 3912.64,
           "end": 3925.48,
           "id": "seg-0337",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "before 已作「簡別」（rawText 為「減別」），與本講 typoCorrections「減別→簡別」錨點「簡別外境跟簡別自心」及 basis「簡別為法相用語」一致，無須再改；雙重否定「不是說完全不需要…而是說…」為論證核心，保護不改；「有沒有必要」設問保護。未改字。"
         },
         {
           "text": "如果只能二選一的話，簡別外境跟簡別自心，兩者當中簡別自心比較重要。",
@@ -3406,7 +3419,8 @@
           "start": 3925.48,
           "end": 3939.59,
           "id": "seg-0338",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "before 已作「簡別」「自心」（rawText 為「減別」「自新」），與本講 typoCorrections「減別→簡別」「自新→自心」錨點「簡別外境跟簡別自心」（basis：與「外境」對舉，指自心）一致，無須再改；「只能二選一」限定與「比較重要」比較級保護不改；「簡別」三度重出為修辭重申，保護保留。未改字。"
         },
         {
           "text": "我們最欠缺的是這方面的練習。",
@@ -3414,7 +3428,8 @@
           "start": 3939.59,
           "end": 3941.59,
           "id": "seg-0339",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「最欠缺」承接 seg-0326「我們最欠缺的智慧」，用語一致；「這方面的練習」指前述簡別自心，句意完整，無同音可疑。rawText 同文，未改字。"
         },
         {
           "text": "外境的話，可以用世間的規矩來規範。",
@@ -3422,7 +3437,8 @@
           "start": 3941.59,
           "end": 3946.31,
           "id": "seg-0340",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「外境」與 seg-0338「簡別外境」同詞；「世間的規矩」「規範」為通語，無同音可疑；「可以」非絕對語氣保護。rawText 同文，未改字。"
         },
         {
           "text": "只有誰可以拿供養金。",
@@ -3430,7 +3446,8 @@
           "start": 3946.31,
           "end": 3948.71,
           "id": "seg-0341",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "「只有誰可以拿供養金」句法殘缺：「只有」後直接接「誰可以」，疑漏限定語（如「符合條件的」）或為口語省略；下句 seg-0342「如果沒有符合這個條件，不能拿供養金。」以「這個條件」回指，顯示本句應已提及條件。無音檔直證，依規則不補字、不代改，保留原文並新增待核。"
         },
         {
           "text": "如果沒有符合這個條件，不能拿供養金。",
@@ -3438,7 +3455,8 @@
           "start": 3948.71,
           "end": 3952.11,
           "id": "seg-0342",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "條件句「如果沒有符合…不能…」否定完整，保護不改；「這個條件」回指 seg-0341，語脈連貫；「供養金」為本講常用詞（session_09 多處，如 seg-0059「搶供養金」）。rawText 同文，未改字。"
         },
         {
           "text": "就像，只有符合條件的，可以來報名，參加朝聖團。",
@@ -3446,7 +3464,8 @@
           "start": 3952.11,
           "end": 3956.83,
           "id": "seg-0343",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「就像」明標類比，承接 seg-0342 規矩條件；「只有符合條件的」限定語保護不改；「朝聖團」為本課情境用語（印度朝聖），無同音可疑。rawText 同文，未改字。"
         },
         {
           "text": "沒有符合規定的，不能報名。",
@@ -3454,7 +3473,8 @@
           "start": 3956.83,
           "end": 3958.83,
           "id": "seg-0344",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "與 seg-0343 正反成對（符合條件→可以報名／沒有符合規定→不能報名），「不能」否定保護不改；「規定」與 seg-0345「規矩去規定」用字相承。rawText 同文，未改字。"
         },
         {
           "text": "我們可以用很多的規矩去規定。",
@@ -3462,7 +3482,8 @@
           "start": 3958.83,
           "end": 3960.83,
           "id": "seg-0345",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「規矩／規定」同根詞重出為講者語感重複（非贅詞誤辨），依規則保護不改；「很多」「可以」程度與語氣詞保護。rawText 同文，未改字。"
         }
       ]
     },
@@ -3478,7 +3499,8 @@
           "start": 3960.83,
           "end": 3971.09,
           "id": "seg-0346",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「但」轉折、「真正欠缺的應該是」語氣保留；「不知道該把心放在什麼樣的位置上面」與 seg-0327「不懂得自己的心如何運作，該如何把它放在正確的位置上」同義呼應，無同音可疑。rawText 同文，未改字。"
         },
         {
           "text": "怎麼看待這一切。",
@@ -3486,15 +3508,17 @@
           "start": 3971.09,
           "end": 3973.33,
           "id": "seg-0347",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "承 seg-0346「該把心放在什麼樣的位置上面」而來的並列補語（放在什麼位置、怎麼看待這一切），為講者口語斷句，不併句、不補字；rawText 同文，無同音可疑。未改字。"
         },
         {
-          "text": "如果能夠學習到這個技巧，我們才有機會慢慢去除心中的無名。",
+          "text": "如果能夠學習到這個技巧，我們才有機會慢慢去除心中的無明。",
           "rawText": "如果能夠學習到這個技巧我們才有機會慢慢去除心中的無名",
           "start": 3973.33,
           "end": 3985.19,
           "id": "seg-0348",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "改字保留待核：「無名」→「無明」。無明為固定名相，同講 seg-0328 即作「佛陀說我們無明」；同課 session_11 已有同型校正（rawText「都源自於我們心中的無名」→ text「…心中的無明」，basis：無明為固定名相；本課各講作「無明」）；名／明同音（míng），此處「去除心中的無名」義不通，故改「無明」。僅改 1 字，rawText 不動。無音檔直證，未經人耳聽核，保留待核。"
         },
         {
           "text": "這個應該更重要。",
@@ -3502,7 +3526,8 @@
           "start": 3985.19,
           "end": 3988.26,
           "id": "seg-0349",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「這個」回指 seg-0346–0348 所說「把心放對位置、去除無明」的練習，與 seg-0338「簡別自心比較重要」同向；「應該更」比較語氣保護。rawText 同文，未改字。"
         },
         {
           "text": "而且說要在外境上做區分、簡別。",
@@ -3510,7 +3535,8 @@
           "start": 3988.26,
           "end": 3993.95,
           "id": "seg-0350",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "before 已作「簡別」（rawText 為「減別」），與本講 typoCorrections「減別→簡別」清單（seg-0337、seg-0338、seg-0350）一致，無須再改；「區分」與「簡別」並列為講者刻意疊用（區分屬通語、簡別屬法相語），依規則保護重複不改；「而且說」為口語轉接，保留。未改字。"
         },
         {
           "text": "這個真的能做得到嗎？",
@@ -3518,7 +3544,8 @@
           "start": 3993.95,
           "end": 3998.99,
           "id": "seg-0351",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "設問句，「真的」語氣副詞保護不改；「這個」回指 seg-0350「在外境上做區分、簡別」，詞序與否定疑問（嗎）完整，無同音可疑。rawText 同文，未改字。"
         },
         {
           "text": "所以在供養的時候要先問。",
@@ -3526,7 +3553,8 @@
           "start": 3998.99,
           "end": 4001.94,
           "id": "seg-0352",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「先問」呼應 seg-0351 的設問，句意自足；「所以」承接推論、「要」語氣詞保護；「供養」為本講主題常用詞（session_09 多處）。rawText 同文，未改字。"
         },
         {
           "text": "是嗎？我覺得這沒有必要。",
@@ -3534,7 +3562,8 @@
           "start": 4001.94,
           "end": 4007.95,
           "id": "seg-0353",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「是嗎？」為講者反詰自問（承接 seg-0352「要先問」），非冗詞，不刪；「我覺得這沒有必要」否定明確，為核心論斷，依規則保護否定不改。rawText 同文，未改字。"
         },
         {
           "text": "這沒有必要。",
@@ -3542,7 +3571,8 @@
           "start": 4007.95,
           "end": 4009.45,
           "id": "seg-0354",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "重複 seg-0353 末句「這沒有必要」以作強調定論，屬講者修辭重申，依規則保護重複，不刪不併；否定「沒有」保護。rawText 同文，未改字。"
         },
         {
           "text": "就算是假的，他也是眾生啊。",
@@ -3550,7 +3580,8 @@
           "start": 4009.45,
           "end": 4013.49,
           "id": "seg-0355",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「就算是假的」讓步條件與「也是」轉折副詞為論證核心，保護不改；「假的」承接本段真假僧人辨別（seg-0334），「眾生」為本講通語（seg-0360「防備他人」對照），無同音可疑。rawText 同文，未改字。"
         },
         {
           "text": "我們不就是想要滿眾生的願嗎？",
@@ -3558,7 +3589,8 @@
           "start": 4013.49,
           "end": 4018.2,
           "id": "seg-0356",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "反問句「不就是…嗎」為講者強調語氣，保護不改；「滿眾生的願」承接 seg-0355「眾生」而具體指菩薩願，句意完整，無同音可疑。rawText 同文，未改字。"
         },
         {
           "text": "所以沒有這麼嚴重我覺得。",
@@ -3566,7 +3598,8 @@
           "start": 4018.2,
           "end": 4022.89,
           "id": "seg-0357",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「所以」總結、「沒有這麼嚴重」否定程度表述保護不改；句末「我覺得」為講者口語後置（主觀意見標記），屬語序選擇，不改寫成「我覺得沒有這麼嚴重」。rawText 同文，未改字。"
         },
         {
           "text": "我們的心就是這樣時時防備他人。",
@@ -3574,7 +3607,8 @@
           "start": 4022.89,
           "end": 4026.89,
           "id": "seg-0358",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「時時防備他人」與同講後句 seg-0360「我們的心多半都是時時防備他人最不防備自心的煩惱」完全同詞，用字正確；「就是這樣」口語判斷語保護，無同音可疑。rawText 同文，未改字。"
         },
         {
           "text": "對吧？",
@@ -3931,7 +3965,7 @@
     "schemaVersion": 1,
     "status": "ai-reviewed",
     "sourceTranscriptId": "20261129-chaosheng-zhengxing/session_09",
-    "sourceDigest": "sha256:6bd9e10715a6eb6c534645f8dfef88fcbc2972db22cbef6cb1941808304783a0",
+    "sourceDigest": "sha256:92c068185d2c4611607fc0c8a5c706c8fb4a8d7fdda66bc1a720ae61a2ece1f7",
     "generatedBy": "MiniMax-M3",
     "generatedAt": "2026-12-05T07:54:45.183Z",
     "mainPoints": [
@@ -4098,7 +4132,7 @@
   "qualityReview": {
     "humanProofread": false,
     "humanListened": null,
-    "readerNotice": "本講為本機 Whisper ASR（faster-whisper large-v3-turbo, GPU）轉寫的待閱校版，未經人工逐句聽核，請以音檔為準。本課無同講官方講記可對校；正文為 ASR 繁化＋標點規範化，另套 60 條有上下文錨定的固定名相規則（188 次，逐條見 typoCorrections），未經 LLM 逐句改寫；rawText 一律保留 ASR 詞序列。其餘疑似同音誤辨（如「生與意」「一切變質」「菩提加野」）保留 ASR 原樣並逐句標記待聽核，未代改。段落由字數與句末標點自動重組（未逐段人工校讀段界，段落切分不一定等同話題切分）。本講未做說話者分離，後半問答的提問者與主講者無法區分。本講有 1 段未轉寫空隙（≥5 秒）：40:51–41:24（33.07s）；聲音性質（靜音／音樂／未辨識發言）未經人工確認，不補文。另有 3 處 ASR 段起始時間夾回：1800.02→1800.95、3000.01→3000.69、4200.11→4200.57 秒；夾回的是段邊界，含該段的句子起點為 seg-0150（1800.95）、seg-0243（3000.69）、seg-0396（4200.57），段首可能落在前一段尾音，開頭數字未經人工確認。另有 1 處 chunk 交界同文（4196.75–4200.57 連續兩句「沒有發生車禍嗎？」，清理報告記錄 4200.57–4201.57 另有一段同文已移除），與 1 處 0.02 秒重疊（1200.01／1200.03）；交界處文字未經聽核。另清除 9 句句中以標點夾住的純發語詞（15 個，rawText 保留原樣；問句「嗯？」不動）。待聽核 66 句（397 句的 16.62%），清單與疑點見品質頁。未轉寫空隙以 ≥5 秒為揭露門檻；另有 599.45–602.63 秒（3.18 秒）與 seg-0181 尾至 seg-0182 首（1.99 秒）的段間空白未達門檻，未逐項列出。 本次修復批1（seg-0001–seg-0010）依文字裁決新增校字4句10字：seg-0003、seg-0004「生→身」共6字；seg-0005、seg-0006「眉尖／心尖→眉間／心間」共4字，均非人工聽核。seg-0001、seg-0002依文字錨點解除待核；seg-0005新增待核。本批新增句0、刪句0、冗詞刪除0句0字；歷史60條規則188次與9句15個發語詞清除不是本批新增。新增逐句before／after及依據見qualityReview.batchRepairs；其餘疑義保留待核。全講導讀覆蓋與段界重錨待finalize，這次僅同步本批引句及直接對應用字。 本次修復批2（seg-0011–seg-0033）依文字裁決新增校字3句3字：seg-0011「拉蒂仁波切→拉諦仁波切」、seg-0016「禮敬之→禮敬支」、seg-0031「身與意→身語意」，均非人工聽核；後兩句新增待核。本批新增句0、刪句0、冗詞刪除0句0字；逐句before／after與依據見qualityReview.batchRepairs，歷史typoCorrections及發語詞清除不計入本批。 本次修復批3（seg-0034–seg-0051）機械套用17句裁決，新增校字1句1字：seg-0039「神辨→神變」，仍待聽核；seg-0048否定詞兩讀，原文保留新增待核；seg-0051不補缺字、續留待核。seg-0035裁決所稱session_19校字依據錨點未實存，整列deferred保留進場原狀，待重新裁決，並非已確認無疑義。本批新增句0、刪句0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs；歷史typoCorrections與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批4（seg-0052–seg-0081）機械套用30句裁決，新增校字1句1字：seg-0074「心不甘情不怨他，拿去吧。」→「心不甘情不願他，拿去吧。」（怨／願同音與既有同課、同師錨點），改字後仍待聽核；seg-0069「照以」與seg-0077「令主僧團」原文保留新增待核。本批待核0→3，未宣稱人工聽核。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs。歷史typoCorrections（提伯達多→提婆達多、處心紀律→處心積慮）與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批5（seg-0082–seg-0094）機械套用8句裁決，新增校字1句1字：seg-0089「信仲→信眾」，改字後新增待核，均非人工聽核。本批待核4→5；seg-0082、seg-0086、seg-0090、seg-0091、seg-0092因裁決來源錨點不實或欄位缺漏，整列deferred保留進場原狀，詳qualityReview.batchRepairs。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及數量見batchRepairs。歷史typoCorrections（提婆達多、目犍連等）與9句15個發語詞清除不計入本批。全講導讀覆蓋與段界重錨待finalize。 本次修復proposed-1（seg-0120–seg-0159）依已核對來源的文字裁決機械套用40句；校字5句16字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-2（seg-0160–seg-0199）依已核對來源的文字裁決機械套用40句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-3（seg-0200–seg-0239）依已核對來源的文字裁決機械套用40句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-4a（seg-0240–seg-0259）依已核對來源的文字裁決機械套用20句；校字1句1字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-4b（seg-0260–seg-0279）依已核對來源的文字裁決機械套用20句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-5（seg-0280–seg-0319）依已核對來源的文字裁決機械套用40句；校字3句7字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。",
+    "readerNotice": "本講為本機 Whisper ASR（faster-whisper large-v3-turbo, GPU）轉寫的待閱校版，未經人工逐句聽核，請以音檔為準。本課無同講官方講記可對校；正文為 ASR 繁化＋標點規範化，另套 60 條有上下文錨定的固定名相規則（188 次，逐條見 typoCorrections），未經 LLM 逐句改寫；rawText 一律保留 ASR 詞序列。其餘疑似同音誤辨（如「生與意」「一切變質」「菩提加野」）保留 ASR 原樣並逐句標記待聽核，未代改。段落由字數與句末標點自動重組（未逐段人工校讀段界，段落切分不一定等同話題切分）。本講未做說話者分離，後半問答的提問者與主講者無法區分。本講有 1 段未轉寫空隙（≥5 秒）：40:51–41:24（33.07s）；聲音性質（靜音／音樂／未辨識發言）未經人工確認，不補文。另有 3 處 ASR 段起始時間夾回：1800.02→1800.95、3000.01→3000.69、4200.11→4200.57 秒；夾回的是段邊界，含該段的句子起點為 seg-0150（1800.95）、seg-0243（3000.69）、seg-0396（4200.57），段首可能落在前一段尾音，開頭數字未經人工確認。另有 1 處 chunk 交界同文（4196.75–4200.57 連續兩句「沒有發生車禍嗎？」，清理報告記錄 4200.57–4201.57 另有一段同文已移除），與 1 處 0.02 秒重疊（1200.01／1200.03）；交界處文字未經聽核。另清除 9 句句中以標點夾住的純發語詞（15 個，rawText 保留原樣；問句「嗯？」不動）。待聽核 71 句（397 句的 17.88%），清單與疑點見品質頁。未轉寫空隙以 ≥5 秒為揭露門檻；另有 599.45–602.63 秒（3.18 秒）與 seg-0181 尾至 seg-0182 首（1.99 秒）的段間空白未達門檻，未逐項列出。 本次修復批1（seg-0001–seg-0010）依文字裁決新增校字4句10字：seg-0003、seg-0004「生→身」共6字；seg-0005、seg-0006「眉尖／心尖→眉間／心間」共4字，均非人工聽核。seg-0001、seg-0002依文字錨點解除待核；seg-0005新增待核。本批新增句0、刪句0、冗詞刪除0句0字；歷史60條規則188次與9句15個發語詞清除不是本批新增。新增逐句before／after及依據見qualityReview.batchRepairs；其餘疑義保留待核。全講導讀覆蓋與段界重錨待finalize，這次僅同步本批引句及直接對應用字。 本次修復批2（seg-0011–seg-0033）依文字裁決新增校字3句3字：seg-0011「拉蒂仁波切→拉諦仁波切」、seg-0016「禮敬之→禮敬支」、seg-0031「身與意→身語意」，均非人工聽核；後兩句新增待核。本批新增句0、刪句0、冗詞刪除0句0字；逐句before／after與依據見qualityReview.batchRepairs，歷史typoCorrections及發語詞清除不計入本批。 本次修復批3（seg-0034–seg-0051）機械套用17句裁決，新增校字1句1字：seg-0039「神辨→神變」，仍待聽核；seg-0048否定詞兩讀，原文保留新增待核；seg-0051不補缺字、續留待核。seg-0035裁決所稱session_19校字依據錨點未實存，整列deferred保留進場原狀，待重新裁決，並非已確認無疑義。本批新增句0、刪句0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs；歷史typoCorrections與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批4（seg-0052–seg-0081）機械套用30句裁決，新增校字1句1字：seg-0074「心不甘情不怨他，拿去吧。」→「心不甘情不願他，拿去吧。」（怨／願同音與既有同課、同師錨點），改字後仍待聽核；seg-0069「照以」與seg-0077「令主僧團」原文保留新增待核。本批待核0→3，未宣稱人工聽核。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs。歷史typoCorrections（提伯達多→提婆達多、處心紀律→處心積慮）與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批5（seg-0082–seg-0094）機械套用8句裁決，新增校字1句1字：seg-0089「信仲→信眾」，改字後新增待核，均非人工聽核。本批待核4→5；seg-0082、seg-0086、seg-0090、seg-0091、seg-0092因裁決來源錨點不實或欄位缺漏，整列deferred保留進場原狀，詳qualityReview.batchRepairs。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及數量見batchRepairs。歷史typoCorrections（提婆達多、目犍連等）與9句15個發語詞清除不計入本批。全講導讀覆蓋與段界重錨待finalize。 本次修復proposed-1（seg-0120–seg-0159）依已核對來源的文字裁決機械套用40句；校字5句16字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-2（seg-0160–seg-0199）依已核對來源的文字裁決機械套用40句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-3（seg-0200–seg-0239）依已核對來源的文字裁決機械套用40句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-4a（seg-0240–seg-0259）依已核對來源的文字裁決機械套用20句；校字1句1字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-4b（seg-0260–seg-0279）依已核對來源的文字裁決機械套用20句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-5（seg-0280–seg-0319）依已核對來源的文字裁決機械套用40句；校字3句7字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-6（seg-0320–seg-0358）依已核對來源的文字裁決機械套用39句；校字2句2字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。",
     "typoCorrections": {
       "appliedAt": "2026-12-05T16:00:00+08:00",
       "method": "只對課程已確立、具上下文錨定且無歧義的固定名相套用規則；rawText 保留 ASR 原樣。其餘辨識疑義不改字，保留 reviewNeeded 待聽核。",
@@ -11054,6 +11088,727 @@
             "fillerRemovedCharacters": 0
           }
         ]
+      },
+      {
+        "batch": "proposed-6",
+        "base": "d8a8defcee13b9c5ac867f85e60466e9bc57309b",
+        "humanListened": false,
+        "textChangedSentences": 2,
+        "replacedCharacters": 2,
+        "addedSentences": 0,
+        "removedSentences": 0,
+        "insertedCharacters": 0,
+        "deletedCharacters": 0,
+        "fillerRemovedSentences": 0,
+        "fillerRemovedCharacters": 0,
+        "deferred": [],
+        "decisionPath": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/resume-publish-20261220/proposed-6/decisions-owner-corrected.json",
+        "decisionSha256": "18983a35dbf254729e3592c03ae57a02b37603c989687ec101285d0cc6d24414",
+        "prefillSha256": "79ee71204e481ed2107a08205af0a4c05d1cc0a22417bca156b1c1a9e1a45ff6",
+        "rows": [
+          {
+            "id": "seg-0320",
+            "before": "法師問喔。",
+            "after": "法師問喔。",
+            "reviewNeeded": true,
+            "reviewNote": "本句與前句 seg-0319「還有嗎？法師問喔。」末段完全同文，且時間碼相接（seg-0319 end 3734.71 = seg-0320 start 3734.71），疑為 ASR 切段時把同一發語重複輸出一次；本句僅 1.0 秒。無音檔直證，不刪字、不併句、不改字，僅新增待核。",
+            "evidence": "evidence/sentences.tsv seg-0320：rawText「法師問喔」；同檔 seg-0319：rawText「還有嗎法師問喔」，兩段 rawText 末段重疊；sessions/session_09.json seg-0319 text「還有嗎？法師問喔。」與 seg-0320 text「法師問喔。」相鄰且重複。",
+            "verdict": "UNCERTAIN",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "法師問喔",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0321",
+            "before": "上的痕跡啊，我發現我在聽的過程當中，我的內心生起，有一點點的小看。就是說，當然以我們修心而言，我們確實應該要這樣。可是我的內心就會放棄住。這樣我們會變成一個很，然後不被是非的人。",
+            "after": "上的痕跡啊，我發現我在聽的過程當中，我的內心生起，有一點點的小看。就是說，當然以我們修心而言，我們確實應該要這樣。可是我的內心就會放棄住。這樣我們會變成一個很，然後不被是非的人。",
+            "reviewNeeded": true,
+            "reviewNote": "開頭「上的痕跡啊」為承前殘句（承接 seg-0320 提問），「放棄住」「變成一個很，然後不被是非的人」語意不完整，疑音檔缺詞；無音檔直證，依規則不補字、不刪字、不代改，維持原有 reviewNeeded=true。",
+            "evidence": "evidence/sentences.tsv seg-0321：rawText「上的痕跡啊我發現我在聽的過程當中我的內心生起有一點點的小看就是說嗯當然以我們修心而言我們確實應該要這樣可是我的內心就會放棄住這樣我們會變成一個很然後不被是非的人」；sessions/session_09.json seg-0321 reviewNote「學員提問開頭「上的痕跡啊」與後段「放棄住」語意不完整，待聽核。」；context.json seg-0320「法師問喔。」為其前接句。",
+            "verdict": "UNCERTAIN",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "上的痕跡啊我發現我在聽的過程當中我的內心生起有一點點的小看就是說嗯當然以我們修心而言我們確實應該要這樣可是我的內心就會放棄住這樣我們會變成一個很然後不被是非的人",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0322",
+            "before": "所以說，有些情況確實沒有，或者是說，也許在一些事件的情況，也確實有時候，例如說，你如果太，有些人確實也會假扮生了，之類的。",
+            "after": "所以說，有些情況確實沒有，或者是說，也許在一些事件的情況，也確實有時候，例如說，你如果太，有些人確實也會假扮生了，之類的。",
+            "reviewNeeded": true,
+            "reviewNote": "學員提問多處斷續（「你如果太」後缺詞、「假扮生了」）。「生/僧」近音（shēng/sēng）且同講本段正辨真/假僧人（seg-0334），惟改成「假扮僧人」須補入「人」字、屬補詞，且無音檔直證，依規則不代改、不補字，維持原有 reviewNeeded=true。",
+            "evidence": "evidence/sentences.tsv seg-0322：rawText「所以說有些情況確實沒有或者是說嗯也許在一些事件的情況也確實有時候嗯例如說你如果太有些人確實也會假扮生了之類的」；sessions/session_09.json seg-0334 text「如果我們真的會能夠分辨出來的話，這是真的，這是真的僧人，那是假的僧人。」；sessions/session_09.json seg-0131 reviewNote「改字保留待核：rawText 作「生」…生/僧近音（shēng/sēng），上下文指皈依對象，改「僧」」（同講既有同型改字先例，僅作旁證）。",
+            "verdict": "UNCERTAIN",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "所以說有些情況確實沒有或者是說嗯也許在一些事件的情況也確實有時候嗯例如說你如果太有些人確實也會假扮生了之類的",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0323",
+            "before": "那如果我們，就是以我們的修行為主，然後也不管這個人狀況是什麼，然後，那這個狀況會不會造成一個猖獗？",
+            "after": "那如果我們，就是以我們的修行為主，然後也不管這個人狀況是什麼，然後，那這個狀況會不會造成一個猖獗？",
+            "reviewNeeded": true,
+            "reviewNote": "學員提問用詞「造成一個猖獗」與「狀況」搭配略怪，但「猖獗」（chāng jué）為常用詞，無同音替代候選可據以改寫；無音檔直證，依規則保留 ASR 原樣、不代改，維持原有 reviewNeeded=true。",
+            "evidence": "evidence/sentences.tsv seg-0323：rawText「那如果我們就是以我們的修行為主然後也不管這個人狀況是什麼然後那這個狀況會不會造成一個猖獗」；sessions/session_09.json seg-0323 reviewNote「「會不會造成一個猖獗」用詞疑義，正文保留 ASR 原樣，待聽核。」；同講 seg-0335 text「那相同的，以這樣的習性，我們會進一步分辨，這是有修行的僧人，還是沒有修行的僧人。」為同一問答主題（真假、有無修行之僧人）。",
+            "verdict": "UNCERTAIN",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "那如果我們就是以我們的修行為主然後也不管這個人狀況是什麼然後那這個狀況會不會造成一個猖獗",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0324",
+            "before": "就是，就是，我自己在一次，就想說，當然，好，我想要這樣。",
+            "after": "就是，就是，我自己在一次，就想說，當然，好，我想要這樣。",
+            "reviewNeeded": true,
+            "reviewNote": "口語斷續，「我自己在一次」疑殘缺（後無受詞），句意不完整；無音檔直證，不補字、不刪字，維持原有 reviewNeeded=true。",
+            "evidence": "evidence/sentences.tsv seg-0324：rawText「就是就是我自己在一次就想說嗯當然嗯好我想要這樣」；sessions/session_09.json seg-0324 reviewNote「學員提問多處斷續，句意不完整，待聽核。」；context.json seg-0323「那如果我們，就是以我們的修行為主…會不會造成一個猖獗？」為其前句。",
+            "verdict": "UNCERTAIN",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "就是就是我自己在一次就想說嗯當然嗯好我想要這樣",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0325",
+            "before": "就是說，我們在對經常人，說過一種，例如說，那種爛好的，或者是說一種，就是，或者說，對一個境界的智慧上。",
+            "after": "就是說，我們在對經常人，說過一種，例如說，那種爛好的，或者是說一種，就是，或者說，對一個境界的智慧上。",
+            "reviewNeeded": true,
+            "reviewNote": "「對經常人」「那種爛好的」皆非可解詞；同課他講僅 session_25 出現 1 處「蠻好」，不足以支持在本講代改（且「經常」與何字對應不明），依規則保留 ASR 原樣、不補字，維持原有 reviewNeeded=true。",
+            "evidence": "evidence/sentences.tsv seg-0325：rawText「就是說我們在對經常人嗯嗯嗯說過一種例如說那種爛好的或者是說一種就是或者說對一個境界的智慧上」；sessions/session_09.json seg-0325 reviewNote「學員提問多處斷續（「對經常人」「爛好的」），待聽核。」；同課他講（旁證，非本講）sessions/session_25.json「蠻好奇的。」。",
+            "verdict": "UNCERTAIN",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "就是說我們在對經常人嗯嗯嗯說過一種例如說那種爛好的或者是說一種就是或者說對一個境界的智慧上",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0326",
+            "before": "我覺得不會。我們最欠缺，我們最欠缺的智慧，不是去分析外境，而是分析自信。",
+            "after": "我覺得不會。我們最欠缺，我們最欠缺的智慧，不是去分析外境，而是分析自心。",
+            "reviewNeeded": true,
+            "reviewNote": "改字保留待核：「自信」→「自心」。本講同段落以「外境／自心」對舉，且次句即續言「自己的心如何運作」；自信/自心 近音（xìn/xīn），本批套用前只計 sentences[].text（不含 rawText、reviewNote、ledger），「自心」6 處、「自信」1 處且義不通（分析自信非法義），故改「自心」。僅改 1 字（信→心），rawText 不動。無音檔直證，未經人耳聽核，保留待核。",
+            "evidence": "evidence/sentences.tsv seg-0326：rawText「我覺得不會我們最欠缺我們最欠缺的智慧不是去分析外境而是分析自信」；sessions/session_09.json seg-0338 text「如果只能二選一的話，簡別外境跟簡別自心，兩者當中簡別自心比較重要。」（同講外境／自心對舉錨點）；sessions/session_09.json seg-0327 text「我們最愚痴的部分，就是我們不懂得自己的心如何運作，該如何把它放在正確的位置上。」",
+            "verdict": "CONFIRMED_CORRECTION",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 1,
+            "rawText": "我覺得不會我們最欠缺我們最欠缺的智慧不是去分析外境而是分析自信",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 1,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0327",
+            "before": "我們最愚痴的部分，就是我們不懂得自己的心如何運作，該如何把它放在正確的位置上。這才是我們學法的原因。",
+            "after": "我們最愚痴的部分，就是我們不懂得自己的心如何運作，該如何把它放在正確的位置上。這才是我們學法的原因。",
+            "reviewNeeded": false,
+            "reviewNote": "「愚痴」為本講既定用字（本批套用前 session_09 正文 2 處（不含 rawText、reviewNote、ledger），全課 0 處作「愚癡」），不作正體統一；「該如何把它放在正確的位置上」否定與語序完整，程度詞「最」保護；句末因果句「這才是我們學法的原因」完整。未改字。",
+            "evidence": "evidence/sentences.tsv seg-0327：rawText「我們最愚痴的部分就是我們不懂得自己的心如何運作該如何把它放在正確的位置上這才是我們學法的原因」；同課他講（旁證，非本講）sessions/session_13.json qualityReview.typoCorrections「自信的吃、愚痴」→「自性的癡、愚痴」保留「愚痴」。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "我們最愚痴的部分就是我們不懂得自己的心如何運作該如何把它放在正確的位置上這才是我們學法的原因",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0328",
+            "before": "所以佛陀說我們無明，就表示，我們不知道該如何運用心。",
+            "after": "所以佛陀說我們無明，就表示，我們不知道該如何運用心。",
+            "reviewNeeded": false,
+            "reviewNote": "「無明」為固定名相且與同講 seg-0348 待改的「無名」形成同型對照（見該列證據）；「所以…就表示…」因果句完整，否定與動詞無誤。未改字。",
+            "evidence": "evidence/sentences.tsv seg-0328：rawText「所以佛陀說我們無明就表示我們不知道該如何運用心」；sessions/session_09.json seg-0328 text「所以佛陀說我們無明，就表示，我們不知道該如何運用心。」；同課 session_11.json qualityReview.typoCorrections basis「無明為固定名相；本課各講作「無明」」（旁證）。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "所以佛陀說我們無明就表示我們不知道該如何運用心",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0329",
+            "before": "所以我不覺得，剛才的那種練習，會讓我們變得愚痴。",
+            "after": "所以我不覺得，剛才的那種練習，會讓我們變得愚痴。",
+            "reviewNeeded": false,
+            "reviewNote": "否定句「我不覺得…會讓我們變得愚痴」完整，否定與「變得」程度表述皆保護不改；「剛才的那種練習」承接 seg-0325 學員所述練習，無同音可疑。未改字。",
+            "evidence": "evidence/sentences.tsv seg-0329：rawText「所以我不覺得剛才的那種練習會讓我們變得愚痴」；sessions/session_09.json seg-0329 text 同文；context.json seg-0330「再者，我們要怎麼分辨真跟假？」為其後句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "所以我不覺得剛才的那種練習會讓我們變得愚痴",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0330",
+            "before": "再者，我們要怎麼分辨真跟假？",
+            "after": "再者，我們要怎麼分辨真跟假？",
+            "reviewNeeded": false,
+            "reviewNote": "設問句，rawText 同文；「真跟假」直接承接 seg-0329 所答，無同音可疑；問號為本講標點規範化，非改字。未改字。",
+            "evidence": "evidence/sentences.tsv seg-0330：rawText「再者我們要怎麼分辨真跟假」；context.json seg-0331「請問要怎麼分辨？」為講者隨即重問；sessions/session_09.json seg-0329「所以我不覺得，剛才的那種練習，會讓我們變得愚痴。」為其前句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "再者我們要怎麼分辨真跟假",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0331",
+            "before": "請問要怎麼分辨？",
+            "after": "請問要怎麼分辨？",
+            "reviewNeeded": false,
+            "reviewNote": "重問句（重複 seg-0330「要怎麼分辨」），屬講者設問強調，依規則保護重複、不併句、不刪；rawText 同文，無同音可疑。未改字。",
+            "evidence": "evidence/sentences.tsv seg-0331：rawText「請問要怎麼分辨」；context.json seg-0330「再者，我們要怎麼分辨真跟假？」同詞重出；sessions/session_09.json seg-0332「而且如果我們真的有能力分辨真、假，分辨完之後，我們會繼續分辨。」為其續句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "請問要怎麼分辨",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0332",
+            "before": "而且如果我們真的有能力分辨真、假，分辨完之後，我們會繼續分辨。",
+            "after": "而且如果我們真的有能力分辨真、假，分辨完之後，我們會繼續分辨。",
+            "reviewNeeded": false,
+            "reviewNote": "「分辨」三度重出為講者遞進強調（分辨真假→分辨完→繼續分辨），依規則保護重複不改不刪；條件句「如果我們真的有能力…」完整，副詞「真的」「繼續」保護。未改字。",
+            "evidence": "evidence/sentences.tsv seg-0332：rawText「而且如果我們真的有能力分辨真假分辨完之後我們會繼續分辨」；context.json seg-0333「有修行，沒修行。即便是真的，有修行，沒修行。」為其續列。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "而且如果我們真的有能力分辨真假分辨完之後我們會繼續分辨",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0333",
+            "before": "有修行，沒修行。即便是真的，有修行，沒修行。",
+            "after": "有修行，沒修行。即便是真的，有修行，沒修行。",
+            "reviewNeeded": false,
+            "reviewNote": "「有修行，沒修行」同句重出兩次，為講者逐項列舉（先列真假，再就「真的」細分有修／無修），非贅詞，依規則保護重複不刪；「即便是真的」條件讓步語保護。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0333：rawText「有修行沒修行即便是真的有修行沒修行」；context.json seg-0334「如果我們真的會能夠分辨出來的話，這是真的，這是真的僧人，那是假的僧人。」為其展開；sessions/session_09.json seg-0335「這是有修行的僧人，還是沒有修行的僧人。」同組對舉。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "有修行沒修行即便是真的有修行沒修行",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0334",
+            "before": "如果我們真的會能夠分辨出來的話，這是真的，這是真的僧人，那是假的僧人。",
+            "after": "如果我們真的會能夠分辨出來的話，這是真的，這是真的僧人，那是假的僧人。",
+            "reviewNeeded": false,
+            "reviewNote": "「真的會能夠」為口語情態疊用（會／能夠），非誤字，刪一詞即改寫講者語氣，依規則不代刪；「這是真的，這是真的僧人」重出為指認時的強調，保護不刪；「真的僧人／假的僧人」與 seg-0335 對舉一致。未改字。",
+            "evidence": "evidence/sentences.tsv seg-0334：rawText「如果我們真的會能夠分辨出來的話這是真的這是真的僧人那是假的僧人」；sessions/session_09.json seg-0335 text「這是有修行的僧人，還是沒有修行的僧人。」同組真／假、有修／無修對舉；context.json seg-0333 為其前句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "如果我們真的會能夠分辨出來的話這是真的這是真的僧人那是假的僧人",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0335",
+            "before": "那相同的，以這樣的習性，我們會進一步分辨，這是有修行的僧人，還是沒有修行的僧人。",
+            "after": "那相同的，以這樣的習性，我們會進一步分辨，這是有修行的僧人，還是沒有修行的僧人。",
+            "reviewNeeded": false,
+            "reviewNote": "「習性」為本講用字（本批套用前 session_09 正文 1 處（不含 rawText、reviewNote、ledger），全講無「習氣」），不作改寫；「進一步」「還是」遞進與選擇問保護；「有修行的僧人／沒有修行的僧人」承接 seg-0334 對舉。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0335：rawText「那相同的以這樣的習性我們會進一步分辨這是有修行的僧人還是沒有修行的僧人」；sessions/session_09.json seg-0334 text「這是真的，這是真的僧人，那是假的僧人。」；context.json seg-0336「那這樣分到最後，歸僧的內涵就不成立了吧。」為其推論句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "那相同的以這樣的習性我們會進一步分辨這是有修行的僧人還是沒有修行的僧人",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0336",
+            "before": "那這樣分到最後，歸僧的內涵就不成立了吧。",
+            "after": "那這樣分到最後，歸僧的內涵就不成立了吧。",
+            "reviewNeeded": true,
+            "reviewNote": "「歸僧」非本講固定詞形，疑為「皈依僧」之省音／誤聽：本段正辨別真假僧人、有修行無修行僧人，而同講全篇作「皈依僧」（本批套用前只計正文為32處，不含 rawText、reviewNote、ledger；另有小節標題「皈依僧不排除特定對象」），且同講 seg-0130／seg-0131 有 rawText「歸生／生」改「皈依僧／僧」之同型先例（改字保留待核）。惟改「皈依僧」須補入「依」字，屬補詞，無音檔直證，依規則不代改、不補字，保留原字並新增待核。",
+            "evidence": "evidence/sentences.tsv seg-0336：rawText「那這樣分到最後歸僧的內涵就不成立了吧」；sessions/session_09.json 小節標題「皈依僧不排除特定對象」；sessions/session_09.json seg-0120 text「再來另外一個角度，平時我們說皈依佛，皈依法，皈依僧。」；sessions/session_09.json seg-0130 reviewNote「改字保留待核：rawText 作「生」…生/僧近音（shēng/sēng），上下文指皈依對象，改「僧」」（同講同型先例，旁證）。",
+            "verdict": "UNCERTAIN",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "那這樣分到最後歸僧的內涵就不成立了吧",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0337",
+            "before": "所以供養的時候，我覺得，不是說完全不需要簡別，而是說，有沒有必要做這樣的簡別。",
+            "after": "所以供養的時候，我覺得，不是說完全不需要簡別，而是說，有沒有必要做這樣的簡別。",
+            "reviewNeeded": false,
+            "reviewNote": "before 已作「簡別」（rawText 為「減別」），與本講 typoCorrections「減別→簡別」錨點「簡別外境跟簡別自心」及 basis「簡別為法相用語」一致，無須再改；雙重否定「不是說完全不需要…而是說…」為論證核心，保護不改；「有沒有必要」設問保護。未改字。",
+            "evidence": "evidence/sentences.tsv seg-0337：rawText「所以供養的時候我覺得不是說完全不需要減別而是說有沒有必要做這樣的減別」；sessions/session_09.json qualityReview.typoCorrections「from 減別 to 簡別，anchor 簡別外境跟簡別自心，basis 簡別為法相用語，sentences seg-0337、seg-0338、seg-0350」；sessions/session_09.json seg-0337 text 與 before 相同。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "所以供養的時候我覺得不是說完全不需要減別而是說有沒有必要做這樣的減別",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0338",
+            "before": "如果只能二選一的話，簡別外境跟簡別自心，兩者當中簡別自心比較重要。",
+            "after": "如果只能二選一的話，簡別外境跟簡別自心，兩者當中簡別自心比較重要。",
+            "reviewNeeded": false,
+            "reviewNote": "before 已作「簡別」「自心」（rawText 為「減別」「自新」），與本講 typoCorrections「減別→簡別」「自新→自心」錨點「簡別外境跟簡別自心」（basis：與「外境」對舉，指自心）一致，無須再改；「只能二選一」限定與「比較重要」比較級保護不改；「簡別」三度重出為修辭重申，保護保留。未改字。",
+            "evidence": "evidence/sentences.tsv seg-0338：rawText「如果只能二選一的話減別外境跟減別自新兩者當中減別自新比較重要」；sessions/session_09.json qualityReview.typoCorrections「自新→自心，anchor 簡別外境跟簡別自心，basis 與「外境」對舉，指自心，sentences seg-0338」；sessions/session_09.json seg-0338 text 與 before 相同。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "如果只能二選一的話減別外境跟減別自新兩者當中減別自新比較重要",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0339",
+            "before": "我們最欠缺的是這方面的練習。",
+            "after": "我們最欠缺的是這方面的練習。",
+            "reviewNeeded": false,
+            "reviewNote": "「最欠缺」承接 seg-0326「我們最欠缺的智慧」，用語一致；「這方面的練習」指前述簡別自心，句意完整，無同音可疑。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0339：rawText「我們最欠缺的是這方面的練習」；sessions/session_09.json seg-0326 text「我們最欠缺，我們最欠缺的智慧，不是去分析外境，而是分析自心。」（同講「最欠缺」用語）；context.json seg-0340「外境的話，可以用世間的規矩來規範。」為其續句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "我們最欠缺的是這方面的練習",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0340",
+            "before": "外境的話，可以用世間的規矩來規範。",
+            "after": "外境的話，可以用世間的規矩來規範。",
+            "reviewNeeded": false,
+            "reviewNote": "「外境」與 seg-0338「簡別外境」同詞；「世間的規矩」「規範」為通語，無同音可疑；「可以」非絕對語氣保護。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0340：rawText「外境的話可以用世間的規矩來規範」；sessions/session_09.json seg-0338 text「簡別外境跟簡別自心」同詞；context.json seg-0341「只有誰可以拿供養金。」為其續句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "外境的話可以用世間的規矩來規範",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0341",
+            "before": "只有誰可以拿供養金。",
+            "after": "只有誰可以拿供養金。",
+            "reviewNeeded": true,
+            "reviewNote": "「只有誰可以拿供養金」句法殘缺：「只有」後直接接「誰可以」，疑漏限定語（如「符合條件的」）或為口語省略；下句 seg-0342「如果沒有符合這個條件，不能拿供養金。」以「這個條件」回指，顯示本句應已提及條件。無音檔直證，依規則不補字、不代改，保留原文並新增待核。",
+            "evidence": "evidence/sentences.tsv seg-0341：rawText「只有誰可以拿供養金」；context.json seg-0342「如果沒有符合這個條件，不能拿供養金。」（「這個條件」回指本句）；sessions/session_09.json seg-0343 text「就像，只有符合條件的，可以來報名，參加朝聖團。」同組「只有符合條件…可以」句式。",
+            "verdict": "UNCERTAIN",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "只有誰可以拿供養金",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0342",
+            "before": "如果沒有符合這個條件，不能拿供養金。",
+            "after": "如果沒有符合這個條件，不能拿供養金。",
+            "reviewNeeded": false,
+            "reviewNote": "條件句「如果沒有符合…不能…」否定完整，保護不改；「這個條件」回指 seg-0341，語脈連貫；「供養金」為本講常用詞（session_09 多處，如 seg-0059「搶供養金」）。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0342：rawText「如果沒有符合這個條件不能拿供養金」；sessions/session_09.json seg-0059 text「昨天那些人只不過是來搶供養金。」（同講「供養金」用語）；context.json seg-0343「就像，只有符合條件的，可以來報名，參加朝聖團。」為其類比句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "如果沒有符合這個條件不能拿供養金",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0343",
+            "before": "就像，只有符合條件的，可以來報名，參加朝聖團。",
+            "after": "就像，只有符合條件的，可以來報名，參加朝聖團。",
+            "reviewNeeded": false,
+            "reviewNote": "「就像」明標類比，承接 seg-0342 規矩條件；「只有符合條件的」限定語保護不改；「朝聖團」為本課情境用語（印度朝聖），無同音可疑。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0343：rawText「就像只有符合條件的可以來報名參加朝聖團」；context.json seg-0342「如果沒有符合這個條件，不能拿供養金。」為其被類比句；sessions/session_09.json seg-0344 text「沒有符合規定的，不能報名。」為其反面句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "就像只有符合條件的可以來報名參加朝聖團",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0344",
+            "before": "沒有符合規定的，不能報名。",
+            "after": "沒有符合規定的，不能報名。",
+            "reviewNeeded": false,
+            "reviewNote": "與 seg-0343 正反成對（符合條件→可以報名／沒有符合規定→不能報名），「不能」否定保護不改；「規定」與 seg-0345「規矩去規定」用字相承。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0344：rawText「沒有符合規定的不能報名」；sessions/session_09.json seg-0343 text「就像，只有符合條件的，可以來報名，參加朝聖團。」；context.json seg-0345「我們可以用很多的規矩去規定。」為其續句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "沒有符合規定的不能報名",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0345",
+            "before": "我們可以用很多的規矩去規定。",
+            "after": "我們可以用很多的規矩去規定。",
+            "reviewNeeded": false,
+            "reviewNote": "「規矩／規定」同根詞重出為講者語感重複（非贅詞誤辨），依規則保護不改；「很多」「可以」程度與語氣詞保護。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0345：rawText「我們可以用很多的規矩去規定」；sessions/session_09.json seg-0340 text「外境的話，可以用世間的規矩來規範。」同組「規矩」用語；context.json seg-0346「但我們真正欠缺的應該是，我們不知道該把心放在什麼樣的位置上面。」為其轉折句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "我們可以用很多的規矩去規定",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0346",
+            "before": "但我們真正欠缺的應該是，我們不知道該把心放在什麼樣的位置上面。",
+            "after": "但我們真正欠缺的應該是，我們不知道該把心放在什麼樣的位置上面。",
+            "reviewNeeded": false,
+            "reviewNote": "「但」轉折、「真正欠缺的應該是」語氣保留；「不知道該把心放在什麼樣的位置上面」與 seg-0327「不懂得自己的心如何運作，該如何把它放在正確的位置上」同義呼應，無同音可疑。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0346：rawText「但我們真正欠缺的應該是我們不知道該把心放在什麼樣的位置上面」；sessions/session_09.json seg-0327 text「我們最愚痴的部分，就是我們不懂得自己的心如何運作，該如何把它放在正確的位置上。」；context.json seg-0347「怎麼看待這一切。」為其續句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "但我們真正欠缺的應該是我們不知道該把心放在什麼樣的位置上面",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0347",
+            "before": "怎麼看待這一切。",
+            "after": "怎麼看待這一切。",
+            "reviewNeeded": false,
+            "reviewNote": "承 seg-0346「該把心放在什麼樣的位置上面」而來的並列補語（放在什麼位置、怎麼看待這一切），為講者口語斷句，不併句、不補字；rawText 同文，無同音可疑。未改字。",
+            "evidence": "evidence/sentences.tsv seg-0347：rawText「怎麼看待這一切」；context.json seg-0346「但我們真正欠缺的應該是，我們不知道該把心放在什麼樣的位置上面。」為其主句；sessions/session_09.json seg-0348 text 為其後句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "怎麼看待這一切",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0348",
+            "before": "如果能夠學習到這個技巧，我們才有機會慢慢去除心中的無名。",
+            "after": "如果能夠學習到這個技巧，我們才有機會慢慢去除心中的無明。",
+            "reviewNeeded": true,
+            "reviewNote": "改字保留待核：「無名」→「無明」。無明為固定名相，同講 seg-0328 即作「佛陀說我們無明」；同課 session_11 已有同型校正（rawText「都源自於我們心中的無名」→ text「…心中的無明」，basis：無明為固定名相；本課各講作「無明」）；名／明同音（míng），此處「去除心中的無名」義不通，故改「無明」。僅改 1 字，rawText 不動。無音檔直證，未經人耳聽核，保留待核。",
+            "evidence": "evidence/sentences.tsv seg-0348：rawText「如果能夠學習到這個技巧我們才有機會慢慢去除心中的無名」；sessions/session_09.json seg-0328 text「所以佛陀說我們無明，就表示，我們不知道該如何運用心。」；同課他講（旁證）sessions/session_11.json seg-0093 text「一切的苦，都源自於我們心中的無明。」及同檔 typoCorrections「from 無名 to 無明，basis 無明為固定名相；本課各講作「無明」」。",
+            "verdict": "CONFIRMED_CORRECTION",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 1,
+            "rawText": "如果能夠學習到這個技巧我們才有機會慢慢去除心中的無名",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 1,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0349",
+            "before": "這個應該更重要。",
+            "after": "這個應該更重要。",
+            "reviewNeeded": false,
+            "reviewNote": "「這個」回指 seg-0346–0348 所說「把心放對位置、去除無明」的練習，與 seg-0338「簡別自心比較重要」同向；「應該更」比較語氣保護。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0349：rawText「這個應該更重要」；context.json seg-0348「如果能夠學習到這個技巧，我們才有機會慢慢去除心中的無名。」為其所指；sessions/session_09.json seg-0338 text「兩者當中簡別自心比較重要」同向比較句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "這個應該更重要",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0350",
+            "before": "而且說要在外境上做區分、簡別。",
+            "after": "而且說要在外境上做區分、簡別。",
+            "reviewNeeded": false,
+            "reviewNote": "before 已作「簡別」（rawText 為「減別」），與本講 typoCorrections「減別→簡別」清單（seg-0337、seg-0338、seg-0350）一致，無須再改；「區分」與「簡別」並列為講者刻意疊用（區分屬通語、簡別屬法相語），依規則保護重複不改；「而且說」為口語轉接，保留。未改字。",
+            "evidence": "evidence/sentences.tsv seg-0350：rawText「而且說要在外境上做區分減別」；sessions/session_09.json qualityReview.typoCorrections「from 減別 to 簡別…sentences seg-0337、seg-0338、seg-0350」；sessions/session_09.json seg-0350 text「而且說要在外境上做區分、簡別。」與 before 相同。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "而且說要在外境上做區分減別",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0351",
+            "before": "這個真的能做得到嗎？",
+            "after": "這個真的能做得到嗎？",
+            "reviewNeeded": false,
+            "reviewNote": "設問句，「真的」語氣副詞保護不改；「這個」回指 seg-0350「在外境上做區分、簡別」，詞序與否定疑問（嗎）完整，無同音可疑。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0351：rawText「這個真的能做得到嗎」；context.json seg-0350「而且說要在外境上做區分、簡別。」為「這個」所指；context.json seg-0352「所以在供養的時候要先問。」為其續句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "這個真的能做得到嗎",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0352",
+            "before": "所以在供養的時候要先問。",
+            "after": "所以在供養的時候要先問。",
+            "reviewNeeded": false,
+            "reviewNote": "「先問」呼應 seg-0351 的設問，句意自足；「所以」承接推論、「要」語氣詞保護；「供養」為本講主題常用詞（session_09 多處）。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0352：rawText「所以在供養的時候要先問」；context.json seg-0351「這個真的能做得到嗎？」為其前問；sessions/session_09.json seg-0337 text「所以供養的時候，我覺得，不是說完全不需要簡別」同講「供養的時候」用法。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "所以在供養的時候要先問",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0353",
+            "before": "是嗎？我覺得這沒有必要。",
+            "after": "是嗎？我覺得這沒有必要。",
+            "reviewNeeded": false,
+            "reviewNote": "「是嗎？」為講者反詰自問（承接 seg-0352「要先問」），非冗詞，不刪；「我覺得這沒有必要」否定明確，為核心論斷，依規則保護否定不改。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0353：rawText「是嗎我覺得這沒有必要」；context.json seg-0352「所以在供養的時候要先問。」為其前句；sessions/session_09.json seg-0354 text「這沒有必要。」為其重申。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "是嗎我覺得這沒有必要",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0354",
+            "before": "這沒有必要。",
+            "after": "這沒有必要。",
+            "reviewNeeded": false,
+            "reviewNote": "重複 seg-0353 末句「這沒有必要」以作強調定論，屬講者修辭重申，依規則保護重複，不刪不併；否定「沒有」保護。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0354：rawText「這沒有必要」；sessions/session_09.json seg-0353 text「是嗎？我覺得這沒有必要。」同詞重出；context.json seg-0355「就算是假的，他也是眾生啊。」為其理由句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "這沒有必要",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0355",
+            "before": "就算是假的，他也是眾生啊。",
+            "after": "就算是假的，他也是眾生啊。",
+            "reviewNeeded": false,
+            "reviewNote": "「就算是假的」讓步條件與「也是」轉折副詞為論證核心，保護不改；「假的」承接本段真假僧人辨別（seg-0334），「眾生」為本講通語（seg-0360「防備他人」對照），無同音可疑。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0355：rawText「就算是假的他也是眾生啊」；sessions/session_09.json seg-0334 text「這是真的，這是真的僧人，那是假的僧人。」（同段真／假語脈）；context.json seg-0356「我們不就是想要滿眾生的願嗎？」為其續句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "就算是假的他也是眾生啊",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0356",
+            "before": "我們不就是想要滿眾生的願嗎？",
+            "after": "我們不就是想要滿眾生的願嗎？",
+            "reviewNeeded": false,
+            "reviewNote": "反問句「不就是…嗎」為講者強調語氣，保護不改；「滿眾生的願」承接 seg-0355「眾生」而具體指菩薩願，句意完整，無同音可疑。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0356：rawText「我們不就是想要滿眾生的願嗎」；context.json seg-0355「就算是假的，他也是眾生啊。」為其前提；context.json seg-0357「所以沒有這麼嚴重我覺得。」為其結論句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "我們不就是想要滿眾生的願嗎",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0357",
+            "before": "所以沒有這麼嚴重我覺得。",
+            "after": "所以沒有這麼嚴重我覺得。",
+            "reviewNeeded": false,
+            "reviewNote": "「所以」總結、「沒有這麼嚴重」否定程度表述保護不改；句末「我覺得」為講者口語後置（主觀意見標記），屬語序選擇，不改寫成「我覺得沒有這麼嚴重」。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0357：rawText「所以沒有這麼嚴重我覺得」；context.json seg-0356「我們不就是想要滿眾生的願嗎？」為其前句；context.json seg-0358「我們的心就是這樣時時防備他人。」為其續句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "所以沒有這麼嚴重我覺得",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0358",
+            "before": "我們的心就是這樣時時防備他人。",
+            "after": "我們的心就是這樣時時防備他人。",
+            "reviewNeeded": false,
+            "reviewNote": "「時時防備他人」與同講後句 seg-0360「我們的心多半都是時時防備他人最不防備自心的煩惱」完全同詞，用字正確；「就是這樣」口語判斷語保護，無同音可疑。rawText 同文，未改字。",
+            "evidence": "evidence/sentences.tsv seg-0358：rawText「我們的心就是這樣時時防備他人」；context.json seg-0360「我們的心多半都是時時防備他人最不防備自心的煩惱。」（同講同詞錨點）；context.json seg-0357「所以沒有這麼嚴重我覺得。」為其前句。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "我們的心就是這樣時時防備他人",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          }
+        ]
       }
     ]
   },
@@ -11109,7 +11864,7 @@
     "disclosure": {
       "sentences": 397,
       "paragraphs": 64,
-      "pending": 66,
+      "pending": 71,
       "pendingIds": [
         "seg-0003",
         "seg-0004",
@@ -11168,11 +11923,16 @@
         "seg-0315",
         "seg-0316",
         "seg-0317",
+        "seg-0320",
         "seg-0321",
         "seg-0322",
         "seg-0323",
         "seg-0324",
         "seg-0325",
+        "seg-0326",
+        "seg-0336",
+        "seg-0341",
+        "seg-0348",
         "seg-0382",
         "seg-0394",
         "seg-0395",
