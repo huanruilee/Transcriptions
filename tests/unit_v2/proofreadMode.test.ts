@@ -204,6 +204,7 @@ describe('offline durability and local storage errors',()=>{
   const write=vi.spyOn(localStorage,'setItem').mockImplementation(()=>{throw new Error('QuotaExceededError');});
   await wrapper.get('[data-action=save]').trigger('click');
   expect(wrapper.text()).toContain('⚠ 失敗');expect(wrapper.find('[data-testid=proofread-inline]').exists()).toBe(true);
+  const event=new Event('beforeunload',{cancelable:true});window.dispatchEvent(event);expect(event.defaultPrevented).toBe(true);
   write.mockRestore();await wrapper.get('[data-action=retry]').trigger('click');await new Promise(r=>setTimeout(r,0));
   expect(JSON.parse(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')!).correctedText).toBe('失敗後重試');
   await wrapper.get('[data-action=save]').trigger('click');wrapper.unmount();
@@ -223,4 +224,40 @@ it('does not resurrect an earlier draft after the text is restored to its saved 
  await wrapper.get('[data-testid=proofread-inline]').setValue('原校文');
  wrapper.unmount();const restored=mount(ProofreadPanel,{props});
  expect(restored.find('[data-testid=proofread-inline]').exists()).toBe(false);restored.unmount();
+});
+
+
+describe('coordinator review regressions',()=>{
+ it('shows a neutral untouched state and stops warning after a successful save',async()=>{
+  const wrapper=mount(ProofreadPanel,{props});
+  expect(wrapper.get('.proofread-row .proofread-save-status').text()).toBe('○ 未修改');
+  await wrapper.get('[data-action=edit]').trigger('click');
+  await wrapper.get('[data-testid=proofread-inline]').setValue('需要確認的草稿');
+  let event=new Event('beforeunload',{cancelable:true});window.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(true);
+  await wrapper.get('[data-action=save]').trigger('click');
+  event=new Event('beforeunload',{cancelable:true});window.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(false);
+  expect(wrapper.emitted('pending')?.at(-1)).toEqual([false]);
+  expect(wrapper.text()).toContain('尚未回寫 GitHub');wrapper.unmount();
+ });
+ it('allows double-click word selection but rejects a just-completed drag',async()=>{
+  const wrapper=mount(ProofreadPanel,{props});
+  const selection=window.getSelection()!;const range=document.createRange();
+  range.selectNodeContents(wrapper.get('.proofread-corrected').element);selection.removeAllRanges();selection.addRange(range);
+  await wrapper.get('.proofread-corrected').trigger('dblclick');
+  expect(wrapper.find('[data-testid=proofread-inline]').exists()).toBe(true);
+  await wrapper.get('[data-action=cancel]').trigger('click');
+  await wrapper.get('.proofread-corrected').trigger('pointerdown',{clientX:10,clientY:10,pointerId:1,button:0});
+  window.dispatchEvent(new PointerEvent('pointermove',{clientX:40,clientY:10,pointerId:1}));
+  window.dispatchEvent(new PointerEvent('pointerup',{clientX:40,clientY:10,pointerId:1}));
+  await wrapper.get('.proofread-corrected').trigger('dblclick');
+  expect(wrapper.find('[data-testid=proofread-inline]').exists()).toBe(false);
+  // An intentional new click sequence clears the drag suppression.
+  await wrapper.get('.proofread-corrected').trigger('pointerdown',{clientX:10,clientY:10,pointerId:1,button:0});
+  window.dispatchEvent(new PointerEvent('pointerup',{clientX:10,clientY:10,pointerId:1}));
+  await wrapper.get('.proofread-corrected').trigger('dblclick');
+  expect(wrapper.find('[data-testid=proofread-inline]').exists()).toBe(true);
+  selection.removeAllRanges();wrapper.unmount();
+ });
 });

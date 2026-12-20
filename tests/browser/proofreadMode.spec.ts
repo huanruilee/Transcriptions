@@ -1,9 +1,4 @@
-import {test,expect,type Locator} from '@playwright/test';
-// Native dblclick selects a word. Editing now requires an empty selection;
-// exercise that branch explicitly while the selection test below covers native dragging/dblclick.
-async function collapsedDoubleClick(sentence:Locator){
- await sentence.evaluate(el=>{window.getSelection()?.removeAllRanges();el.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));});
-}
+import {test,expect} from '@playwright/test';
 
 test('proofread real session: local persistence, export, deep link and mobile controls',async({page})=>{
  // Native transport is stubbed below; remote metadata must not restore t=557
@@ -77,7 +72,7 @@ test('double-click inline edit confirms, cancels, persists and downloads the exi
  const original=await sentence.textContent();
  const raw=await row.locator('.proofread-raw').textContent();
  const key='reader-proofread:v1:["20261129-chaosheng-zhengxing","09","seg-0033"]';
- await collapsedDoubleClick(sentence);
+ await sentence.dblclick();
  const inline=row.getByTestId('proofread-inline');
  await expect(inline).toBeFocused();
  await expect(inline).toHaveValue(original!);
@@ -86,7 +81,7 @@ test('double-click inline edit confirms, cancels, persists and downloads the exi
  await expect(inline).toHaveCount(0);
  await expect(sentence).toHaveText(original!);
  expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBeNull();
- await collapsedDoubleClick(sentence);
+ await sentence.dblclick();
  await inline.fill(original+'（雙擊校定）');
  await inline.press('Enter');
  await expect(inline).toHaveCount(0);
@@ -94,14 +89,14 @@ test('double-click inline edit confirms, cancels, persists and downloads the exi
  await expect(page.locator('.proofread-panel [role="status"]')).toContainText('已校 1');
  const saved=await page.evaluate(key=>localStorage.getItem(key),key);
  expect(JSON.parse(saved!)).toMatchObject({originalText:original,correctedText:original+'（雙擊校定）',action:'edit'});
- await collapsedDoubleClick(sentence);
+ await sentence.dblclick();
  await inline.fill('已有校定後取消');
  await inline.press('Escape');
  expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(saved);
  await page.reload();
  await expect(sentence).toHaveText(original+'（雙擊校定）');
  await expect(row.locator('.proofread-raw')).toHaveText(raw!);
- await collapsedDoubleClick(sentence);
+ await sentence.dblclick();
  await expect(inline).toHaveValue(original+'（雙擊校定）');
  await inline.fill(original+'（離焦校定）');
  await row.locator('.proofread-raw').click();
@@ -186,11 +181,26 @@ test('selection, timecodes, keyboard editing, offline queue, draft recovery and 
  await page.goto('?course=20261129-chaosheng-zhengxing&segId=seg-0033&proofread=1#session-09');
  const panel=page.locator('.proofread-panel');const row=page.locator('#seg-0033');const text=row.locator('.proofread-corrected');
  await expect(text).toBeVisible();const original=await text.textContent();
- await text.evaluate(el=>{const range=document.createRange();range.selectNodeContents(el);const selection=getSelection()!;selection.removeAllRanges();selection.addRange(range);el.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));});
+ await expect(row.locator('.proofread-save-status')).toHaveText('○ 未修改');
+ await expect.poll(()=>page.evaluate(()=>(window as any).__TEST_API__.getState().activeSentenceId)).toBe('seg-0033');
+ // Drag real pointer input across text, without disabling user selection or pointer capture.
+ await text.evaluate(el=>{
+  const safeTop=document.querySelector('.proofread-toolbar')!.getBoundingClientRect().bottom+24;
+  window.scrollBy({top:el.getBoundingClientRect().top-safeTop,behavior:'instant'});
+ });
+ const box=(await text.boundingBox())!;
+ await page.mouse.move(box.x+5,box.y+12);await page.mouse.down();
+ await page.mouse.move(box.x+Math.min(150,box.width-8),box.y+12,{steps:10});await page.mouse.up();
+ expect(await page.evaluate(()=>getSelection()?.toString().trim().length || 0)).toBeGreaterThan(0);
+ await expect(row.getByTestId('proofread-inline')).toHaveCount(0);
+ // A spurious dblclick immediately following that drag must not convert selection into editing.
+ await text.dispatchEvent('dblclick');
  await expect(row.getByTestId('proofread-inline')).toHaveCount(0);
  expect(await text.evaluate(el=>getComputedStyle(el).userSelect)).toBe('text');
+ // A new, native double-click is deliberate editing even with an existing word selection.
+ await text.dblclick();await expect(row.getByTestId('proofread-inline')).toBeFocused();
+ await row.getByTestId('proofread-inline').press('Escape');
  await page.evaluate(()=>getSelection()?.removeAllRanges());
- await expect.poll(()=>page.evaluate(()=>(window as any).__TEST_API__.getState().activeSentenceId)).toBe('seg-0033');
  await page.evaluate(()=>{
   const audio=document.getElementById('audio-element') as HTMLAudioElement;
   const state={time:0,plays:0};(window as any).__uxMedia=state;
@@ -210,6 +220,7 @@ test('selection, timecodes, keyboard editing, offline queue, draft recovery and 
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('reader-proofread-queue:v1')!).corrections.length)).toBe(1);
  await context.setOffline(false);await expect(row).toContainText('✓ 本機已存（尚未回寫 GitHub）');
  await expect(panel).not.toContainText('已存雲端');
+ expect(await page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;})).toBe(false);
  await row.locator('[data-action=next]').press('Enter');
  expect(await page.evaluate(()=>document.activeElement?.className)).toContain('proofread-corrected');
  await page.reload();await expect(text).toHaveText(original+'（未存草稿）');
@@ -283,4 +294,13 @@ test('session and course navigation can be cancelled and recover the scoped draf
  await expect.poll(()=>page.evaluate(()=>(window as any).__TEST_API__.getState().sessionId)).toBe('01');
  await page.evaluate(()=>(window as any).__TEST_API__.loadSession('09'));
  await expect(row.getByTestId('proofread-inline')).toHaveValue('跨講保留的草稿');
+ await row.getByTestId('proofread-inline').press('Enter');
+ await expect(row.locator('.proofread-save-status')).toContainText('本機已存');
+ expect(await page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;})).toBe(false);
+ let prompts=0;page.on('dialog',async dialog=>{prompts++;await dialog.accept();});
+ await page.evaluate(()=>(window as any).__TEST_API__.loadSession('10'));
+ await expect.poll(()=>page.evaluate(()=>(window as any).__TEST_API__.getState().sessionId)).toBe('10');
+ await page.locator('#course-select').selectOption('san-zhu-yao-dao',{force:true});
+ await expect.poll(()=>page.evaluate(()=>(window as any).__TEST_API__.getState().sessionId)).toBe('01');
+ expect(prompts).toBe(0);
 });

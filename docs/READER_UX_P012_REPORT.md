@@ -9,7 +9,7 @@ Task：T-20261221-READER-UX-P012。2026-12-21，Asia/Taipei。
 | 項目 | 既有功能 | 本次補齊 |
 | --- | --- | --- |
 | P0.1 原位編輯 | 每句編輯鍵、textarea、上下文、IME 與空白驗證 | 保留既有實作，強化可見圖示、焦點與下一句按鈕；編輯不變動播放狀態 |
-| P0.2 選字／播放 | 原本禁止選取校正文 | 允許選字；selection 非 collapsed 的 dblclick 不編輯；時間碼獨立按鈕阻止冒泡 |
+| P0.2 選字／播放 | 原本禁止選取校正文 | 允許選字；原生雙擊可編輯，只抑制剛完成的拖曳所誤發 dblclick；時間碼獨立按鈕阻止冒泡 |
 | P0.3 狀態 | 本機儲存及訊息 | 每句／面板的圖示＋文字、aria-live、失敗重試與純函式狀態機 |
 | P0.4 離線 | 無佇列 | online/offline、本機交付佇列、自動重試本機寫入、獨立佇列匯出及損壞原件備份 |
 | P0.5 離開／草稿 | 編輯期間保留記憶體草稿 | 有內容的改字草稿自動保存、重整／跨講／跨課恢復、beforeunload 及可取消切換提示；改回已存文字不復活舊草稿 |
@@ -51,9 +51,24 @@ Task：T-20261221-READER-UX-P012。2026-12-21，Asia/Taipei。
 - 另一版：`reader-proofread-alt:v1:` + `JSON.stringify([course,session,id])` → Correction。
 - Correction 與匯出格式不變：`{version:1,exportedAt,corrections:[{course,session,segId,originalText,correctedText,action,time}]}`。
 
-rawText／課程內容不修改。版權文案維持「版權屬原作者，此處僅自學參考用，禁止轉載。」；舊 id/data-testid 不移除。沒有修改 CI 或任何既有 50ms 斷言。原雙擊瀏覽器測試因選字政策改變，改為明確在 collapsed selection 下發送 dblclick；保留原本儲存、取消、IME、下載及持久化斷言，並新增非 collapsed selection 不開編輯器測試。
+rawText／課程內容不修改。版權文案維持「版權屬原作者，此處僅自學參考用，禁止轉載。」；舊 id/data-testid 不移除。沒有修改 CI 或任何既有 50ms 斷言。協調者 review 後已恢復原生 dblclick 瀏覽器測試，移除 collapsed selection 的合成替代。拖曳以真實 pointer 移動另測；保留儲存、取消、IME、下載及持久化斷言。
 
-## 驗證證據
+## 協調者 review 修正（a544645f 的後續提交）
+
+本輪只修正 review 的四項問題：原生雙擊以 pointer 移動超過 5px 的拖曳紀錄區別選字，保護持續 650ms 或到下一次 pointerdown；未動句顯示「○ 未修改」；只有與已存文字不同的真草稿／失敗寫入阻擋離開，本機修正與交付佇列維持非阻擋提醒；移除 importFile 的 scope 比較，由 parseCorrections 核對實際講次與來源正文。
+
+先補單元回歸再改程式：原版定向測試 4 failed／18 passed；修正後全套 Vitest 65 files／312 tests passed。瀏覽器測試已移除 collapsedDoubleClick 替代，使用原生 dblclick；另用真實 mouse down／move／up 驗證可選字、拖曳不進編輯，以及新雙擊仍可開啟編輯。
+
+| 指令 | exit code | 本輪結果 |
+| --- | --- | --- |
+| npm run test:v2 | 0 | 65 files／312 tests passed |
+| npm run build | 0 | 136 modules；27.39 秒 |
+| npm test | 0 | 1,470 tests：1,465 passed、5 skipped、0 failed；188.13 秒 |
+| READER_BASE_URL=http://127.0.0.1:4176/Transcriptions/ npx playwright test --config playwright.reader.config.ts proofreadMode.spec.ts uxStage2.spec.ts uxStage6.spec.ts --workers=1 | 0 | 16 passed；desktop/mobile 各 8；0 skipped、0 flaky |
+
+本輪完整 logs 與瀏覽器 JSON：/home/henry/reader-ux-review-fixes-20261221/。既有 _site/ 與未追蹤的課程日期頁為協調者留下的產物，保留不提交；日期頁在建置前後以 SHA-256 核對未變。不 push、不開 PR，不把上一輪或協調者對舊 commit 的瀏覽器結果當成本輪證據。
+
+## 初次交付驗證證據（a544645f）
 
 完整執行 log、Playwright JSON、效能 metrics 與 `runs.json` 存於 `/home/henry/reader-ux-p012-evidence-20261221/`（repo 外，未提交）。
 
@@ -77,7 +92,7 @@ Stage 8a 搜尋 p95：desktop 90.9ms／mobile 218.1ms；Stage 8b 捲動 p95：de
 
 ## 取捨與合併提醒
 
-- 沒有新建後端。恢復連線與重試僅重寫本機儲存，不自動回寫 GitHub、清空交付佇列或宣稱雲端成功。JSON 匯出不解除尚未交付的提醒。
+- 沒有新建後端。恢復連線與重試僅重寫本機儲存，不自動回寫 GitHub、清空交付佇列或宣稱雲端成功。尚未交付的狀態保留為文字提醒；本機已存的修正／佇列不阻擋導覽，只有真草稿或失敗寫入觸發離開提示。
 - 草稿與匯入只有目前講次可套用；來源正文不符則不自動套用。跨講佇列 JSON 交由 agent 分組，不能直接整份匯入單講。
 - 只保留兩個版本槽位，不是完整版本史。多句匯入不保證跨 localStorage key 原子性，失敗時停止並揭露，可匯出保全。
 - localStorage 是瀏覽器本機資料；清除網站資料或私密視窗結束不保證保留。原生 beforeunload 對話框是否顯示由瀏覽器決定。

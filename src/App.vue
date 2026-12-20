@@ -1370,7 +1370,7 @@ const isDesktopViewport=ref(window.innerWidth>=768);
 const headerToolsOpen=ref(window.innerWidth>768);
 function onHeaderToolsToggle(event:Event){headerToolsOpen.value=(event.target as HTMLDetailsElement).open;syncReaderHeaderHeight();}
 function allowProofreadLeave(course=courseStore.currentCourseId){
- return !(proofreadHasPending.value || hasPendingProofread(localStorage,course,currentSessionId.value)) || window.confirm('有未儲存草稿或尚未回寫 GitHub 的佇列。草稿會保留在此瀏覽器，確定切換？');
+ return !(proofreadHasPending.value || hasPendingProofread(localStorage,course,currentSessionId.value)) || window.confirm('有未儲存草稿或本機寫入失敗。草稿會嘗試保留；若儲存失敗，請先複製文字或匯出。確定切換？');
 }
 function warnProofreadLeave(event:BeforeUnloadEvent){
  if(proofreadHasPending.value || hasPendingProofread(localStorage)){event.preventDefault();event.returnValue='';}

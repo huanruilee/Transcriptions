@@ -45,17 +45,28 @@ export function previewImport(incoming:ProofreadCorrection[],current:Record<stri
 export function retainVersions(current:ProofreadCorrection|undefined,incoming:ProofreadCorrection){
   return {current:incoming,alternate:current};
 }
+/** Persisted drafts are unsaved only when they differ from the latest saved text.
+ * Durable corrections and delivery queues remain export reminders, never navigation blockers.
+ */
 export function hasPendingProofread(storage:Storage,course?:string,session?:string):boolean {
+  const prefix='reader-proofread-draft:v1:';
   try {
-    if(readQueue(storage).some(c=>(!course||c.course===course)&&(!session||c.session===session)))return true;
     for(let i=0;i<storage.length;i++){
       const key=storage.key(i)!;
-      if(key.startsWith('reader-proofread:v1:')){
-        const value=JSON.parse(storage.getItem(key) || 'null');
-        if(validCorrection(value) && (!course || value.course===course) && (!session || value.session===session))return true;
-      }
-      if(course && session ? key===draftKey(course,session) : key.startsWith('reader-proofread-draft:v1:'))return true;
+      if(!key.startsWith(prefix))continue;
+      const scope=key.slice(prefix.length),separator=scope.lastIndexOf(':');
+      if(separator<1)continue;
+      const draftCourse=scope.slice(0,separator),draftSession=scope.slice(separator+1);
+      if((course && draftCourse!==course) || (session && draftSession!==session))continue;
+      try{
+        const draft=JSON.parse(storage.getItem(key) || 'null');
+        if(draft?.version!==1 || typeof draft.id!=='string' || typeof draft.text!=='string' || typeof draft.originalText!=='string')continue;
+        const saved=JSON.parse(storage.getItem(proofreadKey(draftCourse,draftSession,draft.id)) || 'null');
+        const baseline=validCorrection(saved) && saved.course===draftCourse && saved.session===draftSession && saved.segId===draft.id && saved.originalText===draft.originalText
+          ? saved.correctedText : draft.originalText;
+        if(draft.text!==baseline)return true;
+      }catch{/* An unreadable record alone is not evidence of unsaved content. */}
     }
-  }catch{return true;}
+  }catch{/* Active write failures are tracked by the panel's pending event. */}
   return false;
 }

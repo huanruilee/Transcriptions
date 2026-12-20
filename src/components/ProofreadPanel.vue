@@ -22,11 +22,41 @@ const incoming=ref<ProofreadCorrection[]>([]);
 const importSummary=computed(()=>previewImport(incoming.value,corrections.value));
 const scopedQueue=computed(()=>queue.value.filter(c=>c.course===props.course && c.session===props.session));
 const dirty=computed(()=>{const source=props.sentences.find(s=>s.id===inlineEdit.value?.id);return !!source && !!inlineEdit.value && inlineEdit.value.text!==savedText(source);});
-const pendingWork=computed(()=>dirty.value || Object.keys(corrections.value).length>0 || scopedQueue.value.length>0 || Object.values(states.value).includes('failed'));
+const pendingWork=computed(()=>dirty.value || Object.values(states.value).includes('failed'));
 watch(pendingWork,value=>emit('pending',value));
 const overviewState=computed<SyncState>(()=>Object.values(states.value).includes('failed')?'failed':dirty.value?'unsaved':!online.value && scopedQueue.value.length?'queued':Object.values(states.value).includes('syncing')?'syncing':'local');
-const rowState=(s:ProofreadSentence):SyncState=>states.value[s.id]==='failed'?'failed':inlineEdit.value?.id===s.id && dirty.value?'unsaved':states.value[s.id] || 'unsaved';
-function doubleClick(s:ProofreadSentence){if(window.getSelection() && !window.getSelection()!.isCollapsed)return;beginInline(s);}
+const rowState=(s:ProofreadSentence):SyncState|null=>{
+ if(states.value[s.id]==='failed')return 'failed';
+ if(inlineEdit.value?.id===s.id && dirty.value)return 'unsaved';
+ if(corrections.value[s.id] || scopedQueue.value.some(c=>c.segId===s.id)){
+  const state=states.value[s.id];
+  return state && state!=='unsaved' ? state : online.value?'local':'queued';
+ }
+ return null;
+};
+let selectionPointer:{id:number;x:number;y:number;moved:boolean}|null=null;
+let recentDragUntil=0;
+function startSelection(event:PointerEvent){
+ if(event.button!==0)return;
+ recentDragUntil=0;
+ selectionPointer={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
+}
+function moveSelection(event:PointerEvent){
+ const pointer=selectionPointer;
+ if(pointer && pointer.id===event.pointerId && Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)>5)pointer.moved=true;
+}
+function endSelection(event:PointerEvent){
+ if(!selectionPointer || selectionPointer.id!==event.pointerId)return;
+ moveSelection(event);
+ if(selectionPointer.moved)recentDragUntil=performance.now()+650;
+ selectionPointer=null;
+}
+function cancelSelection(){selectionPointer=null;}
+function doubleClick(s:ProofreadSentence){
+ // Native double-click selects a word too; only a preceding pointer drag suppresses editing.
+ if(performance.now()<recentDragUntil)return;
+ beginInline(s);
+}
 function persistDraft(){
  const edit=inlineEdit.value;
  if(!edit)return;
@@ -61,16 +91,15 @@ async function retry(){
 }
 function connectivity(){online.value=navigator.onLine;if(online.value)void retry();else for(const c of scopedQueue.value)states.value[c.segId]='queued';}
 function beforeUnload(event:BeforeUnloadEvent){if(pendingWork.value){event.preventDefault();event.returnValue='';}}
-onMounted(()=>{window.addEventListener('online',connectivity);window.addEventListener('offline',connectivity);window.addEventListener('beforeunload',beforeUnload);});
-onBeforeUnmount(()=>{persistDraft();window.removeEventListener('online',connectivity);window.removeEventListener('offline',connectivity);window.removeEventListener('beforeunload',beforeUnload);});
+onMounted(()=>{window.addEventListener('pointermove',moveSelection,{passive:true});window.addEventListener('pointerup',endSelection);window.addEventListener('pointercancel',cancelSelection);window.addEventListener('online',connectivity);window.addEventListener('offline',connectivity);window.addEventListener('beforeunload',beforeUnload);});
+onBeforeUnmount(()=>{persistDraft();window.removeEventListener('pointermove',moveSelection);window.removeEventListener('pointerup',endSelection);window.removeEventListener('pointercancel',cancelSelection);window.removeEventListener('online',connectivity);window.removeEventListener('offline',connectivity);window.removeEventListener('beforeunload',beforeUnload);});
 function previewJson(text:string){
  try{incoming.value=parseCorrections(JSON.parse(text),props.course,props.session,props.sentences);message.value='';}
  catch(error){incoming.value=[];message.value='⚠ '+(error instanceof Error?error.message:'JSON 格式錯誤');}
 }
 async function importFile(event:Event){
  const input=event.target as HTMLInputElement;const file=input.files?.[0];
- const scope=JSON.stringify([props.course,props.session]);
- if(file)try{const text=await file.text();if(scope===JSON.stringify([props.course,props.session]))previewJson(text);}catch{message.value='⚠ 無法讀取檔案。';}
+ if(file)try{previewJson(await file.text());}catch{message.value='⚠ 無法讀取檔案。';}
  input.value='';
 }
 function applyImport(){
@@ -253,7 +282,7 @@ const playable=(s:ProofreadSentence)=>!s.playbackBlockedReason && Number.isFinit
     <p v-if="!visible.length">目前沒有待核句。</p>
     <article v-for="s in visible" :key="s.id" :id="s.id" class="proofread-row" :class="{'proofread-linked':s.id===linkedId,active:s.id===activeId}">
       <p>{{ s.id }} · {{ awaiting(s)?'待核':corrections[s.id]?'已校（本機）':'未校' }} · <button class="proofread-time" :aria-label="`播放 ${s.id} 時間碼`" :disabled="!playable(s)" @click.stop="emit('play',s)">{{ s.start_time }}–{{ s.end_time }} 秒</button></p>
-      <p class="proofread-save-status" aria-live="polite">{{ syncLabel(rowState(s)) }}</p>
+      <p class="proofread-save-status" aria-live="polite">{{ rowState(s) ? syncLabel(rowState(s)!) : '○ 未修改' }}</p>
       <button v-if="rowState(s)==='failed'" data-action="retry-row" @click="retry">重試本機儲存</button>
       <div class="proofread-compare">
         <div><strong>rawText 原始辨識</strong><p class="proofread-raw">{{ s.rawText ?? '此句未提供 rawText' }}</p></div>
@@ -274,7 +303,7 @@ const playable=(s:ProofreadSentence)=>!s.playbackBlockedReason && Number.isFinit
           </template>
           <p v-else class="proofread-corrected" role="button" tabindex="0"
             @keydown.enter.stop.prevent="beginInline(s)" @keydown.space.stop.prevent="beginInline(s)"
-            @dblclick="doubleClick(s)" :aria-label="`編輯校正文 ${s.id}`">{{ savedText(s) }}</p>
+            @pointerdown="startSelection" @dblclick="doubleClick(s)" :aria-label="`編輯校正文 ${s.id}`">{{ savedText(s) }}</p>
         </div>
       </div>
       <div class="proofread-actions">
