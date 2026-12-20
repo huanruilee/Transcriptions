@@ -522,6 +522,9 @@
             >此影片已上架，逐字稿尚待製作。</p>
           </header>
 
+          <button type="button" class="proofread-toggle" :aria-pressed="proofreadMode" @click="proofreadMode = !proofreadMode">{{ proofreadMode ? '結束校核模式' : '進入校核模式' }}</button>
+          <ProofreadPanel v-if="proofreadMode" :key="`${courseStore.currentCourseId}-${currentSessionId}`" :course="courseStore.currentCourseId" :session="currentSessionId" :sentences="proofreadSentences" @play="playProofreadSentence" />
+
           <StudyScaffoldingPanel
             v-if="currentStudyScaffolding"
             :scaffolding="currentStudyScaffolding"
@@ -530,6 +533,7 @@
           />
 
           <div
+            v-if="!proofreadMode"
             v-for="p in paragraphs"
             :key="p.id"
             v-show="scaffoldingReadingMode === 'full' || !currentStudyScaffolding || p.speaker?.includes('法師') || p.heading || p.teacherSummary"
@@ -1003,6 +1007,7 @@ import {
   type TranscriptOverview as TranscriptOverviewData,
 } from './composables/useTranscriptOverview';
 import { buildDeepLink, parseDeepLink, resolveSegmentAtTime } from './utils/deepLink';
+import ProofreadPanel from './components/ProofreadPanel.vue';
 import BookmarkPanel from './components/BookmarkPanel.vue';
 import QaParagraphLabel from './components/QaParagraphLabel.vue';
 import {useQaMarks} from './composables/useQaMarks';
@@ -1346,6 +1351,23 @@ const youtubeIframeSrc = computed(() => {
 const currentLastUpdated = ref('');
 const currentReaderRebuiltAt = ref('');
 const paragraphs = ref<any[]>([]);
+const proofreadSentences = computed(() => paragraphs.value.flatMap(p => p.sentences || []));
+const proofreadMode = ref(new URLSearchParams(location.search).get('proofread') === '1');
+let proofreadEnd: number | null = null;
+function playProofreadSentence(sentence: any) {
+  seekToTime(sentence.start_time);
+  proofreadEnd = sentence.end_time;
+}
+watch(() => playerStore.currentTime, time => {
+  if (proofreadEnd !== null && time >= proofreadEnd) {
+    proofreadEnd = null;
+    pauseMedia();
+  }
+});
+watch([proofreadMode, currentSessionId, () => courseStore.currentCourseId], () => {
+  if (proofreadEnd !== null) pauseMedia();
+  proofreadEnd = null;
+});
 const expandedVerbatimParagraphs = ref<Record<string, boolean>>({});
 const verseAnnotations = ref<Record<string, VerseAnnotation[]>>({});
 const isLoading = ref(false);
@@ -1747,6 +1769,7 @@ function applyDeepLink() {
     restoreAudioPosition(audio, targetTime);
   }
   const id = segment?.id || target?.id;
+  if (id) playerStore.activeSentenceId = id;
   if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
 }
 
@@ -1789,6 +1812,7 @@ function seekRelative(deltaSeconds: number) {
 
 // 音訊與影音跳轉 (同時支援 HTML5 Audio 與 YouTube Iframe API)
 function seekToTime(time: number) {
+  proofreadEnd = null;
   adjudication.stopAudition();
   hasMediaEnded.value = false;
   playerStore.updateTime(time);
@@ -2532,6 +2556,10 @@ async function loadSession(sessionId: string) {
           end_time: s.end ?? s.end_time ?? 0,
           speaker: s.speaker || p.speaker || null,
           text: s.text || '',
+          rawText: s.rawText,
+          awaiting: s.awaiting,
+          reviewStatus: s.reviewStatus,
+          playbackBlockedReason: s.playbackBlockedReason,
           treatiseQuote: s.treatiseQuote ?? false,
           verseAnnotations: verseAnnotations.value[s.id] || [],
           reviewNeeded: s.reviewNeeded ?? false,
@@ -2894,6 +2922,7 @@ if (typeof window !== 'undefined') {
 </script>
 
 <style scoped>
+.proofread-toggle { min-height:44px; min-width:44px; padding:.6rem 1rem; }
 .app-root {
   display: flex;
   flex-direction: column;
