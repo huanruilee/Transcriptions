@@ -114,6 +114,32 @@ class WorkflowTests(unittest.TestCase):
         return w.verify_reader(self.out / 'packet.json', self.page, self.txt,
                                'https://reader.example.invalid/#session-01', 'preview', self.receipt, **kwargs)
 
+    def test_speaker_marking_null_dict_and_missing(self):
+        original = copy.deepcopy(self.source)
+        windows = ' '.join(f'{i}:00–{i}:04' for i in range(21))
+        for state in ('null', 'dict', 'missing'):
+            with self.subTest(state=state):
+                self.source = copy.deepcopy(original)
+                if state == 'null':
+                    self.source['_meta']['speakerMarking'] = None
+                elif state == 'missing':
+                    del self.source['_meta']['speakerMarking']
+                self.source['qualityReview']['readerNotice'] += ' Unverified windows: ' + windows
+                before = copy.deepcopy(self.source)
+                summary = w.source_summary(self.source)
+                self.assertEqual(self.source, before)
+                self.assertEqual(summary['readerNotice'], before['qualityReview']['readerNotice'])
+                self.assertIn(windows, summary['readerNotice'])
+                self.assertEqual(summary['speakerMarking'], before['_meta'].get('speakerMarking', {}))
+                self.assertEqual(summary['counts']['gaps'], 2 if state == 'dict' else 0)
+                self.stage_source()
+                self.manifest()
+                self.out = self.root / ('attempt-' + state)
+                self.pack()
+                w.validate_packet(self.out / 'packet.json')
+                self.artifacts()
+                self.verify(all_sentences=True)
+
     def test_outside_to_course_rename_is_not_scope_bypass(self):
         original = self.repo / 'outside-course.txt'
         original.write_text('outside baseline file')
@@ -1502,10 +1528,64 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.pack(source_context=ctx)
         self.assertFalse(self.out.exists())
+        with self.assertRaises(ValueError):
+            self.pack(source_context=ctx, split_context=True)
         (self.repo / 'large.txt').write_text('x' * 256001)
         self.git('add', 'large.txt')
         with self.assertRaises(ValueError):
             self.pack()
+
+    def test_split_context_complete_metadata_and_tamper_fail_closed(self):
+        course = self.repo / self.course / 'course.json'
+        metadata = json.loads(course.read_text())
+        metadata['description'] = '完整課程證據\n' * 12000
+        course.write_text(json.dumps(metadata, ensure_ascii=False))
+        self.git('add', str(course))
+        self.manifest()
+        ctx = self.root / 'source.md'
+        ctx.write_text('Complete supplied source; do not truncate. END')
+        with self.assertRaises(ValueError):
+            self.pack(source_context=ctx)
+        packet = self.pack(source_context=ctx, split_context=True)
+        evidence = packet['context_evidence']
+        parts = [self.out / e['file'] for e in evidence['parts']]
+        raw = b''.join(p.read_bytes() for p in parts)
+        self.assertEqual(json.loads(raw), packet['course_sources'])
+        self.assertEqual(w.gate.digest(raw), evidence['sha256'])
+        self.assertEqual(len(raw), evidence['bytes'])
+        self.assertGreater(len(parts), 1)
+        for part in parts:
+            self.assertLessEqual(part.stat().st_size, w.gate.MAX_CONTEXT_BYTES)
+            part.read_bytes().decode('utf-8')
+        self.assertLessEqual((self.out / 'context.md').stat().st_size, w.gate.MAX_CONTEXT_BYTES)
+        self.assertIn(ctx.read_text(), (self.out / 'context.md').read_text())
+        self.assertIn(self.source['qualityReview']['readerNotice'], (self.out / 'context.md').read_text())
+        self.assertEqual(w.validate_packet(self.out / 'packet.json'), packet)
+        self.artifacts()
+        receipt = self.verify(all_sentences=True)
+        self.assertEqual(receipt['status'], 'artifact_checks_passed')
+        for part in parts:
+            original = part.read_bytes()
+            for changed in (original[:-1], original + b'extra'):
+                part.write_bytes(changed)
+                with self.assertRaises(ValueError):
+                    w.validate_packet(self.out / 'packet.json')
+            part.unlink()
+            with self.assertRaises((OSError, ValueError)):
+                w.validate_packet(self.out / 'packet.json')
+            part.write_bytes(original)
+        # A resealed manifest cannot make omission/reordering authoritative.
+        for replacement in (evidence['parts'][:-1], list(reversed(evidence['parts']))):
+            altered = copy.deepcopy(packet)
+            altered['context_evidence']['parts'] = replacement
+            altered.pop('integrity_sha256')
+            w.save(self.out / 'packet.json', w.seal(altered))
+            with self.assertRaises(ValueError):
+                w.validate_packet(self.out / 'packet.json')
+        w.save(self.out / 'packet.json', packet)
+        ctx.write_text('truncated')
+        with self.assertRaises(ValueError):
+            w.validate_packet(self.out / 'packet.json')
 
     def test_supplied_source_complete_and_bound(self):
         ctx = self.root / 'source.md'
