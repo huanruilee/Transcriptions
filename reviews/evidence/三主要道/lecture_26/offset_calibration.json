@@ -1,0 +1,141 @@
+{
+ "schema": "offset-calibration/v1",
+ "session": "三主要道 session_26",
+ "method": "envelope cross-correlation: |x| mean over 0.1 s frames, each window slid over the full YouTube envelope; lag = position of window start on the YouTube timeline minus its MP3 time",
+ "inputs": {
+  "officialMp3": {
+   "path": "audio26/san-26.mp3",
+   "decodedDump": "/home/henry/.gx10/projects/new-lectures-20261213/audio26/san26.raw",
+   "decodedDurationSec": 2425.556,
+   "decodedSha256": "3b74a7003cee565248dbf48155136a29322dd65fe9d7d185c0bacff591bfa059"
+  },
+  "youtube": {
+   "path": "audio26/san-26-yt.webm",
+   "decodedDump": "/home/henry/.gx10/projects/new-lectures-20261213/audio26/san26yt.raw",
+   "decodedDurationSec": 2489.17,
+   "decodedSha256": "5538d9cf8f4a6526e603ff7ec360e240d4f1b273138e9c2a8e904d319d90fbc0"
+  }
+ },
+ "windows": [
+  {
+   "mp3WindowSec": [
+    0,
+    300
+   ],
+   "youtubePositionSec": 20.8,
+   "lagSec": 20.8,
+   "peakCorrelation": 0.9974
+  },
+  {
+   "mp3WindowSec": [
+    300,
+    600
+   ],
+   "youtubePositionSec": 320.8,
+   "lagSec": 20.8,
+   "peakCorrelation": 0.9971
+  },
+  {
+   "mp3WindowSec": [
+    600,
+    900
+   ],
+   "youtubePositionSec": 620.8,
+   "lagSec": 20.8,
+   "peakCorrelation": 0.9973
+  },
+  {
+   "mp3WindowSec": [
+    900,
+    1200
+   ],
+   "youtubePositionSec": 920.8,
+   "lagSec": 20.8,
+   "peakCorrelation": 0.9975
+  },
+  {
+   "mp3WindowSec": [
+    1200,
+    1500
+   ],
+   "youtubePositionSec": 1220.8,
+   "lagSec": 20.8,
+   "peakCorrelation": 0.9972
+  },
+  {
+   "mp3WindowSec": [
+    1500,
+    1800
+   ],
+   "youtubePositionSec": 1520.8,
+   "lagSec": 20.8,
+   "peakCorrelation": 0.9973
+  },
+  {
+   "mp3WindowSec": [
+    1800,
+    2100
+   ],
+   "youtubePositionSec": 1820.8,
+   "lagSec": 20.8,
+   "peakCorrelation": 0.997
+  },
+  {
+   "mp3WindowSec": [
+    2100,
+    2250
+   ],
+   "youtubePositionSec": 2120.8,
+   "lagSec": 20.8,
+   "peakCorrelation": 0.9975
+  },
+  {
+   "mp3WindowSec": [
+    2250,
+    2400
+   ],
+   "youtubePositionSec": 2270.8,
+   "lagSec": 20.8,
+   "peakCorrelation": 0.9974
+  },
+  {
+   "mp3WindowSec": [
+    2380,
+    2425
+   ],
+   "youtubePositionSec": 2400.8,
+   "lagSec": 20.8,
+   "peakCorrelation": 0.9967
+  }
+ ],
+ "distinctLagsSec": [
+  20.8
+ ],
+ "adoptedOffsetSec": 20.8,
+ "minPeakCorrelation": 0.9967,
+ "maxPeakCorrelation": 0.9975,
+ "mp3EndOnYoutubeTimelineSec": 2446.4,
+ "youtubeDurationSec": 2489.2,
+ "trailingYoutubeOnlySec": 42.8,
+ "trailingEnvelopeMean": 0.0446,
+ "trailingEnvelopeMax": 0.1068,
+ "trailingNote": "MP3 結束後 YouTube 仍有一段音訊；內容未聽核、未轉寫，本輪不宣稱其性質。",
+ "conclusion": "10 窗格 lag 一致 20.8 秒；YouTube 開頭 0–20.8 秒及尾端約 42.8 秒不在官方 MP3／本轉寫覆蓋範圍，內容未確認、未轉寫、未經人工聽核。",
+ "leadingYoutubeOnlySec": 20.8,
+ "leadingAnalysis": {
+  "method": "YouTube 音軌（san-26-yt.webm）0–21.5 秒切出後送 whisper-gpu-service；另以 ffmpeg 解碼 0–20.8 秒計算 RMS／峰值",
+  "vadFilteredAsrSegments": 0,
+  "vadFilteredAsrText": "",
+  "noVadAsrText": "字幕志愿者 杨茜茜",
+  "noVadAsrNote": "未過濾 ASR 輸出，可能為幻覺但未經聽核確認，不作內容證據。",
+  "rmsLeading020_8": 846.3,
+  "rmsMp3_0_20_8": 2009.3,
+  "peakLeading020_8": 6590,
+  "artifacts": [
+   "audio26/lead26.wav",
+   "audio26/lead26_asr.json",
+   "audio26/lead26_asr_novad.json"
+  ]
+ },
+ "leadingNote": "YouTube 開頭 0–20.8 秒不在 MP3／本轉寫覆蓋範圍。VAD-ASR 0 語音段與低能量不能證明無應轉寫內容；內容未確認、未轉寫、未人工聽核。"
+}

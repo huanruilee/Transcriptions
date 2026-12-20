@@ -4,7 +4,7 @@ import path from 'node:path';
 test('朝聖正行 session-22：Stage 3 深連結、引用與導讀證據', async ({ page }, testInfo) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://127.0.0.1:4173' });
   await page.goto('?course=20261129-chaosheng-zhengxing&t=600#session-22', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.session-article-title')).toContainText('2026.12.12 印度朝聖法師開示');
+  await expect(page.locator('.session-article-title')).toContainText('2026.12.12印度朝聖法師開示');
   await expect.poll(() => page.evaluate(() => (window as any).__TEST_API__?.getState()?.currentTime)).toBe(600);
   await expect(page.locator('.sentence.active')).toBeVisible();
 

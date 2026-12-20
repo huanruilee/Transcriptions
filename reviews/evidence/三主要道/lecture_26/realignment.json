@@ -1,0 +1,26 @@
+{
+ "schema": "session-realignment/v1",
+ "sessionId": "session_26",
+ "generatedAt": "2026-12-20T16:24:10+08:00",
+ "reason": "新講次 intake：以 raw ASR 時間 + offset 20.8s 確定性對齊；rawText 逐字切分自 raw ASR，未手改時間。",
+ "sourceOfTruth": "reviews/evidence/三主要道/lecture_26/raw_asr.json",
+ "method": {
+  "alignment": "difflib.SequenceMatcher（正文簡化字 vs raw ASR 字元串，去標點）；每句錨點＝其第一個可比對字在 raw_full 的位置",
+  "rawText": "raw_full[錨點j : 錨點j+1]，逐字原樣切分，覆蓋全部 raw 字元且無重疊",
+  "time": "依字元位置在所屬 raw segment 內線性內插後加 timeAlignment.offsetSec = 20.8（official-gdrive-mp3 + envelope cross-correlation vs YouTube audio）",
+  "offsetSec": 20.8,
+  "similarityRatio": 0.9827
+ },
+ "invariants": {
+  "sentences": 129,
+  "rawSegmentCount": 350,
+  "rawCharCount": 6813,
+  "rawTextCharSum": 6813,
+  "rawTextPartitionExact": true,
+  "rawTextEqualsRawAsrConcat": true,
+  "startMonotoneNonDecreasing": true,
+  "sentencesDoNotOverlap": true,
+  "endAfterStart": true,
+  "paragraphBoundsMatchSentences": true
+ }
+}

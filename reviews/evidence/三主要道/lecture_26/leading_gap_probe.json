@@ -1,0 +1,30 @@
+{
+ "schema": "leading-gap-probe/v1",
+ "session": "三主要道 session_26",
+ "probe": "YouTube 音軌 san-26-yt.webm 0–21.5 秒（官方 MP3 起點前）",
+ "vadFiltered": {
+  "asrSegments": 0,
+  "asrText": "",
+  "note": "VAD 過濾後無語音段輸出；此結果不能證明該段沒有應轉寫內容。"
+ },
+ "noVad": {
+  "asrText": "",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 29.98,
+    "text": "字幕志愿者 杨茜茜"
+   }
+  ],
+  "note": "未過濾 VAD 時 Whisper 輸出「字幕志愿者 杨茜茜」，可能為對非語音片段的幻覺，未經人工聽核確認，不作內容證據。"
+ },
+ "energy": {
+  "rmsLeading_0_20_8": 846.3,
+  "rmsLeading_0_5": 1022.1,
+  "rmsLeading_5_15": 980.0,
+  "rmsSpeech_20_8_30": 2021.7,
+  "rmsMp3_0_20_8": 2009.3,
+  "note": "能量比較僅供參考，不足以判定內容性質。"
+ },
+ "conclusion": "YouTube 開頭 0–20.8 秒不在官方 MP3 與本轉寫的覆蓋範圍；內容未確認、未轉寫、未經人工聽核。已於 qualityReview.readerNotice 公開揭露。"
+}
