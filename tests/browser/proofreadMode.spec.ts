@@ -169,7 +169,8 @@ test('session 12 keeps a single draft through IME, playback and awaiting, with s
  await input.fill('手機校定');
  if(await page.evaluate(()=>navigator.maxTouchPoints>0))await row.locator('[data-action=save]').tap();
  else await row.locator('[data-action=save]').press('Space');
- await expect(text).toBeFocused();
+ const activeId=await panel.locator(".proofread-bottom span").textContent();
+ await expect(panel.locator(`#${activeId} .proofread-corrected`)).toBeFocused();
  await expect(text).toHaveText('手機校定');
  await toolbar.getByTestId('proofread-json').click();
  await expect(panel.getByTestId('proofread-export')).toBeFocused();
@@ -245,4 +246,16 @@ test('B bottom workflow, resume, undo and playback modes',async({page})=>{
  const beforeContinuous=await page.evaluate(()=>(window as any).__b.plays);
  await page.evaluate(end=>{const a=document.getElementById('audio-element') as HTMLAudioElement;a.currentTime=end;a.dispatchEvent(new Event('timeupdate'));},nextEnd);
  await expect.poll(()=>page.evaluate(()=>(window as any).__b.plays)).toBeGreaterThan(beforeContinuous);
+});
+
+test('proofread rate survives reload without resume and resets media to 1x',async({page})=>{
+ await page.route('**/*.mp3',route=>route.abort());
+ await page.goto('?course=20261129-chaosheng-zhengxing&proofread=1#session-12');
+ const rate=page.getByLabel('校核播放速度');
+ await rate.selectOption('0.75');
+ await expect(page.locator('#audio-element')).toHaveJSProperty('playbackRate',.75);
+ await page.reload();
+ await expect(rate).toHaveValue('0.75');
+ await rate.selectOption('1');
+ await expect(page.locator('#audio-element')).toHaveJSProperty('playbackRate',1);
 });

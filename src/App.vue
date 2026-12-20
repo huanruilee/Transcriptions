@@ -523,7 +523,7 @@
           </header>
 
           <button type="button" class="proofread-toggle" :aria-pressed="proofreadMode" @click="proofreadMode = !proofreadMode">{{ proofreadMode ? '結束校核模式' : '進入校核模式' }}</button>
-          <ProofreadPanel v-if="proofreadMode" :key="`${courseStore.currentCourseId}-${currentSessionId}`" :course="courseStore.currentCourseId" :session="currentSessionId" :sentences="proofreadSentences"  :current-time="playerStore.currentTime" :playing="isMediaPlaying" :audio-error="proofreadAudioError" @rate="playerStore.playbackRate=$event" @mode="proofreadPlayback=$event" @pause="pauseMedia" @play="playProofreadSentence" />
+          <ProofreadPanel v-if="proofreadMode" :key="`${courseStore.currentCourseId}-${currentSessionId}`" :course="courseStore.currentCourseId" :session="currentSessionId" :sentences="proofreadSentences" :playback-rate="playerStore.playbackRate" :current-time="playerStore.currentTime" :playing="isMediaPlaying" :audio-error="proofreadAudioError" @rate="playerStore.playbackRate=$event" @mode="proofreadPlayback=$event" @pause="pauseMedia" @play="playProofreadSentence" />
 
           <StudyScaffoldingPanel
             v-if="currentStudyScaffolding"

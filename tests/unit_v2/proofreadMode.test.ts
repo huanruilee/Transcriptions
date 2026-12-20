@@ -1,3 +1,4 @@
+import {loadReaderPreferences,saveReaderPreferences} from "../../src/utils/readerPersistence";
 import {describe,it,expect,beforeEach,vi} from 'vitest';
 import {mount} from '@vue/test-utils';
 import ProofreadPanel from '../../src/components/ProofreadPanel.vue';
@@ -165,6 +166,7 @@ describe('B proofreading workflow',()=>{
   const restored=mount(ProofreadPanel,{props});
   expect(restored.get('[data-testid=proofread-resume]').text()).toBe('繼續');
   await restored.get('[data-testid=proofread-resume]').trigger('click');
+  expect(restored.find(".proofread-linked").exists()).toBe(false);
   expect((restored.get('[data-testid=proofread-filter]').element as HTMLInputElement).checked).toBe(true);
   expect((restored.get('select').element as HTMLSelectElement).value).toBe('0.75');
   expect(restored.text()).toContain('尚未送出');restored.unmount();
@@ -215,4 +217,67 @@ it('keeps the storage failure warning visible when completing the last awaiting 
   await wrapper.get('#seg-1 [data-action=accept]').trigger('click');
   expect(wrapper.text()).toContain('本機儲存失敗');
  }finally{storage.mockRestore();wrapper.unmount();}
+});
+
+const twoPending={...props,sentences:sentences.map(s=>({...s,reviewNeeded:true}))};
+it('targets only visible rows and removes bottom actions when the filter empties',async()=>{
+ const w=mount(ProofreadPanel,{props});
+ await w.get('#seg-2 .proofread-corrected').trigger('focusin');
+ await w.get('[data-testid=proofread-filter]').setValue(true);
+ expect(w.get('.proofread-bottom span').text()).toBe('seg-1');
+ await w.findAll('.proofread-bottom button').find(b=>b.text()==='✓ 接受本句')!.trigger('click');
+ expect(w.get('.proofread-bottom span').text()).toBe('沒有待核句');
+ expect(w.get('.proofread-bottom').text()).not.toContain('接受本句');
+ w.unmount();
+});
+it('reflects player rate on mount and subsequent changes and allows returning to 1x',async()=>{
+ const w=mount(ProofreadPanel,{props:{...props,playbackRate:.75}});
+ const rate=w.get('select');
+ expect(rate.element.value).toBe('0.75');
+ await rate.setValue('1');
+ expect(w.emitted('rate')?.at(-1)).toEqual([1]);
+ await w.setProps({playbackRate:1.5});
+ expect(rate.element.value).toBe('1.5');
+ expect(w.emitted('rate')).toHaveLength(1);
+ w.unmount();
+});
+it('moves focus with inline save and undo without inventing a URL target',async()=>{
+ const w=mount(ProofreadPanel,{props:twoPending,attachTo:document.body});
+ try{
+  await w.get('#seg-1 [data-action=edit]').trigger('click');
+  await w.get('[data-action=save]').trigger('click');
+  await w.vm.$nextTick();
+  expect(document.activeElement).toBe(w.get('#seg-2 .proofread-corrected').element);
+  await w.findAll('button').find(b=>b.text()==='Undo 復原')!.trigger('click');
+  expect(document.activeElement).toBe(w.get('#seg-1 .proofread-corrected').element);
+  expect(w.find('.proofread-linked').exists()).toBe(false);
+ }finally{w.unmount();}
+});
+it('does not pin adjacent rows as deep links after accepting them',async()=>{
+ const w=mount(ProofreadPanel,{props:twoPending});
+ await w.get('[data-testid=proofread-filter]').setValue(true);
+ await w.findAll('button').find(b=>b.text()==='下一句')!.trigger('click');
+ expect(w.text()).not.toContain('深連結');
+ await w.get('#seg-2 [data-action=accept]').trigger('click');
+ expect(w.find('#seg-2').exists()).toBe(false);
+ w.unmount();
+});
+it.each(['accept','save'])('prioritizes failed %s and undo over position failures with two pending rows',async action=>{
+ const w=mount(ProofreadPanel,{props:twoPending});
+ const fail=()=>{throw new Error('quota');};
+ const write=vi.spyOn(localStorage,'setItem').mockImplementation(fail);
+ const remove=vi.spyOn(localStorage,'removeItem').mockImplementation(fail);
+ try{
+  if(action==='save')await w.get('#seg-1 [data-action=edit]').trigger('click');
+  await w.get('#seg-1 [data-action='+action+']').trigger('click');
+  await w.vm.$nextTick();
+  expect(w.get('.proofread-bottom span').text()).toBe('seg-2');
+  expect(w.text()).toContain('本機儲存失敗');
+  await w.findAll('button').find(b=>b.text()==='Undo 復原')!.trigger('click');
+  expect(w.text()).toContain('復原未能存於本機');
+ }finally{write.mockRestore();remove.mockRestore();w.unmount();}
+});
+it.each([.75,1.25])('preserves proofread speed %s in reader preferences',playbackRate=>{
+ saveReaderPreferences({playbackRate});
+ expect(loadReaderPreferences().playbackRate).toBe(playbackRate);
 });
