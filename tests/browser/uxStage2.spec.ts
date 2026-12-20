@@ -13,7 +13,7 @@ test('朝聖正行 session-22：手機與桌機 Stage 2 版面、控制項與持
   page.on('pageerror', (error) => errors.push(error.message));
 
   await page.goto('?course=20261129-chaosheng-zhengxing#session-22', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.session-article-title')).toContainText('2026.12.12 印度朝聖法師開示');
+  await expect(page.locator('.session-article-title')).toContainText('2026.12.12印度朝聖法師開示');
   await expect(page.locator('[data-testid="copyright-notice"]')).toHaveText('版權屬原作者，此處僅自學參考用，禁止轉載。');
 
   const search = page.locator('[data-testid="reader-search-box"]');
@@ -62,7 +62,7 @@ test('朝聖正行 session-22：手機與桌機 Stage 2 版面、控制項與持
     positions: { '20261129-chaosheng-zhengxing::22': 37.5 },
   })));
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.session-article-title')).toContainText('2026.12.12 印度朝聖法師開示');
+  await expect(page.locator('.session-article-title')).toContainText('2026.12.12印度朝聖法師開示');
   await expect.poll(() => page.evaluate(() => (window as any).__TEST_API__?.getState())).toMatchObject({
     currentTime: 37.5,
     playbackRate: 1.5,
