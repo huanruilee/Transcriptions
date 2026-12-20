@@ -101,7 +101,7 @@ async function copy(){
 const playable=(s:ProofreadSentence)=>!s.playbackBlockedReason && Number.isFinite(s.start_time)&&Number.isFinite(s.end_time)&&s.start_time>=0&&s.end_time>s.start_time;
 </script>
 <template>
-  <section class="proofread-panel" aria-label="逐句校核" @copy.stop>
+  <section class="proofread-panel" aria-label="逐句校核" @copy.stop @keydown.space.stop>
     <p>校核只保存在此瀏覽器；雙擊校正文或按編輯，Enter 儲存、Esc 取消、Shift+Enter 換行。離焦保留草稿，標待核及匯出只使用已存文字。rawText 原始辨識唯讀。</p>
     <div class="proofread-toolbar">
     <p role="status" aria-live="polite">本講 已校 {{ checked }}／待核 {{ pending }}／總句數 {{ sentences.length }}</p>

@@ -166,7 +166,8 @@ test('session 12 keeps a single draft through IME, playback and awaiting, with s
  await expect(text).not.toHaveText('組字完成');
  await row.locator('[data-action=edit]').click();
  await input.fill('手機校定');
- await row.locator('[data-action=save]').click();
+ if(await page.evaluate(()=>navigator.maxTouchPoints>0))await row.locator('[data-action=save]').tap();
+ else await row.locator('[data-action=save]').press('Space');
  await expect(text).toBeFocused();
  await expect(text).toHaveText('手機校定');
 });
