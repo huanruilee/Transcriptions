@@ -1,8 +1,8 @@
 # Reader UX P0/P1/P2 交付紀錄
 
 Task：T-20261221-READER-UX-P012。2026-12-21，Asia/Taipei。
-分支：`feat/reader-ux-p012-20261221`。基準：`983d8ee37bc2df4fbee2b472e3f3f3c1577f5786`。
-已成功執行 `git fetch --no-tags origin main`，main 未變；本次交付只到本機 commit，不 push、不開 PR，沒有正式站部署或獨立終審聲明。
+分支：`feat/reader-ux-p012-20261221`。原始交付基準：`983d8ee37bc2df4fbee2b472e3f3f3c1577f5786`。
+每輪均以 `git fetch --no-tags origin main` 同步；原始交付時 main 未變，本輪已接續合併 #680 的 a52f438a。交付只到本機 commit，不 push、不開 PR，沒有正式站部署或獨立終審聲明。
 
 ## 盤點與實作
 
@@ -26,6 +26,7 @@ Task：T-20261221-READER-UX-P012。2026-12-21，Asia/Taipei。
 | --- | --- |
 | `src/components/ProofreadPanel.vue` | 本機狀態、草稿、離線交付、匯入雙版本、選字與鍵盤操作 |
 | `src/utils/proofreadSync.ts` | 狀態轉換、佇列／key、匯入格式與覆蓋計數、版本保留、離開偵測 |
+| `src/utils/readerPersistence.ts` | 保留 main 的 READER_RATES 與 0.75／1.25 倍速偏好支援 |
 | `src/utils/scrollToTarget.ts` | 距離／reduced-motion 捲動決策 |
 | `src/App.vue` | 頂部分組、手機展開、切換門禁、側欄、搜尋狀態、時間碼與播放／捲動整合 |
 | `src/components/TOCAccordion.vue` | 共用捲動、切換 aria-pressed、次要文字對比與焦點 |
@@ -52,6 +53,27 @@ Task：T-20261221-READER-UX-P012。2026-12-21，Asia/Taipei。
 - Correction 與匯出格式不變：`{version:1,exportedAt,corrections:[{course,session,segId,originalText,correctedText,action,time}]}`。
 
 rawText／課程內容不修改。版權文案維持「版權屬原作者，此處僅自學參考用，禁止轉載。」；舊 id/data-testid 不移除。沒有修改 CI 或任何既有 50ms 斷言。協調者 review 後已恢復原生 dblclick 瀏覽器測試，移除 collapsed selection 的合成替代。拖曳以真實 pointer 移動另測；保留儲存、取消、IME、下載及持久化斷言。
+
+## 合併 PR #680（本輪）
+
+合併雙親：741cb70ed096feaebf549efbf0038446902b2b43 ＋ a52f438aed49c28712c41a2923b311980160d585。main 包含 054f5530、34679a5b 的校核流程與修正。四份衝突檔為 App.vue、ProofreadPanel.vue、兩支 proofreadMode 測試；readerPersistence.ts 保留 main 自動合併結果。
+
+兩側功能已結合：nextAwaiting／adjacent／select／focusActive／continueReview、positionKey、READER_RATES 與播放器 rate 同步、loop／continuous、audioError、Undo／一鍵接受、底部操作列與匯出紀錄；P0 狀態機、草稿、佇列、匯入預覽／另一版本、原生雙擊與拖曳區分、縮限的離開提醒亦保留。頂部分組、搜尋範圍／進度、播放與搜尋標記、時間碼、捲動、對比及手機側欄沒有退回 main 的舊版。
+
+Undo 經由 P0 持久化同步 correction／queue／row state；初次決定的 Undo 會移除佇列項目，其他課程不受影響。匯入／版本切換的 Undo 同步還原另一版本。失敗的刪除與版本還原保留供重試；較新的決定會取消舊刪除。改字失敗保留編輯器，未改字確認則保留 pipeline 的下一待核與 Undo 流程，失敗訊息不被位置或草稿清除警告覆蓋。
+
+兩側測試取聯集：原分支 16 個單元／6 個瀏覽器案例宣告及 main 20 個單元宣告（含 each 展開）／5 個瀏覽器案例宣告皆保留；共同案例採 main 的位置 key 與焦點修正，另新增 5 個 Undo × P0 整合案例，沒有降低既有斷言。另新增深色閃爍對比與手機側欄最後一列可點選的瀏覽器回歸；兩項在未修正產物均先重現失敗（對比約 1.20:1、側欄列被底部列遮擋），分別以主題高亮色及側欄／遮罩層級修正。所有兩側靜態 id／data-testid／aria-label 已逐一比對保留。
+
+本輪固定產物驗證：
+
+| 指令 | exit code | 實際結果 |
+| --- | --- | --- |
+| npm run test:v2 | 0 | 65 files／331 tests passed |
+| npm run build | 0 | 136 modules；31.14 秒 |
+| npm test | 0 | 1,470 tests：1,465 passed、5 skipped、0 failed；200.51 秒 |
+| READER_BASE_URL=http://127.0.0.1:4180/Transcriptions/ npx playwright test --config playwright.reader.config.ts proofreadMode.spec.ts readerRelease.spec.ts uxStage2.spec.ts uxStage6.spec.ts --workers=1 | 0 | 28 passed；desktop/mobile 各 14，0 skipped、0 flaky |
+
+本輪證據目錄為 /home/henry/reader-ux-merge680-20261221/（vitest-delivery.log、build-delivery.log、npm-test-delivery.log、browser-delivery.log／json）。前兩輪測試紀錄只屬原 commit，不當成本輪證據。原有 _site/ 與未追蹤日期頁保留，不 stage、不 push。
 
 ## 協調者 review 修正（a544645f 的後續提交）
 
@@ -97,5 +119,5 @@ Stage 8a 搜尋 p95：desktop 90.9ms／mobile 218.1ms；Stage 8b 捲動 p95：de
 - 只保留兩個版本槽位，不是完整版本史。多句匯入不保證跨 localStorage key 原子性，失敗時停止並揭露，可匯出保全。
 - localStorage 是瀏覽器本機資料；清除網站資料或私密視窗結束不保證保留。原生 beforeunload 對話框是否顯示由瀏覽器決定。
 - 工程及本機瀏覽器驗收不等於逐字稿人工聽核、獨立 agy review 或正式站上線。未執行完整瀏覽器全套，驗收範圍明列於測試表。
-- 與 `feat/reader-proofread-pipeline-20261220` 可能重疊：`ProofreadPanel.vue` 的 `beginInline/closeInline/decide/json/showJson/download/copy/restoreFocus`、props watcher、toolbar；`App.vue` 的 proofreadMode、ProofreadPanel 綁定及離開／切換控制；`proofreadMode.test.ts`、`proofreadMode.spec.ts`。本次未改 `src/utils/proofread.ts`、舊 proofreadKey 或 Correction schema。
-- 合併另一分支的 exportedAt／續校／Undo／底部操作列時，需一併核對 `persistCorrection/persistDraft/retry/applyImport/switchVersion`，避免 Undo 或版本切換只改記憶體卻未更新佇列，或把匯出誤當完成回寫。本次未實作另一分支的上述功能。
+- 原重疊範圍（本輪已與 #680 整合）：`ProofreadPanel.vue` 的 `beginInline/closeInline/decide/json/showJson/download/copy/restoreFocus`、props watcher、toolbar；`App.vue` 的 proofreadMode、ProofreadPanel 綁定及離開／切換控制；`proofreadMode.test.ts`、`proofreadMode.spec.ts`。本次未改 `src/utils/proofread.ts`、舊 proofreadKey 或 Correction schema。
+- 合併另一分支的 exportedAt／續校／Undo／底部操作列時，需一併核對 `persistCorrection/persistDraft/retry/applyImport/switchVersion`，避免 Undo 或版本切換只改記憶體卻未更新佇列，或把匯出誤當完成回寫。上述 pipeline 功能現已全部採用 #680 的 main 實作並整合 P0 持久化；見本輪合併驗證。

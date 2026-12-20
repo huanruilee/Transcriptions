@@ -1,5 +1,4 @@
 import {test,expect} from '@playwright/test';
-
 test('proofread real session: local persistence, export, deep link and mobile controls',async({page})=>{
  // Native transport is stubbed below; remote metadata must not restore t=557
  // between the controlled playback click and the relative seek assertion.
@@ -46,6 +45,7 @@ test('proofread real session: local persistence, export, deep link and mobile co
  const download=page.waitForEvent('download');
  await panel.getByRole('button',{name:'下載修正 JSON'}).click();
  const file=await download;expect(file.suggestedFilename()).toMatch(/proofread-.*09.json/);
+ await expect(panel).toContainText('已匯出：');
  const data=JSON.parse(await panel.getByTestId('proofread-export').inputValue());
  expect(data.corrections).toHaveLength(1);
  expect(data.corrections[0]).toMatchObject({course:'20261129-chaosheng-zhengxing',session:'09',segId:'seg-0033',originalText:original,correctedText:original+'（校核測試）',action:'edit'});
@@ -161,7 +161,7 @@ test('session 12 keeps a single draft through IME, playback and awaiting, with s
  await input.fill(' ');
  await row.locator('[data-action=save]').click();
  await expect(input).toHaveAttribute('aria-invalid','true');
- await expect(row.getByRole('alert')).toBeVisible();
+ await expect(row.getByRole('alert').filter({hasText:'校正文不可空白'})).toBeVisible();
  await row.locator('[data-action=cancel]').click();
  await expect(text).toBeFocused();
  await expect(text).not.toHaveText('組字完成');
@@ -169,7 +169,8 @@ test('session 12 keeps a single draft through IME, playback and awaiting, with s
  await input.fill('手機校定');
  if(await page.evaluate(()=>navigator.maxTouchPoints>0))await row.locator('[data-action=save]').tap();
  else await row.locator('[data-action=save]').press('Space');
- await expect(text).toBeFocused();
+ const activeId=await panel.locator(".proofread-bottom span").textContent();
+ await expect(panel.locator(`#${activeId} .proofread-corrected`)).toBeFocused();
  await expect(text).toHaveText('手機校定');
  await toolbar.getByTestId('proofread-json').click();
  await expect(panel.getByTestId('proofread-export')).toBeFocused();
@@ -303,4 +304,126 @@ test('session and course navigation can be cancelled and recover the scoped draf
  await page.locator('#course-select').selectOption('san-zhu-yao-dao',{force:true});
  await expect.poll(()=>page.evaluate(()=>(window as any).__TEST_API__.getState().sessionId)).toBe('01');
  expect(prompts).toBe(0);
+});
+
+test('B bottom workflow, resume, undo and playback modes',async({page})=>{
+ await page.route('**/*.mp3',route=>route.abort());
+ await page.goto('?course=20261129-chaosheng-zhengxing&proofread=1#session-12');
+ const panel=page.locator('.proofread-panel');
+ await expect(panel).toBeVisible();
+ const bar=panel.locator('.proofread-bottom');
+ await expect(bar).toHaveCSS('position','fixed');
+ await expect(bar).toBeInViewport();
+ await expect(panel).toContainText('尚未送出');
+ await bar.getByRole('button',{name:'✓ 接受本句',exact:true}).click();
+ await expect(panel.locator('[role=status]')).toContainText('已處理 1/');
+ await bar.getByRole('button',{name:'Undo 復原'}).click();
+ await expect(panel.locator('[role=status]')).toContainText('已處理 0/');
+ await bar.getByRole('button',{name:'? 本句仍待核',exact:true}).click();
+ await bar.getByRole('button',{name:'下一待核',exact:true}).click();
+ await expect(panel.locator('.proofread-flash')).toHaveCount(1);
+ await bar.getByLabel('校核播放速度').selectOption('0.75');
+ await bar.getByLabel('單句循環').check();
+ await bar.getByRole('button',{name:'✎ 編輯本句',exact:true}).click();
+ const input=panel.getByTestId('proofread-inline');
+ await input.fill('B 流程測試');
+ await expect(bar.getByTestId('bottom-save')).toBeInViewport();
+ await page.evaluate(()=>{const v=window.visualViewport!;Object.defineProperty(v,'height',{configurable:true,value:window.innerHeight-240});v.dispatchEvent(new Event('resize'));});
+ await expect(bar).toHaveCSS('bottom','240px');
+ await bar.getByTestId('bottom-save').click();
+ await page.evaluate(()=>{const v=window.visualViewport!;delete (v as any).height;v.dispatchEvent(new Event('resize'));});
+ await expect(input).toHaveCount(0);
+ await bar.getByRole('button',{name:'Undo 復原'}).click();
+ await panel.getByTestId('proofread-filter').check();
+ const position=await page.evaluate(()=>JSON.parse(localStorage.getItem('reader-proofread-position:v1')!));
+ expect(position).toMatchObject({session:'12',onlyAwaiting:true,speed:.75});
+ await page.reload();
+ await panel.getByTestId('proofread-resume').click();
+ await expect(panel.getByTestId('proofread-filter')).toBeChecked();
+ await expect(bar.getByLabel('校核播放速度')).toHaveValue('0.75');
+ // Native transport is controlled; real timeupdate handlers enforce sentence bounds.
+ await page.evaluate(()=>{
+  const audio=document.getElementById('audio-element') as HTMLAudioElement;
+  (window as any).__b={time:0,plays:0,pauses:0};const state=(window as any).__b;
+  Object.defineProperties(audio,{readyState:{get:()=>1},currentTime:{get:()=>state.time,set:(v:number)=>state.time=v}});
+  audio.play=async()=>{state.plays++;audio.dispatchEvent(new Event('play'));};
+  audio.pause=()=>{state.pauses++;};audio.load=()=>{};
+ });
+ await bar.getByRole('button',{name:'播放本句／重播',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__b.plays)).toBeGreaterThan(0);
+ await expect(panel.locator('.proofread-playing')).toHaveCount(1);
+ expect(await page.locator('#audio-element').evaluate((el:HTMLAudioElement)=>el.playbackRate)).toBe(.75);
+ const playing=panel.locator('.proofread-playing');
+ const end=Number((await playing.locator('p').first().textContent())!.match(/–([\d.]+) 秒/)![1]);
+ await bar.getByLabel('單句循環').check();
+ const plays=await page.evaluate(()=>(window as any).__b.plays);
+ await page.evaluate(end=>{const a=document.getElementById('audio-element') as HTMLAudioElement;a.currentTime=end;a.dispatchEvent(new Event('timeupdate'));},end);
+ await expect.poll(()=>page.evaluate(()=>(window as any).__b.plays)).toBeGreaterThan(plays);
+ await bar.getByLabel('單句循環').uncheck();
+ await page.evaluate(end=>{const a=document.getElementById('audio-element') as HTMLAudioElement;a.currentTime=end;a.dispatchEvent(new Event('timeupdate'));},end);
+ await expect.poll(()=>page.evaluate(()=>(window as any).__b.pauses)).toBeGreaterThan(0);
+ await page.locator('#audio-element').dispatchEvent('error');
+ const retry=panel.getByRole('button',{name:'重試音訊'});
+ await expect(retry).toBeVisible();
+ const beforeRetry=await page.evaluate(()=>(window as any).__b.plays);
+ await retry.click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__b.plays)).toBeGreaterThan(beforeRetry);
+ await bar.getByRole('button',{name:'下一句',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__b.plays)).toBeGreaterThan(beforeRetry+1);
+ await bar.getByLabel('連續播放').check();
+ const nextEnd=Number((await panel.locator('.proofread-playing p').first().textContent())!.match(/–([\d.]+) 秒/)![1]);
+ const beforeContinuous=await page.evaluate(()=>(window as any).__b.plays);
+ await page.evaluate(end=>{const a=document.getElementById('audio-element') as HTMLAudioElement;a.currentTime=end;a.dispatchEvent(new Event('timeupdate'));},nextEnd);
+ await expect.poll(()=>page.evaluate(()=>(window as any).__b.plays)).toBeGreaterThan(beforeContinuous);
+});
+
+test('proofread rate survives reload without resume and resets media to 1x',async({page})=>{
+ await page.route('**/*.mp3',route=>route.abort());
+ await page.goto('?course=20261129-chaosheng-zhengxing&proofread=1#session-12');
+ const rate=page.getByLabel('校核播放速度');
+ await rate.selectOption('0.75');
+ await expect(page.locator('#audio-element')).toHaveJSProperty('playbackRate',.75);
+ await page.reload();
+ await expect(rate).toHaveValue('0.75');
+ await rate.selectOption('1');
+ await expect(page.locator('#audio-element')).toHaveJSProperty('playbackRate',1);
+});
+
+test('dark-theme next-awaiting flash keeps save-state text readable',async({page})=>{
+ await page.route('**/*.mp3',route=>route.abort());
+ await page.goto('?course=20261129-chaosheng-zhengxing&proofread=1#session-12');
+ const panel=page.locator('.proofread-panel');await expect(panel).toBeVisible();
+ if(await page.locator('.header-tools>summary').isVisible())await page.locator('.header-tools>summary').click();
+ await page.locator('#theme-zen-btn').click();
+ if(await page.locator('.header-tools>summary').isVisible())await page.locator('.header-tools>summary').click();
+ await panel.locator('.proofread-bottom').getByRole('button',{name:'下一待核',exact:true}).click();
+ const ratio=await panel.locator('.proofread-flash .proofread-save-status').evaluate(el=>{
+  const rgb=(value:string)=>value.match(/[\d.]+/g)!.map(Number);
+  const foreground=rgb(getComputedStyle(el).color);
+  const overlay=rgb(getComputedStyle(el.closest('.proofread-row')!).backgroundColor);
+  const base=rgb(getComputedStyle(document.querySelector('.app-root')!).backgroundColor);
+  const alpha=overlay[3] ?? 1,background=base.map((channel,i)=>channel*(1-alpha)+overlay[i]*alpha);
+  const luminance=(channels:number[])=>channels.slice(0,3).map(c=>c/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
+  const values=[luminance(foreground),luminance(background)].sort((a,b)=>b-a);
+  return (values[0]+.05)/(values[1]+.05);
+ });
+ expect(ratio).toBeGreaterThanOrEqual(4.5);
+});
+
+test('mobile session drawer stays above the proofreading bottom bar',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.route('**/*.mp3',route=>route.abort());
+ await page.goto('?course=20261129-chaosheng-zhengxing&proofread=1#session-12');
+ await expect(page.locator('.proofread-bottom')).toBeVisible();
+ await page.locator('#sidebar-toggle').click();
+ const sidebar=page.locator('.sidebar');await expect(sidebar).toHaveClass(/mobile-open/);
+ const last=sidebar.locator('.session-item').last();await last.scrollIntoViewIfNeeded();
+ const receivesClick=await last.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.session-item')===el;
+ });
+ expect(receivesClick).toBe(true);
+ await last.click();
+ await expect(last).toHaveAttribute('aria-current','page');
+ await expect(sidebar).not.toHaveClass(/mobile-open/);
 });

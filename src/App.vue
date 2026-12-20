@@ -533,7 +533,7 @@
           </header>
 
           <button type="button" class="proofread-toggle" :aria-pressed="proofreadMode" @click="proofreadMode = !proofreadMode">{{ proofreadMode ? '結束校核模式' : '進入校核模式' }}</button>
-          <ProofreadPanel v-if="proofreadMode" :key="`${courseStore.currentCourseId}-${currentSessionId}`" :course="courseStore.currentCourseId" :session="currentSessionId" :sentences="proofreadSentences" :active-id="playerStore.activeSentenceId" @pending="proofreadHasPending=$event" @play="playProofreadSentence" />
+          <ProofreadPanel v-if="proofreadMode" :key="`${courseStore.currentCourseId}-${currentSessionId}`" :course="courseStore.currentCourseId" :session="currentSessionId" :sentences="proofreadSentences" :active-id="playerStore.activeSentenceId" :playback-rate="playerStore.playbackRate" :current-time="playerStore.currentTime" :playing="isMediaPlaying" :audio-error="proofreadAudioError" @rate="playerStore.playbackRate=$event" @mode="proofreadPlayback=$event" @pause="pauseMedia" @pending="proofreadHasPending=$event" @play="playProofreadSentence" />
 
           <StudyScaffoldingPanel
             v-if="currentStudyScaffolding"
@@ -778,7 +778,7 @@
     <CopyrightNotice />
 
     <!-- 置底播放列 -->
-    <footer class="fixed-player">
+    <footer class="fixed-player" :style="proofreadMode ? {position:'static',marginBottom:'220px'} : undefined">
       <div class="player-info">
         <span class="now-session">{{ currentSessionId }} 講</span>
         <span class="time-readout">{{ formatTime(playerStore.currentTime) }}</span>
@@ -1376,21 +1376,31 @@ function warnProofreadLeave(event:BeforeUnloadEvent){
  if(proofreadHasPending.value || hasPendingProofread(localStorage)){event.preventDefault();event.returnValue='';}
 }
 const proofreadMode = ref(new URLSearchParams(location.search).get('proofread') === '1');
+const proofreadAudioError=ref('');
+const proofreadPlayback=ref({loop:false,continuous:false});
+let proofreadCurrent:any=null;
 let proofreadEnd: number | null = null;
 function playProofreadSentence(sentence: any) {
   playerStore.activeSentenceId=sentence.id;
+  if(proofreadAudioError.value){(document.getElementById('audio-element') as HTMLAudioElement)?.load();}
+  proofreadAudioError.value='';proofreadCurrent=sentence;
   seekToTime(sentence.start_time);
   proofreadEnd = sentence.end_time;
 }
 watch(() => playerStore.currentTime, time => {
   if (proofreadEnd !== null && time >= proofreadEnd) {
     proofreadEnd = null;
-    pauseMedia();
+    if(proofreadPlayback.value.loop && proofreadCurrent)playProofreadSentence(proofreadCurrent);
+    else if(proofreadPlayback.value.continuous && proofreadCurrent){
+      const index=proofreadSentences.value.findIndex(s=>s.id===proofreadCurrent.id);
+      const next=proofreadSentences.value[index+1];
+      if(next && !next.playbackBlockedReason && Number.isFinite(next.start_time) && next.end_time>next.start_time)playProofreadSentence(next);else pauseMedia();
+    }else pauseMedia();
   }
 });
 watch([proofreadMode, currentSessionId, () => courseStore.currentCourseId], () => {
   if (proofreadEnd !== null) pauseMedia();
-  proofreadEnd = null;
+  proofreadEnd = null;proofreadCurrent=null;proofreadPlayback.value={loop:false,continuous:false};proofreadAudioError.value='';
 });
 const expandedVerbatimParagraphs = ref<Record<string, boolean>>({});
 const verseAnnotations = ref<Record<string, VerseAnnotation[]>>({});
@@ -1858,6 +1868,7 @@ function seekToTime(time: number) {
       }
       seekAndPlayAudio(audioEl, time)
         .catch(() => {
+          if(proofreadMode.value)proofreadAudioError.value=audioUnavailableMessage.value;
           uiStore.showToast(audioUnavailableMessage.value, 'warning', 6000);
         })
         .finally(() => { isAudioLoading.value = false; });
@@ -2860,6 +2871,7 @@ function onNativePause() {
 }
 
 function onNativeAudioError() {
+  proofreadAudioError.value=audioUnavailableMessage.value;
   isAudioLoading.value = false;
   isMediaPlaying.value = false;
   uiStore.showToast(audioUnavailableMessage.value, 'warning', 6000);
@@ -4186,12 +4198,13 @@ if (typeof window !== 'undefined') {
   }
   .sidebar.mobile-open {
     transform: translateX(0);
+    z-index: 140;
   }
   .sidebar-backdrop {
     position: fixed;
     inset: 0;
     background-color: rgba(0, 0, 0, 0.4);
-    z-index: 85;
+    z-index: 135;
   }
   .main-reader {
     padding: 16px 16px 48px;

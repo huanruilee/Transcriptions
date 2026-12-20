@@ -1,4 +1,5 @@
-import {describe,it,expect,beforeEach} from 'vitest';
+import {loadReaderPreferences,saveReaderPreferences} from "../../src/utils/readerPersistence";
+import {describe,it,expect,beforeEach,vi} from 'vitest';
 import {mount} from '@vue/test-utils';
 import ProofreadPanel from '../../src/components/ProofreadPanel.vue';
 const sentences = [{id:'seg-1',rawText:'原始',text:'原校文',reviewNeeded:true,start_time:1,end_time:3},{id:'seg-2',text:'第二句',start_time:4,end_time:6}];
@@ -74,7 +75,7 @@ describe('double-click proofreading',()=>{
   await editor.setValue('取消此修正');
   await editor.trigger('keydown',{key:'Escape'});
   await editor.trigger('blur');
-  expect(localStorage.length).toBe(0);
+  expect(Object.keys(localStorage).filter(key=>key.startsWith('reader-proofread:v1:'))).toHaveLength(0);
   expect(wrapper.get('[role="status"]').text()).toContain('已校 0／待核 1');
   await wrapper.get('.proofread-corrected').trigger('dblclick');
   await wrapper.get('textarea').setValue('面板草稿');
@@ -90,19 +91,19 @@ describe('double-click proofreading',()=>{
   const wrapper=mount(ProofreadPanel,{props});
   await wrapper.get('.proofread-corrected').trigger('dblclick');
   await wrapper.get('[data-testid="proofread-inline"]').trigger('blur');
-  expect(localStorage.length).toBe(0);
+  expect(Object.keys(localStorage).filter(key=>key.startsWith('reader-proofread:v1:'))).toHaveLength(0);
   const editor=wrapper.get('textarea');
   await editor.trigger('compositionstart');
   await editor.trigger('keydown',{key:'Enter'});
   await editor.trigger('blur');
-  expect(localStorage.length).toBe(0);
+  expect(Object.keys(localStorage).filter(key=>key.startsWith('reader-proofread:v1:'))).toHaveLength(0);
   await editor.trigger('compositionend');
   await editor.trigger('keydown',{key:'Enter'});
-  expect(localStorage.length).toBe(0);
+  expect(Object.keys(localStorage).filter(key=>key.startsWith('reader-proofread:v1:'))).toHaveLength(0);
   await new Promise(resolve=>setTimeout(resolve,100));
   await editor.trigger('keydown',{key:'Enter',isComposing:true});
   expect(wrapper.find('[data-testid="proofread-inline"]').exists()).toBe(true);
-  expect(localStorage.length).toBe(0);
+  expect(Object.keys(localStorage).filter(key=>key.startsWith('reader-proofread:v1:'))).toHaveLength(0);
   await wrapper.get('[data-testid="proofread-inline"]').trigger('keydown',{key:'Enter'});
   expect(wrapper.get('[role="status"]').text()).toContain('已校 1');
   expect(JSON.parse(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')!).action).toBe('accept');
@@ -137,7 +138,7 @@ describe('double-click proofreading',()=>{
   await wrapper.get('.proofread-corrected').trigger('dblclick');
   await wrapper.get('[data-testid="proofread-inline"]').setValue('  ');
   await wrapper.get('[data-testid="proofread-inline"]').trigger('keydown',{key:'Enter'});
-  expect(localStorage.length).toBe(0);
+  expect(Object.keys(localStorage).filter(key=>key.startsWith('reader-proofread:v1:'))).toHaveLength(0);
   expect(wrapper.get('.proofread-row [role=alert]').text()).toContain('校正文不可空白');
   expect(wrapper.get('textarea').attributes('aria-invalid')).toBe('true');
   expect(wrapper.get('[role="status"]').text()).toContain('已校 0');
@@ -260,4 +261,200 @@ describe('coordinator review regressions',()=>{
   expect(wrapper.find('[data-testid=proofread-inline]').exists()).toBe(true);
   selection.removeAllRanges();wrapper.unmount();
  });
+});
+
+describe('B proofreading workflow',()=>{
+ it('advances awaiting, shows progress and restores the last decision with Undo',async()=>{
+  const wrapper=mount(ProofreadPanel,{props:{...props,sentences:sentences.map(s=>({...s,reviewNeeded:true}))}});
+  await wrapper.get('#seg-1 [data-action=accept]').trigger('click');
+  expect(wrapper.get('[role=status]').text()).toContain('已處理 1/2');
+  expect(wrapper.get('.proofread-bottom').text()).toContain('seg-2');
+  await wrapper.findAll('.proofread-bottom button').find(b=>b.text()==='Undo 復原')!.trigger('click');
+  expect(wrapper.get('[role=status]').text()).toContain('待核 2');
+  expect(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')).toBeNull();
+  wrapper.unmount();
+ });
+ it('persists a separate resume record, filter and speed without changing correction schema',async()=>{
+  const wrapper=mount(ProofreadPanel,{props});
+  await wrapper.get('[data-testid=proofread-filter]').setValue(true);
+  await wrapper.get('select').setValue('0.75');
+  expect(wrapper.emitted('rate')?.at(-1)).toEqual([.75]);
+  wrapper.unmount();
+  const restored=mount(ProofreadPanel,{props});
+  expect(restored.get('[data-testid=proofread-resume]').text()).toBe('繼續');
+  await restored.get('[data-testid=proofread-resume]').trigger('click');
+  expect(restored.find(".proofread-linked").exists()).toBe(false);
+  expect((restored.get('[data-testid=proofread-filter]').element as HTMLInputElement).checked).toBe(true);
+  expect((restored.get('select').element as HTMLSelectElement).value).toBe('0.75');
+  expect(restored.text()).toContain('尚未送出');restored.unmount();
+ });
+ it('replays, moves between sentences, emits loop mode and displays inline retry',async()=>{
+  const wrapper=mount(ProofreadPanel,{props:{...props,currentTime:2,playing:true,audioError:'音檔失敗'}});
+  expect(wrapper.get('#seg-1').classes()).toContain('proofread-playing');
+  await wrapper.get('#seg-1 [role=alert] button').trigger('click');
+  expect(wrapper.emitted('play')?.at(-1)).toEqual([sentences[0]]);
+  const bottom=wrapper.get('.proofread-bottom');
+  await bottom.findAll('button').find(b=>b.text()==='下一句')!.trigger('click');
+  expect(wrapper.emitted('play')?.at(-1)).toEqual([sentences[1]]);
+  await bottom.findAll('input')[0].setValue(true);
+  expect(wrapper.emitted('mode')?.at(-1)).toEqual([{loop:true,continuous:false}]);
+  wrapper.unmount();
+ });
+});
+
+it('Undo restores awaiting and saved edits, and bottom save preserves an active draft',async()=>{
+ const wrapper=mount(ProofreadPanel,{props});
+ const undo=()=>wrapper.findAll('.proofread-bottom button').find(b=>b.text()==='Undo 復原')!.trigger('click');
+ await wrapper.get('#seg-1 [data-action=awaiting]').trigger('click');
+ await wrapper.get('#seg-1 [data-action=edit]').trigger('click');
+ await wrapper.get('[data-testid=proofread-inline]').setValue('改後');
+ await wrapper.get('#seg-2 [data-action=awaiting]').trigger('click');
+ await wrapper.get('[data-testid=bottom-save]').trigger('click');
+ expect(wrapper.get('#seg-1 .proofread-corrected').text()).toBe('改後');
+ await undo();
+ expect(wrapper.get('#seg-1 .proofread-corrected').text()).toBe('原校文');
+ expect(JSON.parse(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')!).action).toBe('awaiting');
+ await wrapper.get('#seg-1 [data-action=accept]').trigger('click');
+ await wrapper.get('#seg-1 [data-action=awaiting]').trigger('click');
+ await undo();
+ expect(JSON.parse(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')!).action).toBe('accept');
+ wrapper.unmount();
+});
+
+it('does not bypass blocked audio when moving to an adjacent sentence',async()=>{
+ const wrapper=mount(ProofreadPanel,{props:{...props,sentences:[sentences[0],{...sentences[1],playbackBlockedReason:'沒有可靠時間軸'}]}});
+ await wrapper.findAll('.proofread-bottom button').find(b=>b.text()==='下一句')!.trigger('click');
+ expect(wrapper.emitted('play')).toBeUndefined();wrapper.unmount();
+});
+
+it('keeps the storage failure warning visible when completing the last awaiting sentence',async()=>{
+ const wrapper=mount(ProofreadPanel,{props});
+ const storage=vi.spyOn(localStorage,'setItem').mockImplementation(()=>{throw new Error('quota');});
+ try{
+  await wrapper.get('#seg-1 [data-action=accept]').trigger('click');
+  expect(wrapper.text()).toContain('本機儲存失敗');
+ }finally{storage.mockRestore();wrapper.unmount();}
+});
+
+const twoPending={...props,sentences:sentences.map(s=>({...s,reviewNeeded:true}))};
+it('targets only visible rows and removes bottom actions when the filter empties',async()=>{
+ const w=mount(ProofreadPanel,{props});
+ await w.get('#seg-2 .proofread-corrected').trigger('focusin');
+ await w.get('[data-testid=proofread-filter]').setValue(true);
+ expect(w.get('.proofread-bottom span').text()).toBe('seg-1');
+ await w.findAll('.proofread-bottom button').find(b=>b.text()==='✓ 接受本句')!.trigger('click');
+ expect(w.get('.proofread-bottom span').text()).toBe('沒有待核句');
+ expect(w.get('.proofread-bottom').text()).not.toContain('接受本句');
+ w.unmount();
+});
+it('reflects player rate on mount and subsequent changes and allows returning to 1x',async()=>{
+ const w=mount(ProofreadPanel,{props:{...props,playbackRate:.75}});
+ const rate=w.get('select');
+ expect(rate.element.value).toBe('0.75');
+ await rate.setValue('1');
+ expect(w.emitted('rate')?.at(-1)).toEqual([1]);
+ await w.setProps({playbackRate:1.5});
+ expect(rate.element.value).toBe('1.5');
+ expect(w.emitted('rate')).toHaveLength(1);
+ w.unmount();
+});
+it('moves focus with inline save and undo without inventing a URL target',async()=>{
+ const w=mount(ProofreadPanel,{props:twoPending,attachTo:document.body});
+ try{
+  await w.get('#seg-1 [data-action=edit]').trigger('click');
+  await w.get('[data-action=save]').trigger('click');
+  await w.vm.$nextTick();
+  expect(document.activeElement).toBe(w.get('#seg-2 .proofread-corrected').element);
+  await w.findAll('button').find(b=>b.text()==='Undo 復原')!.trigger('click');
+  expect(document.activeElement).toBe(w.get('#seg-1 .proofread-corrected').element);
+  expect(w.find('.proofread-linked').exists()).toBe(false);
+ }finally{w.unmount();}
+});
+it('does not pin adjacent rows as deep links after accepting them',async()=>{
+ const w=mount(ProofreadPanel,{props:twoPending});
+ await w.get('[data-testid=proofread-filter]').setValue(true);
+ await w.findAll('button').find(b=>b.text()==='下一句')!.trigger('click');
+ expect(w.text()).not.toContain('深連結');
+ await w.get('#seg-2 [data-action=accept]').trigger('click');
+ expect(w.find('#seg-2').exists()).toBe(false);
+ w.unmount();
+});
+it.each(['accept','save'])('prioritizes failed %s and undo over position failures with two pending rows',async action=>{
+ const w=mount(ProofreadPanel,{props:twoPending});
+ const fail=()=>{throw new Error('quota');};
+ const write=vi.spyOn(localStorage,'setItem').mockImplementation(fail);
+ const remove=vi.spyOn(localStorage,'removeItem').mockImplementation(fail);
+ try{
+  if(action==='save')await w.get('#seg-1 [data-action=edit]').trigger('click');
+  await w.get('#seg-1 [data-action='+action+']').trigger('click');
+  await w.vm.$nextTick();
+  expect(w.get('.proofread-bottom span').text()).toBe('seg-2');
+  expect(w.text()).toContain('本機儲存失敗');
+  await w.findAll('button').find(b=>b.text()==='Undo 復原')!.trigger('click');
+  expect(w.text()).toContain('復原未能存於本機');
+ }finally{write.mockRestore();remove.mockRestore();w.unmount();}
+});
+it.each([.75,1.25])('preserves proofread speed %s in reader preferences',playbackRate=>{
+ saveReaderPreferences({playbackRate});
+ expect(loadReaderPreferences().playbackRate).toBe(playbackRate);
+});
+
+describe('combined pipeline Undo and P0 persistence',()=>{
+ const undo=(w:ReturnType<typeof mount>)=>w.findAll('.proofread-bottom button').find(b=>b.text()==='Undo 復原')!.trigger('click');
+ it('removes the undone first correction from its queue while retaining other courses',async()=>{
+  const other={course:'other',session:'01',segId:'seg-1',originalText:'原校文',correctedText:'別課',action:'edit',time:new Date().toISOString()};
+  localStorage.setItem('reader-proofread-queue:v1',JSON.stringify({version:1,corrections:[other]}));
+  const w=mount(ProofreadPanel,{props});
+  await w.get('#seg-1 [data-action=accept]').trigger('click');await undo(w);
+  expect(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')).toBeNull();
+  expect(JSON.parse(localStorage.getItem('reader-proofread-queue:v1')!).corrections).toEqual([other]);
+  expect(w.get('#seg-1 .proofread-save-status').text()).toBe('○ 未修改');w.unmount();
+ });
+ it('restores an imported-over local edit, queue and alternate slot together',async()=>{
+  const w=mount(ProofreadPanel,{props});
+  await w.get('[data-action=edit]').trigger('click');await w.get('[data-testid=proofread-inline]').setValue('本機舊版');
+  await w.get('[data-action=save]').trigger('click');
+  await (w.vm as any).previewJson(JSON.stringify({version:1,corrections:[{course:'course-a',session:'01',segId:'seg-1',originalText:'原校文',correctedText:'匯入新版',action:'edit',time:new Date().toISOString()}]}));
+  await w.get('[data-action=confirm-import]').trigger('click');await undo(w);
+  expect(w.get('#seg-1 .proofread-corrected').text()).toBe('本機舊版');
+  expect(JSON.parse(localStorage.getItem('reader-proofread-queue:v1')!).corrections[0].correctedText).toBe('本機舊版');
+  expect(w.find('[data-testid=alternate-version]').exists()).toBe(false);
+  expect(w.get('#seg-1 .proofread-save-status').text()).toContain('本機已存');w.unmount();
+ });
+ it('retains a failed Undo deletion for retry and clears its failed state on success',async()=>{
+  const w=mount(ProofreadPanel,{props});await w.get('[data-action=accept]').trigger('click');
+  const remove=vi.spyOn(localStorage,'removeItem').mockImplementation(()=>{throw new Error('quota');});
+  await undo(w);expect(w.text()).toContain('復原未能存於本機');
+  expect(w.get('#seg-1 .proofread-save-status').text()).toContain('失敗');
+  remove.mockRestore();await w.get('[data-action=retry]').trigger('click');await new Promise(r=>setTimeout(r,0));
+  expect(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')).toBeNull();
+  expect(JSON.parse(localStorage.getItem('reader-proofread-queue:v1')!).corrections).toEqual([]);
+  expect(w.get('#seg-1 .proofread-save-status').text()).toBe('○ 未修改');w.unmount();
+ });
+});
+
+it('does not replay a failed Undo deletion after a newer decision supersedes it',async()=>{
+ const w=mount(ProofreadPanel,{props});await w.get('[data-action=accept]').trigger('click');
+ const remove=vi.spyOn(localStorage,'removeItem').mockImplementation(()=>{throw new Error('quota');});
+ await w.findAll('.proofread-bottom button').find(b=>b.text()==='Undo 復原')!.trigger('click');
+ remove.mockRestore();await w.get('#seg-1 [data-action=accept]').trigger('click');
+ const retryRemove=vi.spyOn(localStorage,'removeItem');
+ await w.get('[data-testid=proofread-filter]').setValue(false);
+ window.dispatchEvent(new Event('online'));await new Promise(r=>setTimeout(r,0));
+ expect(retryRemove).not.toHaveBeenCalled();
+ retryRemove.mockRestore();w.unmount();
+});
+
+it('retries an alternate-version restoration when Undo could not remove its backup',async()=>{
+ const w=mount(ProofreadPanel,{props});
+ await w.get('[data-action=edit]').trigger('click');await w.get('[data-testid=proofread-inline]').setValue('本機舊版');await w.get('[data-action=save]').trigger('click');
+ await (w.vm as any).previewJson(JSON.stringify({version:1,corrections:[{course:'course-a',session:'01',segId:'seg-1',originalText:'原校文',correctedText:'匯入新版',action:'edit',time:new Date().toISOString()}]}));
+ await w.get('[data-action=confirm-import]').trigger('click');
+ const original=localStorage.removeItem.bind(localStorage);
+ const remove=vi.spyOn(localStorage,'removeItem').mockImplementation(key=>{if(key.startsWith('reader-proofread-alt:'))throw new Error('quota');original(key);});
+ await w.findAll('.proofread-bottom button').find(b=>b.text()==='Undo 復原')!.trigger('click');
+ expect(w.get('#seg-1 .proofread-save-status').text()).toContain('失敗');
+ remove.mockRestore();await w.get('[data-action=retry]').trigger('click');await new Promise(r=>setTimeout(r,0));
+ expect(localStorage.getItem('reader-proofread-alt:v1:["course-a","01","seg-1"]')).toBeNull();
+ expect(w.get('#seg-1 .proofread-save-status').text()).toContain('本機已存');w.unmount();
 });
