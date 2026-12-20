@@ -3616,7 +3616,8 @@
           "start": 4026.89,
           "end": 4029.68,
           "id": "seg-0359",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "問句「對吧？」承接前句 seg-0358「我們的心就是這樣時時防備他人。」，屬講者向聽眾徵求確認的語氣詞，語意完整、非無義填充；不改字、不刪除。"
         },
         {
           "text": "我們的心多半都是時時防備他人最不防備自心的煩惱。",
@@ -3624,7 +3625,8 @@
           "start": 4029.68,
           "end": 4037.57,
           "id": "seg-0360",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "rawText 與 text 同字（僅句末加句號）；「時時防備他人／最不防備自心的煩惱」為一組對比結構，否定與程度詞受保護，無同音疑義，不改字。"
         }
       ]
     },
@@ -3640,7 +3642,8 @@
           "start": 4037.57,
           "end": 4038.57,
           "id": "seg-0361",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「自心的煩惱呢？」為承接 seg-0360 句末「自心的煩惱」之省略式反問，1.0 秒短句語意完整，非填充，不改字。"
         },
         {
           "text": "隨他冒隨他想都覺得無所謂。",
@@ -3648,7 +3651,8 @@
           "start": 4038.57,
           "end": 4044.11,
           "id": "seg-0362",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "「隨他冒」為本講唯一命中之非尋常搭配（疑為「隨他冒出（念頭）」之省縮，或「讓它冒」之口語省說）。全課正式 sentences[].text 檢索「隨他冒」僅此 1 處，無同詞錨點、無同音替代詞可據以改字（改成他詞即屬臆造）。依規則保留原字並新增待核，明確標示未經人工聽核。"
         },
         {
           "text": "但對別人要求可高了。",
@@ -3656,7 +3660,8 @@
           "start": 4044.11,
           "end": 4046.11,
           "id": "seg-0363",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「但」轉折與前句「都覺得無所謂」成對比；程度副詞「可高」與否定語氣受保護，不改字。"
         },
         {
           "text": "如果是這樣的人就要長這個樣子做這樣的行為。",
@@ -3664,7 +3669,8 @@
           "start": 4046.11,
           "end": 4050.7,
           "id": "seg-0364",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「長這個樣子」為口語「長成這個樣子」之省略說法，「做這樣的行為」與下句 seg-0365「如果是另外一類人」成對舉，語意完整，無同音疑義，不改字。"
         },
         {
           "text": "如果是另外一類人就要怎麼樣怎麼樣怎麼樣。",
@@ -3672,7 +3678,8 @@
           "start": 4050.7,
           "end": 4053.7,
           "id": "seg-0365",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "三重「怎麼樣」為講者列舉之修辭重複，屬有意口語強調，規則要求保護修辭性重複，不刪不縮不改字。"
         },
         {
           "text": "如果沒有做到那我中間就要跟他畫起一條線。",
@@ -3680,7 +3687,8 @@
           "start": 4053.7,
           "end": 4057.7,
           "id": "seg-0366",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「我中間」讀作「我（與它）中間」，全句意為「若未做到，便要在自己與它中間畫一條線」；「畫一條線」與同講 seg-0370「我要跟他畫一條線」用字一致，兩處同講互證，不改字。"
         },
         {
           "text": "我們都是這樣的。",
@@ -3688,7 +3696,8 @@
           "start": 4057.7,
           "end": 4059.07,
           "id": "seg-0367",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "總結句，承接 seg-0364–0366 對他人要求之論述，語意完整，非填充，不改字。"
         },
         {
           "text": "那對自心呢？",
@@ -3696,7 +3705,8 @@
           "start": 4059.07,
           "end": 4060.79,
           "id": "seg-0368",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「那對自心呢？」為轉入自心之反問，1.72 秒短句語意完整，不改字。"
         },
         {
           "text": "如果用同樣的標準那我們對自心呢？",
@@ -3704,15 +3714,17 @@
           "start": 4060.79,
           "end": 4066.07,
           "id": "seg-0369",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "承 seg-0363「但對別人要求可高了」轉入自心之設問，語意完整，無同音疑義，不改字。"
         },
         {
-          "text": "這個煩惱升起我要跟他畫一條線。",
+          "text": "這個煩惱生起我要跟他畫一條線。",
           "rawText": "這個煩惱升起我要跟他畫一條線",
           "start": 4066.07,
           "end": 4068.07,
           "id": "seg-0370",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "改字保留待核（1 字替換，insertion=deletion=0）：「升起」→「生起」。同講正式 text 以「生起」為法相固定用法（seg-0102「讓我們心中生起更虔誠的仰望」、seg-0108「讓你對世尊生起了不同以往的經驗」、seg-0321「我的內心生起」），同講 text「升起」僅本句 1 處；同課 session_07 亦有「升不起→生不起」校字，規則 anchor 載明法相術語「生起」。升／生同音（shēng），煩惱生起為法義用語，故改「生起」。rawText 不動；無音檔直證，未經人工聽核，續留待核。"
         },
         {
           "text": "這個是不好的。",
@@ -3720,7 +3732,8 @@
           "start": 4068.07,
           "end": 4069.07,
           "id": "seg-0371",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "承接 seg-0370 對煩惱畫線之判語，語意完整，非填充，不改字。"
         },
         {
           "text": "他會讓我造惡意他會讓我墮地獄。",
@@ -3728,7 +3741,8 @@
           "start": 4069.07,
           "end": 4074.88,
           "id": "seg-0372",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "「造惡意」保留原文待核：意（yì）／業（yè）非同音，無同音替換路徑；同講雖有「惡業」錨點（seg-0210「累積了一份重複拿供養金的惡業」），但同課 session_08 seg-0200 同型「造惡意」經重轉仍以「惡意」為主（僅領域提示作「惡業」，屬提示污染），且本句「造惡意」文義可通（令造惡意、令墮地獄），故不代改，新增待核。非人工聽核。"
         },
         {
           "text": "真正該防備的是這個吧？",
@@ -3736,7 +3750,8 @@
           "start": 4074.88,
           "end": 4078.47,
           "id": "seg-0373",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "反問句，與 seg-0380「真正應該防備的是我們的煩惱吧」同一論點之前後呼應，語意完整，不改字。"
         },
         {
           "text": "對方是真的假的他會讓我們墮地獄嗎？",
@@ -3744,7 +3759,8 @@
           "start": 4078.47,
           "end": 4082.41,
           "id": "seg-0374",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「是真的假的」為「不管是真、是假」之口語並列設問，與 seg-0377「對方就算是假的僧人那又怎麼樣」相承，語意可通，無同音疑義，不改字。"
         },
         {
           "text": "不會不會。",
@@ -3752,7 +3768,8 @@
           "start": 4082.41,
           "end": 4087.31,
           "id": "seg-0375",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「不會不會」為口語重複否定，屬有意強調（修辭重複），規則要求保護，不刪不改。"
         }
       ]
     },
@@ -3763,12 +3780,13 @@
       "end": 4153.84,
       "sentences": [
         {
-          "text": "但煩惱會帶著我們往三惡去走。",
+          "text": "但煩惱會帶著我們往三惡趣走。",
           "rawText": "但煩惱會帶著我們往三惡去走",
           "start": 4087.31,
           "end": 4091.79,
           "id": "seg-0376",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "改字保留待核（1 字替換，insertion=deletion=0）：「三惡去走」→「三惡趣走」。同課固定法相作「三惡趣」（session_04 seg-0098「我們先不談三惡趣」、session_06 seg-1710「屬於三惡趣苦」）；同課 session_07 既有同型校字「三二去→三惡趣」，顯示本課 ASR 以「去」記「趣」。去／趣同音（qù），且本句「往三惡去走」缺「趣」則「去走」重複，改「三惡趣走」文義通順（煩惱引我們趣向三惡趣）。rawText 不動；無音檔直證，未經人工聽核，續留待核。"
         },
         {
           "text": "對方就算是假的僧人那又怎麼樣？",
@@ -3776,15 +3794,17 @@
           "start": 4091.79,
           "end": 4095.77,
           "id": "seg-0377",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "承 seg-0374 真假僧人之問，語意完整，無同音疑義，不改字。"
         },
         {
-          "text": "他會帶著我們往三惡去走嗎？",
+          "text": "他會帶著我們往三惡趣走嗎？",
           "rawText": "他會帶著我們往三惡去走嗎",
           "start": 4095.77,
           "end": 4097.77,
           "id": "seg-0378",
-          "reviewNeeded": false
+          "reviewNeeded": true,
+          "reviewNote": "同 seg-0376 同型校字（1 字替換，insertion=deletion=0）：「三惡去走」→「三惡趣走」。與前句 seg-0376 同一法相，去／趣同音（qù），同課固定作「三惡趣」（session_04 seg-0098、session_06 seg-1710、session_07 校字「三二去→三惡趣」）。rawText 不動；無音檔直證，未經人工聽核，續留待核。"
         },
         {
           "text": "不會啊。",
@@ -3792,7 +3812,8 @@
           "start": 4097.77,
           "end": 4099.84,
           "id": "seg-0379",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "短答句，承 seg-0378 反問，語意完整，非填充，不改字。"
         },
         {
           "text": "真正應該防備的是我們的煩惱吧。",
@@ -3800,7 +3821,8 @@
           "start": 4099.84,
           "end": 4104.46,
           "id": "seg-0380",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "總結句，與 seg-0373「真正該防備的是這個吧？」前後呼應，點明所應防備者為自心煩惱，語意完整，不改字。"
         },
         {
           "text": "但我們花太多時間對外境做出規範卻放任自己的煩惱就跟印度的交通一樣。",
@@ -3808,16 +3830,17 @@
           "start": 4104.46,
           "end": 4117.64,
           "id": "seg-0381",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「卻」轉折、「放任」與「規範」對舉，語意完整；「印度的交通」與同講後文 seg-0396「人家是亂中有序」相承（朝聖地為印度），無同音疑義，不改字。"
         },
         {
-          "text": "雜亂武裝。",
+          "text": "雜亂無章。",
           "rawText": "雜亂武裝",
           "start": 4117.64,
           "end": 4119.75,
           "id": "seg-0382",
           "reviewNeeded": true,
-          "reviewNote": "「雜亂武裝」疑為「雜亂無章」，正文保留 ASR 原樣，待聽核。"
+          "reviewNote": "改字保留待核（2 字替換，insertion=deletion=0）：「雜亂武裝」→「雜亂無章」。同課同講師 session_04 seg-0003 有固定對舉「是覺得雜亂無章還是覺得亂中有序？」，本講 seg-0396 亦用「人家是亂中有序」，可見「雜亂無章／亂中有序」為講者慣用對句；本句承 seg-0381「跟印度的交通一樣」形容雜亂，語境合「雜亂無章」；「武裝」於此無義。惟「武裝」與「無狀」亦近音，未經音檔不能完全排除，維持 reviewNeeded=true 續留待核。rawText 不動；非人工聽核。"
         },
         {
           "text": "各位坐在巴士上有沒有仔細看過街景？",
@@ -3825,7 +3848,8 @@
           "start": 4119.75,
           "end": 4122.75,
           "id": "seg-0383",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "向聽眾設問之句，承前句印度交通之喻，語意完整，無同音疑義，不改字。"
         },
         {
           "text": "不論是植物建築物甚至路邊的人他們身上都有一層厚厚的灰。",
@@ -3833,7 +3857,8 @@
           "start": 4122.75,
           "end": 4140.59,
           "id": "seg-0384",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「不論是…甚至…」列舉街景塵灰，語意完整；僅欠停頓標點，依規則不改字、不補標點，保留原文。"
         },
         {
           "text": "有沒有發現尤其是植物特別明顯。",
@@ -3841,7 +3866,8 @@
           "start": 4140.59,
           "end": 4144.58,
           "id": "seg-0385",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "承上句之補充問句，語意完整，無同音疑義，不改字。"
         },
         {
           "text": "植物上面有一層厚厚的灰塵。",
@@ -3849,7 +3875,8 @@
           "start": 4144.58,
           "end": 4146.58,
           "id": "seg-0386",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "與 seg-0384「厚厚的灰」同詞對應，語意完整，不改字。"
         },
         {
           "text": "你看不到它的綠。",
@@ -3857,7 +3884,8 @@
           "start": 4146.58,
           "end": 4148.43,
           "id": "seg-0387",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "短句，指植物被灰塵覆蓋而見不到綠色，語意完整，非填充，不改字。"
         },
         {
           "text": "那層灰就跟我們心中的狀態一樣。",
@@ -3865,7 +3893,8 @@
           "start": 4148.43,
           "end": 4153.84,
           "id": "seg-0388",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "由街景灰塵轉入法義之喻，語意完整，無同音疑義，不改字。"
         }
       ]
     },
@@ -3881,7 +3910,8 @@
           "start": 4153.84,
           "end": 4164.46,
           "id": "seg-0389",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "三重「遮蔽…」為講者疊句強調（修辭重複），依規則保護；「明亮／光明」同義並列不為誤字，不刪不改。"
         },
         {
           "text": "看到街景就應該想到自己我的心就像這個樣子。",
@@ -3889,7 +3919,8 @@
           "start": 4164.46,
           "end": 4170.8,
           "id": "seg-0390",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "由街景轉入自省之句，語意完整；「想到自己我」為口語連接（想到自己，我的心…），無同音誤辨可據，不改字。"
         },
         {
           "text": "那當我們不想要這樣的街景就應該告訴自己我應該要洗滌我心上的煩惱。",
@@ -3897,7 +3928,8 @@
           "start": 4170.8,
           "end": 4179.88,
           "id": "seg-0391",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "正文已作「洗滌」，rawText 保留 ASR 原樣「洗滴」；此為 SSOT 既有規則「洗滴→洗滌」已套用之結果（anchor「我的惡業正在被洗滌中」，basis「洗滌為固定用語」，同講 seg-0237 同型）。本輪不改字、不改 rawText。"
         },
         {
           "text": "而不要老是看外面這個街髒很髒交通混亂交通再混亂也沒有我們的心混亂。",
@@ -3905,7 +3937,8 @@
           "start": 4179.88,
           "end": 4191.5,
           "id": "seg-0392",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "「髒很髒」「交通混亂交通再混亂」為口語疊句強調（修辭重複），「也沒有我們的心混亂」結論句否定與比較關係受保護；不改字、不刪重複。"
         },
         {
           "text": "而且各位這幾天都沒有看到交通事故吧？",
@@ -3913,7 +3946,8 @@
           "start": 4191.5,
           "end": 4196.75,
           "id": "seg-0393",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "承前句設問，語意完整，無同音疑義，不改字。"
         },
         {
           "text": "沒有發生車禍嗎？",
@@ -3922,7 +3956,7 @@
           "end": 4199.57,
           "id": "seg-0394",
           "reviewNeeded": true,
-          "reviewNote": "與下一句同文（4196.75–4199.57／4199.57–4200.57），且清理報告記錄 4200.57–4201.57 另有一段重疊同文已移除；此處為 chunk 交界回聲，未經聽核。"
+          "reviewNote": "維持原有待核（reviewNeeded=true 不變）：本句與次句 seg-0395 同文（4196.75–4199.57／4199.57–4200.57），且清理報告記錄 4200.57–4201.57 另有一段重疊同文已移除，疑為 chunk 交界回聲。無音檔直證，不刪句、不併句、不改字，續留待核。"
         },
         {
           "text": "沒有發生車禍嗎？",
@@ -3931,7 +3965,7 @@
           "end": 4200.57,
           "id": "seg-0395",
           "reviewNeeded": true,
-          "reviewNote": "與前一句同文（chunk 交界回聲），未經聽核。"
+          "reviewNote": "維持原有待核（reviewNeeded=true 不變）：本句與前句 seg-0394 同文且時間碼相接（4199.57），疑切段重複輸出。無音檔直證，本輪不刪句（若經聽核確認為重複輸出，候選刪除為整句刪除「沒有發生車禍嗎？」，理由：與前句完全同文且時間相接，屬切段回聲；本輪僅記錄建議、不套用）。續留待核。"
         },
         {
           "text": "我們的心裡面整天都在發生車禍，對吧？我們心裡面整天都在發生車禍，就像剛剛說的，皈依僧，皈依僧，皈依僧，我不要供養這個，我不要供養那個。整天都在發生交通車禍，警察在哪裡？找不到警察。人家是亂中有序，我們呢？我們的心是什麼？所以有時候看這些外境，我們要想到另外一層意思，不要只停留在，就是這樣亂糟糟的，真正亂的是我們的心。",
@@ -3940,7 +3974,7 @@
           "end": 4248.64,
           "id": "seg-0396",
           "reviewNeeded": true,
-          "reviewNote": "本句由 4200.57 起跨至 4248.64（48 秒），起點為清理報告記錄的段首夾回（4200.11→4200.57）；交界處文字與時間未經聽核。"
+          "reviewNote": "維持原有待核（reviewNeeded=true 不變）：本句 4200.57–4248.64（48 秒），起點為清理報告所記段首夾回（4200.11→4200.57），交界處文字與時間未經聽核。正文「皈依僧」已由 SSOT 既有規則「歸一生→皈依僧」套用（anchor「你只要念歸一生」；該歷史規則 occurrences 記錄為12，非本輪新增或當前正文詞頻），rawText 保留「歸一生」，本輪不改字。續留待核。"
         }
       ]
     },
@@ -3956,7 +3990,8 @@
           "start": 4248.96,
           "end": 4295.51,
           "id": "seg-0397",
-          "reviewNeeded": false
+          "reviewNeeded": false,
+          "reviewNote": "正文「頂髻」已由 SSOT 既有規則「頂級→頂髻」套用（anchor「人家的頂髻是長這樣」，basis「同講頂髻相；前文已述頂髻會長歪」），rawText 保留「頂級」，本輪不改字；其餘語句（心靜則不亂、心亂看出去皆雜亂、頂髻歪者勿用、洗手間後大廳集合）語意完整，不改字。"
         }
       ]
     }
@@ -3965,7 +4000,7 @@
     "schemaVersion": 1,
     "status": "ai-reviewed",
     "sourceTranscriptId": "20261129-chaosheng-zhengxing/session_09",
-    "sourceDigest": "sha256:92c068185d2c4611607fc0c8a5c706c8fb4a8d7fdda66bc1a720ae61a2ece1f7",
+    "sourceDigest": "sha256:10c070b031c01b1c536cef94391935eb6088594b3bad0921c2c6db35fd94ffdc",
     "generatedBy": "MiniMax-M3",
     "generatedAt": "2026-12-05T07:54:45.183Z",
     "mainPoints": [
@@ -4132,7 +4167,7 @@
   "qualityReview": {
     "humanProofread": false,
     "humanListened": null,
-    "readerNotice": "本講為本機 Whisper ASR（faster-whisper large-v3-turbo, GPU）轉寫的待閱校版，未經人工逐句聽核，請以音檔為準。本課無同講官方講記可對校；正文為 ASR 繁化＋標點規範化，另套 60 條有上下文錨定的固定名相規則（188 次，逐條見 typoCorrections），未經 LLM 逐句改寫；rawText 一律保留 ASR 詞序列。其餘疑似同音誤辨（如「生與意」「一切變質」「菩提加野」）保留 ASR 原樣並逐句標記待聽核，未代改。段落由字數與句末標點自動重組（未逐段人工校讀段界，段落切分不一定等同話題切分）。本講未做說話者分離，後半問答的提問者與主講者無法區分。本講有 1 段未轉寫空隙（≥5 秒）：40:51–41:24（33.07s）；聲音性質（靜音／音樂／未辨識發言）未經人工確認，不補文。另有 3 處 ASR 段起始時間夾回：1800.02→1800.95、3000.01→3000.69、4200.11→4200.57 秒；夾回的是段邊界，含該段的句子起點為 seg-0150（1800.95）、seg-0243（3000.69）、seg-0396（4200.57），段首可能落在前一段尾音，開頭數字未經人工確認。另有 1 處 chunk 交界同文（4196.75–4200.57 連續兩句「沒有發生車禍嗎？」，清理報告記錄 4200.57–4201.57 另有一段同文已移除），與 1 處 0.02 秒重疊（1200.01／1200.03）；交界處文字未經聽核。另清除 9 句句中以標點夾住的純發語詞（15 個，rawText 保留原樣；問句「嗯？」不動）。待聽核 71 句（397 句的 17.88%），清單與疑點見品質頁。未轉寫空隙以 ≥5 秒為揭露門檻；另有 599.45–602.63 秒（3.18 秒）與 seg-0181 尾至 seg-0182 首（1.99 秒）的段間空白未達門檻，未逐項列出。 本次修復批1（seg-0001–seg-0010）依文字裁決新增校字4句10字：seg-0003、seg-0004「生→身」共6字；seg-0005、seg-0006「眉尖／心尖→眉間／心間」共4字，均非人工聽核。seg-0001、seg-0002依文字錨點解除待核；seg-0005新增待核。本批新增句0、刪句0、冗詞刪除0句0字；歷史60條規則188次與9句15個發語詞清除不是本批新增。新增逐句before／after及依據見qualityReview.batchRepairs；其餘疑義保留待核。全講導讀覆蓋與段界重錨待finalize，這次僅同步本批引句及直接對應用字。 本次修復批2（seg-0011–seg-0033）依文字裁決新增校字3句3字：seg-0011「拉蒂仁波切→拉諦仁波切」、seg-0016「禮敬之→禮敬支」、seg-0031「身與意→身語意」，均非人工聽核；後兩句新增待核。本批新增句0、刪句0、冗詞刪除0句0字；逐句before／after與依據見qualityReview.batchRepairs，歷史typoCorrections及發語詞清除不計入本批。 本次修復批3（seg-0034–seg-0051）機械套用17句裁決，新增校字1句1字：seg-0039「神辨→神變」，仍待聽核；seg-0048否定詞兩讀，原文保留新增待核；seg-0051不補缺字、續留待核。seg-0035裁決所稱session_19校字依據錨點未實存，整列deferred保留進場原狀，待重新裁決，並非已確認無疑義。本批新增句0、刪句0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs；歷史typoCorrections與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批4（seg-0052–seg-0081）機械套用30句裁決，新增校字1句1字：seg-0074「心不甘情不怨他，拿去吧。」→「心不甘情不願他，拿去吧。」（怨／願同音與既有同課、同師錨點），改字後仍待聽核；seg-0069「照以」與seg-0077「令主僧團」原文保留新增待核。本批待核0→3，未宣稱人工聽核。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs。歷史typoCorrections（提伯達多→提婆達多、處心紀律→處心積慮）與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批5（seg-0082–seg-0094）機械套用8句裁決，新增校字1句1字：seg-0089「信仲→信眾」，改字後新增待核，均非人工聽核。本批待核4→5；seg-0082、seg-0086、seg-0090、seg-0091、seg-0092因裁決來源錨點不實或欄位缺漏，整列deferred保留進場原狀，詳qualityReview.batchRepairs。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及數量見batchRepairs。歷史typoCorrections（提婆達多、目犍連等）與9句15個發語詞清除不計入本批。全講導讀覆蓋與段界重錨待finalize。 本次修復proposed-1（seg-0120–seg-0159）依已核對來源的文字裁決機械套用40句；校字5句16字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-2（seg-0160–seg-0199）依已核對來源的文字裁決機械套用40句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-3（seg-0200–seg-0239）依已核對來源的文字裁決機械套用40句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-4a（seg-0240–seg-0259）依已核對來源的文字裁決機械套用20句；校字1句1字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-4b（seg-0260–seg-0279）依已核對來源的文字裁決機械套用20句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-5（seg-0280–seg-0319）依已核對來源的文字裁決機械套用40句；校字3句7字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-6（seg-0320–seg-0358）依已核對來源的文字裁決機械套用39句；校字2句2字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。",
+    "readerNotice": "本講為本機 Whisper ASR（faster-whisper large-v3-turbo, GPU）轉寫的待閱校版，未經人工逐句聽核，請以音檔為準。本課無同講官方講記可對校；正文為 ASR 繁化＋標點規範化，另套 60 條有上下文錨定的固定名相規則（188 次，逐條見 typoCorrections），未經 LLM 逐句改寫；rawText 一律保留 ASR 詞序列。其餘疑似同音誤辨（如「生與意」「一切變質」「菩提加野」）保留 ASR 原樣並逐句標記待聽核，未代改。段落由字數與句末標點自動重組（未逐段人工校讀段界，段落切分不一定等同話題切分）。本講未做說話者分離，後半問答的提問者與主講者無法區分。本講有 1 段未轉寫空隙（≥5 秒）：40:51–41:24（33.07s）；聲音性質（靜音／音樂／未辨識發言）未經人工確認，不補文。另有 3 處 ASR 段起始時間夾回：1800.02→1800.95、3000.01→3000.69、4200.11→4200.57 秒；夾回的是段邊界，含該段的句子起點為 seg-0150（1800.95）、seg-0243（3000.69）、seg-0396（4200.57），段首可能落在前一段尾音，開頭數字未經人工確認。另有 1 處 chunk 交界同文（4196.75–4200.57 連續兩句「沒有發生車禍嗎？」，清理報告記錄 4200.57–4201.57 另有一段同文已移除），與 1 處 0.02 秒重疊（1200.01／1200.03）；交界處文字未經聽核。另清除 9 句句中以標點夾住的純發語詞（15 個，rawText 保留原樣；問句「嗯？」不動）。待聽核 76 句（397 句的 19.14%），清單與疑點見品質頁。未轉寫空隙以 ≥5 秒為揭露門檻；另有 599.45–602.63 秒（3.18 秒）與 seg-0181 尾至 seg-0182 首（1.99 秒）的段間空白未達門檻，未逐項列出。 本次修復批1（seg-0001–seg-0010）依文字裁決新增校字4句10字：seg-0003、seg-0004「生→身」共6字；seg-0005、seg-0006「眉尖／心尖→眉間／心間」共4字，均非人工聽核。seg-0001、seg-0002依文字錨點解除待核；seg-0005新增待核。本批新增句0、刪句0、冗詞刪除0句0字；歷史60條規則188次與9句15個發語詞清除不是本批新增。新增逐句before／after及依據見qualityReview.batchRepairs；其餘疑義保留待核。全講導讀覆蓋與段界重錨待finalize，這次僅同步本批引句及直接對應用字。 本次修復批2（seg-0011–seg-0033）依文字裁決新增校字3句3字：seg-0011「拉蒂仁波切→拉諦仁波切」、seg-0016「禮敬之→禮敬支」、seg-0031「身與意→身語意」，均非人工聽核；後兩句新增待核。本批新增句0、刪句0、冗詞刪除0句0字；逐句before／after與依據見qualityReview.batchRepairs，歷史typoCorrections及發語詞清除不計入本批。 本次修復批3（seg-0034–seg-0051）機械套用17句裁決，新增校字1句1字：seg-0039「神辨→神變」，仍待聽核；seg-0048否定詞兩讀，原文保留新增待核；seg-0051不補缺字、續留待核。seg-0035裁決所稱session_19校字依據錨點未實存，整列deferred保留進場原狀，待重新裁決，並非已確認無疑義。本批新增句0、刪句0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs；歷史typoCorrections與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批4（seg-0052–seg-0081）機械套用30句裁決，新增校字1句1字：seg-0074「心不甘情不怨他，拿去吧。」→「心不甘情不願他，拿去吧。」（怨／願同音與既有同課、同師錨點），改字後仍待聽核；seg-0069「照以」與seg-0077「令主僧團」原文保留新增待核。本批待核0→3，未宣稱人工聽核。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及刪除數見qualityReview.batchRepairs。歷史typoCorrections（提伯達多→提婆達多、處心紀律→處心積慮）與9句15個發語詞清除不計入本批。全講導讀finalize尚未完成。 本次修復批5（seg-0082–seg-0094）機械套用8句裁決，新增校字1句1字：seg-0089「信仲→信眾」，改字後新增待核，均非人工聽核。本批待核4→5；seg-0082、seg-0086、seg-0090、seg-0091、seg-0092因裁決來源錨點不實或欄位缺漏，整列deferred保留進場原狀，詳qualityReview.batchRepairs。本批新增句0、刪句0、新增字0、淨增字0、冗詞刪除0句0字；逐句before／after、原因及數量見batchRepairs。歷史typoCorrections（提婆達多、目犍連等）與9句15個發語詞清除不計入本批。全講導讀覆蓋與段界重錨待finalize。 本次修復proposed-1（seg-0120–seg-0159）依已核對來源的文字裁決機械套用40句；校字5句16字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-2（seg-0160–seg-0199）依已核對來源的文字裁決機械套用40句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-3（seg-0200–seg-0239）依已核對來源的文字裁決機械套用40句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-4a（seg-0240–seg-0259）依已核對來源的文字裁決機械套用20句；校字1句1字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-4b（seg-0260–seg-0279）依已核對來源的文字裁決機械套用20句；校字0句0字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-5（seg-0280–seg-0319）依已核對來源的文字裁決機械套用40句；校字3句7字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-6（seg-0320–seg-0358）依已核對來源的文字裁決機械套用39句；校字2句2字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。 本次修復proposed-7（seg-0359–seg-0397）依已核對來源的文字裁決機械套用39句；校字4句5字，新增／刪除句與補字、冗詞刪除均為0。原rawText、ID、時間與順序保留；數字、姓名與缺聲學證據之疑義仍待聽核，未宣稱人工聽核。逐句before／after及來源見qualityReview.batchRepairs；全講導讀與段界待finalize。",
     "typoCorrections": {
       "appliedAt": "2026-12-05T16:00:00+08:00",
       "method": "只對課程已確立、具上下文錨定且無歧義的固定名相套用規則；rawText 保留 ASR 原樣。其餘辨識疑義不改字，保留 reviewNeeded 待聽核。",
@@ -11809,6 +11844,727 @@
             "fillerRemovedCharacters": 0
           }
         ]
+      },
+      {
+        "batch": "proposed-7",
+        "base": "231ee45120768dfdd5efdf15bccb7a2844b6d6b8",
+        "humanListened": false,
+        "textChangedSentences": 4,
+        "replacedCharacters": 5,
+        "addedSentences": 0,
+        "removedSentences": 0,
+        "insertedCharacters": 0,
+        "deletedCharacters": 0,
+        "fillerRemovedSentences": 0,
+        "fillerRemovedCharacters": 0,
+        "deferred": [],
+        "decisionPath": "/home/henry/.gx10/projects/chaosheng-09-repair-20261219/evidence/resume-publish-20261220/proposed-7/decisions-owner-corrected.json",
+        "decisionSha256": "f26e7a43cb80ffbf5f42ff1508480b6efde9636e11cfcab1074bc2c3f618f21b",
+        "prefillSha256": "5d147a87b154437d6ff33dce872a5156a2fe83c2dfd1d0aa06521e71e955aa1d",
+        "rows": [
+          {
+            "id": "seg-0359",
+            "before": "對吧？",
+            "after": "對吧？",
+            "reviewNeeded": false,
+            "reviewNote": "問句「對吧？」承接前句 seg-0358「我們的心就是這樣時時防備他人。」，屬講者向聽眾徵求確認的語氣詞，語意完整、非無義填充；不改字、不刪除。",
+            "evidence": "evidence/sentences.tsv seg-0359：text「對吧？」、rawText「對吧」；prefill.json seg-0359 before 同值；context.json seg-0358 text「我們的心就是這樣時時防備他人。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "對吧",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0360",
+            "before": "我們的心多半都是時時防備他人最不防備自心的煩惱。",
+            "after": "我們的心多半都是時時防備他人最不防備自心的煩惱。",
+            "reviewNeeded": false,
+            "reviewNote": "rawText 與 text 同字（僅句末加句號）；「時時防備他人／最不防備自心的煩惱」為一組對比結構，否定與程度詞受保護，無同音疑義，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0360：text「我們的心多半都是時時防備他人最不防備自心的煩惱。」rawText「我們的心多半都是時時防備他人最不防備自心的煩惱」；wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0358 text「我們的心就是這樣時時防備他人。」作同詞對照。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "我們的心多半都是時時防備他人最不防備自心的煩惱",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0361",
+            "before": "自心的煩惱呢？",
+            "after": "自心的煩惱呢？",
+            "reviewNeeded": false,
+            "reviewNote": "「自心的煩惱呢？」為承接 seg-0360 句末「自心的煩惱」之省略式反問，1.0 秒短句語意完整，非填充，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0361：text「自心的煩惱呢？」rawText「自心的煩惱呢」；context.json seg-0360 text「我們的心多半都是時時防備他人最不防備自心的煩惱。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "自心的煩惱呢",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0362",
+            "before": "隨他冒隨他想都覺得無所謂。",
+            "after": "隨他冒隨他想都覺得無所謂。",
+            "reviewNeeded": true,
+            "reviewNote": "「隨他冒」為本講唯一命中之非尋常搭配（疑為「隨他冒出（念頭）」之省縮，或「讓它冒」之口語省說）。全課正式 sentences[].text 檢索「隨他冒」僅此 1 處，無同詞錨點、無同音替代詞可據以改字（改成他詞即屬臆造）。依規則保留原字並新增待核，明確標示未經人工聽核。",
+            "evidence": "evidence/sentences.tsv seg-0362：text「隨他冒隨他想都覺得無所謂。」rawText「隨他冒隨他想都覺得無所謂」；wt/courses/20261129-朝聖正行開示/sessions/session_09.json 正式 text 值檢索「隨他冒」僅本句命中，無第二例可作同詞錨點；context.json seg-0361「自心的煩惱呢？」seg-0363「但對別人要求可高了。」",
+            "verdict": "UNCERTAIN",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "隨他冒隨他想都覺得無所謂",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0363",
+            "before": "但對別人要求可高了。",
+            "after": "但對別人要求可高了。",
+            "reviewNeeded": false,
+            "reviewNote": "「但」轉折與前句「都覺得無所謂」成對比；程度副詞「可高」與否定語氣受保護，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0363：text「但對別人要求可高了。」rawText「但對別人要求可高了」；context.json seg-0362 text「隨他冒隨他想都覺得無所謂。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "但對別人要求可高了",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0364",
+            "before": "如果是這樣的人就要長這個樣子做這樣的行為。",
+            "after": "如果是這樣的人就要長這個樣子做這樣的行為。",
+            "reviewNeeded": false,
+            "reviewNote": "「長這個樣子」為口語「長成這個樣子」之省略說法，「做這樣的行為」與下句 seg-0365「如果是另外一類人」成對舉，語意完整，無同音疑義，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0364：text「如果是這樣的人就要長這個樣子做這樣的行為。」rawText「如果是這樣的人就要長這個樣子做這樣的行為」；context.json seg-0365 text「如果是另外一類人就要怎麼樣怎麼樣怎麼樣。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "如果是這樣的人就要長這個樣子做這樣的行為",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0365",
+            "before": "如果是另外一類人就要怎麼樣怎麼樣怎麼樣。",
+            "after": "如果是另外一類人就要怎麼樣怎麼樣怎麼樣。",
+            "reviewNeeded": false,
+            "reviewNote": "三重「怎麼樣」為講者列舉之修辭重複，屬有意口語強調，規則要求保護修辭性重複，不刪不縮不改字。",
+            "evidence": "evidence/sentences.tsv seg-0365：text「如果是另外一類人就要怎麼樣怎麼樣怎麼樣。」rawText「如果是另外一類人就要怎麼樣怎麼樣怎麼樣」；context.json seg-0364 text「如果是這樣的人就要長這個樣子做這樣的行為。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "如果是另外一類人就要怎麼樣怎麼樣怎麼樣",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0366",
+            "before": "如果沒有做到那我中間就要跟他畫起一條線。",
+            "after": "如果沒有做到那我中間就要跟他畫起一條線。",
+            "reviewNeeded": false,
+            "reviewNote": "「我中間」讀作「我（與它）中間」，全句意為「若未做到，便要在自己與它中間畫一條線」；「畫一條線」與同講 seg-0370「我要跟他畫一條線」用字一致，兩處同講互證，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0366：text「如果沒有做到那我中間就要跟他畫起一條線。」rawText「如果沒有做到那我中間就要跟他畫起一條線」；wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0370 text「這個煩惱升起我要跟他畫一條線。」作同講同詞互證。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "如果沒有做到那我中間就要跟他畫起一條線",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0367",
+            "before": "我們都是這樣的。",
+            "after": "我們都是這樣的。",
+            "reviewNeeded": false,
+            "reviewNote": "總結句，承接 seg-0364–0366 對他人要求之論述，語意完整，非填充，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0367：text「我們都是這樣的。」rawText「我們都是這樣的」；context.json seg-0366 text「如果沒有做到那我中間就要跟他畫起一條線。」seg-0368 text「那對自心呢？」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "我們都是這樣的",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0368",
+            "before": "那對自心呢？",
+            "after": "那對自心呢？",
+            "reviewNeeded": false,
+            "reviewNote": "「那對自心呢？」為轉入自心之反問，1.72 秒短句語意完整，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0368：text「那對自心呢？」rawText「那對自心呢」；context.json seg-0369 text「如果用同樣的標準那我們對自心呢？」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "那對自心呢",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0369",
+            "before": "如果用同樣的標準那我們對自心呢？",
+            "after": "如果用同樣的標準那我們對自心呢？",
+            "reviewNeeded": false,
+            "reviewNote": "承 seg-0363「但對別人要求可高了」轉入自心之設問，語意完整，無同音疑義，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0369：text「如果用同樣的標準那我們對自心呢？」rawText「如果用同樣的標準那我們對自心呢」；context.json seg-0368 text「那對自心呢？」seg-0370 text「這個煩惱升起我要跟他畫一條線。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "如果用同樣的標準那我們對自心呢",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0370",
+            "before": "這個煩惱升起我要跟他畫一條線。",
+            "after": "這個煩惱生起我要跟他畫一條線。",
+            "reviewNeeded": true,
+            "reviewNote": "改字保留待核（1 字替換，insertion=deletion=0）：「升起」→「生起」。同講正式 text 以「生起」為法相固定用法（seg-0102「讓我們心中生起更虔誠的仰望」、seg-0108「讓你對世尊生起了不同以往的經驗」、seg-0321「我的內心生起」），同講 text「升起」僅本句 1 處；同課 session_07 亦有「升不起→生不起」校字，規則 anchor 載明法相術語「生起」。升／生同音（shēng），煩惱生起為法義用語，故改「生起」。rawText 不動；無音檔直證，未經人工聽核，續留待核。",
+            "evidence": "evidence/sentences.tsv seg-0370：text「這個煩惱升起我要跟他畫一條線。」rawText「這個煩惱升起我要跟他畫一條線」；wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0102 text「所以提婆達多的出現，反而襯託了世尊的偉大，讓我們心中生起更虔誠的仰望。」、seg-0108 text「為什麼？因為他的出現，讓你對世尊生起了不同以往的經驗。」；同課 session_07.json typoCorrections「from 升不起 to 生不起」anchor＝法相術語「生起」；seg-0173 reviewNote 同族。",
+            "verdict": "CONFIRMED_CORRECTION",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 1,
+            "rawText": "這個煩惱升起我要跟他畫一條線",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 1,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0371",
+            "before": "這個是不好的。",
+            "after": "這個是不好的。",
+            "reviewNeeded": false,
+            "reviewNote": "承接 seg-0370 對煩惱畫線之判語，語意完整，非填充，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0371：text「這個是不好的。」rawText「這個是不好的」；context.json seg-0370 text「這個煩惱升起我要跟他畫一條線。」seg-0372 text「他會讓我造惡意他會讓我墮地獄。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "這個是不好的",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0372",
+            "before": "他會讓我造惡意他會讓我墮地獄。",
+            "after": "他會讓我造惡意他會讓我墮地獄。",
+            "reviewNeeded": true,
+            "reviewNote": "「造惡意」保留原文待核：意（yì）／業（yè）非同音，無同音替換路徑；同講雖有「惡業」錨點（seg-0210「累積了一份重複拿供養金的惡業」），但同課 session_08 seg-0200 同型「造惡意」經重轉仍以「惡意」為主（僅領域提示作「惡業」，屬提示污染），且本句「造惡意」文義可通（令造惡意、令墮地獄），故不代改，新增待核。非人工聽核。",
+            "evidence": "evidence/sentences.tsv seg-0372：text「他會讓我造惡意他會讓我墮地獄。」rawText「他會讓我造惡意他會讓我墮地獄」；wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0210 text「但對他而言，他累積了一份重複拿供養金的惡業。」；同課 session_08.json seg-0200 reviewNote「「造惡意」未決：重轉結果分歧（無提示／中性提示作「惡意」，僅領域提示作「惡業」），無獨立音證可定，保留原文並列待聽核。」",
+            "verdict": "UNCERTAIN",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "他會讓我造惡意他會讓我墮地獄",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0373",
+            "before": "真正該防備的是這個吧？",
+            "after": "真正該防備的是這個吧？",
+            "reviewNeeded": false,
+            "reviewNote": "反問句，與 seg-0380「真正應該防備的是我們的煩惱吧」同一論點之前後呼應，語意完整，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0373：text「真正該防備的是這個吧？」rawText「真正該防備的是這個吧」；context.json seg-0372 text「他會讓我造惡意他會讓我墮地獄。」seg-0380 text「真正應該防備的是我們的煩惱吧。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "真正該防備的是這個吧",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0374",
+            "before": "對方是真的假的他會讓我們墮地獄嗎？",
+            "after": "對方是真的假的他會讓我們墮地獄嗎？",
+            "reviewNeeded": false,
+            "reviewNote": "「是真的假的」為「不管是真、是假」之口語並列設問，與 seg-0377「對方就算是假的僧人那又怎麼樣」相承，語意可通，無同音疑義，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0374：text「對方是真的假的他會讓我們墮地獄嗎？」rawText「對方是真的假的他會讓我們墮地獄嗎」；context.json seg-0377 text「對方就算是假的僧人那又怎麼樣？」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "對方是真的假的他會讓我們墮地獄嗎",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0375",
+            "before": "不會不會。",
+            "after": "不會不會。",
+            "reviewNeeded": false,
+            "reviewNote": "「不會不會」為口語重複否定，屬有意強調（修辭重複），規則要求保護，不刪不改。",
+            "evidence": "evidence/sentences.tsv seg-0375：text「不會不會。」rawText「不會不會」；context.json seg-0374 text「對方是真的假的他會讓我們墮地獄嗎？」seg-0376 text「但煩惱會帶著我們往三惡去走。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "不會不會",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0376",
+            "before": "但煩惱會帶著我們往三惡去走。",
+            "after": "但煩惱會帶著我們往三惡趣走。",
+            "reviewNeeded": true,
+            "reviewNote": "改字保留待核（1 字替換，insertion=deletion=0）：「三惡去走」→「三惡趣走」。同課固定法相作「三惡趣」（session_04 seg-0098「我們先不談三惡趣」、session_06 seg-1710「屬於三惡趣苦」）；同課 session_07 既有同型校字「三二去→三惡趣」，顯示本課 ASR 以「去」記「趣」。去／趣同音（qù），且本句「往三惡去走」缺「趣」則「去走」重複，改「三惡趣走」文義通順（煩惱引我們趣向三惡趣）。rawText 不動；無音檔直證，未經人工聽核，續留待核。",
+            "evidence": "evidence/sentences.tsv seg-0376：text「但煩惱會帶著我們往三惡去走。」rawText「但煩惱會帶著我們往三惡去走」；同課 wt/courses/20261129-朝聖正行開示/sessions/session_04.json seg-0098 text「我們先不談三惡趣，畢竟我們很難想像自己變成一頭牛的樣子。」、session_06.json seg-1710 text「其他的是屬於三惡趣苦」、session_07.json typoCorrections「from 三二去 to 三惡趣」；去／趣同音（qù）。",
+            "verdict": "CONFIRMED_CORRECTION",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 1,
+            "rawText": "但煩惱會帶著我們往三惡去走",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 1,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0377",
+            "before": "對方就算是假的僧人那又怎麼樣？",
+            "after": "對方就算是假的僧人那又怎麼樣？",
+            "reviewNeeded": false,
+            "reviewNote": "承 seg-0374 真假僧人之問，語意完整，無同音疑義，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0377：text「對方就算是假的僧人那又怎麼樣？」rawText「對方就算是假的僧人那又怎麼樣」；context.json seg-0374 text「對方是真的假的他會讓我們墮地獄嗎？」seg-0378 text「他會帶著我們往三惡去走嗎？」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "對方就算是假的僧人那又怎麼樣",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0378",
+            "before": "他會帶著我們往三惡去走嗎？",
+            "after": "他會帶著我們往三惡趣走嗎？",
+            "reviewNeeded": true,
+            "reviewNote": "同 seg-0376 同型校字（1 字替換，insertion=deletion=0）：「三惡去走」→「三惡趣走」。與前句 seg-0376 同一法相，去／趣同音（qù），同課固定作「三惡趣」（session_04 seg-0098、session_06 seg-1710、session_07 校字「三二去→三惡趣」）。rawText 不動；無音檔直證，未經人工聽核，續留待核。",
+            "evidence": "evidence/sentences.tsv seg-0378：text「他會帶著我們往三惡去走嗎？」rawText「他會帶著我們往三惡去走嗎」；同課 sessions/session_04.json seg-0098 text「我們先不談三惡趣，畢竟我們很難想像自己變成一頭牛的樣子。」、session_07.json typoCorrections「from 三二去 to 三惡趣」；去／趣同音（qù）。",
+            "verdict": "CONFIRMED_CORRECTION",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 1,
+            "rawText": "他會帶著我們往三惡去走嗎",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 1,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0379",
+            "before": "不會啊。",
+            "after": "不會啊。",
+            "reviewNeeded": false,
+            "reviewNote": "短答句，承 seg-0378 反問，語意完整，非填充，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0379：text「不會啊。」rawText「不會啊」；context.json seg-0378 text「他會帶著我們往三惡去走嗎？」seg-0380 text「真正應該防備的是我們的煩惱吧。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "不會啊",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0380",
+            "before": "真正應該防備的是我們的煩惱吧。",
+            "after": "真正應該防備的是我們的煩惱吧。",
+            "reviewNeeded": false,
+            "reviewNote": "總結句，與 seg-0373「真正該防備的是這個吧？」前後呼應，點明所應防備者為自心煩惱，語意完整，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0380：text「真正應該防備的是我們的煩惱吧。」rawText「真正應該防備的是我們的煩惱吧」；context.json seg-0373 text「真正該防備的是這個吧？」seg-0381 text「但我們花太多時間對外境做出規範卻放任自己的煩惱就跟印度的交通一樣。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "真正應該防備的是我們的煩惱吧",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0381",
+            "before": "但我們花太多時間對外境做出規範卻放任自己的煩惱就跟印度的交通一樣。",
+            "after": "但我們花太多時間對外境做出規範卻放任自己的煩惱就跟印度的交通一樣。",
+            "reviewNeeded": false,
+            "reviewNote": "「卻」轉折、「放任」與「規範」對舉，語意完整；「印度的交通」與同講後文 seg-0396「人家是亂中有序」相承（朝聖地為印度），無同音疑義，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0381：text「但我們花太多時間對外境做出規範卻放任自己的煩惱就跟印度的交通一樣。」rawText 同文；wt/courses/20261129-朝聖正行開示/sessions/session_09.json seg-0396 text「人家是亂中有序，我們呢？」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "但我們花太多時間對外境做出規範卻放任自己的煩惱就跟印度的交通一樣",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0382",
+            "before": "雜亂武裝。",
+            "after": "雜亂無章。",
+            "reviewNeeded": true,
+            "reviewNote": "改字保留待核（2 字替換，insertion=deletion=0）：「雜亂武裝」→「雜亂無章」。同課同講師 session_04 seg-0003 有固定對舉「是覺得雜亂無章還是覺得亂中有序？」，本講 seg-0396 亦用「人家是亂中有序」，可見「雜亂無章／亂中有序」為講者慣用對句；本句承 seg-0381「跟印度的交通一樣」形容雜亂，語境合「雜亂無章」；「武裝」於此無義。惟「武裝」與「無狀」亦近音，未經音檔不能完全排除，維持 reviewNeeded=true 續留待核。rawText 不動；非人工聽核。",
+            "evidence": "evidence/sentences.tsv seg-0382：text「雜亂武裝。」rawText「雜亂武裝」；同課 wt/courses/20261129-朝聖正行開示/sessions/session_04.json seg-0003 text「是覺得雜亂無章還是覺得亂中有序？」；同講 session_09.json seg-0396 text「人家是亂中有序，我們呢？」",
+            "verdict": "CONFIRMED_CORRECTION",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 2,
+            "rawText": "雜亂武裝",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 2,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0383",
+            "before": "各位坐在巴士上有沒有仔細看過街景？",
+            "after": "各位坐在巴士上有沒有仔細看過街景？",
+            "reviewNeeded": false,
+            "reviewNote": "向聽眾設問之句，承前句印度交通之喻，語意完整，無同音疑義，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0383：text「各位坐在巴士上有沒有仔細看過街景？」rawText「各位坐在巴士上有沒有仔細看過街景」；context.json seg-0382 text「雜亂武裝。」seg-0384 text「不論是植物建築物甚至路邊的人他們身上都有一層厚厚的灰。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "各位坐在巴士上有沒有仔細看過街景",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0384",
+            "before": "不論是植物建築物甚至路邊的人他們身上都有一層厚厚的灰。",
+            "after": "不論是植物建築物甚至路邊的人他們身上都有一層厚厚的灰。",
+            "reviewNeeded": false,
+            "reviewNote": "「不論是…甚至…」列舉街景塵灰，語意完整；僅欠停頓標點，依規則不改字、不補標點，保留原文。",
+            "evidence": "evidence/sentences.tsv seg-0384：text「不論是植物建築物甚至路邊的人他們身上都有一層厚厚的灰。」rawText 同文；context.json seg-0383 text「各位坐在巴士上有沒有仔細看過街景？」seg-0386 text「植物上面有一層厚厚的灰塵。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "不論是植物建築物甚至路邊的人他們身上都有一層厚厚的灰",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0385",
+            "before": "有沒有發現尤其是植物特別明顯。",
+            "after": "有沒有發現尤其是植物特別明顯。",
+            "reviewNeeded": false,
+            "reviewNote": "承上句之補充問句，語意完整，無同音疑義，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0385：text「有沒有發現尤其是植物特別明顯。」rawText「有沒有發現尤其是植物特別明顯」；context.json seg-0384、seg-0386 前後文。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "有沒有發現尤其是植物特別明顯",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0386",
+            "before": "植物上面有一層厚厚的灰塵。",
+            "after": "植物上面有一層厚厚的灰塵。",
+            "reviewNeeded": false,
+            "reviewNote": "與 seg-0384「厚厚的灰」同詞對應，語意完整，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0386：text「植物上面有一層厚厚的灰塵。」rawText「植物上面有一層厚厚的灰塵」；context.json seg-0384 text「…都有一層厚厚的灰。」seg-0387 text「你看不到它的綠。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "植物上面有一層厚厚的灰塵",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0387",
+            "before": "你看不到它的綠。",
+            "after": "你看不到它的綠。",
+            "reviewNeeded": false,
+            "reviewNote": "短句，指植物被灰塵覆蓋而見不到綠色，語意完整，非填充，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0387：text「你看不到它的綠。」rawText「你看不到它的綠」；context.json seg-0386、seg-0388 前後文。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "你看不到它的綠",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0388",
+            "before": "那層灰就跟我們心中的狀態一樣。",
+            "after": "那層灰就跟我們心中的狀態一樣。",
+            "reviewNeeded": false,
+            "reviewNote": "由街景灰塵轉入法義之喻，語意完整，無同音疑義，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0388：text「那層灰就跟我們心中的狀態一樣。」rawText「那層灰就跟我們心中的狀態一樣」；context.json seg-0387、seg-0389 前後文。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "那層灰就跟我們心中的狀態一樣",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0389",
+            "before": "我們的心被一層厚厚的灰遮蔽住遮蔽了它原本的明亮遮蔽了它原本的光明。",
+            "after": "我們的心被一層厚厚的灰遮蔽住遮蔽了它原本的明亮遮蔽了它原本的光明。",
+            "reviewNeeded": false,
+            "reviewNote": "三重「遮蔽…」為講者疊句強調（修辭重複），依規則保護；「明亮／光明」同義並列不為誤字，不刪不改。",
+            "evidence": "evidence/sentences.tsv seg-0389：text「我們的心被一層厚厚的灰遮蔽住遮蔽了它原本的明亮遮蔽了它原本的光明。」rawText 同文；context.json seg-0388 text「那層灰就跟我們心中的狀態一樣。」seg-0390 text「看到街景就應該想到自己我的心就像這個樣子。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "我們的心被一層厚厚的灰遮蔽住遮蔽了它原本的明亮遮蔽了它原本的光明",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0390",
+            "before": "看到街景就應該想到自己我的心就像這個樣子。",
+            "after": "看到街景就應該想到自己我的心就像這個樣子。",
+            "reviewNeeded": false,
+            "reviewNote": "由街景轉入自省之句，語意完整；「想到自己我」為口語連接（想到自己，我的心…），無同音誤辨可據，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0390：text「看到街景就應該想到自己我的心就像這個樣子。」rawText 同文；context.json seg-0389、seg-0391 前後文。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "看到街景就應該想到自己我的心就像這個樣子",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0391",
+            "before": "那當我們不想要這樣的街景就應該告訴自己我應該要洗滌我心上的煩惱。",
+            "after": "那當我們不想要這樣的街景就應該告訴自己我應該要洗滌我心上的煩惱。",
+            "reviewNeeded": false,
+            "reviewNote": "正文已作「洗滌」，rawText 保留 ASR 原樣「洗滴」；此為 SSOT 既有規則「洗滴→洗滌」已套用之結果（anchor「我的惡業正在被洗滌中」，basis「洗滌為固定用語」，同講 seg-0237 同型）。本輪不改字、不改 rawText。",
+            "evidence": "evidence/sentences.tsv seg-0391：text「那當我們不想要這樣的街景就應該告訴自己我應該要洗滌我心上的煩惱。」rawText「那當我們不想要這樣的街景就應該告訴自己我應該要洗滴我心上的煩惱」；wt/courses/20261129-朝聖正行開示/sessions/session_09.json typoCorrections「from 洗滴 to 洗滌」anchor「我的惡業正在被洗滌中」、seg-0237 text「…一邊觀想我的惡業正在被洗滌中。」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "那當我們不想要這樣的街景就應該告訴自己我應該要洗滴我心上的煩惱",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0392",
+            "before": "而不要老是看外面這個街髒很髒交通混亂交通再混亂也沒有我們的心混亂。",
+            "after": "而不要老是看外面這個街髒很髒交通混亂交通再混亂也沒有我們的心混亂。",
+            "reviewNeeded": false,
+            "reviewNote": "「髒很髒」「交通混亂交通再混亂」為口語疊句強調（修辭重複），「也沒有我們的心混亂」結論句否定與比較關係受保護；不改字、不刪重複。",
+            "evidence": "evidence/sentences.tsv seg-0392：text「而不要老是看外面這個街髒很髒交通混亂交通再混亂也沒有我們的心混亂。」rawText 同文；context.json seg-0391 text「…我應該要洗滌我心上的煩惱。」seg-0393 text「而且各位這幾天都沒有看到交通事故吧？」",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "而不要老是看外面這個街髒很髒交通混亂交通再混亂也沒有我們的心混亂",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0393",
+            "before": "而且各位這幾天都沒有看到交通事故吧？",
+            "after": "而且各位這幾天都沒有看到交通事故吧？",
+            "reviewNeeded": false,
+            "reviewNote": "承前句設問，語意完整，無同音疑義，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0393：text「而且各位這幾天都沒有看到交通事故吧？」rawText 同文；context.json seg-0392、seg-0394 前後文。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "而且各位這幾天都沒有看到交通事故吧",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0394",
+            "before": "沒有發生車禍嗎？",
+            "after": "沒有發生車禍嗎？",
+            "reviewNeeded": true,
+            "reviewNote": "維持原有待核（reviewNeeded=true 不變）：本句與次句 seg-0395 同文（4196.75–4199.57／4199.57–4200.57），且清理報告記錄 4200.57–4201.57 另有一段重疊同文已移除，疑為 chunk 交界回聲。無音檔直證，不刪句、不併句、不改字，續留待核。",
+            "evidence": "evidence/sentences.tsv seg-0394：text「沒有發生車禍嗎？」rawText「沒有發生車禍嗎」；prefill.json seg-0394 reviewNote「與下一句同文（4196.75–4199.57／4199.57–4200.57），且清理報告記錄 4200.57–4201.57 另有一段重疊同文已移除；此處為 chunk 交界回聲，未經聽核。」；evidence/sentences.tsv seg-0395 text 同為「沒有發生車禍嗎？」",
+            "verdict": "UNCERTAIN",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "沒有發生車禍嗎",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0395",
+            "before": "沒有發生車禍嗎？",
+            "after": "沒有發生車禍嗎？",
+            "reviewNeeded": true,
+            "reviewNote": "維持原有待核（reviewNeeded=true 不變）：本句與前句 seg-0394 同文且時間碼相接（4199.57），疑切段重複輸出。無音檔直證，本輪不刪句（若經聽核確認為重複輸出，候選刪除為整句刪除「沒有發生車禍嗎？」，理由：與前句完全同文且時間相接，屬切段回聲；本輪僅記錄建議、不套用）。續留待核。",
+            "evidence": "evidence/sentences.tsv seg-0395：text「沒有發生車禍嗎？」rawText「沒有發生車禍嗎」，start 4199.57 = seg-0394 end 4199.57；prefill.json seg-0395 reviewNote「與前一句同文（chunk 交界回聲），未經聽核。」；evidence/sentences.tsv seg-0394 text 同文。",
+            "verdict": "UNCERTAIN",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "沒有發生車禍嗎",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0396",
+            "before": "我們的心裡面整天都在發生車禍，對吧？我們心裡面整天都在發生車禍，就像剛剛說的，皈依僧，皈依僧，皈依僧，我不要供養這個，我不要供養那個。整天都在發生交通車禍，警察在哪裡？找不到警察。人家是亂中有序，我們呢？我們的心是什麼？所以有時候看這些外境，我們要想到另外一層意思，不要只停留在，就是這樣亂糟糟的，真正亂的是我們的心。",
+            "after": "我們的心裡面整天都在發生車禍，對吧？我們心裡面整天都在發生車禍，就像剛剛說的，皈依僧，皈依僧，皈依僧，我不要供養這個，我不要供養那個。整天都在發生交通車禍，警察在哪裡？找不到警察。人家是亂中有序，我們呢？我們的心是什麼？所以有時候看這些外境，我們要想到另外一層意思，不要只停留在，就是這樣亂糟糟的，真正亂的是我們的心。",
+            "reviewNeeded": true,
+            "reviewNote": "維持原有待核（reviewNeeded=true 不變）：本句 4200.57–4248.64（48 秒），起點為清理報告所記段首夾回（4200.11→4200.57），交界處文字與時間未經聽核。正文「皈依僧」已由 SSOT 既有規則「歸一生→皈依僧」套用（anchor「你只要念歸一生」；該歷史規則 occurrences 記錄為12，非本輪新增或當前正文詞頻），rawText 保留「歸一生」，本輪不改字。續留待核。",
+            "evidence": "evidence/sentences.tsv seg-0396：text「我們的心裡面整天都在發生車禍，對吧？…人家是亂中有序…真正亂的是我們的心。」rawText「…歸一生歸一生歸一生…人家是亂中有序…」；prefill.json seg-0396 reviewNote「本句由 4200.57 起跨至 4248.64（48 秒），起點為清理報告記錄的段首夾回（4200.11→4200.57）；交界處文字與時間未經聽核。」；wt/courses/20261129-朝聖正行開示/sessions/session_09.json typoCorrections「from 歸一生 to 皈依僧」anchor「你只要念歸一生」。",
+            "verdict": "UNCERTAIN",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "我們的心裡面整天都在發生車禍對吧我們心裡面整天都在發生車禍就像剛剛說的歸一生歸一生歸一生我不要供養這個我不要供養那個整天都在發生交通車禍警察在哪裡找不到警察人家是亂中有序我們呢我們的心是什麼所以有時候看這些外境我們要想到另外一層意思不要只停留在就是這樣亂糟糟的真正亂的是我們的心",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          },
+          {
+            "id": "seg-0397",
+            "before": "如果我們的心能夠靜下來，其實沒有這麼的亂。通常我們會覺得亂，是因為我們的心也亂，心亂看出去的東西都是雜亂。所以知道等一下要怎麼禮拜了，不希望各位成就的時候頂髻是歪的。人家的頂髻是長這樣，你的頂髻是長這樣。好，我們等一下你們上一個洗手間，然後我們就直接在大廳集合。",
+            "after": "如果我們的心能夠靜下來，其實沒有這麼的亂。通常我們會覺得亂，是因為我們的心也亂，心亂看出去的東西都是雜亂。所以知道等一下要怎麼禮拜了，不希望各位成就的時候頂髻是歪的。人家的頂髻是長這樣，你的頂髻是長這樣。好，我們等一下你們上一個洗手間，然後我們就直接在大廳集合。",
+            "reviewNeeded": false,
+            "reviewNote": "正文「頂髻」已由 SSOT 既有規則「頂級→頂髻」套用（anchor「人家的頂髻是長這樣」，basis「同講頂髻相；前文已述頂髻會長歪」），rawText 保留「頂級」，本輪不改字；其餘語句（心靜則不亂、心亂看出去皆雜亂、頂髻歪者勿用、洗手間後大廳集合）語意完整，不改字。",
+            "evidence": "evidence/sentences.tsv seg-0397：text「…不希望各位成就的時候頂髻是歪的。人家的頂髻是長這樣，你的頂髻是長這樣。」rawText 同段作「頂級是歪的人家的頂級是長這樣你的頂級是長這樣」；wt/courses/20261129-朝聖正行開示/sessions/session_09.json typoCorrections「from 頂級 to 頂髻」anchor「人家的頂髻是長這樣」、同講 seg-0006 text「佛陀的頂髻長什麼樣子？」。",
+            "verdict": "KEEP",
+            "deletionCount": 0,
+            "insertionCount": 0,
+            "replacementCount": 0,
+            "rawText": "如果我們的心能夠靜下來其實沒有這麼的亂通常我們會覺得亂是因為我們的心也亂心亂看出去的東西都是雜亂所以知道等一下要怎麼禮拜了不希望各位成就的時候頂級是歪的人家的頂級是長這樣你的頂級是長這樣好我們等一下你們上一個洗手間然後我們就直接在大廳集合",
+            "rawTextChanged": false,
+            "insertedCharacters": 0,
+            "deletedCharacters": 0,
+            "replacedCharacters": 0,
+            "fillerRemovedCharacters": 0
+          }
+        ]
       }
     ]
   },
@@ -11864,7 +12620,7 @@
     "disclosure": {
       "sentences": 397,
       "paragraphs": 64,
-      "pending": 71,
+      "pending": 76,
       "pendingIds": [
         "seg-0003",
         "seg-0004",
@@ -11933,6 +12689,11 @@
         "seg-0336",
         "seg-0341",
         "seg-0348",
+        "seg-0362",
+        "seg-0370",
+        "seg-0372",
+        "seg-0376",
+        "seg-0378",
         "seg-0382",
         "seg-0394",
         "seg-0395",
