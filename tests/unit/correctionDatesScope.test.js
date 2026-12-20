@@ -44,7 +44,7 @@ test('the 三主要道 correction-dates page covers all delivered lectures', () 
   const html = fs.readFileSync(path.join(dir, 'correction-dates.html'), 'utf8');
   const course = readJson(path.join(dir, 'course.json'));
 
-  assert.equal(course.sessions.length, 25);
-  assert.ok(html.includes('共 25 講'), 'the page must report the number of lectures with transcripts');
+  assert.equal(course.sessions.length, 26);
+  assert.ok(html.includes('共 26 講'), 'the page must report the number of lectures with transcripts');
   assert.ok(html.includes('#session-02"'), 'delivered lectures must be listed');
 });
