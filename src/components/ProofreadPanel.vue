@@ -176,7 +176,8 @@ function doubleClick(s:ProofreadSentence){
 function persistDraft(){
  const edit=inlineEdit.value;
  if(!edit)return;
- if(!dirty.value || (!edit.text.trim() && states.value[edit.id]!=='failed')){clearDraft();return;}
+ if(!dirty.value){clearDraft();return;}
+ if(!edit.text.trim()){if(states.value[edit.id]!=='failed')clearDraft();return;}
  try{localStorage.setItem(draftKey(props.course,props.session),JSON.stringify({version:1,id:edit.id,text:edit.text,originalText:props.sentences.find(s=>s.id===edit.id)?.text}));if(states.value[edit.id]!=='failed')states.value[edit.id]='unsaved';}
  catch{states.value[edit.id]='failed';message.value='⚠ 草稿儲存失敗，請保留文字並重試。';}
 }
@@ -298,9 +299,9 @@ function closeInline(s:ProofreadSentence,save:boolean){
       editor.value?.focus();
       return;
     }
-    const changed=edit.text!==savedText(s);
+    const changed=edit.text!==savedText(s) || states.value[s.id]==='failed';
     const stored=decide(s,edit.text===s.text?'accept':'edit',edit.text);
-    // Keep changed text open after failed writes; unchanged decisions can advance with Undo.
+    // Keep changed or previously failed edits open until their correction is durable.
     if(!stored && changed)return;
   }
   clearDraft();

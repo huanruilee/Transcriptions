@@ -510,3 +510,64 @@ it('retains a durable draft through a failed correction write and unmount, resto
   expect((w.vm as any).pendingWork).toBe(false);
  }finally{write.mockRestore();w.unmount();}
 });
+
+for(const method of ['save','Enter']){
+ it(`retains the durable draft and pending editor through repeated failed ${method} saves until retry succeeds`,async()=>{
+  const draftKey='reader-proofread-draft:v1:course-a:01';
+  const original=localStorage.setItem.bind(localStorage);
+  const write=vi.spyOn(localStorage,'setItem').mockImplementation((key,value)=>{
+   if(key.startsWith('reader-proofread:v1:'))throw new DOMException('Quota exceeded','QuotaExceededError');
+   original(key,value);
+  });
+  const w=mount(ProofreadPanel,{props});
+  try{
+   await w.get('[data-action=edit]').trigger('click');
+   await w.get('[data-testid=proofread-inline]').setValue('連續失敗仍保留');
+   for(let attempt=0;attempt<3;attempt++){
+    if(method==='save')await w.get('[data-action=save]').trigger('click');
+    else await w.get('[data-testid=proofread-inline]').trigger('keydown',{key:'Enter'});
+    expect(w.find('[data-testid=proofread-inline]').exists()).toBe(true);
+    expect(JSON.parse(localStorage.getItem(draftKey)!)).toMatchObject({text:'連續失敗仍保留'});
+    expect((w.vm as any).dirty).toBe(true);
+    expect((w.vm as any).pendingWork).toBe(true);
+    expect(w.emitted('pending')?.at(-1)).toEqual([true]);
+   }
+   write.mockRestore();
+   await w.get('[data-action=retry]').trigger('click');
+   await new Promise(r=>setTimeout(r,0));
+   expect(localStorage.getItem(draftKey)).toBeNull();
+   expect((w.vm as any).dirty).toBe(false);
+   expect((w.vm as any).pendingWork).toBe(false);
+   await w.get('[data-action=save]').trigger('click');
+   expect(w.find('[data-testid=proofread-inline]').exists()).toBe(false);
+  }finally{write.mockRestore();w.unmount();}
+ });
+}
+
+it('preserves the last valid durable draft when a failed editor is cleared and rejects blank saves',async()=>{
+ const draftKey='reader-proofread-draft:v1:course-a:01';
+ const original=localStorage.setItem.bind(localStorage);
+ const write=vi.spyOn(localStorage,'setItem').mockImplementation((key,value)=>{
+  if(key.startsWith('reader-proofread:v1:'))throw new DOMException('Quota exceeded','QuotaExceededError');
+  original(key,value);
+ });
+ const w=mount(ProofreadPanel,{props});
+ try{
+  await w.get('[data-action=edit]').trigger('click');
+  await w.get('[data-testid=proofread-inline]').setValue('最後有效草稿');
+  await w.get('[data-action=save]').trigger('click');
+  const draft=localStorage.getItem(draftKey);
+  for(const blank of ['', '  ']){
+   await w.get('[data-testid=proofread-inline]').setValue(blank);
+   expect(localStorage.getItem(draftKey)).toBe(draft);
+   await w.get('[data-action=save]').trigger('click');
+   expect(w.get('textarea').attributes('aria-invalid')).toBe('true');
+   expect(w.get('.proofread-row [role=alert]').text()).toContain('校正文不可空白');
+   expect(localStorage.getItem(draftKey)).toBe(draft);
+   expect((w.vm as any).dirty).toBe(true);
+   expect((w.vm as any).pendingWork).toBe(true);
+  }
+  w.unmount();
+  expect(localStorage.getItem(draftKey)).toBe(draft);
+ }finally{write.mockRestore();if(w.exists())w.unmount();}
+});

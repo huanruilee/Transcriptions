@@ -49,7 +49,7 @@ for (const sid of ['30','31']) for (const rapid of [false,true]) {
       // A selected range from a real pointer drag must not seek or edit.
       const target=wrapper.find(`.sentence[id="${rows.at(-1).id}"]`);
       const selection=vi.spyOn(window,'getSelection').mockReturnValue({isCollapsed:false} as Selection);
-      const pointer=(type:string,x:number)=>new MouseEvent(type,{bubbles:true,button:0,clientX:x,clientY:10});
+      const pointer=(type:string,x:number)=>new PointerEvent(type,{bubbles:true,button:0,pointerId:1,clientX:x,clientY:10});
       await target.element.dispatchEvent(pointer('pointerdown',10));
       window.dispatchEvent(pointer('pointermove',30));
       window.dispatchEvent(pointer('pointerup',30));
@@ -65,6 +65,8 @@ for (const sid of ['30','31']) for (const rapid of [false,true]) {
       expect(annotation.isEditorOpen).toBe(false);
       // The same sentence still supports double-click editing with a selected word.
       const last=rows.at(-1); now+=100;
+      await target.element.dispatchEvent(pointer('pointerdown',10));
+      window.dispatchEvent(pointer('pointerup',10));
       await wrapper.find(`.sentence[id="${last.id}"]`).trigger('click');
       expect(annotation.isEditorOpen).toBe(true);
       selection.mockRestore();
