@@ -145,7 +145,7 @@
         </div>
       </div>
 
-      <details class="header-tools" :open="headerToolsOpen" @toggle="onHeaderToolsToggle"><summary :aria-expanded="headerToolsOpen">功能（閱讀／校勘／資料）</summary>
+      <details class="header-tools" :open="headerToolsOpen" @toggle="onHeaderToolsToggle"><summary>功能（閱讀／校勘／資料）</summary>
       <div class="header-right">
         <div class="header-group" role="group" aria-label="閱讀"><span class="header-group-label">閱讀</span>
         <button
@@ -1366,7 +1366,7 @@ const currentReaderRebuiltAt = ref('');
 const paragraphs = ref<any[]>([]);
 const proofreadSentences = computed(() => paragraphs.value.flatMap(p => p.sentences || []));
 const proofreadHasPending=ref(false);
-const isDesktopViewport=ref(window.innerWidth>=768);
+const isDesktopViewport=ref(window.innerWidth>768);
 const headerToolsOpen=ref(window.innerWidth>768);
 function onHeaderToolsToggle(event:Event){headerToolsOpen.value=(event.target as HTMLDetailsElement).open;syncReaderHeaderHeight();}
 function allowProofreadLeave(course=courseStore.currentCourseId){
@@ -2231,7 +2231,7 @@ function onUserScroll(e?: Event) {
 }
 
 function syncReaderHeaderHeight() {
-  isDesktopViewport.value=window.innerWidth>=768;
+  isDesktopViewport.value=window.innerWidth>768;
   if(isDesktopViewport.value)headerToolsOpen.value=true;
   const header = document.querySelector('.mobile-reader-header');
   if (header) document.documentElement.style.setProperty('--reader-header-height', `${header.getBoundingClientRect().height}px`);
@@ -2410,12 +2410,13 @@ watch(() => courseStore.currentCourseId, async (newCourseId, oldCourseId) => {
     showEmptyTranscriptState();
     return;
   }
-  await loadSession(firstSession);
+  // The course transition already checked the outgoing course before changing identity.
+  await loadSession(firstSession,{skipProofreadGuard:true});
 });
 
-async function loadSession(sessionId: string) {
+async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolean}={}) {
   if (isReaderDisposed) return;
-  if(sessionId!==currentSessionId.value && !allowProofreadLeave())return;
+  if(!options.skipProofreadGuard && sessionId!==currentSessionId.value && !allowProofreadLeave())return;
   proofreadHasPending.value=false;
   persistCurrentPlaybackPosition(true);
   cancelPendingAudioRestore();
@@ -2749,7 +2750,7 @@ function getSentenceTitle(s: any): string {
 }
 
 function toggleSidebar() {
-  if (window.innerWidth < 768) {
+  if (window.innerWidth <= 768) {
     if (uiStore.isMobileDrawerOpen) uiStore.closeAllDrawers();
     else uiStore.openMobileDrawer();
   } else {

@@ -425,6 +425,7 @@ describe('combined pipeline Undo and P0 persistence',()=>{
   const w=mount(ProofreadPanel,{props});await w.get('[data-action=accept]').trigger('click');
   const remove=vi.spyOn(localStorage,'removeItem').mockImplementation(()=>{throw new Error('quota');});
   await undo(w);expect(w.text()).toContain('復原未能存於本機');
+  expect(w.get('.proofread-toolbar .proofread-save-status').text()).toContain('⚠ 失敗');
   expect(w.get('#seg-1 .proofread-save-status').text()).toContain('失敗');
   remove.mockRestore();await w.get('[data-action=retry]').trigger('click');await new Promise(r=>setTimeout(r,0));
   expect(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')).toBeNull();
@@ -457,4 +458,24 @@ it('retries an alternate-version restoration when Undo could not remove its back
  remove.mockRestore();await w.get('[data-action=retry]').trigger('click');await new Promise(r=>setTimeout(r,0));
  expect(localStorage.getItem('reader-proofread-alt:v1:["course-a","01","seg-1"]')).toBeNull();
  expect(w.get('#seg-1 .proofread-save-status').text()).toContain('本機已存');w.unmount();
+});
+
+
+it('keeps an earlier retry failure visible after a later sentence saves successfully',async()=>{
+ const w=mount(ProofreadPanel,{props});
+ await w.get('#seg-1 [data-action=accept]').trigger('click');
+ await w.get('#seg-2 [data-action=accept]').trigger('click');
+ const original=localStorage.setItem.bind(localStorage);
+ const write=vi.spyOn(localStorage,'setItem').mockImplementation((key,value)=>{
+  if(key==='reader-proofread:v1:["course-a","01","seg-1"]')throw new Error('quota');
+  original(key,value);
+ });
+ try{
+  window.dispatchEvent(new Event('online'));await new Promise(r=>setTimeout(r,0));
+  expect(w.get('#seg-1 .proofread-save-status').text()).toContain('⚠ 失敗');
+  expect(w.get('#seg-2 .proofread-save-status').text()).toContain('本機已存');
+  expect(w.get('.proofread-toolbar').text()).toContain('⚠ 部分句子本機儲存仍失敗');
+  expect(w.find('[data-action=retry]').exists()).toBe(true);
+  expect(w.find('#seg-1 [data-action=retry-row]').exists()).toBe(true);
+ }finally{write.mockRestore();w.unmount();}
 });

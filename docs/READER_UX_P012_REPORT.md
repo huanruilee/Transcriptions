@@ -54,7 +54,28 @@ Task：T-20261221-READER-UX-P012。2026-12-21，Asia/Taipei。
 
 rawText／課程內容不修改。版權文案維持「版權屬原作者，此處僅自學參考用，禁止轉載。」；舊 id/data-testid 不移除。沒有修改 CI 或任何既有 50ms 斷言。協調者 review 後已恢復原生 dblclick 瀏覽器測試，移除 collapsed selection 的合成替代。拖曳以真實 pointer 移動另測；保留儲存、取消、IME、下載及持久化斷言。
 
-## 合併 PR #680（本輪）
+## agy review P2／P3 修正（62f77147 後續）
+
+依獨立審查的 P2=1、P3=4 補修，不改校訂資料格式、rawText、版權文案或既有 id／data-testid／aria-label：
+
+- 工具列摘要在沒有 correction／草稿但 Undo 刪除失敗時，仍顯示「⚠ 失敗」與重試；原 Undo 失敗案例新增工具列斷言。
+- 跨課已通過 outgoing course 的確認後，以 loadSession 的內部 skipProofreadGuard 選項載入新課第一講；一般切講仍照常確認。測試使用甲乙兩課第 09 講的真草稿，驗證僅一次確認且兩份草稿皆保留。
+- 所有相關 JS viewport 判斷改為 desktop >768、mobile <=768，對齊 CSS max-width:768px；瀏覽器驗證 767→768、768→767→768 不自動展開，以及 768px 側欄可開啟。
+- 多句重試結束後，只要仍有 failed 狀態就保留彙總失敗訊息，不被較後的成功覆蓋；兩句測試驗證第一句失敗、第二句成功時的訊息、狀態與重試按鈕。
+- 移除未使用的 restoreFocus；header summary 改用原生 details 展開狀態，不再重複 aria-expanded。原焦點、Undo 與續校測試仍保留。
+
+| 指令 | exit code | 本輪結果 |
+| --- | --- | --- |
+| npm run test:v2 | 0 | 65 files／332 tests passed |
+| npm run build | 0 | 136 modules；31.56 秒 |
+| npm test | 0 | 1470 tests：1465 passed／5 skipped／0 failed；184.76 秒 |
+| READER_BASE_URL=http://127.0.0.1:4182/Transcriptions/ npx playwright test --config playwright.reader.config.ts proofreadMode.spec.ts uxStage2.spec.ts uxStage6.spec.ts --workers=1 | 0 | 28 passed（desktop 14／mobile 14）；0 skipped／0 flaky；127.00 秒 |
+
+首次 Node 全套日誌已列出 1465 passed／5 skipped／0 failed，但程序收到 SIGTERM（exit 143）；再完整重跑以上結果正常 exit 0，使用 npm-test-rerun.log 作最終證據。
+
+證據目錄：/home/henry/reader-ux-agy-fixes-20261221/。既有未追蹤產物保留，不 push；本節為本輪驗證，以下紀錄屬先前 commit。
+
+## 合併 PR #680（62f77147）
 
 合併雙親：741cb70ed096feaebf549efbf0038446902b2b43 ＋ a52f438aed49c28712c41a2923b311980160d585。main 包含 054f5530、34679a5b 的校核流程與修正。四份衝突檔為 App.vue、ProofreadPanel.vue、兩支 proofreadMode 測試；readerPersistence.ts 保留 main 自動合併結果。
 

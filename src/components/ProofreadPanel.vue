@@ -211,6 +211,7 @@ async function retry(){
   else if(!corrections.value[id] && !pendingRemovals.value.has(id))delete states.value[id];
  }
  persistDraft();
+ if(Object.values(states.value).includes('failed'))message.value='⚠ 部分句子本機儲存仍失敗，請重試或立即匯出。';
 }
 function connectivity(){online.value=navigator.onLine;if(online.value)void retry();else for(const c of scopedQueue.value)states.value[c.segId]='queued';}
 function beforeUnload(event:BeforeUnloadEvent){if(pendingWork.value){event.preventDefault();event.returnValue='';}}
@@ -287,15 +288,6 @@ function focusActive(){
 function focusNext(s:ProofreadSentence){
  const target=visible.value[visible.value.indexOf(s)+1];
  if(target)document.getElementById(target.id)?.querySelector<HTMLElement>('.proofread-corrected')?.focus();
-}
-function restoreFocus(s:ProofreadSentence){
-  const index=props.sentences.indexOf(s);
-  nextTick(()=>{
-    const target=visible.value.includes(s) ? s :
-      props.sentences.slice(index+1).find(row=>visible.value.includes(row)) ?? visible.value[0];
-    const element=target && document.getElementById(target.id)?.querySelector<HTMLElement>('.proofread-corrected');
-    (element || filterInput.value)?.focus();
-  });
 }
 function closeInline(s:ProofreadSentence,save:boolean){
   const edit=inlineEdit.value;
@@ -411,7 +403,7 @@ const playable=(s:ProofreadSentence)=>!s.playbackBlockedReason && Number.isFinit
     <div class="proofread-actions">
       <button :disabled="!canExport" @click="download">下載修正 JSON</button><button :disabled="!canExport" @click="copy">複製修正 JSON</button><button :disabled="!canExport" data-testid="proofread-json" @click="showJson">顯示 JSON</button>
     </div>
-    <p class="proofread-save-status" aria-live="polite">{{ canExport || dirty ? syncLabel(overviewState) : '○ 尚未校核（沒有本機修正）' }} · 交付佇列 {{ scopedQueue.length }} 句</p>
+    <p class="proofread-save-status" aria-live="polite">{{ canExport || dirty || overviewState==='failed' ? syncLabel(overviewState) : '○ 尚未校核（沒有本機修正）' }} · 交付佇列 {{ scopedQueue.length }} 句</p>
     <button v-if="overviewState==='failed'" data-action="retry" @click="retry">重試</button>
     <p>尚未回寫 GitHub，請匯出 JSON 交由 agent 開 PR</p>
 

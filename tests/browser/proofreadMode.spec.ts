@@ -427,3 +427,43 @@ test('mobile session drawer stays above the proofreading bottom bar',async({page
  await expect(last).toHaveAttribute('aria-current','page');
  await expect(sidebar).not.toHaveClass(/mobile-open/);
 });
+
+test('cross-course switching asks once even when both courses have session-09 drafts',async({page})=>{
+ await page.route(/^https:\/\//,route=>route.abort());
+ await page.goto('?course=20261129-chaosheng-zhengxing&proofread=1&segId=seg-0033#session-09');
+ await page.locator('#seg-0033 [data-action=edit]').click();
+ await page.getByTestId('proofread-inline').fill('甲課09未儲存草稿');
+ await page.evaluate(async()=>{
+  const data=await (await fetch(new URL('courses/釋量論第二品/sessions/session_09.json',location.href))).json();
+  const sentence=(data.sentences || data.paragraphs.flatMap((p:any)=>p.sentences))[0];
+  localStorage.setItem('reader-proofread-draft:v1:shi-liang-lun-er:09',JSON.stringify({version:1,id:sentence.id,originalText:sentence.text,text:sentence.text+'（乙課09草稿）'}));
+ });
+ let prompts=0;page.on('dialog',async dialog=>{prompts++;await dialog.accept();});
+ await page.locator('#course-select').selectOption('shi-liang-lun-er',{force:true});
+ await expect.poll(()=>page.evaluate(()=>(window as any).__TEST_API__.getState().sessionId)).toBe('01');
+ expect(prompts).toBe(1);
+ expect(await page.evaluate(()=>localStorage.getItem('reader-proofread-draft:v1:20261129-chaosheng-zhengxing:09'))).toContain('甲課09未儲存草稿');
+ expect(await page.evaluate(()=>localStorage.getItem('reader-proofread-draft:v1:shi-liang-lun-er:09'))).toContain('乙課09草稿');
+});
+
+test('768px keeps mobile disclosure closed across resize and uses the mobile sidebar',async({page})=>{
+ await page.route(/^https:\/\//,route=>route.abort());
+ await page.goto('?course=20261129-chaosheng-zhengxing#session-09');
+ await expect(page.locator('.session-article-title')).toBeVisible();
+ await page.setViewportSize({width:767,height:900});
+ const details=page.locator('.header-tools'),summary=details.locator('summary');
+ await expect(summary).toBeVisible();
+ if(await details.getAttribute('open')!==null)await summary.click();
+ await expect(details).not.toHaveAttribute('open');
+ // Settle the native toggle event before crossing the exact CSS boundary.
+ await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+ await page.setViewportSize({width:768,height:900});
+ await expect(details).not.toHaveAttribute('open');
+ await page.setViewportSize({width:767,height:900});
+ await page.setViewportSize({width:768,height:900});
+ await expect(details).not.toHaveAttribute('open');
+ await expect(summary).not.toHaveAttribute('aria-expanded');
+ await page.locator('#sidebar-toggle').click();
+ await expect(page.locator('.sidebar')).toHaveClass(/mobile-open/);
+ await expect(page.locator('#sidebar-toggle')).toHaveAttribute('aria-expanded','true');
+});
