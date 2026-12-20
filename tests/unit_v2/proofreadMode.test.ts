@@ -117,6 +117,21 @@ describe('double-click proofreading',()=>{
   expect(JSON.parse(localStorage.getItem('reader-proofread:v1:["course-a","01","seg-1"]')!).correctedText).toBe('離焦儲存');
   wrapper.unmount();
  });
+ it('keeps focus in the open draft when another filtered sentence disappears',async()=>{
+  const wrapper=mount(ProofreadPanel,{props:{...props,sentences:sentences.map(s=>({...s,reviewNeeded:true}))},attachTo:document.body});
+  await wrapper.get('[data-testid=proofread-filter]').setValue(true);
+  await wrapper.get('[data-action=edit]').trigger('click');
+  const input=wrapper.get('textarea');
+  await input.trigger('compositionstart');
+  const accept=wrapper.get('#seg-2 [data-action=accept]');
+  (accept.element as HTMLButtonElement).focus();
+  await accept.trigger('click');
+  expect(document.activeElement).toBe(input.element);
+  await wrapper.get('[data-action=cancel]').trigger('click');
+  expect(wrapper.find('textarea').exists()).toBe(false);
+  expect(document.activeElement).toBe(wrapper.get('.proofread-corrected').element);
+  wrapper.unmount();
+ });
  it('rejects blank inline edits without checking the sentence',async()=>{
   const wrapper=mount(ProofreadPanel,{props});
   await wrapper.get('.proofread-corrected').trigger('dblclick');

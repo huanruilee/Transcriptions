@@ -5,16 +5,24 @@ const props = defineProps<{course:string;session:string;sentences:ProofreadSente
 const emit = defineEmits<{play:[sentence:ProofreadSentence]}>();
 const onlyAwaiting = ref(false);
 const corrections = ref<Record<string,ProofreadCorrection>>({});
+const exportField = ref<HTMLTextAreaElement>();
+const editor = ref<HTMLTextAreaElement>();
 const filterInput = ref<HTMLInputElement>();
 const canExport = computed(()=>Object.keys(corrections.value).length>0);
 const message = ref('');
 const exportJson = ref('');
 const inlineEdit = ref<{id:string;text:string;invalid:boolean;composing:boolean;ended:number}|null>(null);
 const savedText=(s:ProofreadSentence)=>corrections.value[s.id]?.correctedText ?? s.text;
+function mountEditor(node:{el:unknown}){
+  if(node.el instanceof HTMLTextAreaElement){
+    editor.value=node.el;
+    node.el.focus();
+  }
+}
 function beginInline(s:ProofreadSentence){
   if(inlineEdit.value){
     message.value='請先儲存或取消正在編輯的句子。';
-    document.querySelector<HTMLTextAreaElement>('.proofread-row textarea')?.focus();
+    editor.value?.focus();
     return;
   }
   inlineEdit.value={id:s.id,text:savedText(s),invalid:false,composing:false,ended:-Infinity};
@@ -30,11 +38,11 @@ function restoreFocus(s:ProofreadSentence){
 }
 function closeInline(s:ProofreadSentence,save:boolean){
   const edit=inlineEdit.value;
-  if(!edit || edit.id!==s.id || edit.composing)return;
+  if(!edit || edit.id!==s.id || (save && edit.composing))return;
   if(save){
     if(!edit.text.trim()){
       edit.invalid=true;
-      document.getElementById(s.id)?.querySelector('textarea')?.focus();
+      editor.value?.focus();
       return;
     }
     decide(s,edit.text===s.text?'accept':'edit',edit.text);
@@ -82,12 +90,22 @@ function decide(s:ProofreadSentence,action:ProofreadAction,text=savedText(s)){
   exportJson.value='';
   try{localStorage.setItem(proofreadKey(props.course,props.session,s.id),JSON.stringify(correction));message.value='已存於此瀏覽器。';}
   catch{message.value='本機儲存失敗，請立即匯出保存，重開將不保留。';}
-  if(!inlineEdit.value && !visible.value.includes(s))restoreFocus(s);
+  if(!visible.value.includes(s)){
+    if(inlineEdit.value)editor.value?.focus();
+    else restoreFocus(s);
+  }
   return true;
 }
 function json(){
   exportJson.value=JSON.stringify({version:1,exportedAt:new Date().toISOString(),corrections:props.sentences.flatMap(s=>corrections.value[s.id]?[corrections.value[s.id]]:[])},null,2);
   return exportJson.value;
+}
+function showJson(){
+  json();
+  nextTick(()=>{
+    exportField.value?.focus();
+    exportField.value?.scrollIntoView?.({block:'center'});
+  });
 }
 function download(){
   const url=URL.createObjectURL(new Blob([json()],{type:'application/json;charset=utf-8'}));
@@ -96,7 +114,7 @@ function download(){
 async function copy(){
   const text=json();
   try{await navigator.clipboard.writeText(text);message.value='已複製修正 JSON。';}
-  catch{message.value='剪貼簿不可用，請從下方 JSON 欄位手動複製。';}
+  catch{showJson();message.value='剪貼簿不可用，請從下方 JSON 欄位手動複製。';}
 }
 const playable=(s:ProofreadSentence)=>!s.playbackBlockedReason && Number.isFinite(s.start_time)&&Number.isFinite(s.end_time)&&s.start_time>=0&&s.end_time>s.start_time;
 </script>
@@ -108,11 +126,11 @@ const playable=(s:ProofreadSentence)=>!s.playbackBlockedReason && Number.isFinit
     <label class="proofread-filter"><input ref="filterInput" data-testid="proofread-filter" v-model="onlyAwaiting" type="checkbox">只顯示待核句</label>
     <p v-if="onlyAwaiting && linkedId">深連結目標保留顯示，可取消定位後只看待核。<button @click="linkedId=''">取消定位</button></p>
     <div class="proofread-actions">
-      <button :disabled="!canExport" @click="download">下載修正 JSON</button><button :disabled="!canExport" @click="copy">複製修正 JSON</button><button :disabled="!canExport" data-testid="proofread-json" @click="json">顯示 JSON</button>
+      <button :disabled="!canExport" @click="download">下載修正 JSON</button><button :disabled="!canExport" @click="copy">複製修正 JSON</button><button :disabled="!canExport" data-testid="proofread-json" @click="showJson">顯示 JSON</button>
     </div>
     <p v-if="message" aria-live="polite">{{ message }}</p>
     </div>
-    <textarea v-if="exportJson" data-testid="proofread-export" aria-label="修正 JSON（唯讀）" :value="exportJson" readonly rows="8" />
+    <textarea v-if="exportJson" ref="exportField" data-testid="proofread-export" aria-label="修正 JSON（唯讀）" :value="exportJson" readonly rows="8" />
     <p v-if="!visible.length">目前沒有待核句。</p>
     <article v-for="s in visible" :key="s.id" :id="s.id" class="proofread-row" :class="{'proofread-linked':s.id===linkedId}">
       <p>{{ s.id }} · {{ awaiting(s)?'待核':corrections[s.id]?'已校（本機）':'未校' }} · {{ s.start_time }}–{{ s.end_time }} 秒</p>
@@ -121,7 +139,7 @@ const playable=(s:ProofreadSentence)=>!s.playbackBlockedReason && Number.isFinit
         <div :class="{'proofread-different':s.rawText!==savedText(s)}">
           <strong>校正文（{{ s.rawText===savedText(s)?'與原始相同':'與原始不同' }}）</strong>
           <template v-if="inlineEdit?.id===s.id">
-            <textarea @vue:mounted="($event)=>$event.el.focus()" data-testid="proofread-inline"
+            <textarea @vue:mounted="mountEditor" @vue:unmounted="editor=undefined" data-testid="proofread-inline"
               :aria-label="`編輯校正文 ${s.id}`" :aria-invalid="inlineEdit.invalid"
               :aria-describedby="inlineEdit.invalid ? `error-${s.id}` : undefined"
               v-model="inlineEdit.text" rows="3" @input="inlineEdit.invalid=false"
@@ -154,7 +172,7 @@ const playable=(s:ProofreadSentence)=>!s.playbackBlockedReason && Number.isFinit
 .proofread-toolbar{position:sticky;top:var(--reader-header-height,var(--header-height,0px));z-index:41;background:var(--card-bg,#fff);display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .75rem;border-bottom:1px solid var(--border-color,#999)}
 .proofread-toolbar p{margin:0;font-size:.9rem}
 .proofread-toolbar .proofread-actions{gap:.25rem}
-.proofread-toolbar button{padding:.25rem;font-size:.85rem}
+.proofread-panel .proofread-toolbar button{padding:.25rem;font-size:.85rem}
 .proofread-panel button,.proofread-corrected{touch-action:manipulation}
 .proofread-corrected{user-select:none;-webkit-user-select:none}
 .proofread-row :is(button,textarea,.proofread-corrected){scroll-margin-top:calc(var(--reader-header-height,60px) + 12rem)}

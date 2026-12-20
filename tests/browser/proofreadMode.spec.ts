@@ -170,4 +170,7 @@ test('session 12 keeps a single draft through IME, playback and awaiting, with s
  else await row.locator('[data-action=save]').press('Space');
  await expect(text).toBeFocused();
  await expect(text).toHaveText('手機校定');
+ await toolbar.getByTestId('proofread-json').click();
+ await expect(panel.getByTestId('proofread-export')).toBeFocused();
+ await expect(panel.getByTestId('proofread-export')).toBeInViewport();
 });
