@@ -7538,11 +7538,11 @@
           "id": "seg-0590",
           "start": 4684.02,
           "end": 4687.02,
-          "text": "一再迴圈，卻沒有進步。",
+          "text": "一再循環，卻沒有進步。",
           "rawText": "一再循環,卻沒有進步。",
           "reviewNeeded": false,
           "rawAsrSegmentId": 946,
-          "reviewNote": "非待核，無改字（刪除 0 字）。raw 與 text 逐字相符。本機重辨識 w3 [4683.92-4685.71]「一再循环」／[4685.71-4687.25]「却没有进步」，與 text 一致（機器作「循环」即「迴圈」同義詞形，text 用字不改）；否定「沒有」保留。非人工聽核。"
+          "reviewNote": "前輪裁決（KEEP）誤述，本輪糾正：前輪 reviewNote 與 existing_decisions.evidence 所稱「無改字（刪除 0 字）」「raw 與 text 逐字相符」皆為錯誤——rawText 實為「一再循環,卻沒有進步。」（『循環』），正文 text 卻寫成「一再迴圈，卻沒有進步。」（『迴圈』），二者非逐字相符，前輪實已改字且把 rawText 誤引為「一再迴圈,卻沒有進步。」。又前輪以『機器作循环即迴圈同義詞形，text 用字不改』稱與音證一致，係迴圈式迴避，未處理簡轉繁誤轉問題。本輪裁決：僅將『迴圈』回退為 raw 原字『循環』，其餘字詞與標點（『，』『沒有進步。』）完全不動，rawText 不動。音證：本機重辨識 w3 [4683.92–4685.71]「一再循环」、[4685.71–4687.25]「却没有进步」，機器字形『循环』與 raw『循環』一致，故取『循環』。回退依據為 raw 原文與機器音證，非人工聽核；reviewNeeded 依此證據裁為 false，內容屬機器判定，未經人工確認。"
         },
         {
           "id": "seg-0591",
@@ -10208,9 +10208,9 @@
     "schemaVersion": 1,
     "status": "ai-reviewed",
     "sourceTranscriptId": "20261129-chaosheng-zhengxing/session_17",
-    "sourceDigest": "sha256:f8af3a51c88ee20fd22b84059400355246ba4bb3a2167eaef80291cd1331052e",
+    "sourceDigest": "sha256:bef12fc1e06f43ec491a5a8c60d03507d937da291f820aa025ccdd9f434d7ceb",
     "generatedBy": "MiniMax-M3",
-    "generatedAt": "2026-12-21T06:41:35.359Z",
+    "generatedAt": "2026-12-21T07:14:27.808Z",
     "mainPoints": [
       {
         "text": "悉達多面對老病苦主動追求解脫，選擇離開王宮出家，並非預先安排好具體步驟。",
