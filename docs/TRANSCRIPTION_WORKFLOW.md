@@ -1,6 +1,6 @@
 # 逐字稿標準流程
 
-版本：1.18。更新：2026-12-18（Asia/Taipei）。適用：所有課程及所有 Agent。
+版本：1.19。更新：2026-12-21（Asia/Taipei）。適用：所有課程及所有 Agent。
 本文件合併至 `main` 後生效；後續一律讀取 [main 最新版](https://github.com/huanruilee/Transcriptions/blob/main/docs/TRANSCRIPTION_WORKFLOW.md)，並與 [逐字稿排版與編輯標準化計劃](EDITORIAL_FORMATTING_PLAN.md) 及 [Agent 交接與全流程執行手冊](AGENT_HANDOFF_PLAYBOOK.md) 保持一致，不要複製一份自行維護。
 
 ## 1. 權威與適用順序
@@ -311,6 +311,7 @@ gh pr merge PR_NUMBER --merge
 
 | 版本 | 日期 | 變更 |
 | --- | --- | --- |
+| 1.19 | 2026-12-21 | 一般單講 reading-quality 採 exact base／staged baseline 與 no-regression；觸及講次必須 PASS，未觸及 legacy FAIL 如實揭露並保留完整報告，品質門檻不變。 |
 | 1.18 | 2026-12-18 | 統一 §8 與發布專則 §3 的送審清單，固定版本可從失敗項續跑。明定單句修正、重轉、工程維護的工作範圍及證據失效條件。 |
 | 1.17 | 2026-12-11 | 新增 §9.2 每講耗時量測：每講記錄各階段起訖、API call、token 與 context 峰值，append-only JSONL（`~/.gx10/projects/chaosheng-metrics.jsonl`）＋`scripts/lecture_metrics.py`；60 分鐘／60K context 超標只作流程檢討觸發，不改門檻與放行條件 |
 | 1.16 | 2026-12-06 | 容量與時間軸前移；固定修稿／驗收／owner，採版本綁定疑點帳與五分鐘 checkpoint；定點缺口與重試停損，並行前置不提前放行 |
