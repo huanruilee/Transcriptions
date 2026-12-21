@@ -1224,3 +1224,90 @@ test('overview provenance accepts the available eNeural DeepSeek 1214 model with
   assert.ok(invalid.includes('GENERATOR_MISMATCH'));
   assert.ok(!valid.includes('GENERATOR_MISMATCH'));
 });
+
+function reviewedXiaofaLectureFixture() {
+  const groups = {
+    mainPoints: ['五比丘成立僧團。', '四諦聚焦苦。', '前後世信念影響行為。', '暇滿身的價值繫於佛法。', '先認問題再選方法。', '文史導覽聯結生活。', '聞法記錄內心觸動。'],
+    discussionTopics: ['何以避苦？', '如何念無常？', '我有什麼障礙？', '怎樣理解分別假立？', '如何串習？', '什麼內容最有影響？'],
+    referenceViews: ['洗潔劑譬喻指出問題意識。', '免運比價呈現時間估值。', '佛像觀感來自解說後體會。'],
+  };
+  const transcript = { paragraphs: [{ sentences: [] }] };
+  const target = { sourceTranscriptId: 'test/session_03' };
+  const overview = {
+    schemaVersion: 1, status: 'ai-reviewed', sourceTranscriptId: target.sourceTranscriptId,
+    generatedBy: 'Xiaofa-auto-smart', generatedAt: '2026-12-21T14:00:00.000Z',
+    aiGenerated: true, humanReviewed: false, coveragePolicy: 'lecture-complete',
+    review: { reviewedBy: 'AGY-independent-content-QA', items: [], receiptSha256: `sha256:${'a'.repeat(64)}` },
+  };
+  let ordinal = 0;
+  for (const [group, texts] of Object.entries(groups)) {
+    overview[group] = texts.map((text, index) => {
+      const id = `fixture-${++ordinal}`;
+      transcript.paragraphs[0].sentences.push({ id, text });
+      overview.review.items.push({ group, index, verdict: 'supported', reason: 'Fixture source quote.' });
+      return { text, evidence: [{ sentenceId: id, quote: text }] };
+    });
+  }
+  overview.sourceDigest = validateContentOverview(overview, transcript, target).expectedSourceDigest;
+  overview.review.sourceDigest = overview.sourceDigest;
+  return { transcript, target, overview };
+}
+
+test('source-bound independent Xiaofa review supports full-lecture coverage without a false model label', () => {
+  const { overview, transcript, target } = reviewedXiaofaLectureFixture();
+  assert.deepEqual(validateContentOverview(overview, transcript, target).errors, []);
+});
+
+test('Xiaofa coverage requires independent complete review, matching source and a receipt binding', () => {
+  const fixture = reviewedXiaofaLectureFixture();
+  const mutations = [
+    o => { o.review.reviewedBy = 'Xiaofa-auto-smart'; },
+    o => { o.review.sourceDigest = `sha256:${'0'.repeat(64)}`; },
+    o => { o.review.items.pop(); },
+    o => { delete o.review.receiptSha256; },
+    o => { o.generatedBy = 'Xiaofa-unverified'; },
+    o => { o.humanReviewed = true; },
+    o => { o.aiGenerated = false; },
+    o => { delete o.aiGenerated; },
+    o => { o.review.receiptSha256 = 'not-a-digest'; },
+    o => { o.review.items[1] = structuredClone(o.review.items[0]); },
+    o => { o.review.items.push({ group: 'unknown', index: 0, verdict: 'supported' }); },
+    o => { o.review.items[0].verdict = 'unsupported'; },
+  ];
+  for (const mutate of mutations) {
+    const overview = structuredClone(fixture.overview); mutate(overview);
+    assert.ok(validateContentOverview(overview, fixture.transcript, fixture.target).errors.some(e => e.code === 'GENERATOR_MISMATCH'));
+  }
+});
+
+test('full-lecture Xiaofa coverage retains quote and item limits and does not widen other generators', () => {
+  const { overview, transcript, target } = reviewedXiaofaLectureFixture();
+  const badQuote = structuredClone(overview); badQuote.mainPoints[0].evidence[0].quote = '不是原句。';
+  assert.ok(validateContentOverview(badQuote, transcript, target).errors.some(e => e.code === 'EVIDENCE_QUOTE_MISMATCH'));
+  const tooMany = structuredClone(overview);
+  tooMany.mainPoints.push({ text: '過量主旨項目。', evidence: overview.mainPoints[0].evidence });
+  tooMany.review.items.push({ group: 'mainPoints', index: 7, verdict: 'supported', reason: 'Fixture.' });
+  assert.ok(validateContentOverview(tooMany, transcript, target).errors.some(e => e.code === 'INVALID_GROUP_LENGTH'));
+  const tooFewQuestions = structuredClone(overview);
+  tooFewQuestions.discussionTopics = tooFewQuestions.discussionTopics.slice(0, 2);
+  tooFewQuestions.review.items = tooFewQuestions.review.items.filter(i => i.group !== 'discussionTopics' || i.index < 2);
+  assert.ok(validateContentOverview(tooFewQuestions, transcript, target).errors.some(e => e.code === 'INVALID_GROUP_LENGTH'));
+  for (const evidence of [[], Array(4).fill(overview.mainPoints[0].evidence[0])]) {
+    const invalidEvidence = structuredClone(overview); invalidEvidence.mainPoints[0].evidence = evidence;
+    assert.ok(validateContentOverview(invalidEvidence, transcript, target).errors.some(e => e.code === 'INVALID_EVIDENCE_COUNT'));
+  }
+  const noCoverageOptIn = structuredClone(overview); delete noCoverageOptIn.coveragePolicy;
+  assert.ok(validateContentOverview(noCoverageOptIn, transcript, target).errors.some(e => e.code === 'INVALID_TOTAL_BULLET_COUNT'));
+  const legacy = structuredClone(overview); legacy.generatedBy = 'MiniMax-M3';
+  assert.ok(validateContentOverview(legacy, transcript, target).errors.some(e => e.code === 'INVALID_TOTAL_BULLET_COUNT'));
+});
+
+test('normalization preserves independently reviewed full-lecture Xiaofa coverage', () => {
+  const { overview, transcript, target } = reviewedXiaofaLectureFixture();
+  const normalized = normalizeCandidateEvidence(overview, transcript);
+  assert.deepEqual(['mainPoints', 'discussionTopics', 'referenceViews'].map(g => normalized[g].length), [7, 6, 3]);
+  assert.deepEqual(validateContentOverview(normalized, transcript, target).errors, []);
+  const unbound = structuredClone(overview); unbound.review.sourceDigest = 'stale';
+  const legacyLimits = normalizeCandidateEvidence(unbound, transcript);
+  assert.deepEqual(['mainPoints', 'discussionTopics', 'referenceViews'].map(g => legacyLimits[g].length), [4, 4, 3]);
+});

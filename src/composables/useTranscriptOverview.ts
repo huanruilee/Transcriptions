@@ -26,6 +26,7 @@ interface OverviewInput {
     sourceTranscriptId?: string;
     sourceDigest?: string;
     generatedBy?: string;
+    coveragePolicy?: string;
     mainPoints?: Array<string | EvidenceBearingOverviewItem>;
     discussionTopics?: Array<string | EvidenceBearingOverviewItem>;
     referenceViews?: Array<string | EvidenceBearingOverviewItem>;
@@ -128,8 +129,13 @@ export function buildTranscriptOverview(
   ]);
   const summary = cleanSummary(data.summary || session.summary || '');
 
-  const explicitMain = normalizeItems(explicit?.mainPoints || [], MAX_ITEMS, evidenceByText);
-  const explicitTopics = normalizeItems(explicit?.discussionTopics || [], MAX_ITEMS, evidenceByText);
+  // Published full-lecture coverage has already passed source-bound review;
+  // do not clip its closing topics using the derived-suggestion limit.
+  const explicitLimit = explicit?.generatedBy === 'Xiaofa-auto-smart'
+    && explicit.status === 'ai-reviewed'
+    && explicit.coveragePolicy === 'lecture-complete' ? 7 : MAX_ITEMS;
+  const explicitMain = normalizeItems(explicit?.mainPoints || [], explicitLimit, evidenceByText);
+  const explicitTopics = normalizeItems(explicit?.discussionTopics || [], explicitLimit, evidenceByText);
   const explicitViews = normalizeItems(explicit?.referenceViews || [], MAX_ITEMS, evidenceByText);
   const hasCompleteExplicit = explicitMain.length > 0
     && explicitTopics.length > 0

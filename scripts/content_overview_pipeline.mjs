@@ -17,6 +17,12 @@ const GROUP_LIMITS = {
   referenceViews: { min: 1, max: 4 },
 };
 const TOTAL_BULLET_LIMITS = { min: 5, max: 8 };
+const LECTURE_COVERAGE_LIMITS = {
+  mainPoints: { min: 2, max: 7 },
+  discussionTopics: { min: 3, max: 7 },
+  referenceViews: { min: 1, max: 4 },
+};
+const LECTURE_TOTAL_LIMITS = { min: 6, max: 18 };
 const FORBIDDEN_PHRASES = ['深入探討', '值得反思', '綜上所述', '本文旨在', '作為一個 AI'];
 const OBVIOUS_ASR_TERMS = [
   ['四帝', '四諦'],
@@ -118,6 +124,24 @@ function flattenSentences(transcript) {
 export function computeSourceDigest(transcript) {
   const source = flattenSentences(transcript).map(({ id, text, heading }) => ({ id, text, heading }));
   return `sha256:${createHash('sha256').update(JSON.stringify(source)).digest('hex')}`;
+}
+
+function isIndependentlyReviewedXiaofa(overview, expectedSourceDigest) {
+  if (!overview || typeof overview !== 'object') return false;
+  const expected = GROUPS.flatMap(group => (Array.isArray(overview[group]) ? overview[group] : []).map((_, index) => `${group}:${index}`));
+  const items = Array.isArray(overview.review?.items) ? overview.review.items : [];
+  const keys = items.map(item => `${item.group}:${item.index}`);
+  // The receipt digest binds evidence; it is not a signature or human approval.
+  return overview.generatedBy === 'Xiaofa-auto-smart'
+    && overview.aiGenerated === true
+    && overview.humanReviewed === false
+    && overview.review?.reviewedBy === 'AGY-independent-content-QA'
+    && overview.review?.sourceDigest === expectedSourceDigest
+    && /^sha256:[a-f0-9]{64}$/.test(overview.review?.receiptSha256 || '')
+    && expected.length > 0
+    && keys.length === expected.length
+    && new Set(keys).size === expected.length
+    && items.every(item => Number.isInteger(item.index) && expected.includes(`${item.group}:${item.index}`) && item.verdict === 'supported');
 }
 
 function chunkCharacterCount(sentences, headings) {
@@ -235,6 +259,10 @@ export function pruneNearDuplicateItems(candidate) {
 
 export function normalizeCandidateEvidence(candidate, transcript = null) {
   const normalized = pruneNearDuplicateItems(normalizeObviousAsrTerms(candidate));
+  const groupLimits = transcript
+    && isIndependentlyReviewedXiaofa(candidate, computeSourceDigest(transcript))
+    && candidate.coveragePolicy === 'lecture-complete'
+    ? LECTURE_COVERAGE_LIMITS : GROUP_LIMITS;
   const validIds = transcript
     ? new Set(flattenSentences(transcript).map((sentence) => sentence.id))
     : null;
@@ -256,7 +284,7 @@ export function normalizeCandidateEvidence(candidate, transcript = null) {
     }
     normalized[group] = (normalized[group] || [])
       .filter((item) => item.evidence.length > 0)
-      .slice(0, GROUP_LIMITS[group].max);
+      .slice(0, groupLimits[group].max);
   }
   return normalized;
 }
@@ -313,13 +341,17 @@ export function validateContentOverview(
     && overview.editorialSourceDigest === transcript._meta.sourceDigest
     && overview.review?.sourceDigest === expectedSourceDigest
     && completeEditorialReview;
-  if (!isMiniMaxGenerated && !isEneuralGlmGenerated && !isEneuralDeepseekGenerated && !isDocumentedManualException && !isSourceBoundEditorial) {
+  const isSourceBoundXiaofa = isIndependentlyReviewedXiaofa(overview, expectedSourceDigest);
+  if (!isMiniMaxGenerated && !isEneuralGlmGenerated && !isEneuralDeepseekGenerated && !isDocumentedManualException && !isSourceBoundEditorial && !isSourceBoundXiaofa) {
     errors.push(makeError('GENERATOR_MISMATCH', overview.generatedBy));
   }
+  const lectureCoverage = isSourceBoundXiaofa && overview.coveragePolicy === 'lecture-complete';
+  const groupLimits = lectureCoverage ? LECTURE_COVERAGE_LIMITS : GROUP_LIMITS;
+  const totalLimits = lectureCoverage ? LECTURE_TOTAL_LIMITS : TOTAL_BULLET_LIMITS;
 
   for (const group of GROUPS) {
     const items = overview[group];
-    const limits = GROUP_LIMITS[group];
+    const limits = groupLimits[group];
     const minimum = requireCoverage ? limits.min : 0;
     if (!Array.isArray(items) || items.length < minimum || items.length > limits.max) {
       errors.push(makeError('INVALID_GROUP_LENGTH', `${group}:${items?.length ?? 'missing'}`));
@@ -382,7 +414,7 @@ export function validateContentOverview(
       (total, group) => total + (Array.isArray(overview[group]) ? overview[group].length : 0),
       0,
     );
-    if (totalItems < TOTAL_BULLET_LIMITS.min || totalItems > TOTAL_BULLET_LIMITS.max) {
+    if (totalItems < totalLimits.min || totalItems > totalLimits.max) {
       errors.push(makeError('INVALID_TOTAL_BULLET_COUNT', String(totalItems)));
     }
   }
