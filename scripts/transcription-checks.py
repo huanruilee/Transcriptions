@@ -28,9 +28,12 @@ def snapshot(repo):
 
 def reading_quality_policy(baseline, staged, touched):
     """Keep session verdicts intact; exempt only untouched baseline failures."""
-    def sessions(report):
-        if (not isinstance(report, dict) or report.get('errors') != [] or
-                not isinstance(report.get('sessions'), list) or not report['sessions'] or
+    def sessions(report, allow_empty=False):
+        empty = (allow_empty and isinstance(report, dict) and report.get('sessions') == [] and
+                 isinstance(report.get('errors'), list) and len(report['errors']) == 1 and
+                 report['errors'][0].get('code') == 'NO_SESSIONS_FOUND')
+        if (not isinstance(report, dict) or (report.get('errors') != [] and not empty) or
+                not isinstance(report.get('sessions'), list) or (not report['sessions'] and not empty) or
                 not isinstance(report.get('sourceTexts'), list)):
             raise ValueError('invalid reading-quality course report')
         result = {}
@@ -43,7 +46,7 @@ def reading_quality_policy(baseline, staged, touched):
         if any(type(item.get('ok')) is not bool for item in report['sourceTexts']):
             raise ValueError('invalid reading-quality source report')
         return result
-    old, new = sessions(baseline), sessions(staged)
+    old, new = sessions(baseline, allow_empty=True), sessions(staged)
     touched = set(touched)
     blocking = []
     for name in sorted(touched):
@@ -91,6 +94,16 @@ def reading_quality(repo, course, base, execute=subprocess.run):
                            cwd=repo, env=env, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         reports = {}
         for label in ('base', 'staged'):
+            revision = base if label == 'base' else tree
+            inventory = gate.git(repo, 'ls-tree', '-r', '--name-only', '-z', revision,
+                                 course + '/sessions/', course + '/source_text/').decode().split('\0')
+            empty_base = label == 'base' and not any(
+                p.startswith(course + '/sessions/') and
+                re.fullmatch(r'session_[^/]+\.json', p[len(course + '/sessions/'):]) for p in inventory)
+            if empty_base:
+                # The audit needs a directory even when the course is new. Only
+                # Git-proven absence may exempt its NO_SESSIONS_FOUND diagnostic.
+                (root / label / course).mkdir(parents=True, exist_ok=True)
             argv = ['node', str(root / 'staged/scripts/audit_reading_quality.mjs'),
                     str(root / label / course), '--json']
             with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
@@ -106,9 +119,6 @@ def reading_quality(repo, course, base, execute=subprocess.run):
                 raise ValueError('invalid reading-quality audit output') from exc
             if type(report.get('ok')) is not bool or result.returncode != int(not report['ok']):
                 raise ValueError('reading-quality exit/report mismatch')
-            revision = base if label == 'base' else tree
-            inventory = gate.git(repo, 'ls-tree', '-r', '--name-only', '-z', revision,
-                                 course + '/sessions/', course + '/source_text/').decode().split('\0')
             for key, folder, pattern in (('sessions', 'sessions', r'session_.*\.json'),
                                          ('sourceTexts', 'source_text', r'.*\.txt')):
                 prefix = course + '/' + folder + '/'
@@ -118,11 +128,17 @@ def reading_quality(repo, course, base, execute=subprocess.run):
                 if (not isinstance(items, list) or any(not isinstance(i, dict) for i in items) or
                         [i.get('file') for i in items] != expected):
                     raise ValueError('incomplete reading-quality snapshot inventory: ' + key)
-            if (report.get('errors') != [] or
+            empty_error = (empty_base and report.get('sessions') == [] and
+                           isinstance(report.get('errors'), list) and len(report['errors']) == 1 and
+                           isinstance(report['errors'][0], dict) and
+                           report['errors'][0].get('code') == 'NO_SESSIONS_FOUND')
+            if ((report.get('errors') != [] and not empty_error) or
                     any(type(i.get('ok')) is not bool for key in ('sessions', 'sourceTexts') for i in report[key]) or
-                    report['ok'] != all(i['ok'] for key in ('sessions', 'sourceTexts') for i in report[key])):
+                    report['ok'] != (not report['errors'] and all(i['ok'] for key in ('sessions', 'sourceTexts') for i in report[key]))):
                 raise ValueError('invalid reading-quality aggregate verdict')
             reports[label] = dict(command=argv, exit_code=result.returncode, report=report,
+                                  inventory=sorted(p for p in inventory if p),
+                                  empty_session_inventory=empty_base,
                                   stdout_sha256=gate.digest(raw))
         policy = reading_quality_policy(reports['base']['report'], reports['staged']['report'], touched)
         return dict(schema='reading-quality-baseline-v1', base=base, tree=tree,

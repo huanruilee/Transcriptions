@@ -183,3 +183,43 @@ console.log(JSON.stringify(report)); process.exit(report.ok ? 0 : 1);
             return subprocess.CompletedProcess(argv, 2, b'', b'broken auditor')
         with self.assertRaisesRegex(ValueError, 'auditor failed'):
             self.tools['reading_quality'](self.repo, 'courses/c', self.base, execute)
+
+    def test_first_session_has_empty_git_baseline(self):
+        self.git('reset', '--hard', self.base)
+        self.git('rm', str(self.source.relative_to(self.repo)))
+        self.git('-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'no course sessions')
+        self.base = self.git('rev-parse', 'HEAD')
+        self.source.parent.mkdir(parents=True, exist_ok=True)
+        self.source.write_text('{"pass":true}')
+        self.git('add', '.')
+        scripts = self.repo / 'scripts'
+        scripts.mkdir()
+        (scripts / 'audit_reading_quality.mjs').write_text("""import fs from 'node:fs'; import path from 'node:path';
+const dir=process.argv[2]; const sessions=fs.existsSync(path.join(dir,'sessions')) ? fs.readdirSync(path.join(dir,'sessions')).map(file=>({file,ok:true})) : [];
+const errors=sessions.length ? [] : [{code:'NO_SESSIONS_FOUND',message:'No sessions'}];
+const sourceTexts=fs.existsSync(path.join(dir,'source_text')) ? fs.readdirSync(path.join(dir,'source_text')).map(file=>({file,ok:fs.readFileSync(path.join(dir,'source_text',file),'utf8')!=='bad'})) : [];
+const report={ok:!errors.length && sourceTexts.every(s=>s.ok),courseDir:dir,errors,sourceTexts,sessions}; console.log(JSON.stringify(report)); process.exit(report.ok?0:1);
+""")
+        self.git('add', '.')
+        result = self.tools['reading_quality'](self.repo, 'courses/c', self.base)
+        self.assertTrue(result['ok'])
+        self.assertTrue(result['audits']['base']['empty_session_inventory'])
+        self.assertEqual(result['audits']['base']['report']['errors'][0]['code'], 'NO_SESSIONS_FOUND')
+
+        # A Step-0 metadata-only base is also valid; source checks still run.
+        self.source.unlink()
+        (self.repo / 'courses/c/course.json').write_text('{}')
+        source = self.repo / 'courses/c/source_text/reference.txt'
+        source.parent.mkdir()
+        source.write_text('valid')
+        self.git('add', '-A')
+        self.git('-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'grounding before first session')
+        self.base = self.git('rev-parse', 'HEAD')
+        self.source.write_text('{"pass":true}')
+        self.git('add', '.')
+        self.assertTrue(self.tools['reading_quality'](self.repo, 'courses/c', self.base)['ok'])
+        source.write_text('bad')
+        self.git('add', '.')
+        result = self.tools['reading_quality'](self.repo, 'courses/c', self.base)
+        self.assertFalse(result['ok'])
+        self.assertIn('source text must PASS: reference.txt', result['blocking'])
