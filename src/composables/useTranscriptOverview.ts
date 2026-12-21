@@ -27,6 +27,15 @@ interface OverviewInput {
     sourceDigest?: string;
     generatedBy?: string;
     coveragePolicy?: string;
+    aiGenerated?: boolean;
+    humanReviewed?: boolean;
+    review?: {
+      reviewedBy?: string;
+      sourceDigest?: string;
+      fully_read?: boolean;
+      receiptSha256?: string;
+      items?: Array<{ group?: string; index?: number; verdict?: string }>;
+    };
     mainPoints?: Array<string | EvidenceBearingOverviewItem>;
     discussionTopics?: Array<string | EvidenceBearingOverviewItem>;
     referenceViews?: Array<string | EvidenceBearingOverviewItem>;
@@ -50,6 +59,31 @@ interface SessionOverviewMeta {
 
 const MAX_ITEMS = 5;
 const MAX_MAIN_POINTS = 4;
+
+function isReviewedCodexLecture(overview: OverviewInput['contentOverview']): boolean {
+  if (!overview || overview.generatedBy !== 'Codex-source-bound'
+    || overview.status !== 'ai-reviewed' || overview.coveragePolicy !== 'lecture-complete'
+    || overview.aiGenerated !== true || overview.humanReviewed !== false
+    || overview.review?.reviewedBy !== 'Independent-Codex-content-QA'
+    || overview.review.fully_read !== true
+    || !/^sha256:[a-f0-9]{64}$/.test(overview.sourceDigest || '')
+    || overview.review.sourceDigest !== overview.sourceDigest
+    || !/^sha256:[a-f0-9]{64}$/.test(overview.review.receiptSha256 || '')) return false;
+  const groups = ['mainPoints', 'discussionTopics', 'referenceViews'] as const;
+  const limits = [[2, 7], [3, 7], [1, 4]];
+  if (groups.some((group, i) => !Array.isArray(overview[group])
+    || overview[group]!.length < limits[i][0] || overview[group]!.length > limits[i][1])) return false;
+  const expected = groups.flatMap(group => overview[group]!.map((_, index) => `${group}:${index}`));
+  const items = overview.review.items;
+  if (!Array.isArray(items) || items.some(item => !item || typeof item !== 'object')) return false;
+  const keys = items.map(item => `${item.group}:${item.index}`);
+  // The release audit verifies the digest against source text. These bindings
+  // retain its reviewed display extent; neither digest is a human approval.
+  return expected.length <= 18 && keys.length === expected.length
+    && new Set(keys).size === expected.length
+    && items.every(item => Number.isInteger(item.index)
+      && expected.includes(`${item.group}:${item.index}`) && item.verdict === 'supported');
+}
 
 function normalizeItems(values: unknown[], limit = MAX_ITEMS, evidenceByText?: Record<string, { sentenceId?: string; quote?: string }>): string[] {
   const seen = new Set<string>();
@@ -131,9 +165,9 @@ export function buildTranscriptOverview(
 
   // Published full-lecture coverage has already passed source-bound review;
   // do not clip its closing topics using the derived-suggestion limit.
-  const explicitLimit = explicit?.generatedBy === 'Xiaofa-auto-smart'
+  const explicitLimit = (explicit?.generatedBy === 'Xiaofa-auto-smart'
     && explicit.status === 'ai-reviewed'
-    && explicit.coveragePolicy === 'lecture-complete' ? 7 : MAX_ITEMS;
+    && explicit.coveragePolicy === 'lecture-complete') || isReviewedCodexLecture(explicit) ? 7 : MAX_ITEMS;
   const explicitMain = normalizeItems(explicit?.mainPoints || [], explicitLimit, evidenceByText);
   const explicitTopics = normalizeItems(explicit?.discussionTopics || [], explicitLimit, evidenceByText);
   const explicitViews = normalizeItems(explicit?.referenceViews || [], MAX_ITEMS, evidenceByText);
