@@ -85,8 +85,12 @@ python3 scripts/transcription-checks.py --contract "$EVIDENCE/contract.json" \
 - **接續同一輪**時先確認原工作樹、依賴、執行環境及來源未變，排除原故障後在相同指令末尾加 `--resume`。程式核對 HEAD、index tree、完整 diff、base、契約、指令、工具版本、部分環境選項與完成項目的 log 雜湊。失敗的項目重跑並另存 log，已通過的項目不重跑。拒絕未 stage 的變更與未追蹤檔。發現不符、換機、重裝依賴或輸入改變時用新目錄，不複製舊 PASS。
 - 此命令只在受信的本機環境執行專案測試，需支援 POSIX 檔案鎖。無法認證操作者、外部原件或忽略檔。不得從他人提供的目錄直接續跑。不同 context、review mode、來源或封包需依專則重綁，不重用終審收據。FORMAL 分批仍用下方專用 argv 和驗證，不能套用本捷徑。獨立 review、課程稽核、實際瀏覽器與部署仍分開驗收。
 
+一般單講的 reading-quality 以 exact base commit 與 staged tree 各跑完整 course audit，兩份資料均使用 staged tree 的同一份 auditor 與門檻。直接執行 `npm run audit:reading-quality -- "$COURSE"` 仍忠實回報全課 PASS／FAIL；不得修改其原始 verdict。發布判定為：(a) base 至 staged diff 觸及的 session 必須 PASS；(b) base PASS 的 session 不得變 FAIL 或消失；(c) base 已 FAIL 且未觸及的 session 列為 `legacyDebt`，不阻擋本次發布。新增 FAIL、缺失報告、執行錯誤及 source_text FAIL 仍阻擋。新課首講若 Git base inventory 證明無 session，可保留並僅豁免 baseline 的 `NO_SESSIONS_FOUND`（含僅有 Step 0 metadata 的課程）；仍執行 baseline audit、保留 inventory 與原始錯誤，staged 的新講必須 PASS，source_text 檢查不豁免。揭露與 rawText 等既有紅線不變。
+
+當輪 reading-quality log 必須保留 base SHA、index tree、觸及清單、blocking、legacyDebt，以及 base／staged 完整原始報告（含每講 violations、warnings、radar cards）、真正 exit code 與輸出雜湊；不得把 legacy FAIL 改寫成 session PASS。PR body 說明歷史舊債範圍及本次目標講結果。FORMAL 分批的原 argv／完整全課 PASS 驗證保持不變，不能將本 baseline wrapper 冒充 FORMAL 報告；需要 FORMAL 的升級仍須符合該段要求。
+
 八個必要 manifest 標籤及實際命令：
-- `reading-quality`：`npm run audit:reading-quality -- "$COURSE"`
+- `reading-quality`：`python3 scripts/transcription-checks.py --reading-quality-course "$COURSE" --base "$COMPARISON_BASE_SHA"`（一般單講 baseline／no-regression；FORMAL 分批仍依下方專用完整課程報告）
 - `strict`：`node scripts/check_session.mjs --file "$COURSE/$SESSION" --strict`
 - `summaries`：`npm run summaries:audit`
 - `npm-test`：`npm test`
@@ -115,7 +119,7 @@ node scripts/transcript-publish-preflight.mjs --base "$COMPARISON_BASE_SHA" --he
   "head": "<被測的原HEAD完整SHA>",
   "tree": "<git write-tree的完整SHA>",
   "diff_sha256": "<完整staged binary diff的SHA256>",
-  "tests": [{"name": "reading-quality", "command": ["npm", "run", "audit:reading-quality", "--", "<實際課程>"], "exit_code": 0, "log": "<實際完整log的路徑>"}]
+  "tests": [{"name": "reading-quality", "command": ["python3", "scripts/transcription-checks.py", "--reading-quality-course", "<實際課程>", "--base", "<實際完整base SHA>"], "exit_code": 0, "log": "<實際完整log的路徑>"}]
 }
 ```
 
