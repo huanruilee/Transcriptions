@@ -74,10 +74,14 @@ it('removes figures when switching to a session without figures', async () => {
   expect(useCourseStore().currentCourseId).toBe('san-zhu-yao-dao');
  } finally { cleanup(); }
 });
-it('retains all 18 approved entries at the supplied anchors, including the final beyond-audio frame', () => {
+it('retains 17 complete pages at the supplied anchors, including the final beyond-audio frame', () => {
  const figures = source.paragraphs.flatMap((p: any) => p.sentences.flatMap((s: any) => (s.figures || []).map((f: any) => ({...f, sentenceId:s.id}))));
- expect(figures).toHaveLength(18);
+ expect(figures).toHaveLength(17);
  expect(figures.filter((f: any) => f.sentenceId === 'seg-0002')).toHaveLength(2);
+ expect(figures.some((f: any) => f.id === 'fig-26-015')).toBe(false);
+ expect(figures.find((f: any) => f.id === 'fig-26-006')).toMatchObject({sentenceId:'seg-0013',videoTimeSec:780});
+ expect(figures.find((f: any) => f.id === 'fig-26-008')).toMatchObject({sentenceId:'seg-0036',videoTimeSec:1260});
+ expect(figures.find((f: any) => f.id === 'fig-26-016')).toMatchObject({sentenceId:'seg-0113',videoTimeSec:2235});
  expect(figures.at(-1)).toMatchObject({sentenceId:'seg-0129', videoTimeSec:2460, transcriptTimeSec:2439.2});
  for (const f of figures) {
   expect(f.videoTimeSec - f.transcriptTimeSec).toBeCloseTo(20.8);
@@ -87,10 +91,10 @@ it('retains all 18 approved entries at the supplied anchors, including the final
  }
 });
 
-it('renders the actual 18 figures in sentence order with no gallery or lost text', async () => {
+it('renders the 17 complete figures in sentence order with no gallery or lost text', async () => {
  const { wrapper, cleanup } = await reader(source);
  try {
-  expect(wrapper.findAll('.paragraph-block > figure')).toHaveLength(18);
+  expect(wrapper.findAll('.paragraph-block > figure')).toHaveLength(17);
   expect(wrapper.findAll('.sentence figure')).toHaveLength(0);
   for (const paragraph of source.paragraphs) for (const sentence of paragraph.sentences) {
    const span = wrapper.find(`.paragraph-block > .sentence[id="${sentence.id}"]`);
