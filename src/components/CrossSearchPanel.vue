@@ -3,6 +3,7 @@
     <section class="cross-search-panel" role="dialog" aria-modal="true" aria-label="跨講搜尋" :data-cache-bytes="diagnostics?.cacheBytes" :data-cache-size="diagnostics?.cacheSize">
       <header class="cross-search-header">
         <h2>跨講搜尋</h2>
+        <span class="cross-search-status">搜尋範圍：跨講</span>
         <button type="button" class="cross-search-close" aria-label="關閉跨講搜尋" @click="$emit('close')">✕</button>
       </header>
       <form ref="formRef" class="cross-search-form" @submit.prevent="runSearch(false)">
@@ -46,7 +47,7 @@
         {{ !complete ? '目前已查範圍沒有找到' : '沒有找到' }}「{{ lastQuery }}」的段落。請換個詞，或確認課程範圍。
       </p>
       <p v-else-if="searched" role="status" class="cross-search-status">
-        {{ !complete ? '目前已查範圍共' : '共' }} {{ total }} 段{{ total > results.length ? `，先顯示前 ${results.length} 段` : '' }}。點結果跳到該講對應時間。
+        {{ !complete ? '目前已查範圍共' : '共' }} {{ total }} 段{{ total > results.length ? `，先顯示前 ${results.length} 段` : '' }}。已達第 {{ results.length }} 個結果。點結果跳到該講對應時間。
       </p>
       <p v-if="searched && !complete" class="cross-search-status">目前僅搜尋部分分片，尚未搜尋完整範圍。<button type="button" class="cross-search-continue" :disabled="loading" @click="runSearch(true)">繼續搜尋下一批</button></p>
       <p class="cross-search-copyright">{{ COPYRIGHT_LINE }}</p>

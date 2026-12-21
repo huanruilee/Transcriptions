@@ -46,10 +46,30 @@ for (const sid of ['30','31']) for (const rapid of [false,true]) {
         post.mockRestore();
         expect(annotation.isEditorOpen).toBe(false);
       }
-      // The same sentence still supports double-click editing.
+      // A selected range from a real pointer drag must not seek or edit.
+      const target=wrapper.find(`.sentence[id="${rows.at(-1).id}"]`);
+      const selection=vi.spyOn(window,'getSelection').mockReturnValue({isCollapsed:false} as Selection);
+      const pointer=(type:string,x:number)=>new PointerEvent(type,{bubbles:true,button:0,pointerId:1,clientX:x,clientY:10});
+      await target.element.dispatchEvent(pointer('pointerdown',10));
+      window.dispatchEvent(pointer('pointermove',30));
+      window.dispatchEvent(pointer('pointerup',30));
+      const postCount=frameWindow.postMessage.mock.calls.length;
+      now+=1000;
+      await target.trigger('click');
+      expect(frameWindow.postMessage.mock.calls.length).toBe(postCount);
+      expect(annotation.isEditorOpen).toBe(false);
+      // A new click resets drag suppression; native double-click selection is allowed.
+      await target.element.dispatchEvent(pointer('pointerdown',10));
+      window.dispatchEvent(pointer('pointerup',10));
+      await target.trigger('click');
+      expect(annotation.isEditorOpen).toBe(false);
+      // The same sentence still supports double-click editing with a selected word.
       const last=rows.at(-1); now+=100;
+      await target.element.dispatchEvent(pointer('pointerdown',10));
+      window.dispatchEvent(pointer('pointerup',10));
       await wrapper.find(`.sentence[id="${last.id}"]`).trigger('click');
       expect(annotation.isEditorOpen).toBe(true);
+      selection.mockRestore();
     } finally {wrapper.unmount();fetchMock.mockRestore();time.mockRestore();settings.disableIframePageLoading=oldIframe;settings.disableJavaScriptFileLoading=oldScripts;settings.handleDisabledFileLoadingAsSuccess=oldSuccess;}
   });
 }

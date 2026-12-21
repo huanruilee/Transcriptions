@@ -115,3 +115,8 @@
 - [ ] RUZHONG01-STUDY-35A：依使用者指定35A形式重做01研讀講記、原話對照、測試及正式發布（見 RUZHONG01_STUDY_GUIDE.md）。
 
 - [ ] UX-STAGE8B-20261217：Stage 8b-1 乙案：QA / MAIN 結構證據衍生管線與靜態待閱校標籤；跳轉／篩選列 Stage 8b-2 follow-up，未涵蓋 seek 路徑；本機驗收與 merge gate 邊界見 [UX_STAGE8B.md](UX_STAGE8B.md)。發布仍待獨立核閱及 Lee 授權。
+
+## T-20261221-READER-UX-P012 — 閱讀器本機校訂與易用性
+
+- 範圍：P0 本機儲存狀態／離線交付佇列／草稿／可預覽匯入雙版本；P1 頂部功能分組、搜尋與跳播；P2 對比、焦點與手機操作入口。
+- 契約：[本機校訂交付流程](READER_PROOFREAD_SYNC.md)。只提交指定 feature branch；不動課程正文、不 push、不開 PR。正式上線與協調者獨立審查不屬本次交付。

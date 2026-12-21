@@ -27,7 +27,7 @@ export const DEFAULT_READER_PREFERENCES: ReaderPreferences = {
 };
 
 const VALID_THEMES = new Set<ThemeId>(['parchment', 'zen-dark', 'sepia']);
-const VALID_RATES = new Set([1, 1.2, 1.5, 2]);
+export const READER_RATES = [.75, 1, 1.2, 1.25, 1.5, 2];
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -49,7 +49,7 @@ function sanitizePreferences(input: unknown): ReaderPreferences {
     theme: typeof value.theme === 'string' && VALID_THEMES.has(value.theme as ThemeId)
       ? value.theme as ThemeId
       : DEFAULT_READER_PREFERENCES.theme,
-    playbackRate: typeof value.playbackRate === 'number' && VALID_RATES.has(value.playbackRate)
+    playbackRate: typeof value.playbackRate === 'number' && READER_RATES.includes(value.playbackRate)
       ? value.playbackRate
       : DEFAULT_READER_PREFERENCES.playbackRate,
     showReviewMarks: typeof value.showReviewMarks === 'boolean' ? value.showReviewMarks : true,

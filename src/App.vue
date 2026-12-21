@@ -97,6 +97,7 @@
           id="sidebar-toggle"
           class="icon-btn"
           aria-label="切換目錄"
+          :aria-expanded="isDesktopViewport ? !isSidebarCollapsed : uiStore.isMobileDrawerOpen"
           title="切換側邊欄 (捷徑: [ )"
           @click="toggleSidebar"
         >
@@ -106,17 +107,11 @@
           <h1 class="brand-title">{{ currentCourseTitle }}</h1>
           <span class="course-badge">{{ currentCourseMaster }}</span>
         </div>
-        <button
-          id="course-overview-btn"
-          class="header-btn overview-trigger-btn"
-          title="開啟 219 講全景大網格總覽"
-          @click="isOverviewModalOpen = true"
-        >
-          總覽
-        </button>
+
       </div>
 
       <div class="header-center">
+        <div role="group" aria-label="資料：跨講搜尋" class="cross-search-group"><span class="header-group-label">資料</span>
         <button
           id="cross-search-btn"
           class="cross-search-open-btn"
@@ -126,7 +121,9 @@
         >
           跨講搜尋
         </button>
+        </div>
         <div class="search-box" data-testid="reader-search-box">
+          <span class="search-scope">本講</span>
           <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg></span>
           <input
             id="search-input"
@@ -134,38 +131,31 @@
             v-model="searchQuery"
             type="text"
             placeholder="搜尋講記... (⌘K)"
+            aria-label="搜尋本講逐字稿"
             @keydown.enter.prevent="handleSearchKeydown"
           />
+          <span v-if="searchQuery && !searchMatches.length" class="results-count" aria-live="polite">0 個結果</span>
           <div v-if="searchMatches.length > 0" class="search-nav-tools">
-            <span id="search-results-counter" class="results-count">
-              {{ currentMatchIndex + 1 }} / {{ searchMatches.length }}
+            <span id="search-results-counter" class="results-count" aria-live="polite">
+              {{ currentMatchIndex + 1 }} / {{ searchMatches.length }} · {{ Math.round((currentMatchIndex + 1) / searchMatches.length * 100) }}%
             </span>
-            <button id="search-prev-btn" class="search-arrow-btn" @click="handlePrevMatch">▲</button>
-            <button id="search-next-btn" class="search-arrow-btn" @click="handleNextMatch">▼</button>
+            <button id="search-prev-btn" aria-label="上一個搜尋結果" class="search-arrow-btn" @click="handlePrevMatch">▲</button>
+            <button id="search-next-btn" aria-label="下一個搜尋結果" class="search-arrow-btn" @click="handleNextMatch">▼</button>
           </div>
         </div>
       </div>
 
+      <details class="header-tools" :open="headerToolsOpen" @toggle="onHeaderToolsToggle"><summary>功能（閱讀／校勘／資料）</summary>
       <div class="header-right">
-        <!-- 核心功能按鈕群 -->
+        <div class="header-group" role="group" aria-label="閱讀"><span class="header-group-label">閱讀</span>
         <button
-          id="sync-modal-btn"
-          class="header-btn"
-          title="本機校勘同步 (Port 9091)"
-          @click="isSyncModalOpen = true"
+          id="course-overview-btn"
+          class="header-btn overview-trigger-btn"
+          title="開啟 219 講全景大網格總覽"
+          @click="isOverviewModalOpen = true"
         >
-          同步
+          總覽
         </button>
-
-        <button
-          id="export-notes-btn"
-          class="header-btn"
-          title="匯出當講校勘修訂與研讀心得為 Markdown 檔案"
-          @click="handleExportNotes"
-        >
-          筆記
-        </button>
-
         <button
           id="download-transcript-btn"
           class="header-btn"
@@ -175,29 +165,9 @@
         >
           逐字稿
         </button>
-
-        <button
-          id="review-modal-btn"
-          class="header-btn"
-          title="講次品質評分（僅存本機，尚未送出）"
-          @click="isReviewModalOpen = true"
-        >
-          評分
-        </button>
-
-        <a
-          href="review.html"
-          target="_blank"
-          class="header-btn review-center-link"
-          title="開啟 AI 審核控制台"
-        >
-          審核
-        </a>
-
-        <!-- 主題切換 (紙墨雅緻 / 靜慮夜讀 / 貝葉古卷) -->
         <div class="theme-selector">
           <button
-            id="theme-parchment-btn"
+            id="theme-parchment-btn" aria-label="紙墨雅緻" :aria-pressed="uiStore.theme === 'parchment'"
             class="theme-btn"
             :class="{ active: uiStore.theme === 'parchment' }"
             title="紙墨雅緻 (預設)"
@@ -206,7 +176,7 @@
             紙
           </button>
           <button
-            id="theme-zen-btn"
+            id="theme-zen-btn" aria-label="靜慮夜讀" :aria-pressed="uiStore.theme === 'zen-dark'"
             class="theme-btn"
             :class="{ active: uiStore.theme === 'zen-dark' }"
             title="靜慮夜讀"
@@ -215,7 +185,7 @@
             夜
           </button>
           <button
-            id="theme-sepia-btn"
+            id="theme-sepia-btn" aria-label="貝葉古卷" :aria-pressed="uiStore.theme === 'sepia'"
             class="theme-btn"
             :class="{ active: uiStore.theme === 'sepia' }"
             title="貝葉古卷"
@@ -225,13 +195,51 @@
           </button>
         </div>
 
-        <!-- 字級縮放 -->
         <div class="font-controls">
-          <button class="small-btn" @click="zoomFont(-0.1)">A-</button>
+          <button class="small-btn" aria-label="縮小字級" @click="zoomFont(-0.1)">A-</button>
           <span class="font-ratio">{{ uiStore.fontSizeRatio.toFixed(1) }} 倍</span>
-          <button class="small-btn" @click="zoomFont(0.1)">A+</button>
+          <button class="small-btn" aria-label="放大字級" @click="zoomFont(0.1)">A+</button>
         </div>
-      </div>
+
+        </div>
+        <div class="header-group" role="group" aria-label="校勘"><span class="header-group-label">校勘</span>
+          <button class="header-btn" :aria-pressed="proofreadMode" aria-label="切換校核模式" @click="proofreadMode=!proofreadMode">校核</button>
+        <button
+          id="export-notes-btn"
+          class="header-btn"
+          title="匯出當講校勘修訂與研讀心得為 Markdown 檔案"
+          @click="handleExportNotes"
+        >
+          筆記（下載 Markdown）
+        </button>
+        </div>
+        <div class="header-group" role="group" aria-label="資料"><span class="header-group-label">資料</span>
+        <button
+          id="sync-modal-btn"
+          class="header-btn"
+          title="本機校勘同步 (Port 9091)"
+          @click="isSyncModalOpen = true"
+        >
+          同步
+        </button>
+        <button
+          id="review-modal-btn"
+          class="header-btn"
+          title="講次品質評分（僅存本機，尚未送出）"
+          @click="isReviewModalOpen = true"
+        >
+          評分
+        </button>
+        <a
+          href="review.html"
+          target="_blank"
+          class="header-btn review-center-link"
+          title="開啟 AI 審核控制台"
+        >
+          審核
+        </a>
+        </div>
+      </div></details>
     </header>
 
     <ViewsSheet />
@@ -284,6 +292,8 @@
             :key="s.id"
             class="session-item"
             :class="{ active: s.id === currentSessionId }"
+            :aria-current="s.id === currentSessionId ? 'page' : undefined"
+            tabindex="0" role="button" @keydown.enter.prevent="selectSession(s.id)" @keydown.space.prevent="selectSession(s.id)"
             @click="selectSession(s.id)"
           >
             <div class="session-main">
@@ -523,7 +533,7 @@
           </header>
 
           <button type="button" class="proofread-toggle" :aria-pressed="proofreadMode" @click="proofreadMode = !proofreadMode">{{ proofreadMode ? '結束校核模式' : '進入校核模式' }}</button>
-          <ProofreadPanel v-if="proofreadMode" :key="`${courseStore.currentCourseId}-${currentSessionId}`" :course="courseStore.currentCourseId" :session="currentSessionId" :sentences="proofreadSentences" @play="playProofreadSentence" />
+          <ProofreadPanel v-if="proofreadMode" :key="`${courseStore.currentCourseId}-${currentSessionId}`" :course="courseStore.currentCourseId" :session="currentSessionId" :sentences="proofreadSentences" :active-id="playerStore.activeSentenceId" :playback-rate="playerStore.playbackRate" :current-time="playerStore.currentTime" :playing="isMediaPlaying" :audio-error="proofreadAudioError" @rate="playerStore.playbackRate=$event" @mode="proofreadPlayback=$event" @pause="pauseMedia" @pending="proofreadHasPending=$event" @play="playProofreadSentence" />
 
           <StudyScaffoldingPanel
             v-if="currentStudyScaffolding"
@@ -595,10 +605,9 @@
               💬 對照課堂原話 ({{ p.verbatimSentences.length }}句) {{ expandedVerbatimParagraphs[p.id] ? '▴' : '▾' }}
             </button>
 
+            <template v-for="s in p.sentences" :key="s.id">
             <span
-              v-for="s in p.sentences"
               :id="s.id"
-              :key="s.id"
               class="sentence"
               :class="{
                 active: Boolean(s.id && playerStore.activeSentenceId && s.id === playerStore.activeSentenceId),
@@ -609,11 +618,13 @@
                 'has-note': Boolean(annotationStore.notes[s.id])
               }"
               :title="getSentenceTitle(s)"
+              @pointerdown="startSentenceSelection"
               @click="handleSentenceClick(s)"
               @touchstart="handleSentenceTouchStart($event, s)"
               @touchend="handleSentenceTouchEnd"
               @touchcancel="handleSentenceTouchEnd"
             >
+              <button type="button" class="sentence-time" :data-time-label="formatTime(s.start_time)" :aria-label="`播放 ${s.id} 時間碼 ${formatTime(s.start_time)}`" :disabled="Boolean(s.playbackBlockedReason)" @click.stop="playProofreadSentence(s)"></button>
               <template v-for="(segment, segmentIndex) in sentenceSegments(s)" :key="`${s.id}-segment-${segmentIndex}`">
                 <span
                   :class="{ 'verse-quote': segment.isVerse, 'treatise-quote': segment.isTreatiseQuote }"
@@ -641,6 +652,10 @@
                 📌 筆記
               </span>
             </span>
+            <ReaderFigure v-for="(figure, figureIndex) in s.figures"
+              :key="`${courseStore.currentCourseId}-${currentSessionId}-${s.id}-${figure.id}-${figureIndex}`"
+              :figure="figure" />
+            </template>
 
             <!-- 內嵌可展開「精校課堂原話」對照抽屜 -->
             <div
@@ -675,6 +690,7 @@
                     'has-note': Boolean(annotationStore.notes[vs.id])
                   }"
                   :title="getSentenceTitle(vs)"
+                  @pointerdown="startSentenceSelection"
                   @click.stop="handleSentenceClick(vs)"
                   @touchstart="handleSentenceTouchStart($event, vs)"
                   @touchend="handleSentenceTouchEnd"
@@ -767,7 +783,7 @@
     <CopyrightNotice />
 
     <!-- 置底播放列 -->
-    <footer class="fixed-player">
+    <footer class="fixed-player" :style="proofreadMode ? {position:'static',marginBottom:'220px'} : undefined">
       <div class="player-info">
         <span class="now-session">{{ currentSessionId }} 講</span>
         <span class="time-readout">{{ formatTime(playerStore.currentTime) }}</span>
@@ -1007,11 +1023,15 @@ import {
   type TranscriptOverview as TranscriptOverviewData,
 } from './composables/useTranscriptOverview';
 import { buildDeepLink, parseDeepLink, resolveSegmentAtTime } from './utils/deepLink';
+import {scrollToTarget} from './utils/scrollToTarget';
+import {hasPendingProofread} from './utils/proofreadSync';
 import ProofreadPanel from './components/ProofreadPanel.vue';
 import BookmarkPanel from './components/BookmarkPanel.vue';
 import QaParagraphLabel from './components/QaParagraphLabel.vue';
 import {useQaMarks} from './composables/useQaMarks';
 import BookmarkButton from './components/BookmarkButton.vue';
+import ReaderFigure from './components/ReaderFigure.vue';
+import { readerFigures } from './utils/readerFigures';
 import { formatSafeQuote } from './utils/citation';
 
 const playerStore = usePlayerStore();
@@ -1352,21 +1372,42 @@ const currentLastUpdated = ref('');
 const currentReaderRebuiltAt = ref('');
 const paragraphs = ref<any[]>([]);
 const proofreadSentences = computed(() => paragraphs.value.flatMap(p => p.sentences || []));
+const proofreadHasPending=ref(false);
+const isDesktopViewport=ref(window.innerWidth>768);
+const headerToolsOpen=ref(window.innerWidth>768);
+function onHeaderToolsToggle(event:Event){headerToolsOpen.value=(event.target as HTMLDetailsElement).open;syncReaderHeaderHeight();}
+function allowProofreadLeave(course=courseStore.currentCourseId){
+ return !(proofreadHasPending.value || hasPendingProofread(localStorage,course,currentSessionId.value)) || window.confirm('有未儲存草稿或本機寫入失敗。草稿會嘗試保留；若儲存失敗，請先複製文字或匯出。確定切換？');
+}
+function warnProofreadLeave(event:BeforeUnloadEvent){
+ if(proofreadHasPending.value || hasPendingProofread(localStorage)){event.preventDefault();event.returnValue='';}
+}
 const proofreadMode = ref(new URLSearchParams(location.search).get('proofread') === '1');
+const proofreadAudioError=ref('');
+const proofreadPlayback=ref({loop:false,continuous:false});
+let proofreadCurrent:any=null;
 let proofreadEnd: number | null = null;
 function playProofreadSentence(sentence: any) {
+  playerStore.activeSentenceId=sentence.id;
+  if(proofreadAudioError.value){(document.getElementById('audio-element') as HTMLAudioElement)?.load();}
+  proofreadAudioError.value='';proofreadCurrent=sentence;
   seekToTime(sentence.start_time);
   proofreadEnd = sentence.end_time;
 }
 watch(() => playerStore.currentTime, time => {
   if (proofreadEnd !== null && time >= proofreadEnd) {
     proofreadEnd = null;
-    pauseMedia();
+    if(proofreadPlayback.value.loop && proofreadCurrent)playProofreadSentence(proofreadCurrent);
+    else if(proofreadPlayback.value.continuous && proofreadCurrent){
+      const index=proofreadSentences.value.findIndex(s=>s.id===proofreadCurrent.id);
+      const next=proofreadSentences.value[index+1];
+      if(next && !next.playbackBlockedReason && Number.isFinite(next.start_time) && next.end_time>next.start_time)playProofreadSentence(next);else pauseMedia();
+    }else pauseMedia();
   }
 });
 watch([proofreadMode, currentSessionId, () => courseStore.currentCourseId], () => {
   if (proofreadEnd !== null) pauseMedia();
-  proofreadEnd = null;
+  proofreadEnd = null;proofreadCurrent=null;proofreadPlayback.value={loop:false,continuous:false};proofreadAudioError.value='';
 });
 const expandedVerbatimParagraphs = ref<Record<string, boolean>>({});
 const verseAnnotations = ref<Record<string, VerseAnnotation[]>>({});
@@ -1487,7 +1528,7 @@ watch(() => playerStore.activeSentenceId, (newId) => {
   if (!newId || playerStore.isUserScrolling || isAutoScrollFrozen()) return;
   const el = document.getElementById(newId);
   if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    scrollToTarget(el);
   }
 });
 
@@ -1522,7 +1563,7 @@ function jumpToMatch(index: number) {
   setTimeout(() => {
     const el = document.getElementById(match.sentenceId);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      scrollToTarget(el);
     }
   }, 20);
 }
@@ -1718,7 +1759,7 @@ function seekToSentence(sentenceId: string) {
   if (sentence) {
     playerStore.activeSentenceId = sentence.id;
     seekToTime(sentence.start ?? sentence.start_time ?? 0);
-    document.getElementById(sentence.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    scrollToTarget(document.getElementById(sentence.id));
   }
 }
 
@@ -1770,7 +1811,7 @@ function applyDeepLink() {
   }
   const id = segment?.id || target?.id;
   if (id) playerStore.activeSentenceId = id;
-  if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+  if (id) setTimeout(() => scrollToTarget(document.getElementById(id),{forceInstant:true}), 50);
 }
 
 function setFloatingActionsCollapsed(value: boolean) {
@@ -1798,7 +1839,7 @@ function seekParagraph(paragraph: any) {
     : (firstSentence?.start_time ?? firstSentence?.start ?? 0);
   if (firstSentence?.id) {
     playerStore.activeSentenceId = firstSentence.id;
-    document.getElementById(firstSentence.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    scrollToTarget(document.getElementById(firstSentence.id));
   }
   seekToTime(targetTime);
 }
@@ -1834,6 +1875,7 @@ function seekToTime(time: number) {
       }
       seekAndPlayAudio(audioEl, time)
         .catch(() => {
+          if(proofreadMode.value)proofreadAudioError.value=audioUnavailableMessage.value;
           uiStore.showToast(audioUnavailableMessage.value, 'warning', 6000);
         })
         .finally(() => { isAudioLoading.value = false; });
@@ -2196,6 +2238,8 @@ function onUserScroll(e?: Event) {
 }
 
 function syncReaderHeaderHeight() {
+  isDesktopViewport.value=window.innerWidth>768;
+  if(isDesktopViewport.value)headerToolsOpen.value=true;
   const header = document.querySelector('.mobile-reader-header');
   if (header) document.documentElement.style.setProperty('--reader-header-height', `${header.getBoundingClientRect().height}px`);
 }
@@ -2210,6 +2254,7 @@ onMounted(async () => {
   window.addEventListener('resize', syncReaderHeaderHeight);
   window.addEventListener('message', onYouTubeMessage);
   window.addEventListener('pagehide', persistOnPageExit);
+  window.addEventListener('beforeunload',warnProofreadLeave);
 
   // 支援 URL 參數 ?course=shi-liang-lun-er
   if (typeof window !== 'undefined') {
@@ -2255,6 +2300,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  window.removeEventListener('beforeunload',warnProofreadLeave);
   isReaderDisposed = true;
   cancelPendingAudioRestore();
   persistCurrentPlaybackPosition(true);
@@ -2344,9 +2390,13 @@ async function loadRealCourseData() {
 }
 
 // 監聽課程切換：動態切換課程目錄、同步 URL 參數並載入該課程第一講 (初次載入由 onMounted 負責，防止 Hash 競態覆寫)
+let revertingProofreadCourse=false;
 watch(() => courseStore.currentCourseId, async (newCourseId, oldCourseId) => {
+  if(revertingProofreadCourse){revertingProofreadCourse=false;return;}
   if (!isInitialMounted) return;
   if (newCourseId === oldCourseId) return;
+  if(!allowProofreadLeave(oldCourseId)){revertingProofreadCourse=true;courseStore.currentCourseId=oldCourseId;return;}
+  proofreadHasPending.value=false;
   // 切換課程也記錄最近觀看（Codex review 2026-11-24）
   recordRecentCourse(newCourseId);
   if (typeof window !== 'undefined') {
@@ -2367,11 +2417,14 @@ watch(() => courseStore.currentCourseId, async (newCourseId, oldCourseId) => {
     showEmptyTranscriptState();
     return;
   }
-  await loadSession(firstSession);
+  // The course transition already checked the outgoing course before changing identity.
+  await loadSession(firstSession,{skipProofreadGuard:true});
 });
 
-async function loadSession(sessionId: string) {
+async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolean}={}) {
   if (isReaderDisposed) return;
+  if(!options.skipProofreadGuard && sessionId!==currentSessionId.value && !allowProofreadLeave())return;
+  proofreadHasPending.value=false;
   persistCurrentPlaybackPosition(true);
   cancelPendingAudioRestore();
   const targetCourseId = courseStore.currentCourseId;
@@ -2557,6 +2610,7 @@ async function loadSession(sessionId: string) {
           speaker: s.speaker || p.speaker || null,
           text: s.text || '',
           rawText: s.rawText,
+          figures: readerFigures(s.figures, cPath, baseUrl),
           awaiting: s.awaiting,
           reviewStatus: s.reviewStatus,
           playbackBlockedReason: s.playbackBlockedReason,
@@ -2704,7 +2758,7 @@ function getSentenceTitle(s: any): string {
 }
 
 function toggleSidebar() {
-  if (window.innerWidth < 768) {
+  if (window.innerWidth <= 768) {
     if (uiStore.isMobileDrawerOpen) uiStore.closeAllDrawers();
     else uiStore.openMobileDrawer();
   } else {
@@ -2749,7 +2803,41 @@ function isAutoScrollFrozen(): boolean {
 }
 
 // 單擊立即跳播 (保留瀏覽器 User Activation 用戶手勢，防止被 Autoplay 策略攔截) vs 雙擊編輯
+let sentenceSelectionPointer: {id:number;x:number;y:number;moved:boolean}|null=null;
+let sentenceDragUntil=0;
+function startSentenceSelection(event:PointerEvent) {
+  if(event.button!==0)return;
+  sentenceDragUntil=0;
+  sentenceSelectionPointer={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
+}
+function moveSentenceSelection(event:PointerEvent) {
+  const pointer=sentenceSelectionPointer;
+  if(pointer && pointer.id===event.pointerId && Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)>5)pointer.moved=true;
+}
+function endSentenceSelection(event:PointerEvent) {
+  if(!sentenceSelectionPointer || sentenceSelectionPointer.id!==event.pointerId)return;
+  moveSentenceSelection(event);
+  if(sentenceSelectionPointer.moved)sentenceDragUntil=performance.now()+650;
+  sentenceSelectionPointer=null;
+}
+function cancelSentenceSelection() {sentenceSelectionPointer=null;}
+onMounted(()=>{
+  window.addEventListener('pointermove',moveSentenceSelection,{passive:true});
+  window.addEventListener('pointerup',endSentenceSelection);
+  window.addEventListener('pointercancel',cancelSentenceSelection);
+});
+onUnmounted(()=>{
+  window.removeEventListener('pointermove',moveSentenceSelection);
+  window.removeEventListener('pointerup',endSentenceSelection);
+  window.removeEventListener('pointercancel',cancelSentenceSelection);
+});
 function handleSentenceClick(s: any) {
+  // Native double-click selects a word; suppress only selection from a pointer drag.
+  if(performance.now()<sentenceDragUntil && window.getSelection()?.isCollapsed===false){
+    lastClickTime=0;
+    lastClickTarget='';
+    return;
+  }
   const now = Date.now();
   const clickTarget = `${currentSessionId.value}:${s.id}`;
   if (now - lastClickTime < 450 && lastClickTime > 0 && lastClickTarget === clickTarget) {
@@ -2782,7 +2870,7 @@ function handleSentenceClick(s: any) {
   seekToTime(sentenceTime);
   const el = document.getElementById(s.id);
   if (el && !isAutoScrollFrozen()) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    scrollToTarget(el);
   }
 }
 
@@ -2825,6 +2913,7 @@ function onNativePause() {
 }
 
 function onNativeAudioError() {
+  proofreadAudioError.value=audioUnavailableMessage.value;
   isAudioLoading.value = false;
   isMediaPlaying.value = false;
   uiStore.showToast(audioUnavailableMessage.value, 'warning', 6000);
@@ -2838,7 +2927,7 @@ function returnToPlaying() {
   }
   if (playerStore.activeSentenceId) {
     const el = document.getElementById(playerStore.activeSentenceId);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (el) scrollToTarget(el);
   }
 }
 
@@ -3226,9 +3315,8 @@ if (typeof window !== 'undefined') {
 
 .session-title {
   font-size: 0.9rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .page-tag {
@@ -4152,12 +4240,13 @@ if (typeof window !== 'undefined') {
   }
   .sidebar.mobile-open {
     transform: translateX(0);
+    z-index: 140;
   }
   .sidebar-backdrop {
     position: fixed;
     inset: 0;
     background-color: rgba(0, 0, 0, 0.4);
-    z-index: 85;
+    z-index: 135;
   }
   .main-reader {
     padding: 16px 16px 48px;
@@ -4671,5 +4760,39 @@ if (typeof window !== 'undefined') {
   .chooser-header h1 {
     font-size: 1.5rem;
   }
+}
+
+/* Reader UX P0/P1/P2: explicit groups remain available in the mobile disclosure. */
+.app-header{height:auto;min-height:var(--header-height);flex-wrap:wrap;padding-block:6px}
+.header-tools{min-width:0;flex:1 1 100%}
+.header-tools>summary{display:none;cursor:pointer;min-height:44px;align-content:center}
+.header-tools:not([open])>.header-right{display:none}
+.header-right{justify-content:flex-end;flex-wrap:wrap}
+.header-group{display:flex;align-items:center;flex-wrap:wrap;gap:6px;border-inline-start:1px solid var(--border-color);padding-inline:8px}
+.header-group-label,.search-scope{color:var(--text-muted);font-size:.8rem;font-weight:700;white-space:nowrap}
+.cross-search-group{display:flex;align-items:center;gap:4px}
+.search-scope{padding-inline:4px}
+.results-count{white-space:nowrap}
+.search-box input:focus-visible{outline:3px solid var(--text-main);outline-offset:3px}
+.sentence-time::before{content:attr(data-time-label)}
+.sentence-time{font:inherit;font-size:.75em;color:var(--text-muted);background:var(--card-bg);border:1px solid var(--text-muted);border-radius:4px;margin-inline-end:4px;cursor:pointer;min-height:28px}
+.sentence.active,.proofread-row.active{box-shadow:inset 4px 0 var(--accent-color)}
+.sentence.search-matched{text-decoration:underline dotted;text-underline-offset:.25em}
+.sentence.search-focused{outline:2px dashed var(--text-main);outline-offset:2px}
+@media(max-width:768px){
+ .app-header.mobile-reader-header{grid-template-areas:"header-left" "header-search" "header-tools"}
+ .mobile-reader-header .header-tools{grid-area:header-tools}
+ .header-tools>summary{display:block}
+ .mobile-reader-header .header-right{display:flex;max-height:38vh;overflow:auto;justify-content:flex-start}
+ .header-tools:not([open])>.header-right{display:none}
+ .header-right .header-btn,.header-right .theme-selector,.header-right .font-controls{display:inline-flex;align-items:center;min-height:44px}
+ .header-group{width:100%;padding-block:4px}
+ .header-right .overview-trigger-btn{display:inline-flex}
+ .mobile-reader-header .header-center{gap:4px}
+ .cross-search-group .header-group-label{display:none}
+ .search-icon{display:none}
+ .search-nav-tools{gap:2px}
+ .search-box input{width:100%;min-width:0}
+ .search-box{gap:2px}
 }
 </style>

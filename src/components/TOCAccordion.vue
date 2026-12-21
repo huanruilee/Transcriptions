@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {scrollToTarget} from '../utils/scrollToTarget';
 import { shouldShowAiTocNotice } from '../composables/aiTocNotice';
 import { ref, computed, nextTick, defineComponent, h, type PropType } from 'vue';
 
@@ -81,7 +82,7 @@ async function revealCurrentPosition() {
     ? Array.from(document.querySelectorAll('[data-toc-position-id]'))
         .find((el) => el.getAttribute('data-toc-position-id') === currentPositionNodeId.value)
     : null;
-  target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  scrollToTarget(target);
 }
 
 defineExpose({ revealCurrentPosition });
@@ -280,7 +281,7 @@ const TOCNodeBranch: any = defineComponent({
           type="button"
           class="toc-scope-btn"
           :class="{ active: currentScope === 'course' }"
-          data-scope="course"
+          :aria-pressed="currentScope === 'course'" data-scope="course"
           data-testid="toc-scope-course"
           @click="currentScope = 'course'"
         >
@@ -290,7 +291,7 @@ const TOCNodeBranch: any = defineComponent({
           type="button"
           class="toc-scope-btn"
           :class="{ active: currentScope === 'book' }"
-          data-scope="book"
+          :aria-pressed="currentScope === 'book'" data-scope="book"
           data-testid="toc-scope-book"
           @click="currentScope = 'book'"
         >
@@ -354,7 +355,7 @@ const TOCNodeBranch: any = defineComponent({
   color: var(--primary-color, #2b2520);
   cursor: pointer;
   user-select: none;
-  outline: none;
+  outline-offset: 3px;
 }
 .toc-scope-toggle {
   display: flex;
@@ -427,13 +428,13 @@ const TOCNodeBranch: any = defineComponent({
   box-shadow: 0 0 0 3px rgba(154, 52, 18, 0.12);
 }
 :deep(.toc-timestamp-pending) {
-  color: #999999;
+  color: var(--text-muted);
   font-style: italic;
 }
 :deep(.toc-session-badge) {
   display: inline-block;
   background: rgba(39, 174, 96, 0.12);
-  color: #2e7d32;
+  color: var(--text-main);
   border: 1px solid rgba(39, 174, 96, 0.3);
   border-radius: 4px;
   padding: 0 5px;
@@ -445,7 +446,7 @@ const TOCNodeBranch: any = defineComponent({
 :deep(.toc-session-badge.active) {
   background: #2e7d32;
   color: #ffffff;
-  border-color: #2e7d32;
+  border-color: var(--text-main);
 }
 :deep(.toc-badge-collapsed) {
   display: inline-flex;
@@ -466,7 +467,7 @@ const TOCNodeBranch: any = defineComponent({
 :deep(.toc-page-badge) {
   display: inline-block;
   background: rgba(52, 152, 219, 0.12);
-  color: #1976d2;
+  color: var(--text-main);
   border: 1px solid rgba(52, 152, 219, 0.3);
   border-radius: 4px;
   padding: 0 5px;
@@ -476,8 +477,8 @@ const TOCNodeBranch: any = defineComponent({
 }
 :deep(.toc-timestamp-badge) {
   display: inline-block;
-  background: #e8f4fd;
-  color: #1976d2;
+  background: var(--surface-bg);
+  color: var(--text-main);
   border: 1px solid #bbdefb;
   border-radius: 3px;
   padding: 0 6px;
@@ -525,6 +526,6 @@ const TOCNodeBranch: any = defineComponent({
 .popover-session-item.active {
   background: #2e7d32;
   color: #ffffff;
-  border-color: #2e7d32;
+  border-color: var(--text-main);
 }
 </style>
