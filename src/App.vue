@@ -605,10 +605,9 @@
               💬 對照課堂原話 ({{ p.verbatimSentences.length }}句) {{ expandedVerbatimParagraphs[p.id] ? '▴' : '▾' }}
             </button>
 
+            <template v-for="s in p.sentences" :key="s.id">
             <span
-              v-for="s in p.sentences"
               :id="s.id"
-              :key="s.id"
               class="sentence"
               :class="{
                 active: Boolean(s.id && playerStore.activeSentenceId && s.id === playerStore.activeSentenceId),
@@ -653,6 +652,10 @@
                 📌 筆記
               </span>
             </span>
+            <ReaderFigure v-for="(figure, figureIndex) in s.figures"
+              :key="`${courseStore.currentCourseId}-${currentSessionId}-${s.id}-${figure.id}-${figureIndex}`"
+              :figure="figure" />
+            </template>
 
             <!-- 內嵌可展開「精校課堂原話」對照抽屜 -->
             <div
@@ -1027,6 +1030,8 @@ import BookmarkPanel from './components/BookmarkPanel.vue';
 import QaParagraphLabel from './components/QaParagraphLabel.vue';
 import {useQaMarks} from './composables/useQaMarks';
 import BookmarkButton from './components/BookmarkButton.vue';
+import ReaderFigure from './components/ReaderFigure.vue';
+import { readerFigures } from './utils/readerFigures';
 import { formatSafeQuote } from './utils/citation';
 
 const playerStore = usePlayerStore();
@@ -2605,6 +2610,7 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
           speaker: s.speaker || p.speaker || null,
           text: s.text || '',
           rawText: s.rawText,
+          figures: readerFigures(s.figures, cPath, baseUrl),
           awaiting: s.awaiting,
           reviewStatus: s.reviewStatus,
           playbackBlockedReason: s.playbackBlockedReason,
