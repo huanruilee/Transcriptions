@@ -154,3 +154,20 @@ describe('transcript overview contract', () => {
     expect(failures).toEqual([]);
   });
 });
+
+it('shows the complete reviewed Xiaofa lecture guide including its final topics', () => {
+  const data = { contentOverview: {
+    generatedBy: 'Xiaofa-auto-smart', status: 'ai-reviewed', coveragePolicy: 'lecture-complete',
+    mainPoints: ['僧團', '苦諦', '前後世', '暇滿', '找出問題', '聞法觸動', '證悟條件'].map((text, i) => ({ text, evidence: [{ sentenceId: `s-${i}`, quote: text }] })),
+    discussionTopics: ['避苦？', '無常？', '障礙？', '假立？', '串習？', '啟發？'],
+    referenceViews: ['洗碗譬喻', '比價譬喻', '佛像譬喻'],
+  } };
+  const overview = buildTranscriptOverview(data, {});
+  expect(overview?.mainPoints).toEqual(data.contentOverview.mainPoints.map(i => i.text));
+  expect(overview?.discussionTopics).toEqual(data.contentOverview.discussionTopics);
+  expect(overview?.source).toBe('ai-reviewed');
+  const legacy = structuredClone(data); legacy.contentOverview.generatedBy = 'MiniMax-M3';
+  expect(buildTranscriptOverview(legacy, {})?.mainPoints).toHaveLength(5);
+  const noCoverage = structuredClone(data); noCoverage.contentOverview.coveragePolicy = '';
+  expect(buildTranscriptOverview(noCoverage, {})?.mainPoints).toHaveLength(5);
+});
