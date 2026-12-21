@@ -2,6 +2,7 @@
 """Collect local evidence in an exclusive, trusted staged checkout. Never approve or publish."""
 import argparse
 import fcntl
+import json
 import os
 from pathlib import Path
 import re
@@ -25,6 +26,109 @@ def snapshot(repo):
             'tree': gate.git(repo, 'write-tree').decode().strip(), 'diff_sha256': gate.digest(diff)}
 
 
+def reading_quality_policy(baseline, staged, touched):
+    """Keep session verdicts intact; exempt only untouched baseline failures."""
+    def sessions(report):
+        if (not isinstance(report, dict) or report.get('errors') != [] or
+                not isinstance(report.get('sessions'), list) or not report['sessions'] or
+                not isinstance(report.get('sourceTexts'), list)):
+            raise ValueError('invalid reading-quality course report')
+        result = {}
+        for item in report['sessions']:
+            name = item.get('file')
+            if (not isinstance(name, str) or not re.fullmatch(r'session_[^/]+\.json', name) or
+                    name in result or type(item.get('ok')) is not bool):
+                raise ValueError('invalid reading-quality session report')
+            result[name] = item['ok']
+        if any(type(item.get('ok')) is not bool for item in report['sourceTexts']):
+            raise ValueError('invalid reading-quality source report')
+        return result
+    old, new = sessions(baseline), sessions(staged)
+    touched = set(touched)
+    blocking = []
+    for name in sorted(touched):
+        if new.get(name) is not True:
+            blocking.append('touched session must PASS: ' + name)
+    for name, passed in sorted(old.items()):
+        if name not in new:
+            blocking.append('missing baseline session: ' + name)
+        elif passed and not new[name]:
+            blocking.append('PASS to FAIL: ' + name)
+    for name in sorted(new.keys() - old.keys() - touched):
+        if not new[name]:
+            blocking.append('new failed session: ' + name)
+    for item in staged['sourceTexts']:
+        if not item['ok']:
+            blocking.append('source text must PASS: ' + str(item.get('file')))
+    legacy = sorted(name for name in new if not new[name] and old.get(name) is False and name not in touched)
+    return dict(ok=not blocking, blocking=blocking, legacyDebt=legacy,
+                touchedSessions=sorted(touched))
+
+
+def reading_quality(repo, course, base, execute=subprocess.run):
+    """Audit two Git snapshots with the same staged auditor, retaining raw reports."""
+    repo = release['repository'](repo)
+    if (not re.fullmatch('[0-9a-f]{40}', base) or
+            gate.git(repo, 'cat-file', '-t', base).strip() != b'commit'):
+        raise ValueError('expected an exact comparison commit')
+    if not re.fullmatch(r'courses/[^/]+', course):
+        raise ValueError('expected a course directory')
+    tree = gate.git(repo, 'write-tree').decode().strip()
+    paths = gate.git(repo, 'diff', '--name-only', '--no-renames', '-z', base, tree).decode().split('\0')
+    prefix = course + '/sessions/'
+    touched = [p[len(prefix):] for p in paths if p.startswith(prefix) and
+               re.fullmatch(r'session_[^/]+\.json', p[len(prefix):])]
+    # read-tree into a private alternate index; never reset the caller's index.
+    with tempfile.TemporaryDirectory(prefix='reading-quality-') as tmp:
+        root = Path(tmp)
+        for label, revision in (('base', base), ('staged', tree)):
+            folder = root / label
+            folder.mkdir()
+            env = dict(os.environ, GIT_INDEX_FILE=str(root / (label + '.index')))
+            subprocess.run(['git', 'read-tree', revision], cwd=repo, env=env, check=True,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            subprocess.run(['git', 'checkout-index', '--all', '--prefix=' + str(folder) + '/'],
+                           cwd=repo, env=env, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        reports = {}
+        for label in ('base', 'staged'):
+            argv = ['node', str(root / 'staged/scripts/audit_reading_quality.mjs'),
+                    str(root / label / course), '--json']
+            with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
+                result = execute(argv, cwd=root / label, stdout=stdout, stderr=stderr)
+                stdout.seek(0)
+                stderr.seek(0)
+                raw, errors = stdout.read(), stderr.read()
+            if result.returncode not in (0, 1):
+                raise ValueError('reading-quality auditor failed: ' + errors.decode('utf-8', errors='replace'))
+            try:
+                report = json.loads(raw)
+            except (ValueError, UnicodeDecodeError) as exc:
+                raise ValueError('invalid reading-quality audit output') from exc
+            if type(report.get('ok')) is not bool or result.returncode != int(not report['ok']):
+                raise ValueError('reading-quality exit/report mismatch')
+            revision = base if label == 'base' else tree
+            inventory = gate.git(repo, 'ls-tree', '-r', '--name-only', '-z', revision,
+                                 course + '/sessions/', course + '/source_text/').decode().split('\0')
+            for key, folder, pattern in (('sessions', 'sessions', r'session_.*\.json'),
+                                         ('sourceTexts', 'source_text', r'.*\.txt')):
+                prefix = course + '/' + folder + '/'
+                expected = sorted(p[len(prefix):] for p in inventory if p.startswith(prefix) and
+                                  '/' not in p[len(prefix):] and re.fullmatch(pattern, p[len(prefix):]))
+                items = report.get(key)
+                if (not isinstance(items, list) or any(not isinstance(i, dict) for i in items) or
+                        [i.get('file') for i in items] != expected):
+                    raise ValueError('incomplete reading-quality snapshot inventory: ' + key)
+            if (report.get('errors') != [] or
+                    any(type(i.get('ok')) is not bool for key in ('sessions', 'sourceTexts') for i in report[key]) or
+                    report['ok'] != all(i['ok'] for key in ('sessions', 'sourceTexts') for i in report[key])):
+                raise ValueError('invalid reading-quality aggregate verdict')
+            reports[label] = dict(command=argv, exit_code=result.returncode, report=report,
+                                  stdout_sha256=gate.digest(raw))
+        policy = reading_quality_policy(reports['base']['report'], reports['staged']['report'], touched)
+        return dict(schema='reading-quality-baseline-v1', base=base, tree=tree,
+                    course=course, **policy, audits=reports)
+
+
 def run_checks(repo, contract, base, out, resume=False, execute=subprocess.run):
     repo = release['repository'](repo)
     out = release['outside'](out, repo)
@@ -39,7 +143,8 @@ def run_checks(repo, contract, base, out, resume=False, execute=subprocess.run):
     except subprocess.CalledProcessError as exc:
         raise ValueError('npm test requires Git with --attr-source support; check PATH') from exc
     commands = release['test_commands'](c)
-    commands['reading-quality'] = ['npm', 'run', 'audit:reading-quality', '--', c['course']]
+    commands['reading-quality'] = ['python3', 'scripts/transcription-checks.py',
+                                   '--reading-quality-course', c['course'], '--base', base]
     commands['v2'] = release['VITEST']['ARGV']
     commands['preflight'] = ['node', 'scripts/transcript-publish-preflight.mjs',
                              '--base', base, '--head', 'INDEX', '--strict-sessions']
@@ -120,12 +225,19 @@ def run_checks(repo, contract, base, out, resume=False, execute=subprocess.run):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--contract', type=Path, required=True)
+    parser.add_argument('--contract', type=Path)
+    parser.add_argument('--reading-quality-course')
     parser.add_argument('--base', required=True)
-    parser.add_argument('--out-dir', type=Path, required=True)
+    parser.add_argument('--out-dir', type=Path)
     parser.add_argument('--resume', action='store_true')
     args = parser.parse_args()
     try:
+        if args.reading_quality_course:
+            report = reading_quality(Path.cwd(), args.reading_quality_course, args.base)
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            sys.exit(0 if report['ok'] else 1)
+        if args.contract is None or args.out_dir is None:
+            parser.error('--contract and --out-dir are required for local checks')
         run_checks(Path.cwd(), args.contract, args.base, args.out_dir, args.resume)
     except (ValueError, OSError, subprocess.CalledProcessError, KeyError) as exc:
         sys.exit(f'BLOCKED: {exc}')

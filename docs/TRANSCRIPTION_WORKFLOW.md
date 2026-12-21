@@ -33,7 +33,7 @@
 
 接手全倉任一課程時，所有 Agent 必須一體遵循以下五項方向性原則：
 
-1. **狀態標記與自動化門檻強綁定、分軌治理歷史舊債**：不得對未通過 `npm run audit:reading-quality -- courses/<課程名>` 的課程標記 `published` 或留空 `publicationState`；「待閱校版（`candidate`）」亦須通過基礎閱讀品質門檻，禁止以未整編的 Raw ASR 上線充數。Agent 接手任一課程前應先完成全課健康度盤點，明確區分「符合現行標準」與「待整編之歷史舊債」講次，避免新舊標準混雜。
+1. **狀態標記與自動化門檻強綁定、分軌治理歷史舊債**：不得對未通過 `npm run audit:reading-quality -- courses/<課程名>` 的課程整體標記 `published` 或留空 `publicationState`；單講發布按本項 baseline／no-regression 規則判定，不代表全課通過；「待閱校版（`candidate`）」亦須通過基礎閱讀品質門檻，禁止以未整編的 Raw ASR 上線充數。一般單講發布依[發布驗收專則 §3](RELEASE_ACCEPTANCE.md#local-checks)以 exact base／staged course audit 執行 baseline／no-regression：觸及講次必須 PASS、base PASS 不得變 FAIL，未觸及且 base 已 FAIL 的講次如實列為 legacy debt 並保留兩份完整報告，不將歷史 FAIL 洗成 PASS。Agent 接手任一課程前應先完成全課健康度盤點，明確區分「符合現行標準」與「待整編之歷史舊債」講次，避免新舊標準混雜。
 2. **課程體裁分流與雙底座前置**：開工前必先備齊該課程之 `grounding.json` 與 `COURSE_GUIDE.md`，並依課程體裁採用對應處理模式：
    - **法師獨講／論典科判型**：重科判對應、官方文字底本正規化與佛法專名強制對齊。
    - **共學／問答型**：先明確區分**法師、主持人、學員**三種說話者角色輪次；`teacherSummary`（法師開示摘要）僅得歸納法師的引導脈絡、破立邏輯與結論，嚴禁混入學員原話或僅截取單句斷言而不留論證脈絡。
@@ -240,7 +240,7 @@ python3 scripts/sync_study_guide_to_session.py SID --overview-file tmp/workflow/
 
 ### 最低閱讀品質量化門檻（Minimum Reading Quality Gate，含「待閱校版」）
 
-即使以「待閱校版（`candidate-review-required`）」先上線，仍須通過 `npm run audit:reading-quality -- courses/<課程名>` 自動化稽核與以下紅線，**不得以「Schema 合法、無空字串」代替閱讀品質驗收，亦禁止以未整編的 Raw ASR 原始段直接套粗綱充數**：
+即使以「待閱校版（`candidate-review-required`）」先上線，仍須執行 `npm run audit:reading-quality -- courses/<課程名>` 自動化稽核，並依[發布驗收專則 §3](RELEASE_ACCEPTANCE.md#local-checks)的 baseline／no-regression 規則通過發布判定與以下紅線，**不得以「Schema 合法、無空字串」代替閱讀品質驗收，亦禁止以未整編的 Raw ASR 原始段直接套粗綱充數**：
 
 | 檢查項目 | 紅線門檻 | 說明 |
 | --- | --- | --- |
@@ -253,7 +253,7 @@ python3 scripts/sync_study_guide_to_session.py SID --overview-file tmp/workflow/
 | `discussionTopics` / `discussionQuestions` | 3～7 題且全形 `？` 結尾 | 適用所有課程，嚴禁僅產 1～2 題交差 |
 
 #### 紅黃燈分流與低成本模型複核閉環（v1.9）
-- **紅燈（Hard Gate，exit 1，0 假陽性）**：除上表基礎紅線外，另包含 **R1 音視時長落差**（`|audioDurationSec - youtubeDurationSec| > 10s` 且無 `timeAlignment.offsetSec` 校準紀錄）、**R2 Whisper 幻覺片語／3 次以上重複迴圈**、**R3 尾端懸空過渡詞**（如 `，此外。`、`。此時。`、`。因此。`）。紅燈未過一律阻擋合併。
+- **紅燈（Hard Gate，exit 1，0 假陽性）**：除上表基礎紅線外，另包含 **R1 音視時長落差**（`|audioDurationSec - youtubeDurationSec| > 10s` 且無 `timeAlignment.offsetSec` 校準紀錄）、**R2 Whisper 幻覺片語／3 次以上重複迴圈**、**R3 尾端懸空過渡詞**（如 `，此外。`、`。此時。`、`。因此。`）。本次觸及講次紅燈未過、或 base PASS 變 FAIL，一律阻擋合併；僅未觸及且 base 已 FAIL 的講次依 §2.1 如實揭露 legacy debt，不改其紅燈判定。
 - **黃燈（Review Radar，僅輸出爭議小卡，不炸 CI）**：偵測 **Y1 疑似未完子句誤加句號**（排除合法句尾白名單）、**Y2 疑似疑問句誤加句號**、**Y3 一級章節首句與標題脫節**、**Y4 高風險佛法同音陷阱詞**（如 `稱心`/`對峙`/`關帶`/`自信樂`/`淺苦`）。
 - **低成本模型兩步閉環**（專為 `glm53-flash` 等低價模型設計，系統提示 `< 250 tokens`，只掃本次新增／修改講次）：
   ```sh
