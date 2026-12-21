@@ -1311,3 +1311,56 @@ test('normalization preserves independently reviewed full-lecture Xiaofa coverag
   const legacyLimits = normalizeCandidateEvidence(unbound, transcript);
   assert.deepEqual(['mainPoints', 'discussionTopics', 'referenceViews'].map(g => legacyLimits[g].length), [4, 4, 3]);
 });
+
+function reviewedCodexLectureFixture() {
+  const fixture = reviewedXiaofaLectureFixture();
+  fixture.overview.generatedBy = 'Codex-source-bound';
+  fixture.overview.review.reviewedBy = 'Independent-Codex-content-QA';
+  fixture.overview.review.fully_read = true;
+  return fixture;
+}
+
+test('truthful source-bound Codex overview retains complete reviewed lecture coverage', () => {
+  const { overview, transcript, target } = reviewedCodexLectureFixture();
+  assert.deepEqual(validateContentOverview(overview, transcript, target).errors, []);
+  const normalized = normalizeCandidateEvidence(overview, transcript);
+  assert.deepEqual(['mainPoints', 'discussionTopics', 'referenceViews'].map(g => normalized[g].length), [7, 6, 3]);
+  assert.deepEqual(validateContentOverview(normalized, transcript, target).errors, []);
+});
+
+test('Codex lecture coverage rejects missing review, stale source, missing items and false provenance', () => {
+  const fixture = reviewedCodexLectureFixture();
+  const mutations = [
+    o => { delete o.review; },
+    o => { o.review.fully_read = false; },
+    o => { o.review.reviewedBy = 'Codex-source-bound'; },
+    o => { o.review.sourceDigest = `sha256:${'0'.repeat(64)}`; },
+    o => { o.review.items.pop(); },
+    o => { o.review.items[1] = structuredClone(o.review.items[0]); },
+    o => { o.review.items[0].verdict = 'unsupported'; },
+    o => { delete o.review.receiptSha256; },
+    o => { o.review.receiptSha256 = 'not-a-digest'; },
+    o => { o.aiGenerated = false; },
+    o => { o.humanReviewed = true; },
+  ];
+  for (const mutate of mutations) {
+    const overview = structuredClone(fixture.overview); mutate(overview);
+    assert.ok(validateContentOverview(overview, fixture.transcript, fixture.target).errors.some(e => e.code === 'GENERATOR_MISMATCH'));
+  }
+});
+
+test('Codex source binding preserves existing lecture limits and exact quotation checks', () => {
+  const { overview, transcript, target } = reviewedCodexLectureFixture();
+  const extra = structuredClone(overview);
+  extra.mainPoints.push({ text: '超出主旨上限。', evidence: overview.mainPoints[0].evidence });
+  extra.review.items.push({ group: 'mainPoints', index: 7, verdict: 'supported' });
+  assert.ok(validateContentOverview(extra, transcript, target).errors.some(e => e.code === 'INVALID_GROUP_LENGTH'));
+  const few = structuredClone(overview);
+  few.discussionTopics = few.discussionTopics.slice(0, 2);
+  few.review.items = few.review.items.filter(i => i.group !== 'discussionTopics' || i.index < 2);
+  assert.ok(validateContentOverview(few, transcript, target).errors.some(e => e.code === 'INVALID_GROUP_LENGTH'));
+  const quote = structuredClone(overview); quote.mainPoints[0].evidence[0].quote = '錯誤引文。';
+  assert.ok(validateContentOverview(quote, transcript, target).errors.some(e => e.code === 'EVIDENCE_QUOTE_MISMATCH'));
+  const noPolicy = structuredClone(overview); delete noPolicy.coveragePolicy;
+  assert.ok(validateContentOverview(noPolicy, transcript, target).errors.some(e => e.code === 'INVALID_TOTAL_BULLET_COUNT'));
+});

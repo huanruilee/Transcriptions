@@ -171,3 +171,38 @@ it('shows the complete reviewed Xiaofa lecture guide including its final topics'
   const noCoverage = structuredClone(data); noCoverage.contentOverview.coveragePolicy = '';
   expect(buildTranscriptOverview(noCoverage, {})?.mainPoints).toHaveLength(5);
 });
+
+it('shows all seven source-bound Codex main points only with complete independent review evidence', () => {
+  const sourceDigest = `sha256:${'a'.repeat(64)}`;
+  const mainPoints = ['僧團', '苦諦', '前後世', '暇滿', '找出問題', '聞法觸動', '證悟條件'].map((text, i) => ({ text, evidence: [{ sentenceId: `s-${i}`, quote: text }] }));
+  const discussionTopics = ['避苦？', '無常？', '障礙？'].map(text => ({ text }));
+  const referenceViews = [{ text: '譬喻' }];
+  const review = {
+    reviewedBy: 'Independent-Codex-content-QA', fully_read: true,
+    sourceDigest, receiptSha256: `sha256:${'b'.repeat(64)}`,
+    items: Object.entries({ mainPoints, discussionTopics, referenceViews }).flatMap(([group, items]) => items.map((_, index) => ({ group, index, verdict: 'supported' }))),
+  };
+  const data = { contentOverview: {
+    generatedBy: 'Codex-source-bound', status: 'ai-reviewed', coveragePolicy: 'lecture-complete',
+    aiGenerated: true, humanReviewed: false, sourceDigest, review,
+    mainPoints, discussionTopics, referenceViews,
+  } };
+  expect(buildTranscriptOverview(data, {})?.mainPoints).toEqual(mainPoints.map(i => i.text));
+  const mutations: Array<(o: typeof data.contentOverview) => void> = [
+    o => { o.review.fully_read = false; },
+    o => { o.review.sourceDigest = `sha256:${'0'.repeat(64)}`; },
+    o => { o.review.items.pop(); },
+    o => { o.review.receiptSha256 = ''; },
+    o => { o.review.reviewedBy = 'Codex-source-bound'; },
+    o => { o.humanReviewed = true; },
+    o => { o.aiGenerated = false; },
+    o => { o.review.items[0].verdict = 'unsupported'; },
+    o => { o.sourceDigest = 'invalid'; },
+    o => { o.review.items = undefined as never; },
+    o => { o.mainPoints.push({ text: '第八點', evidence: [] }); },
+  ];
+  for (const mutate of mutations) {
+    const invalid = structuredClone(data); mutate(invalid.contentOverview);
+    expect(buildTranscriptOverview(invalid, {})?.mainPoints).toHaveLength(5);
+  }
+});

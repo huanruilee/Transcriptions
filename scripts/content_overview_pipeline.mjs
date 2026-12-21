@@ -126,16 +126,20 @@ export function computeSourceDigest(transcript) {
   return `sha256:${createHash('sha256').update(JSON.stringify(source)).digest('hex')}`;
 }
 
-function isIndependentlyReviewedXiaofa(overview, expectedSourceDigest) {
+function isIndependentlyReviewedLecture(overview, expectedSourceDigest) {
   if (!overview || typeof overview !== 'object') return false;
   const expected = GROUPS.flatMap(group => (Array.isArray(overview[group]) ? overview[group] : []).map((_, index) => `${group}:${index}`));
   const items = Array.isArray(overview.review?.items) ? overview.review.items : [];
   const keys = items.map(item => `${item.group}:${item.index}`);
   // The receipt digest binds evidence; it is not a signature or human approval.
-  return overview.generatedBy === 'Xiaofa-auto-smart'
+  const reviewer = overview.generatedBy === 'Xiaofa-auto-smart'
+    ? 'AGY-independent-content-QA'
+    : (overview.generatedBy === 'Codex-source-bound' && overview.review?.fully_read === true
+      ? 'Independent-Codex-content-QA' : null);
+  return reviewer !== null
     && overview.aiGenerated === true
     && overview.humanReviewed === false
-    && overview.review?.reviewedBy === 'AGY-independent-content-QA'
+    && overview.review?.reviewedBy === reviewer
     && overview.review?.sourceDigest === expectedSourceDigest
     && /^sha256:[a-f0-9]{64}$/.test(overview.review?.receiptSha256 || '')
     && expected.length > 0
@@ -260,7 +264,7 @@ export function pruneNearDuplicateItems(candidate) {
 export function normalizeCandidateEvidence(candidate, transcript = null) {
   const normalized = pruneNearDuplicateItems(normalizeObviousAsrTerms(candidate));
   const groupLimits = transcript
-    && isIndependentlyReviewedXiaofa(candidate, computeSourceDigest(transcript))
+    && isIndependentlyReviewedLecture(candidate, computeSourceDigest(transcript))
     && candidate.coveragePolicy === 'lecture-complete'
     ? LECTURE_COVERAGE_LIMITS : GROUP_LIMITS;
   const validIds = transcript
@@ -341,11 +345,11 @@ export function validateContentOverview(
     && overview.editorialSourceDigest === transcript._meta.sourceDigest
     && overview.review?.sourceDigest === expectedSourceDigest
     && completeEditorialReview;
-  const isSourceBoundXiaofa = isIndependentlyReviewedXiaofa(overview, expectedSourceDigest);
-  if (!isMiniMaxGenerated && !isEneuralGlmGenerated && !isEneuralDeepseekGenerated && !isDocumentedManualException && !isSourceBoundEditorial && !isSourceBoundXiaofa) {
+  const isSourceBoundLecture = isIndependentlyReviewedLecture(overview, expectedSourceDigest);
+  if (!isMiniMaxGenerated && !isEneuralGlmGenerated && !isEneuralDeepseekGenerated && !isDocumentedManualException && !isSourceBoundEditorial && !isSourceBoundLecture) {
     errors.push(makeError('GENERATOR_MISMATCH', overview.generatedBy));
   }
-  const lectureCoverage = isSourceBoundXiaofa && overview.coveragePolicy === 'lecture-complete';
+  const lectureCoverage = isSourceBoundLecture && overview.coveragePolicy === 'lecture-complete';
   const groupLimits = lectureCoverage ? LECTURE_COVERAGE_LIMITS : GROUP_LIMITS;
   const totalLimits = lectureCoverage ? LECTURE_TOTAL_LIMITS : TOTAL_BULLET_LIMITS;
 
