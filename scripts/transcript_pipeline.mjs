@@ -71,7 +71,7 @@ if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.m
  try{
  const {values:v}=parseArgs({options:{batch:{type:'boolean'},finalize:{type:'boolean'},course:{type:'string'},session:{type:'string'},range:{type:'string'},base:{type:'string',default:'HEAD'},head:{type:'string',default:'HEAD'},'out-dir':{type:'string'},json:{type:'string'}}});
  if(Boolean(v.batch)===Boolean(v.finalize))throw Error('Choose exactly one of --batch / --finalize');
- if(![COURSE,'20261129-chaosheng-zhengxing'].includes(v.course))throw Error('Only the existing foundation shadow course is supported');
+ if(![COURSE,'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770'].includes(v.course))throw Error('Only the existing foundation shadow course is supported');
  let selected=v.session?.split(',');
  if(v.range){if(selected)throw Error('Choose session or range');const bounds=v.range.split(':');if(bounds.length!==2||bounds.some(x=>!/^\d+[A-Z]?$/.test(x)))throw Error('Invalid range');selected=git('ls-tree','-r','--name-only','-z',v.head,'--',`courses/${COURSE}/sessions/`).split('\0').map(f=>path.basename(f).match(/^session_(\d+[A-Z]?)\.json$/)?.[1]).filter(Boolean).sort().filter(id=>id>=bounds[0]&&id<=bounds[1]);}
  if(v.batch&&!selected)throw Error('batch requires --session or --range');

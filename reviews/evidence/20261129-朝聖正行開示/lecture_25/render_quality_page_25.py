@@ -6,7 +6,7 @@ rows=''.join(f'<tr><td>{e(x["sentenceId"])}</td><td>{x["start"]:.3f}–{x["end"]
 changes=''.join('<tr><td>'+e(str(x.get('sentenceId',x.get('sourceId',''))))+'</td><td>'+e(x['before'])+'</td><td>'+e(x['after'])+'</td><td>'+e(x['basis'])+'</td></tr>' for x in ledger)
 gaps=''.join(f'<li>{g["start"]:.3f}–{g["end"]:.3f} 秒：{e(g["reason"])}</li>' for g in s['_meta']['untranscribedGaps'])
 page=f'''<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第25講待聽核清單</title><style>body{{max-width:1100px;margin:auto;padding:24px;font:17px/1.8 serif;color:#28352b;background:#f8f4ec}}table{{border-collapse:collapse;width:100%;font-size:15px}}td,th{{border:1px solid #d8cdb8;padding:8px;vertical-align:top}}h1,h2{{color:#8b351d}}</style><main>
-<h1>第25講｜法師指導與結行心得分享-1 待聽核清單</h1><p><a href="../../../?course=20261129-chaosheng-zhengxing#session-25">返回第25講讀者頁</a> · <a href="{s['audioUrl']}">開啟原音</a></p>
+<h1>第25講｜法師指導與結行心得分享-1 待聽核清單</h1><p><a href="../../../?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-25">返回第25講讀者頁</a> · <a href="{s['audioUrl']}">開啟原音</a></p>
 <h2>候選版揭露</h2><p>{e(s['qualityReview']['readerNotice'])}</p>
 <p>音檔 {s['_meta']['audioSource']['bytes']} bytes／{s['durationSec']}秒；SHA256 {s['_meta']['audioSource']['sha256']}。ASR SHA256 {s['_meta']['asrRaw']['sha256']}。原始辨識 2429 段完整保存；rawText 是未繁化、未覆寫的原始字串串接，繁化只作用於 text。本課無同講官方定稿。未做人工逐句聽核；未知分享者留空，不推定真名或把整講歸屬如性法師。</p>
 <h2>缺文與未驗證時間窗</h2><ul>{gaps}</ul><p>其中2168.690–3000.007秒（約13分51秒）因原ASR大段迴圈而缺文；不以機器草稿猜補。seg-2110 的包字迴圈已切除，前半保留但時間對應待聽核。詩偈段及長低密度窗仍待原音核對。</p>

@@ -38,7 +38,7 @@ WIN_SPAN = f"{WIN_IDS[0]}–{WIN_IDS[-1]}"
 AUDIO_NAME = "2026.12.01 印度朝聖法師開示（正覺大塔）.mp3"
 AUDIO_SHA = "46734b043632f7b5fcececeabb59b634818f94e5614144462be7918205ef5f31"
 AUDIO_URL = ("https://gx10-2887.tail378c21.ts.net/audio/"
-             "20261129-chaosheng-zhengxing/session_04.mp3")
+             "cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770/session_04.mp3")
 TITLE = "2026.12.01 印度朝聖法師開示（正覺大塔）"
 
 # 5 gaps: the 26.6 s chanting section plus the four 8–9 s ASR-free intervals the

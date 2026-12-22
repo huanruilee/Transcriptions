@@ -12,7 +12,7 @@ export function useAdjudication(input:{courseId:()=>string;sessionId:Ref<string>
  watch(input.courseId,async id=>{
   const token=++generation;candidates.value=[];error.value='';
   // Only seeded courses have a sidecar; do not invent a new lexicon for others.
-  if(id!=='20261129-chaosheng-zhengxing')return;
+  if(id!=='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')return;
   try{
    const response=await fetch(`${import.meta.env.BASE_URL}adjudication/${encodeURIComponent(id)}.json`,{cache:'no-store'});
    if(!response.ok)throw new Error('sidecar unavailable');

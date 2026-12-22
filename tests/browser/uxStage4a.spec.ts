@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {installAdjudicationFixture} from './fixtures/adjudicationFixture';
-const entry='?course=20261129-chaosheng-zhengxing&adjudicate=1#session-07';
+const entry='?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&adjudicate=1#session-07';
 test.beforeEach(async({page})=>{
  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(process.env.READER_BASE_URL || 'http://127.0.0.1:4173').origin});
 });
@@ -39,7 +39,7 @@ for(const status of ['published','confirmed','unknown']){
  test(`Stage 4a: ${status} never displays notes even with matching real sidecar`,async({page})=>{
   await page.route('**/courses/*/course.json',async route=>{
    const response=await route.fetch();const data=await response.json();
-   if(data.courseId==='20261129-chaosheng-zhengxing')for(const s of data.sessions){s.transcriptStatus=status;s.status=status;s.publicationState=status;}
+   if(data.courseId==='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')for(const s of data.sessions){s.transcriptStatus=status;s.status=status;s.publicationState=status;}
    await route.fulfill({response,json:data});
   });
   await installAdjudicationFixture(page);
@@ -68,7 +68,7 @@ test('Stage 4a: audio adapter seeks and auto-stops at the media window (controll
  await page.goto(entry);const panel=page.getByRole('region',{name:'批次裁決面板'});await expect(panel.locator('.adjudication-row').first()).toBeVisible();
  const candidate=await panel.locator('.adjudication-row').first().getAttribute('data-candidate');
  // Read the sidecar through the page so route interception（fixture）applies；page.request bypasses page routes.
- const sidecar=await page.evaluate(async()=>await (await fetch('adjudication/20261129-chaosheng-zhengxing.json',{cache:'no-store'})).json());
+ const sidecar=await page.evaluate(async()=>await (await fetch('adjudication/cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770.json',{cache:'no-store'})).json());
  const c=sidecar.candidates.find((c:any)=>JSON.stringify([c.courseId,c.sessionId,c.sentenceId,c.wrong,c.correct])===candidate);
  await panel.getByRole('button',{name:'試聽 3 秒',exact:true}).first().click();
  await expect.poll(()=>page.evaluate(()=>(window as any).__auditionSeek)).toBe(Math.max(0,c.start-1));
@@ -93,7 +93,7 @@ test('Stage 4a: YouTube adapter seeks and auto-stops (controlled player)',async(
    unMute(){}setPlaybackRate(){}
   }};
  });
- await page.route('**/courses/*/course.json',async route=>{const response=await route.fetch();const data=await response.json();if(data.courseId==='20261129-chaosheng-zhengxing')for(const s of data.sessions)s.mediaType='video/youtube';await route.fulfill({response,json:data});});
+ await page.route('**/courses/*/course.json',async route=>{const response=await route.fetch();const data=await response.json();if(data.courseId==='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')for(const s of data.sessions)s.mediaType='video/youtube';await route.fulfill({response,json:data});});
  await installAdjudicationFixture(page,{youtubeVideoId:'stage4atest'});
  await page.route('https://www.youtube.com/**',route=>route.abort());
  await page.goto(entry);await expect.poll(()=>page.evaluate(()=>(window as any).__ytAuditionReady)).toBe(true);

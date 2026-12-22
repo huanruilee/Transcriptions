@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs';
 const evidence=process.env.STAGE6_EVIDENCE;
-const entry='?course=20261129-chaosheng-zhengxing#session-07';
+const entry='?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-07';
 test('Stage 6 views, list trust, safe clipboard and mobile scroll containment',async({page},info)=>{
  if(info.project.name==='desktop')await page.setViewportSize({width:1280,height:800});
  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(process.env.READER_BASE_URL || 'http://127.0.0.1:4173').origin});

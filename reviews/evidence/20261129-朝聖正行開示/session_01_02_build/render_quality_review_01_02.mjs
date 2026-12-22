@@ -12,7 +12,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '../../../..');
 const COURSE = path.join(ROOT, 'courses/20261129-朝聖正行開示');
-const COURSE_ID = '20261129-chaosheng-zhengxing';
+const COURSE_ID = 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770';
 const AUDITED_STYLE =
   'body{font:18px/1.8 system-ui;max-width:900px;margin:2rem auto;padding:0 1rem;' +
   'color:#25312c;background:#faf9f5}article{border-top:1px solid #bbb;padding:1rem 0}' +

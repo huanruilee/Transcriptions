@@ -11,7 +11,7 @@ from pathlib import Path
 
 SESSION_ID = '15'
 COURSE = '20261129-朝聖正行開示'
-COURSE_ID = '20261129-chaosheng-zhengxing'
+COURSE_ID = 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770'
 AUDIO = f'https://gx10-2887.tail378c21.ts.net/audio/{COURSE_ID}/session_{int(SESSION_ID)}.mp3'
 CN_NUM = {10: '十', 11: '十一', 12: '十二', 13: '十三', 14: '十四', 15: '十五', 16: '十六', 17: '十七', 18: '十八', 19: '十九'}
 
@@ -139,9 +139,9 @@ def main() -> int:
     # course store
     store_path = repo / 'src' / 'stores' / 'course.ts'
     store = store_path.read_text(encoding='utf-8')
-    store = re.sub(r"(id: '20261129-chaosheng-zhengxing',[\s\S]*?sessionCount: )\d+",
+    store = re.sub(r"(id: 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770',[\s\S]*?sessionCount: )\d+",
                    lambda m: m.group(1) + str(len(sessions)), store, count=1)
-    store = re.sub(r"(id: '20261129-chaosheng-zhengxing',[\s\S]*?updatedAt: ')[^']*(')",
+    store = re.sub(r"(id: 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770',[\s\S]*?updatedAt: ')[^']*(')",
                    lambda m: m.group(1) + session['lastUpdated'][:10] + m.group(2), store, count=1)
     store = store.replace('十四講音檔由 GX10 自托管串流', '十五講音檔由 GX10 自托管串流')
     store = store.replace('十六講音檔由 GX10 自托管串流', '十五講音檔由 GX10 自托管串流')
