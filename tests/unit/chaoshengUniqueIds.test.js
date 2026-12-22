@@ -27,3 +27,17 @@ test('chaosheng course IDs are distinct long opaque IDs, consistently registered
  const store=fs.readFileSync(path.join(root,'src/stores/course.ts'),'utf8');
  for(const id of retired)assert.ok(!store.includes(`id: '${id}'`));
 });
+
+test('migrated evidence references retain verifiable bytes and hashes',async()=>{
+ const {createHash}=await import('node:crypto');
+ const base='reviews/evidence/20261129-朝聖正行開示/session_04_build';
+ const receipt=read(base+'/summary_generation.json');
+ const migrated=Object.values(receipt.inputEvidence).filter(row=>row.originalSha256BeforeCourseIdMigration);
+ assert.equal(migrated.length,4);
+ for(const row of migrated){
+  const bytes=fs.readFileSync(path.join(root,base,row.path));
+  assert.equal(bytes.length,row.bytes,row.path);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),row.sha256,row.path);
+  assert.match(row.originalSha256BeforeCourseIdMigration,/^[a-f0-9]{64}$/);
+ }
+});

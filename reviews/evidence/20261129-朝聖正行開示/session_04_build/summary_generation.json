@@ -43,18 +43,24 @@
   "inputEvidence": {
     "candidate-first.json": {
       "path": "summary_model_evidence/candidate-first.json",
-      "sha256": "b3e989b0699b78fbf54c570b0ef8aaea1008b8ebbbd1d29f06491120151fd515",
-      "bytes": 2852
+      "sha256": "4f8db3a6ce98588d5e9c8a8a249b88270dc52dd94617d500fb438db99ba7ab93",
+      "bytes": 2867,
+      "originalSha256BeforeCourseIdMigration": "b3e989b0699b78fbf54c570b0ef8aaea1008b8ebbbd1d29f06491120151fd515",
+      "originalBytesBeforeCourseIdMigration": 2852
     },
     "candidate.json": {
       "path": "summary_model_evidence/candidate.json",
-      "sha256": "210427f3999b0613e6f2316df530600f143dea5734c9bdb69cdf3cdf83d51a23",
-      "bytes": 2858
+      "sha256": "5b09f62f7040aeb6e55062b499702c972cb1c360e7c80dfd900d81057ec07e4a",
+      "bytes": 2873,
+      "originalSha256BeforeCourseIdMigration": "210427f3999b0613e6f2316df530600f143dea5734c9bdb69cdf3cdf83d51a23",
+      "originalBytesBeforeCourseIdMigration": 2858
     },
     "generation-input.json": {
       "path": "summary_model_evidence/generation-input.json",
-      "sha256": "b1783ec773e168609bb8378590d19840e56c9413c1748e1d23b688f407591af8",
-      "bytes": 37493
+      "sha256": "779e9485fb0f5a7e8d2e1b98a700eec2c430f54854d5fd0925c3e48ffbafe8ae",
+      "bytes": 37508,
+      "originalSha256BeforeCourseIdMigration": "b1783ec773e168609bb8378590d19840e56c9413c1748e1d23b688f407591af8",
+      "originalBytesBeforeCourseIdMigration": 37493
     },
     "generation-provenance.json": {
       "path": "summary_model_evidence/generation-provenance.json",
@@ -108,8 +114,10 @@
     },
     "session-before.json": {
       "path": "summary_model_evidence/session-before.json",
-      "sha256": "c2b336cde21b6e3820447baec51fcd8687435ffdf847ea015d8ce43b757f5e19",
-      "bytes": 187646
+      "sha256": "67e8e491ce785622a7b71af2cf411d6816129b03ab45c6087ce3a41e6fbd088e",
+      "bytes": 187661,
+      "originalSha256BeforeCourseIdMigration": "c2b336cde21b6e3820447baec51fcd8687435ffdf847ea015d8ce43b757f5e19",
+      "originalBytesBeforeCourseIdMigration": 187646
     }
   },
   "rawGenerationResponse": {
@@ -386,5 +394,6 @@
     "no audio upload or human listening",
     "no formal Codex",
     "not released"
-  ]
+  ],
+  "courseIdMigrationNote": "2026-12-22: referenced snapshots retain identical transcript text and rawText; only course identifiers migrated. sha256 now references migrated bytes; original generation-time checksums retained separately. Original model/timestamps/usage unchanged."
 }
