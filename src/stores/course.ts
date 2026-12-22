@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import {isUnlistedCourse} from '../utils/courseVisibility.js';
 
 export interface SessionMeta {
   id: string;
@@ -191,6 +192,9 @@ export const useCourseStore = defineStore('course', {
   }),
 
   getters: {
+    listedCatalog(state): CourseMeta[] {
+      return state.catalog.filter(c => !isUnlistedCourse(c.id));
+    },
     currentCourse(state) {
       return state.catalog.find((c) => c.id === state.currentCourseId) || state.catalog[0];
     },

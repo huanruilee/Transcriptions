@@ -291,9 +291,9 @@ test('session and course navigation can be cancelled and recover the scoped draf
  await page.locator('#course-select').selectOption('san-zhu-yao-dao',{force:true});
  await expect(page.locator('.session-article-title')).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>(window as any).__TEST_API__.getState().sessionId)).toBe('01');
- await page.locator('#course-select').selectOption('20261129-chaosheng-zhengxing',{force:true});
- await expect.poll(()=>page.evaluate(()=>(window as any).__TEST_API__.getState().sessionId)).toBe('01');
- await page.evaluate(()=>(window as any).__TEST_API__.loadSession('09'));
+ // Unlisted courses remain reachable by direct links, not discovery dropdowns.
+ await page.goto('?course=20261129-chaosheng-zhengxing&segId=seg-0033&proofread=1#session-09');
+ await expect.poll(()=>page.evaluate(()=>(window as any).__TEST_API__.getState().sessionId)).toBe('09');
  await expect(row.getByTestId('proofread-inline')).toHaveValue('跨講保留的草稿');
  await row.getByTestId('proofread-inline').press('Enter');
  await expect(row.locator('.proofread-save-status')).toContainText('本機已存');

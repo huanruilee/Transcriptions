@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -75,7 +76,10 @@ test('generator: manifest and shards cover reader courses deterministically', as
   const first = await generateSearchIndex(process.cwd());
   const second = await generateSearchIndex(process.cwd());
   assert.deepEqual(first.manifest, second.manifest);
-  assert.ok(first.manifest.courses.length >= 10);
+  const excluded = new Set(['chao-sheng-qian-xing-2026', '20261129-chaosheng-zhengxing']);
+  const catalog = JSON.parse(fs.readFileSync('courses/catalog.json', 'utf8')).courses;
+  assert.deepEqual(new Set(first.manifest.courses.map(c => c.courseId)), new Set(catalog.filter(c => !excluded.has(c.id)).map(c => c.id)));
+  for (const shard of first.shards.values()) assert.ok(!excluded.has(shard.courseId));
   for (const course of first.manifest.courses) {
     const shard = {records: course.shards.flatMap(part=>first.shards.get(part.path.split("/").pop().replace(".json", "")).records)};
     assert.ok(shard, course.courseId);
