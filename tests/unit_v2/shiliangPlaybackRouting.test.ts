@@ -2,11 +2,20 @@ import { it, expect, vi, afterEach } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readerTestCleanup } from './helpers/readerTestCleanup';
 import App from '../../src/App.vue';
 import { useAnnotationStore } from '../../src/stores/annotation';
 import { usePlayerStore } from '../../src/stores/player';
 
-afterEach(()=>{ vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); });
+let activeCleanup: (() => Promise<void>) | undefined;
+afterEach(async () => {
+  const cleanup = activeCleanup;
+  try { await cleanup?.(); } finally {
+    if (activeCleanup === cleanup) activeCleanup = undefined;
+    vi.useRealTimers();
+  }
+});
 
 // Command routing uses the published overlay when present; acoustic acceptance is tested separately.
 for (const sid of ['30','31']) for (const rapid of [false,true]) {
@@ -16,7 +25,34 @@ for (const sid of ['30','31']) for (const rapid of [false,true]) {
     const oldIframe=settings.enableIframePageLoading, oldScripts=settings.disableJavaScriptFileLoading, oldSuccess=settings.handleDisabledFileLoadingAsSuccess;
     let wrapper: ReturnType<typeof mount> | undefined;
     let initialLoad: Promise<void> | undefined;
+    let cancelled = false;
+    const cleanup = readerTestCleanup(
+      () => { cancelled = true; wrapper?.unmount(); },
+      async () => {
+        await initialLoad;
+        await flushPromises();
+        await (window as any).happyDOM.abort();
+        await flushPromises();
+      },
+      () => {
+        vi.clearAllTimers();
+        vi.restoreAllMocks();
+        settings.enableIframePageLoading=oldIframe;settings.disableJavaScriptFileLoading=oldScripts;settings.handleDisabledFileLoadingAsSuccess=oldSuccess;
+      },
+    );
+    activeCleanup = cleanup;
     try {
+      // Routing owns scheduling. Compute genuine SHA-256 bytes without dispatching
+      // work to WebCrypto's native worker pool while fake browser time is paused.
+      // shiliangRebuildReader and approval unit tests retain real WebCrypto coverage.
+      vi.spyOn(globalThis.crypto.subtle, 'digest').mockImplementation(async (algorithm, input) => {
+        const name = typeof algorithm === 'string' ? algorithm : algorithm.name;
+        if (name.toUpperCase() !== 'SHA-256') throw new Error(`Unsupported routing digest: ${name}`);
+        const bytes = ArrayBuffer.isView(input)
+          ? new Uint8Array(input.buffer, input.byteOffset, input.byteLength)
+          : new Uint8Array(input);
+        return Uint8Array.from(createHash('sha256').update(bytes).digest()).buffer;
+      });
       settings.enableIframePageLoading=false;settings.disableJavaScriptFileLoading=true;settings.handleDisabledFileLoadingAsSuccess=true;
       const frameWindow={postMessage:vi.fn()};
       vi.spyOn(HTMLIFrameElement.prototype,'contentWindow','get').mockReturnValue(frameWindow as unknown as Window);
@@ -37,7 +73,9 @@ for (const sid of ['30','31']) for (const rapid of [false,true]) {
       expect(settings.disableJavaScriptFileLoading).toBe(true);
       initialLoad = (window as any).__TEST_API__.waitForInitialLoad();
       await initialLoad;
+      if (cancelled) return;
       await flushPromises();
+      if (cancelled) return;
       // Completion includes approval and timing verification; fake time does not poll native crypto.
       const testedIndices = [0,8,34,Math.floor(rows.length/2),rows.length-1];
       for (const index of testedIndices) {
@@ -85,19 +123,7 @@ for (const sid of ['30','31']) for (const rapid of [false,true]) {
       expect(annotation.isEditorOpen).toBe(true);
       selection.mockRestore();
     } finally {
-      try {
-        wrapper?.unmount();
-        // Cancellation prevents new requests; drain native promises before restoring fetch/clock.
-        await initialLoad;
-        await flushPromises();
-        await (window as any).happyDOM.abort();
-        await flushPromises();
-      } finally {
-        // A rejected async drain must still restore shared globals for the next case.
-        vi.clearAllTimers();
-        vi.restoreAllMocks();
-        settings.enableIframePageLoading=oldIframe;settings.disableJavaScriptFileLoading=oldScripts;settings.handleDisabledFileLoadingAsSuccess=oldSuccess;
-      }
+      await cleanup();
     }
   });
 }
