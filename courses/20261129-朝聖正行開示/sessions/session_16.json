@@ -2,7 +2,7 @@
   "sessionId": "session_16",
   "title": "第八次問答（2026.12.07印度朝聖法師開示）",
   "mediaType": "audio/mp3",
-  "lastUpdated": "2026-12-23 05:11",
+  "lastUpdated": "2026-12-23 05:25",
   "publicationState": "candidate-review-required",
   "audioAvailable": true,
   "durationSec": 6203.22,
@@ -6158,8 +6158,9 @@
           "end": 3575.13,
           "text": "那我想說，這件事情，如果是，我是這樣講，但是，對這位工作人來講，我想說，這應該是很中性，因為他出國了，不見得是好使，所以應該是中性嘛。",
           "rawText": "那我想說,這件事情,如果是,我是這樣講,但是,對這位工作人來講,我想說,這應該是很中性,因為他出國了,不見得是好使,所以應該是中性嘛。",
-          "reviewNeeded": false,
-          "rawAsrSegmentId": 691
+          "reviewNeeded": true,
+          "rawAsrSegmentId": 691,
+          "reviewNote": "新發現高風險（實義詞＋疑漏字），after=before 保留原文待核（刪除 0 字）。疑義一：「因為他出國了，不見得是好使」——「好使」不成詞；同段批14 seg-0520「即便他出了國，你不一定是很好使者」為同一語意單元之重述，該列已列疑義（疑為「好事」），批14 listen-request 並建議與本句併聽。疑義二：「對這位工作人來講」疑漏「員」字（本節他處作「工作同仁」seg-0523、seg-0524、「工作人員」seg-0552）。兩處均屬實義詞改補，非句讀、非無實義冗詞；本批分流全為 high、未經 Codex 增量核准不得開本機聽音，依證據硬規則不猜補。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0523",
@@ -6167,12 +6168,13 @@
           "end": 3608.01,
           "text": "但是，對於當事，就是旅客當事人，他一直覺得是惡，因為我已經請好假了，而且準備好心情，然後就是要試，但是，因為你們的疏失卻導致我，沒有辦法如此的出國，那，對他來講，對那一位旅客來講啊，他就是，他就是惡果，造的惡劣是工作同仁所犧牲。",
           "rawText": "但是,對於當事,就是旅客當事人,他一直覺得是惡,因為我已經請好假了,而且準備好心情,然後就是要試,但是,因為你們的疏失卻導致我,沒有辦法如此的出國,那,對他來講,對那一位旅客來講啊,他就是,他就是惡果,造的惡劣是工作同仁所犧牲。",
-          "reviewNeeded": false,
+          "reviewNeeded": true,
           "rawAsrSegmentId": 692,
           "mergedFrom": [
             "seg-0692",
             "seg-0693"
-          ]
+          ],
+          "reviewNote": "新發現高風險（語意斷裂／實義詞），after=before 保留原文待核（刪除 0 字；「他就是，他就是」屬口語結巴，未刪）。句末「他就是惡果，造的惡劣是工作同仁所犧牲」——「造的惡劣」不成詞，「所犧牲」於語境無義（seg-0524～seg-0528 之前提為「工作同仁一再檢查、非個人疏忽」，全段無「犧牲」之說）。另「然後就是要試」疑為「就是要出去（出國）」，「他一直覺得是惡」是否當作「惡果」亦不明。屬實義詞／語意斷裂，缺本次聽音證據不得改補，依證據硬規則保留。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         }
       ]
     },
@@ -6189,7 +6191,8 @@
           "text": "不是，我不會這樣看。首先，假使工作同仁真的是一再檢查，而不是因為個人的疏忽而導致這樣的結果。",
           "rawText": "不是,我不會這樣看。首先,假使工作同仁真的是一再檢查,而不是因為個人的疏忽而導致這樣的結果。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 694
+          "rawAsrSegmentId": 694,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。前提句「假使工作同仁真的是一再檢查」，與 seg-0528「反覆檢查」同義互證，下開 seg-0525「其實我不覺得他有造什麼惡意」。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0525",
@@ -6198,7 +6201,8 @@
           "text": "其實我不覺得他有造什麼惡意。第一個，他沒有帶著惡念。他又不是故意的。",
           "rawText": "其實我不覺得他有造什麼惡意。第一個,他沒有帶著惡念。他又不是故意的。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 695
+          "rawAsrSegmentId": 695,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。「造什麼惡意」為講者口語混用「造惡業／惡意」，seg-0530「所謂的惡意是指，你帶著惡念，所造的才叫惡意」自註其義，非誤字；「第一個」為口語序次，保留。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0526",
@@ -6207,7 +6211,8 @@
           "text": "但也有可能，有一種可能，其實他就是沒有認真檢查。",
           "rawText": "但也有可能,有一種可能,其實他就是沒有認真檢查。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 696
+          "rawAsrSegmentId": 696,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。轉折假設「有一種可能，其實他就是沒有認真檢查」，下接 seg-0527 復歸前提，語意連貫。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0527",
@@ -6216,7 +6221,8 @@
           "text": "但說他有認真檢查，但我們先不討論這個區塊。",
           "rawText": "但說他有認真檢查,但我們先不討論這個區塊。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 697
+          "rawAsrSegmentId": 697,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。「但說他有認真檢查」為口語省略（「但說（假設）他有認真檢查」），seg-0528「我們剛剛的前提是，如果他真的有認真檢查」即復歸該前提，語意可通，非誤字，不擅改。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0528",
@@ -6225,7 +6231,8 @@
           "text": "我們剛剛的前提是，如果他真的有認真檢查，反覆檢查，但到最後依舊做錯。",
           "rawText": "我們剛剛的前提是,如果他真的有認真檢查,反覆檢查,但到最後依舊做錯。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 698
+          "rawAsrSegmentId": 698,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。「反覆檢查，但到最後依舊做錯」承接 seg-0524「一再檢查」與 seg-0527 前提，並下開 seg-0529「要說他有惡意，我覺得這個說不過去」。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         }
       ]
     },
@@ -6242,7 +6249,8 @@
           "text": "要說他有惡意，我覺得這個說不過去。",
           "rawText": "要說他有惡意,我覺得這個說不過去。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 699
+          "rawAsrSegmentId": 699,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。小結句，下接 seg-0530 定義「惡意」。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0530",
@@ -6251,7 +6259,8 @@
           "text": "為什麼？所謂的惡意是指，你帶著惡念，所造的才叫惡意。",
           "rawText": "為什麼?所謂的惡意是指,你帶著惡念,所造的才叫惡意。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 700
+          "rawAsrSegmentId": 700,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。定義句「惡意＝帶著惡念所造」，承 seg-0529、下接 seg-0531 重申否定。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0531",
@@ -6260,7 +6269,8 @@
           "text": "沒有惡意，沒有惡意，這不叫惡意。",
           "rawText": "沒有惡意,沒有惡意,這不叫惡意。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 701
+          "rawAsrSegmentId": 701,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。「沒有惡意，沒有惡意」為實義強調重複（否定命題重申），依規則保護不刪。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0532",
@@ -6269,7 +6279,8 @@
           "text": "那就會有人問說，但問題是，旅客就是沒有辦法順利出國。",
           "rawText": "那就會有人問說,但問題是,旅客就是沒有辦法順利出國。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 702
+          "rawAsrSegmentId": 702,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。設問句「那就會有人問說，但問題是，旅客就是沒有辦法順利出國。」引出 seg-0533 之問。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0533",
@@ -6277,8 +6288,9 @@
           "end": 3688.01,
           "text": "旅客沒有辦法順利出國，這是不是苦苦？",
           "rawText": "旅客沒有辦法順利出國,這是不是苦苦?",
-          "reviewNeeded": false,
-          "rawAsrSegmentId": 703
+          "reviewNeeded": true,
+          "rawAsrSegmentId": 703,
+          "reviewNote": "新發現高風險（名相疑義），after=before 保留原文待核（刪除 0 字）。「這是不是苦苦？」——「苦苦」為三苦名相（苦苦、壞苦、行苦），然本段係以「苦果／樂果」立論：seg-0543「這件事情是苦果還是樂果」、seg-0544「當事人覺得苦，才叫苦果」、seg-0562「如果當事人覺得不苦，怎麼會是苦果？」，且 seg-0534「不一定」正是回應「是不是（苦果）」。改「苦苦」為「苦果」非同步同音（kǔ kǔ／kǔ guǒ），屬名相改字，缺聽音證據不得改，依證據硬規則保留。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0534",
@@ -6287,7 +6299,8 @@
           "text": "不一定，為什麼不一定？",
           "rawText": "不一定,為什麼不一定?",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 704
+          "rawAsrSegmentId": 704,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。自問自答式反問「不一定，為什麼不一定？」，承 seg-0533 之問，下開 seg-0535 說明。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0535",
@@ -6296,7 +6309,8 @@
           "text": "旅客會覺得沒有辦法順利出國，很苦。",
           "rawText": "旅客會覺得沒有辦法順利出國,很苦。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 705
+          "rawAsrSegmentId": 705,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。說明「苦」由旅客主觀覺得，承 seg-0534，下接 seg-0536「那是因為他想出國」。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0536",
@@ -6305,7 +6319,8 @@
           "text": "那是因為他想出國，而且別人都出國。",
           "rawText": "那是因為他想出國,而且別人都出國。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 706
+          "rawAsrSegmentId": 706,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。「而且別人都出國」為下句失事情境作對比鋪陳。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0537",
@@ -6314,7 +6329,8 @@
           "text": "但如果有一種情境，如果其他人搭上的那班飛機，三個小時之後，得知這臺飛機失事。",
           "rawText": "但如果有一種情境,如果其他人搭上的那班飛機,三個小時之後,得知這台飛機失事。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 707
+          "rawAsrSegmentId": 707,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。假設情境「三個小時之後，得知這臺飛機失事」；「三個小時」數字未動、未改。rawText「這台飛機」→ before「這臺飛機」為異體字正規化（台／臺），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         }
       ]
     },
@@ -6331,7 +6347,8 @@
           "text": "你看看那個沒有搭上飛機的旅客，會怎麼看這件事。",
           "rawText": "你看看那個沒有搭上飛機的旅客會怎麼看這件事。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 708
+          "rawAsrSegmentId": 708,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。反問引導句，承 seg-0537 失事情境、下接 seg-0539 答語。rawText 無逗號，before「旅客，會怎麼看」之逗號為 prefill 句讀插入，非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0539",
@@ -6340,7 +6357,8 @@
           "text": "他會覺得，還好。",
           "rawText": "他會覺得,還好。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 709
+          "rawAsrSegmentId": 709,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。短句答語「他會覺得，還好。」，下接 seg-0540 引語。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0540",
@@ -6348,8 +6366,9 @@
           "end": 3725.01,
           "text": "然後他就會跟旅客說，你們救了我一命。",
           "rawText": "然後他就會跟旅客說,你們救了我一命。",
-          "reviewNeeded": false,
-          "rawAsrSegmentId": 710
+          "reviewNeeded": true,
+          "rawAsrSegmentId": 710,
+          "reviewNote": "新發現高風險（指涉不合／實義詞），after=before 保留原文待核（刪除 0 字）。「他」即 seg-0538「沒有搭上飛機的旅客」，而引語「你們救了我一命」之「你們」應指航空公司／工作人員；句作「他就會跟旅客說」則說話者與受話者同指，於語意不合，疑「旅客」為「工作人員（地勤）」一類之誤辨。屬實義詞改字，缺本次聽音證據不得改，依證據硬規則保留。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0541",
@@ -6358,7 +6377,8 @@
           "text": "對吧？",
           "rawText": "對吧?",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 711
+          "rawAsrSegmentId": 711,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。單句反問「對吧？」收束 seg-0537～seg-0540 假設情境，無字可改。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0542",
@@ -6367,7 +6387,8 @@
           "text": "同樣都沒有出國成功。",
           "rawText": "同樣都沒有出國成功。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 712
+          "rawAsrSegmentId": 712,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。「同樣都沒有出國成功」對照兩情境（沒搭上飛機／搭上失事班機），語意完整。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0543",
@@ -6376,7 +6397,8 @@
           "text": "這件事情是苦果還是樂果，完全看當事人怎麼看。",
           "rawText": "這件事情是苦果還是樂果,完全看當事人怎麼看。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 713
+          "rawAsrSegmentId": 713,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。「苦果還是樂果」成對法相，下接 seg-0544 定義苦果。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0544",
@@ -6385,7 +6407,8 @@
           "text": "當我們在說苦果的時候是，當事人覺得苦，才叫苦果。",
           "rawText": "當我們在說苦果的時候是,當事人覺得苦,才叫苦果。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 714
+          "rawAsrSegmentId": 714,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。「當我們在說苦果的時候是」之「是」引出定義（「當事人覺得苦，才叫苦果」），有實義，不視為冗詞刪除。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0545",
@@ -6394,7 +6417,8 @@
           "text": "如果當事人不覺得苦，無法出國的這件事情，就不叫苦果。",
           "rawText": "如果當事人不覺得苦,無法出國的這件事情就不叫苦果。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 715
+          "rawAsrSegmentId": 715,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。反說句（不覺得苦→不叫苦果），與 seg-0546 正說成對。rawText 無第二逗號，before「這件事情，就不叫苦果」之逗號為 prefill 句讀插入，非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0546",
@@ -6403,7 +6427,8 @@
           "text": "那如果當事人覺得苦，他就是苦果。",
           "rawText": "那如果當事人覺得苦,他就是苦果。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 716
+          "rawAsrSegmentId": 716,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。與 seg-0545 正反成對（覺得苦→就是苦果）。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0547",
@@ -6412,7 +6437,8 @@
           "text": "那以剛才的這個例子，當事人應該會覺得苦。",
           "rawText": "那以剛才的這個例子,當事人應該會覺得苦。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 717
+          "rawAsrSegmentId": 717,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。回扣 seg-0535～seg-0537 之例，下接 seg-0548 收句。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         }
       ]
     },
@@ -6429,7 +6455,8 @@
           "text": "那這個就是苦果。",
           "rawText": "那這個就是苦果。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 718
+          "rawAsrSegmentId": 718,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。收句「那這個就是苦果」，下接 seg-0549 轉入「非與作業人員有因果關係」。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0549",
@@ -6438,7 +6465,8 @@
           "text": "但這個苦果，不是跟之前的那個作業人員，他們之間有因果關係。",
           "rawText": "但這個苦果不是跟之前的那個作業人員,他們之間有因果關係。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 719
+          "rawAsrSegmentId": 719,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。「作業人員」指先前經辦人員，與 seg-0524「工作同仁」、seg-0552「工作人員」同指，為可通之詞，無同音誤辨證據，不擅改；「不是跟…他們之間有因果關係」為講者口語句式，保留。rawText 無逗號，before 兩處逗號為 prefill 句讀插入，非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0550",
@@ -6447,7 +6475,8 @@
           "text": "業果不是這樣看的。",
           "rawText": "業果不是這樣看的。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 720
+          "rawAsrSegmentId": 720,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。「業果不是這樣看的」為本節反覆申明定句（seg-0553、seg-0556 同句重出），依規則保留。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0551",
@@ -6456,7 +6485,8 @@
           "text": "而是他之前有造了另外的惡業，而那個惡業，在今天成熟。",
           "rawText": "而是他之前有造了另外的惡業,而那個惡業在今天成熟。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 721
+          "rawAsrSegmentId": 721,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。承 seg-0550 之否定，說明「惡業在今天成熟」，下接 seg-0552 反例。rawText 無第二逗號，before「而那個惡業，在今天成熟」之逗號為 prefill 句讀插入，非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0552",
@@ -6465,7 +6495,8 @@
           "text": "而不是說，工作人員造了惡業，使得旅客產生了苦果。",
           "rawText": "而不是說工作人員造了惡業,使得旅客產生了苦果。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 722
+          "rawAsrSegmentId": 722,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。反例（工作人員造惡業→旅客苦果）與 seg-0551 正說成對。rawText 無逗號，before 兩處逗號為 prefill 句讀插入，非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0553",
@@ -6474,7 +6505,8 @@
           "text": "業果不是這樣看的。",
           "rawText": "業果不是這樣看的。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 723
+          "rawAsrSegmentId": 723,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。與 seg-0550 同句重申（實義重複，保護不刪）。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0554",
@@ -6482,8 +6514,9 @@
           "end": 3795.01,
           "text": "業果是自己心緒上的惡業，感得了苦果。",
           "rawText": "業果是自己心绪上的惡業,感得了苦果。",
-          "reviewNeeded": false,
-          "rawAsrSegmentId": 724
+          "reviewNeeded": true,
+          "rawAsrSegmentId": 724,
+          "reviewNote": "新發現高風險（名相疑義），after=before 保留原文待核（刪除 0 字）。「業果是自己心緒上的惡業，感得了苦果。」——疑「心緒」為名相「心續」（藏傳法相「心續」，緒／續同音 xù）；「心緒」（情緒）接「上的惡業」於法義不契，本節 seg-0549～seg-0556 皆就「自心造業感果」立論。屬名相改字，且非 grounding.json 術語表已定名相，缺聽音證據不得改，依證據硬規則保留。rawText 作簡體「心绪」，before 作「心緒」（prefill 字形正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0555",
@@ -6492,7 +6525,8 @@
           "text": "而不是別人造了一個惡業，我感得苦果。",
           "rawText": "而不是別人造了一個惡業,我感得苦果。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 725
+          "rawAsrSegmentId": 725,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。與 seg-0554 正反成對（自造→自感；非他造→我感）。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0556",
@@ -6501,7 +6535,8 @@
           "text": "業果不是這樣看的。",
           "rawText": "業果不是這樣看的。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 726
+          "rawAsrSegmentId": 726,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。與 seg-0550 同句重申（實義重複，保護不刪）。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0557",
@@ -6509,8 +6544,9 @@
           "end": 3809.01,
           "text": "所以不論是以造不失，未造不欲，都是從個人的角度。",
           "rawText": "所以不論是以造不失,未造不欲,都是從個人的角度。",
-          "reviewNeeded": false,
-          "rawAsrSegmentId": 727
+          "reviewNeeded": true,
+          "rawAsrSegmentId": 727,
+          "reviewNote": "新發現高風險（法義名相疑義），after=before 保留原文待核（刪除 0 字）。「所以不論是以造不失，未造不欲，都是從個人的角度。」——「以造不失，未造不欲」不成句，疑為業果通則「已造不失，未造不遇」（以／已同音 yǐ、欲／遇同音 yù）；下接 seg-0558「如果我造了一個惡業，在因緣成熟時，會感得一個苦果」。屬法義名相／術語改字，且非 grounding.json 術語表已定名相，缺聽音證據不得改，依證據硬規則保留。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         }
       ]
     },
@@ -6531,7 +6567,8 @@
           "mergedFrom": [
             "seg-0728",
             "seg-0729"
-          ]
+          ],
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。正說「我造惡業→因緣成熟→感得苦果」，承 seg-0557、下接 seg-0559 設問。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0559",
@@ -6540,7 +6577,8 @@
           "text": "感得苦果的意思是什麼？",
           "rawText": "感得苦果的意思是什麼?",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 730
+          "rawAsrSegmentId": 730,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。設問句「感得苦果的意思是什麼？」，下接 seg-0560 答語。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0560",
@@ -6549,7 +6587,8 @@
           "text": "當事人會覺得苦啊。",
           "rawText": "當事人會覺得苦啊。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 731
+          "rawAsrSegmentId": 731,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。答語「當事人會覺得苦啊」，與 seg-0544「當事人覺得苦，才叫苦果」互證。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0561",
@@ -6558,7 +6597,8 @@
           "text": "這個才叫苦果。",
           "rawText": "這個才叫苦果。",
           "reviewNeeded": false,
-          "rawAsrSegmentId": 732
+          "rawAsrSegmentId": 732,
+          "reviewNote": "非待核，無誤字、無冗詞（刪除 0 字）。「這個才叫苦果」收束本段，下接 seg-0562「如果當事人覺得不苦，怎麼會是苦果？」。rawText 與 before 之差僅半形逗號／問號轉全形（prefill 正規化），非本輪改字。｜triage=high（Codex 固定分流：evidence/batch-15/triage.json SHA256=32d414730e530ab4dc374784cae9e92188308bce17db8fc033e49bcfea0384c1，與 approved-triage.json 之 batch-15 群組逐列相符，全 40 列 high、0 列 low），本列為純文字裁決，listened=no，未開任何本機音窗，不宣稱人工或機器聽核（grounding.json humanListened=null）。"
         },
         {
           "id": "seg-0562",
@@ -10955,8 +10995,8 @@
         "end": 5993.21
       }
     ],
-    "reviewNeededCount": 128,
-    "reviewNeededRatio": 0.1404,
+    "reviewNeededCount": 134,
+    "reviewNeededRatio": 0.1469,
     "suspectScan": {
       "method": "以本地 Strata 模型（qwen4-35b-a3b-balanced）逐批判讀 ASR 句，只標記疑似同音誤辨／不成詞／語意斷裂者，不改字；與既有規則標記取聯集。",
       "model": "qwen4-35b-a3b-balanced",
@@ -10989,7 +11029,7 @@
     "disclosure": {
       "sentences": 912,
       "paragraphs": 128,
-      "pending": 128,
+      "pending": 134,
       "pendingIds": [
         "seg-0001",
         "seg-0002",
@@ -11090,6 +11130,12 @@
         "seg-0515",
         "seg-0518",
         "seg-0520",
+        "seg-0522",
+        "seg-0523",
+        "seg-0533",
+        "seg-0540",
+        "seg-0554",
+        "seg-0557",
         "seg-0607",
         "seg-0612",
         "seg-0617",
@@ -11910,13 +11956,65 @@
         "seg-0521": 0
       },
       "evidenceFallbackIds": []
+    },
+    "batch15Repair": {
+      "scope": [
+        "seg-0522",
+        "seg-0561"
+      ],
+      "status": "candidate-review-required",
+      "humanListened": false,
+      "changedIds": [],
+      "deletedCharsById": {
+        "seg-0522": 0,
+        "seg-0523": 0,
+        "seg-0524": 0,
+        "seg-0525": 0,
+        "seg-0526": 0,
+        "seg-0527": 0,
+        "seg-0528": 0,
+        "seg-0529": 0,
+        "seg-0530": 0,
+        "seg-0531": 0,
+        "seg-0532": 0,
+        "seg-0533": 0,
+        "seg-0534": 0,
+        "seg-0535": 0,
+        "seg-0536": 0,
+        "seg-0537": 0,
+        "seg-0538": 0,
+        "seg-0539": 0,
+        "seg-0540": 0,
+        "seg-0541": 0,
+        "seg-0542": 0,
+        "seg-0543": 0,
+        "seg-0544": 0,
+        "seg-0545": 0,
+        "seg-0546": 0,
+        "seg-0547": 0,
+        "seg-0548": 0,
+        "seg-0549": 0,
+        "seg-0550": 0,
+        "seg-0551": 0,
+        "seg-0552": 0,
+        "seg-0553": 0,
+        "seg-0554": 0,
+        "seg-0555": 0,
+        "seg-0556": 0,
+        "seg-0557": 0,
+        "seg-0558": 0,
+        "seg-0559": 0,
+        "seg-0560": 0,
+        "seg-0561": 0
+      },
+      "evidenceFallbackIds": []
     }
   },
   "qualityReview": {
     "reviewPage": "lecture_16_quality_review.html",
     "humanProofread": false,
     "humanListened": null,
-    "readerNotice": "本講逐字稿由本機 Whisper（large-v3-turbo，Mac whisper.cpp 備援）轉寫，未經人工逐句聽核，屬待閱校版，請以音檔為準。本課無同講官方講記可對校。原始 ASR 有 3 處幻覺迴圈（連續重複同一句 ≥3 次：81:08–81:30（21.6s，連續 20 次）；81:32–81:50（18.0s，連續 20 次）；88:32–88:35（3.0s，連續 3 次））已於清理階段移除，原樣保留於 _meta.removedSegments。本輪依課程 grounding 套用 16 條具錨點的名相／同音誤辨規則（命中 68 處），僅改正文 text，rawText 全數保留 ASR 原樣，逐條列於品質頁「名相校訂紀錄」。句界依 ASR 段邊界重建：未帶句末標點的碎段與相鄰段合併為完整子句（僅加標點與合併，未增刪字詞）。整併後為 912 句、128 段（每段 ≤350 字）；段落切分為機械重組，未逐段人工校讀段界。未轉寫空隙（≥3 秒）共 80 處、合計 448 秒；其中 ≥8 秒者：23:02–23:24（22.0s）、24:30–24:42（12.0s）、30:38–31:00（21.2s）、47:07–47:16（9.0s）、51:49–51:58（8.9s）、52:58–53:27（29.0s）、67:34–67:42（8.0s）、80:36–80:45（8.8s）、81:09–81:30（20.7s）、81:33–81:50（17.0s）、82:49–82:58（9.0s）；這些區間的聲音性質未經人工確認，不補文。本版 128／912 句待聽核（14.04%）。另以本地模型逐句疑點掃描（掃描時為合併前 914 句，最終正文 912 句；命中 75 句疑同音誤辨／不成詞／語意斷裂），當時與低密度、規則標記取聯集得到 87 個疑點句（歷史掃描統計）；本批另依逐列音證 gate 更新，現行待核以本頁完整清單為準。其中 seg-0001 出現「春茂」，疑為學員人名（用字未確認），本版保留 ASR 原樣、未去識別，並列為待聽核。時間碼另有一處機械微調：原始 ASR 段 675 為零長度（start=end=3448.73），若只補句末 0.1 秒會與下一句 seg-0507 共用同一開始時間，讀者點句跳轉無法分辨；因此 seg-0506 改為 3448.63–3448.73（整句前移 0.1 秒），僅動時間碼，未增刪或改動任何文字，逐筆記錄於 _meta.timelineAdjustments。 串行批1（seg-0001–seg-0040）已完成機械套用；40 句中 19 句待核，正文改字 2 句（seg-0005、seg-0008），機器聽辨非人工聽核；批2亦已完成；批3亦已完成；批4亦已完成；批5亦已完成；批6亦已完成；批7亦已完成；批12亦已完成；批14亦已完成；批15起尚未處理。本批逐列刪除冗詞字數均為 0（40/40），未刪否定或實義重複。全講 912 句（100%）未經人工逐句聽核。 串行批2（seg-0041–seg-0080）40句完成機械套用，11句待核；7列無聽音證據的術語改字提案未採用，正文改字0句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批3（seg-0081–seg-0120）40句完成機械套用，10句待核；6列無聽音證據的術語改字提案未採用，正文改字0句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批4（seg-0121–seg-0160）40句完成機械套用，13句待核；疑義保留原文，正文改字0句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批5（seg-0161–seg-0200）40句完成機械套用，8句待核；疑義保留原文，正文改字0句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批6（seg-0201–seg-0240）40句完成機械套用，4句待核；疑義保留原文，正文改字0句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批7（seg-0241–seg-0280）40句完成機械套用，5句待核；疑義保留原文，正文改字4句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批8（seg-0281–seg-0320）40句完成機械套用，4句待核；疑義保留原文，正文改字3句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批9（seg-0321–seg-0360）40句完成機械套用，6句待核；疑義保留原文，正文改字1句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批10（seg-0361–seg-0380）20句完成機械套用，5句待核；疑義保留原文，正文改字1句，未宣稱人工聽核。本批逐列刪冗詞均0字（20/20），保留否定與實義重複。 串行批11（seg-0381–seg-0400）20句完成機械套用，0句待核；疑義保留原文，正文改字4句，未宣稱人工聽核。本批逐列刪冗詞均0字（20/20），保留否定與實義重複。 串行批12（seg-0401–seg-0440）40句完成機械套用，4句待核；疑義保留原文，正文改字8句，未宣稱人工聽核。本批seg-0405刪3字（重複的「並不，」，仍保留一次否定）；其餘39句各刪0字，保留否定與實義重複。 串行批13（seg-0441–seg-0481，不含seg-0460）40句完成機械套用，5句待核；疑義保留原文，正文改字3句，未宣稱人工聽核。本批40句各刪0字；seg-0445／0447／0449名相改字附原音時間戳及本機ASR音證，保留否定與實義重複。 串行批14（seg-0482–seg-0521）40句完成機械套用，5句待核；疑義保留原文，正文改字0句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 待聽核位置：seg-0001 0–13.74秒；seg-0002 20.22–39.44秒；seg-0003 40.3–64.66秒；seg-0004 64.66–120.46秒；seg-0005 120.46–125.46秒；seg-0008 151.46–158.46秒；seg-0015 196.46–200.46秒；seg-0025 234.46–253.46秒；seg-0027 275.46–290.46秒；seg-0028 290.46–309.46秒；seg-0029 309.46–329.46秒；seg-0030 329.46–343.46秒；seg-0031 343.46–357.46秒；seg-0033 371.46–386.46秒；seg-0034 386.46–400.46秒；seg-0035 400.46–410.46秒；seg-0036 410.46–421.46秒；seg-0037 421.46–433.46秒；seg-0039 443.46–457.46秒；seg-0043 495.46–505.46秒；seg-0044 505.46–520.46秒；seg-0046 541.46–555.46秒；seg-0063 697.43–703.07秒；seg-0065 705.17–723.15秒；seg-0068 773.91–797.81秒；seg-0070 811.03–825.57秒；seg-0073 857.41–869.41秒；seg-0078 882.41–904.41秒；seg-0079 904.41–939.41秒；seg-0080 939.41–948.41秒；seg-0081 948.41–958.41秒；seg-0082 958.41–977.41秒；seg-0083 977.41–1000.41秒；seg-0088 1038.41–1042.41秒；seg-0093 1064.41–1068.41秒；seg-0112 1140.41–1142.41秒；seg-0113 1142.41–1146.41秒；seg-0114 1146.41–1151.41秒；seg-0117 1157.41–1164.41秒；seg-0120 1170.41–1175.41秒；seg-0123 1182.41–1190.41秒；seg-0125 1194.41–1197.41秒；seg-0134 1248.09–1254.81秒；seg-0137 1264.93–1270.45秒；seg-0138 1270.87–1272.39秒；seg-0143 1307.65–1312.79秒；seg-0144 1313.57–1316.87秒；seg-0147 1325.55–1328.69秒；seg-0148 1329.93–1332.65秒；seg-0153 1349.93–1359.09秒；seg-0154 1359.97–1372.93秒；seg-0157 1404.71–1411.87秒；seg-0158 1412.23–1422.67秒；seg-0167 1453.77–1459.77秒；seg-0169 1467.77–1469.77秒；seg-0170 1469.77–1470.77秒；seg-0179 1527.77–1528.77秒；seg-0180 1529.77–1531.77秒；seg-0188 1603.77–1606.77秒；seg-0190 1611.77–1616.77秒；seg-0193 1621.77–1623.77秒；seg-0210 1694.77–1695.77秒；seg-0229 1758.77–1760.77秒；seg-0235 1774.77–1780.77秒；seg-0236 1781.77–1785.77秒；seg-0246 1886.02–1900.86秒；seg-0247 1900.86–1913.02秒；seg-0248 1913.02–1924.02秒；seg-0274 2103.02–2107.02秒；seg-0276 2109.02–2115.02秒；seg-0297 2204.02–2205.02秒；seg-0300 2217.02–2221.02秒；seg-0317 2275.02–2279.02秒；seg-0319 2285.02–2288.02秒；seg-0321 2292.02–2294.02秒；seg-0328 2310.02–2315.02秒；seg-0337 2352.02–2354.02秒；seg-0339 2361.02–2372.02秒；seg-0343 2428.63–2473.23秒；seg-0344 2473.23–2489.65秒；seg-0368 2633.11–2642.11秒；seg-0370 2647.11–2649.11秒；seg-0372 2653.11–2660.11秒；seg-0376 2670.11–2681.11秒；seg-0377 2681.11–2685.11秒；seg-0407 2814.11–2821.11秒；seg-0431 2945.11–2948.11秒；seg-0433 2953.11–2955.11秒；seg-0440 2974.11–2995.11秒；seg-0443 3000.01–3021.31秒；seg-0455 3150.57–3160.17秒；seg-0457 3166.09–3166.89秒；seg-0462 3211.65–3223.25秒；seg-0463 3223.93–3230.65秒；seg-0510 3471.73–3480.13秒；seg-0513 3488.73–3495.13秒；seg-0515 3506.93–3515.93秒；seg-0518 3530.33–3537.13秒；seg-0520 3544.73–3553.73秒；seg-0607 4008.01–4010.01秒；seg-0612 4028.01–4034.01秒；seg-0617 4048.01–4050.01秒；seg-0619 4062.01–4064.01秒；seg-0620 4064.01–4071.01秒；seg-0621 4071.01–4085.01秒；seg-0641 4142.01–4149.01秒；seg-0649 4179.01–4191.01秒；seg-0690 4551–4560.5秒；seg-0696 4590.7–4600.2秒；seg-0725 4727.7–4731.7秒；seg-0740 4795.7–4826.45秒；seg-0741 4828.03–4836.61秒；seg-0742 4845.41–4863.61秒；seg-0746 4910.19–4936.19秒；seg-0748 4956.19–4981.19秒；seg-0758 5116.19–5131.19秒；seg-0760 5150.19–5163.19秒；seg-0761 5163.19–5190.19秒；seg-0763 5202.19–5214.19秒；seg-0767 5260.19–5276.19秒；seg-0829 5698.21–5707.21秒；seg-0834 5729.21–5736.21秒；seg-0854 5814.21–5815.21秒；seg-0855 5815.21–5817.21秒；seg-0872 5904.21–5906.21秒；seg-0875 5918.21–5919.21秒；seg-0903 6128.67–6139.69秒；seg-0909 6154.77–6158.91秒。 全部未轉寫空隙 80 處（聲音性質未經人工確認）：13.74–20.22秒；646.83–651.25秒；869.41–872.41秒；876.41–880.41秒；1244.01–1248.09秒；1382.67–1404.71秒；1438.77–1442.77秒；1464.77–1467.77秒；1470.77–1482.77秒；1524.77–1527.77秒；1531.77–1536.77秒；1563.77–1566.77秒；1581.77–1585.77秒；1712.77–1715.77秒；1740.77–1743.77秒；1838.86–1860.02秒；2153.02–2157.02秒；2209.02–2213.02秒；2225.02–2229.02秒；2354.02–2360.02秒；2388.02–2391.02秒；2827.11–2836.11秒；2960.11–2963.11秒；3021.31–3025.83秒；3081.07–3085.27秒；3109.23–3118.11秒；3128.39–3133.71秒；3135.13–3142.67秒；3163.05–3166.09秒；3166.89–3171.13秒；3178.05–3207.05秒；3260.13–3263.13秒；3297.13–3304.93秒；3306.33–3309.53秒；3311.13–3318.93秒；3334.53–3337.93秒；3344.93–3348.73秒；3370.13–3374.73秒；3382.73–3385.73秒；3398.73–3404.33秒；3414.73–3418.73秒；3433.53–3436.73秒；3437.73–3441.33秒；3526.33–3530.33秒；4054.01–4062.01秒；4274.32–4278.32秒；4314.12–4320.2秒；4330.38–4333.38秒；4359.84–4362.96秒；4507.78–4512.4秒；4517.94–4521秒；4580.88–4584.32秒；4585.38–4589.38秒；4836.61–4845.41秒；4863.61–4868.61秒；4869.51–4890.19秒；4893.19–4910.19秒；4946.19–4950.19秒；4969.19–4978.19秒；5032.19–5037.19秒；5038.19–5041.19秒；5069.19–5072.19秒；5123.19–5126.19秒；5141.19–5144.19秒；5165.19–5170.19秒；5172.19–5177.19秒；5184.19–5188.19秒；5197.19–5200.19秒；5257.19–5260.19秒；5261.19–5265.19秒；5313.19–5318.19秒；5352.19–5355.19秒；5393.19–5398.19秒；5690.21–5696.21秒；5869.21–5873.21秒；5888.21–5891.21秒；5900.21–5904.21秒；5937.21–5941.21秒；5942.21–5946.21秒；5990.21–5993.21秒。 版權屬原作者，此處僅自學參考用，禁止轉載。",
+    "readerNotice": "本講逐字稿由本機 Whisper（large-v3-turbo，Mac whisper.cpp 備援）轉寫，未經人工逐句聽核，屬待閱校版，請以音檔為準。本課無同講官方講記可對校。原始 ASR 有 3 處幻覺迴圈（連續重複同一句 ≥3 次：81:08–81:30（21.6s，連續 20 次）；81:32–81:50（18.0s，連續 20 次）；88:32–88:35（3.0s，連續 3 次））已於清理階段移除，原樣保留於 _meta.removedSegments。本輪依課程 grounding 套用 16 條具錨點的名相／同音誤辨規則（命中 68 處），僅改正文 text，rawText 全數保留 ASR 原樣，逐條列於品質頁「名相校訂紀錄」。句界依 ASR 段邊界重建：未帶句末標點的碎段與相鄰段合併為完整子句（僅加標點與合併，未增刪字詞）。整併後為 912 句、128 段（每段 ≤350 字）；段落切分為機械重組，未逐段人工校讀段界。未轉寫空隙（≥3 秒）共 80 處、合計 448 秒；其中 ≥8 秒者：23:02–23:24（22.0s）、24:30–24:42（12.0s）、30:38–31:00（21.2s）、47:07–47:16（9.0s）、51:49–51:58（8.9s）、52:58–53:27（29.0s）、67:34–67:42（8.0s）、80:36–80:45（8.8s）、81:09–81:30（20.7s）、81:33–81:50（17.0s）、82:49–82:58（9.0s）；這些區間的聲音性質未經人工確認，不補文。本版 134／912 句待聽核（14.69%）。另以本地模型逐句疑點掃描（掃描時為合併前 914 句，最終正文 912 句；命中 75 句疑同音誤辨／不成詞／語意斷裂），當時與低密度、規則標記取聯集得到 87 個疑點句（歷史掃描統計）；本批另依逐列音證 gate 更新，現行待核以本頁完整清單為準。其中 seg-0001 出現「春茂」，疑為學員人名（用字未確認），本版保留 ASR 原樣、未去識別，並列為待聽核。時間碼另有一處機械微調：原始 ASR 段 675 為零長度（start=end=3448.73），若只補句末 0.1 秒會與下一句 seg-0507 共用同一開始時間，讀者點句跳轉無法分辨；因此 seg-0506 改為 3448.63–3448.73（整句前移 0.1 秒），僅動時間碼，未增刪或改動任何文字，逐筆記錄於 _meta.timelineAdjustments。 串行批1（seg-0001–seg-0040）已完成機械套用；40 句中 19 句待核，正文改字 2 句（seg-0005、seg-0008），機器聽辨非人工聽核；批2亦已完成；批3亦已完成；批4亦已完成；批5亦已完成；批6亦已完成；批7亦已完成；批12亦已完成；批15亦已完成；批16起尚未處理。本批逐列刪除冗詞字數均為 0（40/40），未刪否定或實義重複。全講 912 句（100%）未經人工逐句聽核。 串行批2（seg-0041–seg-0080）40句完成機械套用，11句待核；7列無聽音證據的術語改字提案未採用，正文改字0句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批3（seg-0081–seg-0120）40句完成機械套用，10句待核；6列無聽音證據的術語改字提案未採用，正文改字0句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批4（seg-0121–seg-0160）40句完成機械套用，13句待核；疑義保留原文，正文改字0句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批5（seg-0161–seg-0200）40句完成機械套用，8句待核；疑義保留原文，正文改字0句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批6（seg-0201–seg-0240）40句完成機械套用，4句待核；疑義保留原文，正文改字0句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批7（seg-0241–seg-0280）40句完成機械套用，5句待核；疑義保留原文，正文改字4句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批8（seg-0281–seg-0320）40句完成機械套用，4句待核；疑義保留原文，正文改字3句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批9（seg-0321–seg-0360）40句完成機械套用，6句待核；疑義保留原文，正文改字1句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批10（seg-0361–seg-0380）20句完成機械套用，5句待核；疑義保留原文，正文改字1句，未宣稱人工聽核。本批逐列刪冗詞均0字（20/20），保留否定與實義重複。 串行批11（seg-0381–seg-0400）20句完成機械套用，0句待核；疑義保留原文，正文改字4句，未宣稱人工聽核。本批逐列刪冗詞均0字（20/20），保留否定與實義重複。 串行批12（seg-0401–seg-0440）40句完成機械套用，4句待核；疑義保留原文，正文改字8句，未宣稱人工聽核。本批seg-0405刪3字（重複的「並不，」，仍保留一次否定）；其餘39句各刪0字，保留否定與實義重複。 串行批13（seg-0441–seg-0481，不含seg-0460）40句完成機械套用，5句待核；疑義保留原文，正文改字3句，未宣稱人工聽核。本批40句各刪0字；seg-0445／0447／0449名相改字附原音時間戳及本機ASR音證，保留否定與實義重複。 串行批14（seg-0482–seg-0521）40句完成機械套用，5句待核；疑義保留原文，正文改字0句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 串行批15（seg-0522–seg-0561）40句完成機械套用，6句待核；疑義保留原文，正文改字0句，未宣稱人工聽核。本批逐列刪冗詞均0字（40/40），保留否定與實義重複。 待聽核位置：seg-0001 0–13.74秒；seg-0002 20.22–39.44秒；seg-0003 40.3–64.66秒；seg-0004 64.66–120.46秒；seg-0005 120.46–125.46秒；seg-0008 151.46–158.46秒；seg-0015 196.46–200.46秒；seg-0025 234.46–253.46秒；seg-0027 275.46–290.46秒；seg-0028 290.46–309.46秒；seg-0029 309.46–329.46秒；seg-0030 329.46–343.46秒；seg-0031 343.46–357.46秒；seg-0033 371.46–386.46秒；seg-0034 386.46–400.46秒；seg-0035 400.46–410.46秒；seg-0036 410.46–421.46秒；seg-0037 421.46–433.46秒；seg-0039 443.46–457.46秒；seg-0043 495.46–505.46秒；seg-0044 505.46–520.46秒；seg-0046 541.46–555.46秒；seg-0063 697.43–703.07秒；seg-0065 705.17–723.15秒；seg-0068 773.91–797.81秒；seg-0070 811.03–825.57秒；seg-0073 857.41–869.41秒；seg-0078 882.41–904.41秒；seg-0079 904.41–939.41秒；seg-0080 939.41–948.41秒；seg-0081 948.41–958.41秒；seg-0082 958.41–977.41秒；seg-0083 977.41–1000.41秒；seg-0088 1038.41–1042.41秒；seg-0093 1064.41–1068.41秒；seg-0112 1140.41–1142.41秒；seg-0113 1142.41–1146.41秒；seg-0114 1146.41–1151.41秒；seg-0117 1157.41–1164.41秒；seg-0120 1170.41–1175.41秒；seg-0123 1182.41–1190.41秒；seg-0125 1194.41–1197.41秒；seg-0134 1248.09–1254.81秒；seg-0137 1264.93–1270.45秒；seg-0138 1270.87–1272.39秒；seg-0143 1307.65–1312.79秒；seg-0144 1313.57–1316.87秒；seg-0147 1325.55–1328.69秒；seg-0148 1329.93–1332.65秒；seg-0153 1349.93–1359.09秒；seg-0154 1359.97–1372.93秒；seg-0157 1404.71–1411.87秒；seg-0158 1412.23–1422.67秒；seg-0167 1453.77–1459.77秒；seg-0169 1467.77–1469.77秒；seg-0170 1469.77–1470.77秒；seg-0179 1527.77–1528.77秒；seg-0180 1529.77–1531.77秒；seg-0188 1603.77–1606.77秒；seg-0190 1611.77–1616.77秒；seg-0193 1621.77–1623.77秒；seg-0210 1694.77–1695.77秒；seg-0229 1758.77–1760.77秒；seg-0235 1774.77–1780.77秒；seg-0236 1781.77–1785.77秒；seg-0246 1886.02–1900.86秒；seg-0247 1900.86–1913.02秒；seg-0248 1913.02–1924.02秒；seg-0274 2103.02–2107.02秒；seg-0276 2109.02–2115.02秒；seg-0297 2204.02–2205.02秒；seg-0300 2217.02–2221.02秒；seg-0317 2275.02–2279.02秒；seg-0319 2285.02–2288.02秒；seg-0321 2292.02–2294.02秒；seg-0328 2310.02–2315.02秒；seg-0337 2352.02–2354.02秒；seg-0339 2361.02–2372.02秒；seg-0343 2428.63–2473.23秒；seg-0344 2473.23–2489.65秒；seg-0368 2633.11–2642.11秒；seg-0370 2647.11–2649.11秒；seg-0372 2653.11–2660.11秒；seg-0376 2670.11–2681.11秒；seg-0377 2681.11–2685.11秒；seg-0407 2814.11–2821.11秒；seg-0431 2945.11–2948.11秒；seg-0433 2953.11–2955.11秒；seg-0440 2974.11–2995.11秒；seg-0443 3000.01–3021.31秒；seg-0455 3150.57–3160.17秒；seg-0457 3166.09–3166.89秒；seg-0462 3211.65–3223.25秒；seg-0463 3223.93–3230.65秒；seg-0510 3471.73–3480.13秒；seg-0513 3488.73–3495.13秒；seg-0515 3506.93–3515.93秒；seg-0518 3530.33–3537.13秒；seg-0520 3544.73–3553.73秒；seg-0522 3559.73–3575.13秒；seg-0523 3575.13–3608.01秒；seg-0533 3684.01–3688.01秒；seg-0540 3722.01–3725.01秒；seg-0554 3790.01–3795.01秒；seg-0557 3802.01–3809.01秒；seg-0607 4008.01–4010.01秒；seg-0612 4028.01–4034.01秒；seg-0617 4048.01–4050.01秒；seg-0619 4062.01–4064.01秒；seg-0620 4064.01–4071.01秒；seg-0621 4071.01–4085.01秒；seg-0641 4142.01–4149.01秒；seg-0649 4179.01–4191.01秒；seg-0690 4551–4560.5秒；seg-0696 4590.7–4600.2秒；seg-0725 4727.7–4731.7秒；seg-0740 4795.7–4826.45秒；seg-0741 4828.03–4836.61秒；seg-0742 4845.41–4863.61秒；seg-0746 4910.19–4936.19秒；seg-0748 4956.19–4981.19秒；seg-0758 5116.19–5131.19秒；seg-0760 5150.19–5163.19秒；seg-0761 5163.19–5190.19秒；seg-0763 5202.19–5214.19秒；seg-0767 5260.19–5276.19秒；seg-0829 5698.21–5707.21秒；seg-0834 5729.21–5736.21秒；seg-0854 5814.21–5815.21秒；seg-0855 5815.21–5817.21秒；seg-0872 5904.21–5906.21秒；seg-0875 5918.21–5919.21秒；seg-0903 6128.67–6139.69秒；seg-0909 6154.77–6158.91秒。 全部未轉寫空隙 80 處（聲音性質未經人工確認）：13.74–20.22秒；646.83–651.25秒；869.41–872.41秒；876.41–880.41秒；1244.01–1248.09秒；1382.67–1404.71秒；1438.77–1442.77秒；1464.77–1467.77秒；1470.77–1482.77秒；1524.77–1527.77秒；1531.77–1536.77秒；1563.77–1566.77秒；1581.77–1585.77秒；1712.77–1715.77秒；1740.77–1743.77秒；1838.86–1860.02秒；2153.02–2157.02秒；2209.02–2213.02秒；2225.02–2229.02秒；2354.02–2360.02秒；2388.02–2391.02秒；2827.11–2836.11秒；2960.11–2963.11秒；3021.31–3025.83秒；3081.07–3085.27秒；3109.23–3118.11秒；3128.39–3133.71秒；3135.13–3142.67秒；3163.05–3166.09秒；3166.89–3171.13秒；3178.05–3207.05秒；3260.13–3263.13秒；3297.13–3304.93秒；3306.33–3309.53秒；3311.13–3318.93秒；3334.53–3337.93秒；3344.93–3348.73秒；3370.13–3374.73秒；3382.73–3385.73秒；3398.73–3404.33秒；3414.73–3418.73秒；3433.53–3436.73秒；3437.73–3441.33秒；3526.33–3530.33秒；4054.01–4062.01秒；4274.32–4278.32秒；4314.12–4320.2秒；4330.38–4333.38秒；4359.84–4362.96秒；4507.78–4512.4秒；4517.94–4521秒；4580.88–4584.32秒；4585.38–4589.38秒；4836.61–4845.41秒；4863.61–4868.61秒；4869.51–4890.19秒；4893.19–4910.19秒；4946.19–4950.19秒；4969.19–4978.19秒；5032.19–5037.19秒；5038.19–5041.19秒；5069.19–5072.19秒；5123.19–5126.19秒；5141.19–5144.19秒；5165.19–5170.19秒；5172.19–5177.19秒；5184.19–5188.19秒；5197.19–5200.19秒；5257.19–5260.19秒；5261.19–5265.19秒；5313.19–5318.19秒；5352.19–5355.19秒；5393.19–5398.19秒；5690.21–5696.21秒；5869.21–5873.21秒；5888.21–5891.21秒；5900.21–5904.21秒；5937.21–5941.21秒；5942.21–5946.21秒；5990.21–5993.21秒。 版權屬原作者，此處僅自學參考用，禁止轉載。",
     "typoCorrections": {
       "appliedAt": "2026-12-08T12:37:31+08:00",
       "method": "只對課程已確立、具上下文錨定且無歧義的固定名相套用規則；僅改 sentences[].text，rawText 保留 ASR 原樣。其餘辨識疑義不改字，保留 reviewNeeded 待聽核。",
