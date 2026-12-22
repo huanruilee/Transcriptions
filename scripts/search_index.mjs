@@ -2,8 +2,10 @@
 // Index shards are derived artifacts: emitted into the build output (or a
 // scratch directory via CLI), never committed and never written back into
 // course/session JSON. Scope mirrors the reader: every courses/*/course.json
-// course, its sessions plus pendingSessions (the same set App.vue lists).
+// listed course, its sessions plus pendingSessions. Unlisted courses remain
+// directly readable but are omitted from all discovery shards and metadata.
 import fs from 'node:fs';
+import {isUnlistedCourse} from '../src/utils/courseVisibility.js';
 import {projectApprovedRebuild} from '../src/utils/approvedRebuildReader.js';
 import {applyTimingOverlay} from '../src/utils/audioCalibrationOverlay.js';
 import {sanitizeQuoteText} from '../src/utils/quoteSanitizer.js';
@@ -35,7 +37,7 @@ export async function generateSearchIndex(root = process.cwd()) {
     if (!fs.existsSync(coursePath)) continue;
     const course = JSON.parse(fs.readFileSync(coursePath, 'utf8'));
     const courseId = course.courseId;
-    if (!courseId) continue;
+    if (!courseId || isUnlistedCourse(courseId)) continue;
     const tocPath = path.join(coursesDir,dir,'toc.json');
     const toc = fs.existsSync(tocPath) ? JSON.parse(fs.readFileSync(tocPath,'utf8')) : {};
     const records = [], sessionList = [], nodeList = [];

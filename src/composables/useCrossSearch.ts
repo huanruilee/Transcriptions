@@ -1,6 +1,7 @@
 import {computed,nextTick,onMounted,onBeforeUnmount,ref,shallowRef,watch} from 'vue';
 import type {ComputedRef,ShallowRef,Ref} from 'vue';
 import {renderSlices,yieldRenderTask} from '../utils/searchRenderBudget';
+import {isUnlistedCourse} from '../utils/courseVisibility.js';
 import {COPYRIGHT_LINE} from '../utils/citation';
 export function useCrossSearch(measureLayout:()=>unknown=()=>{},measureFilters:()=>unknown=()=>{}){
  const baseUrl=import.meta.env.BASE_URL || '/';
@@ -37,7 +38,7 @@ export function useCrossSearch(measureLayout:()=>unknown=()=>{},measureFilters:(
  watch([nodeFilter,fieldFilter,query],reset);
  function clearFilters(){courseFilter.value='';sessionFilter.value='';nodeFilter.value='';fieldFilter.value='body';reset();}
  async function loadManifest(){
-  if(!manifestPromise){manifestPromise=fetch(`${baseUrl}search-index/manifest.json`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('manifest 載入失敗');return r.json();}).then(m=>{if(m.version!==2)throw new Error('索引版本不符');courses.value=m.courses;return m;});manifestPromise.catch(()=>{manifestPromise=null;});}
+  if(!manifestPromise){manifestPromise=fetch(`${baseUrl}search-index/manifest.json`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('manifest 載入失敗');return r.json();}).then(m=>{if(m.version!==2)throw new Error('索引版本不符');const visible={...m,courses:m.courses.filter((c:any)=>!isUnlistedCourse(c.courseId))};courses.value=visible.courses;return visible;});manifestPromise.catch(()=>{manifestPromise=null;});}
   return manifestPromise;
  }
  async function runSearch(continuation=false){

@@ -15,7 +15,7 @@
       <section class="course-chooser-inner" aria-labelledby="course-chooser-title">
         <header class="chooser-header">
           <h1 id="course-chooser-title">請選擇課程</h1>
-          <p class="chooser-subtitle">逐字稿閱讀平台 · 共 {{ courseStore.catalog.length }} 門課程</p>
+          <p class="chooser-subtitle">逐字稿閱讀平台 · 共 {{ courseStore.listedCatalog.length }} 門課程</p>
         </header>
 
         <div v-if="recentCourses.length && !chooserSearch.trim()" class="chooser-recent">
@@ -269,8 +269,11 @@
             v-model="courseStore.currentCourseId"
             class="course-dropdown"
           >
+            <option v-if="isUnlistedCourse(courseStore.currentCourseId)" :value="courseStore.currentCourseId" disabled hidden>
+              {{ courseStore.currentCourse.title }} ({{ courseStore.currentCourse.master }})
+            </option>
             <option
-              v-for="c in courseStore.catalog"
+              v-for="c in courseStore.listedCatalog"
               :key="c.id"
               :value="c.id"
             >
@@ -977,6 +980,7 @@ import TransitionNote from './components/TransitionNote.vue';
 import { useAdjudication } from './composables/useAdjudication';
 import StudyScaffoldingPanel from './components/StudyScaffoldingPanel.vue';
 import { usePlayerStore } from './stores/player';
+import {isUnlistedCourse,updateCourseRobots} from './utils/courseVisibility.js';
 import { useCourseStore, type CourseMeta } from './stores/course';
 import { useUIStore } from './stores/ui';
 import { useAnnotationStore } from './stores/annotation';
@@ -1072,6 +1076,10 @@ const FLOATING_ACTIONS_KEY = 'transcriptions-reader:v1:floating-actions-collapse
 const isCourseChooserOpen = ref(false);
 const isCrossSearchOpen = ref(false);
 const isChoosingCourse = ref(false);
+// Keep crawler hints in step with SPA navigation, including the chooser.
+watch([() => courseStore.currentCourseId, isCourseChooserOpen], ([courseId, chooser]) => {
+  updateCourseRobots(chooser ? '' : courseId);
+});
 
 // ── 課程選擇頁：搜尋與最近觀看 ────────────────────────────────
 const RECENT_COURSES_KEY = 'szyd-recent-courses';
@@ -1083,9 +1091,9 @@ function loadRecentCourses() {
     const raw = localStorage.getItem(RECENT_COURSES_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) return;
-    // 僅保留 catalog 中仍存在的課程，最多 3 筆
+    // 僅保留公開目錄中的課程，最多 3 筆
     recentCourseIds.value = parsed
-      .filter((id: unknown) => typeof id === 'string' && courseStore.catalog.some((c: CourseMeta) => c.id === id))
+      .filter((id: unknown) => typeof id === 'string' && courseStore.listedCatalog.some((c: CourseMeta) => c.id === id))
       .slice(0, 3);
   } catch {
     recentCourseIds.value = [];
@@ -1104,14 +1112,14 @@ function recordRecentCourse(courseId: string) {
 
 const recentCourses = computed<CourseMeta[]>(() =>
   recentCourseIds.value
-    .map((id) => courseStore.catalog.find((c: CourseMeta) => c.id === id))
+    .map((id) => courseStore.listedCatalog.find((c: CourseMeta) => c.id === id))
     .filter((c): c is CourseMeta => Boolean(c)),
 );
 
 const displayedCourses = computed<CourseMeta[]>(() => {
   const q = chooserSearch.value.trim().toLowerCase();
-  if (!q) return courseStore.catalog as CourseMeta[];
-  return (courseStore.catalog as CourseMeta[]).filter((c) =>
+  if (!q) return courseStore.listedCatalog as CourseMeta[];
+  return (courseStore.listedCatalog as CourseMeta[]).filter((c) =>
     [c.title, c.master, c.description].some((t) => (t || '').toLowerCase().includes(q)),
   );
 });
