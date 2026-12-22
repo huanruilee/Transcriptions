@@ -2272,7 +2272,15 @@ function onSessionHashChange() {
   if (hash && hash !== currentSessionId.value) void loadSession(hash);
 }
 
-onMounted(async () => {
+// Keep the complete mount task owned by this reader, including asynchronous
+// approval/timing verification. Consumers can await it before releasing mocks.
+let initialReaderLoad: Promise<void> = Promise.resolve();
+onMounted(() => {
+  initialReaderLoad = initializeReader();
+  return initialReaderLoad;
+});
+
+async function initializeReader() {
   document.body.setAttribute('data-theme', uiStore.theme);
   syncReaderHeaderHeight();
   setupKeyboardShortcuts();
@@ -2329,7 +2337,7 @@ onMounted(async () => {
   applyDeepLink();
   try { floatingActionsCollapsed.value = JSON.parse(localStorage.getItem(FLOATING_ACTIONS_KEY) || 'false') === true; } catch { floatingActionsCollapsed.value = false; }
   if (!isReaderDisposed) isInitialMounted = true;
-});
+}
 
 onUnmounted(() => {
   window.removeEventListener('beforeunload',warnProofreadLeave);
@@ -2578,7 +2586,9 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
             const timingResponse = await fetch(`${baseUrl}${cPath}/${sessionInfo.audioCalibrationOverlay}`, { cache: 'no-store', signal: controller.signal });
             if (!timingResponse.ok) throw new Error(`HTTP ${timingResponse.status}`);
             if (!isCurrentLoad()) return;
-            data = await applyTimingOverlay(data, sourceText, publicationText, await timingResponse.text(), sessionInfo.audioCalibrationOverlayDigest);
+            const timingText = await timingResponse.text();
+            if (!isCurrentLoad()) return;
+            data = await applyTimingOverlay(data, sourceText, publicationText, timingText, sessionInfo.audioCalibrationOverlayDigest);
           } catch (timingError) {
             if (!isCurrentLoad()) return;
             data.qualityReview.readerNotice += ' 時間校準載入或版本驗證失敗，已保留原時間。';
@@ -3071,6 +3081,7 @@ if (typeof window !== 'undefined') {
       if (s) handleSentenceClick(s);
     },
     loadSession: (sid: string) => loadSession(sid),
+    waitForInitialLoad: () => initialReaderLoad,
   };
 }
 </script>

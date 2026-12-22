@@ -14,34 +14,36 @@ for (const sid of ['30','31']) for (const rapid of [false,true]) {
     vi.useFakeTimers({toFake:['setTimeout','clearTimeout','setInterval','clearInterval']});
     const settings=(window as any).happyDOM.settings;
     const oldIframe=settings.enableIframePageLoading, oldScripts=settings.disableJavaScriptFileLoading, oldSuccess=settings.handleDisabledFileLoadingAsSuccess;
-    settings.enableIframePageLoading=false;settings.disableJavaScriptFileLoading=true;settings.handleDisabledFileLoadingAsSuccess=true;
-    const frameWindow={postMessage:vi.fn()};
-    vi.spyOn(HTMLIFrameElement.prototype,'contentWindow','get').mockReturnValue(frameWindow as unknown as Window);
-    const pinia=createPinia();setActivePinia(pinia);
-    const annotation=useAnnotationStore(pinia);
-    const player=usePlayerStore(pinia);
-    window.history.replaceState({},'',`/?course=shi-liang-lun-er#session-${sid}`);
-    const source=JSON.parse(fs.readFileSync(`courses/釋量論第二品/sessions/session_${sid}.json`,'utf8'));
-    const timing=JSON.parse(fs.readFileSync(`courses/釋量論第二品/publications/lecture_${sid}_timing_overlay.json`,'utf8'));
-    const rows=source.paragraphs.flatMap((p:any)=>p.sentences).map((s:any)=>({...s,...(timing.items.find((r:any)=>r.id===s.id)||{})}));
-    const fetchMock=vi.spyOn(globalThis,'fetch').mockImplementation(async(input:any)=>{
-      const url=String(input);const file=url.includes('catalog')?'courses/catalog.json':url.replace(/^\//,'');
-      return fs.existsSync(file)&&fs.statSync(file).isFile()?new Response(fs.readFileSync(file,'utf8')):new Response('{}',{status:404});
-    });
-    let now=100000;const time=vi.spyOn(Date,'now').mockImplementation(()=>now);
-    const wrapper=mount(App,{attachTo:document.body,global:{plugins:[pinia]}});
+    let wrapper: ReturnType<typeof mount> | undefined;
+    let initialLoad: Promise<void> | undefined;
     try {
+      settings.enableIframePageLoading=false;settings.disableJavaScriptFileLoading=true;settings.handleDisabledFileLoadingAsSuccess=true;
+      const frameWindow={postMessage:vi.fn()};
+      vi.spyOn(HTMLIFrameElement.prototype,'contentWindow','get').mockReturnValue(frameWindow as unknown as Window);
+      const pinia=createPinia();setActivePinia(pinia);
+      const annotation=useAnnotationStore(pinia);
+      const player=usePlayerStore(pinia);
+      window.history.replaceState({},'',`/?course=shi-liang-lun-er#session-${sid}`);
+      const source=JSON.parse(fs.readFileSync(`courses/釋量論第二品/sessions/session_${sid}.json`,'utf8'));
+      const timing=JSON.parse(fs.readFileSync(`courses/釋量論第二品/publications/lecture_${sid}_timing_overlay.json`,'utf8'));
+      const rows=source.paragraphs.flatMap((p:any)=>p.sentences).map((s:any)=>({...s,...(timing.items.find((r:any)=>r.id===s.id)||{})}));
+      vi.spyOn(globalThis,'fetch').mockImplementation(async(input:any)=>{
+        const url=String(input);const file=url.includes('catalog')?'courses/catalog.json':url.replace(/^\//,'');
+        return fs.existsSync(file)&&fs.statSync(file).isFile()?new Response(fs.readFileSync(file,'utf8')):new Response('{}',{status:404});
+      });
+      let now=100000;vi.spyOn(Date,'now').mockImplementation(()=>now);
+      wrapper=mount(App,{attachTo:document.body,global:{plugins:[pinia]}});
       // Verify the effective happy-dom setting, not an ignored ad-hoc property.
       expect(settings.disableJavaScriptFileLoading).toBe(true);
+      initialLoad = (window as any).__TEST_API__.waitForInitialLoad();
+      await initialLoad;
       await flushPromises();
-      // Wait for the accepted overlay to be committed, not just a source-shaped DOM.
+      // Completion includes approval and timing verification; fake time does not poll native crypto.
       const testedIndices = [0,8,34,Math.floor(rows.length/2),rows.length-1];
-      await vi.waitFor(()=>{
-        for (const index of testedIndices) {
-          expect(player.sentences[index]?.id).toBe(rows[index].id);
-          expect(player.sentences[index]?.start_time).toBe(rows[index].start);
-        }
-      });
+      for (const index of testedIndices) {
+        expect(player.sentences[index]?.id).toBe(rows[index].id);
+        expect(player.sentences[index]?.start_time).toBe(rows[index].start);
+      }
       expect(wrapper.findAll('.paragraph-block > .sentence')).toHaveLength(rows.length);
       for (const index of testedIndices) {
         const row=rows[index];now+=rapid?100:1000;
@@ -84,14 +86,16 @@ for (const sid of ['30','31']) for (const rapid of [false,true]) {
       selection.mockRestore();
     } finally {
       try {
-        wrapper.unmount();
+        wrapper?.unmount();
+        // Cancellation prevents new requests; drain native promises before restoring fetch/clock.
+        await initialLoad;
         await flushPromises();
         await (window as any).happyDOM.abort();
         await flushPromises();
       } finally {
         // A rejected async drain must still restore shared globals for the next case.
         vi.clearAllTimers();
-        fetchMock.mockRestore();time.mockRestore();
+        vi.restoreAllMocks();
         settings.enableIframePageLoading=oldIframe;settings.disableJavaScriptFileLoading=oldScripts;settings.handleDisabledFileLoadingAsSuccess=oldSuccess;
       }
     }
