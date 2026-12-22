@@ -18,7 +18,17 @@ test('unlisted courses stay out of chooser, recents and global search',async({pa
   await panel.getByTestId('cross-search-input').fill(term);
   await panel.getByTestId('cross-search-submit').click();
   await expect(panel.getByRole('status')).toContainText('沒有找到');
-  await expect(panel.locator('.cross-search-result')).toHaveCount(0);
+  // Complete every batch: other courses may legitimately mention these names.
+  for(let batch=0;await panel.locator('.cross-search-continue').count();batch++){
+   expect(batch).toBeLessThan(30);
+   await panel.locator('.cross-search-continue').click();
+   await expect(panel.getByTestId('cross-search-submit')).toBeEnabled();
+  }
+  await expect(panel.getByRole('status')).not.toContainText('目前已查範圍');
+  for(const id of hidden)await expect(panel.locator(`.cross-search-result[href*="course=${id}"]`)).toHaveCount(0);
+  if(term==='朝聖正行')await expect(panel.locator('.cross-search-result')).toHaveCount(0);
+  // 朝聖前行 is also mentioned in the public study-group course; retain those hits.
+  if(term==='朝聖前行')for(const hit of await panel.locator('.cross-search-result').all())await expect(hit).toHaveAttribute('href',/course=shi-liang-lun-study-group-2025/);
  }
  // Other courses retain real body search and deep links.
  await panel.getByTestId('cross-search-course').selectOption('san-zhu-yao-dao');
