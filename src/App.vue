@@ -1042,7 +1042,8 @@ const playerStore = usePlayerStore();
 const courseStore = useCourseStore();
 const uiStore = useUIStore();
 const annotationStore = useAnnotationStore();
-const resourceCache = createJsonResourceCache((url) => fetch(url, { cache: 'no-store' }));
+const readerAbort = new AbortController();
+const resourceCache = createJsonResourceCache((url) => fetch(url, { cache: 'no-store', signal: readerAbort.signal }));
 const initialReaderPreferences = loadReaderPreferences();
 uiStore.$patch({
   theme: initialReaderPreferences.theme,
@@ -1424,6 +1425,9 @@ const isLoading = ref(false);
 const qaMarks = useQaMarks(()=>courseStore.currentCourseId,()=>currentSessionId.value,paragraphs,isLoading,()=>currentTocTree.value);
 const sessionLoadError = ref<string | null>(null);
 let sessionLoadToken = 0;
+let courseLoadToken = 0;
+let sessionAbort: AbortController | null = null;
+let tocSeekTimer: ReturnType<typeof setTimeout> | null = null;
 const isMediaPlaying = ref(false);
 const mediaDuration = ref(0);
 const currentSpeaker = ref('');
@@ -1830,9 +1834,10 @@ function setFloatingActionsCollapsed(value: boolean) {
 
 let deepLinkSyncTimer: ReturnType<typeof setTimeout> | null = null;
 watch(() => [playerStore.currentTime, playerStore.activeSentenceId], ([time, sentenceId]) => {
-  if (!isInitialMounted || !Number.isFinite(time) || time < 0) return;
+  if (isReaderDisposed || !isInitialMounted || isLoading.value || !Number.isFinite(time) || time < 0) return;
   if (deepLinkSyncTimer) clearTimeout(deepLinkSyncTimer);
   deepLinkSyncTimer = setTimeout(() => {
+    if (isReaderDisposed) return;
     const url = new URL(window.location.href);
     url.searchParams.set('t', String(Math.floor(Number(time))));
     if (sentenceId) url.searchParams.set('segId', String(sentenceId));
@@ -1862,6 +1867,7 @@ function seekRelative(deltaSeconds: number) {
 
 // 音訊與影音跳轉 (同時支援 HTML5 Audio 與 YouTube Iframe API)
 function seekToTime(time: number) {
+  if (isReaderDisposed) return;
   proofreadEnd = null;
   adjudication.stopAudition();
   hasMediaEnded.value = false;
@@ -2129,9 +2135,16 @@ function onYouTubeMessage(event: MessageEvent) {
 // 科判跳轉 (跨講或本講時間戳)
 function handleTOCSeek(targetSession: string, timestamp: number) {
   if (targetSession && targetSession !== currentSessionId.value) {
-    loadSession(targetSession).then(() => {
+    const courseId = courseStore.currentCourseId;
+    const loading = loadSession(targetSession);
+    const token = sessionLoadToken;
+    loading.then(() => {
+      if (isReaderDisposed || token !== sessionLoadToken || courseId !== courseStore.currentCourseId) return;
       if (typeof timestamp === 'number' && timestamp >= 0) {
-        setTimeout(() => seekToTime(timestamp), 200);
+        if (tocSeekTimer !== null) clearTimeout(tocSeekTimer);
+        tocSeekTimer = setTimeout(() => {
+          if (!isReaderDisposed && token === sessionLoadToken && courseId === courseStore.currentCourseId) seekToTime(timestamp);
+        }, 200);
       }
     });
   } else if (typeof timestamp === 'number' && timestamp >= 0) {
@@ -2253,6 +2266,12 @@ function syncReaderHeaderHeight() {
   if (header) document.documentElement.style.setProperty('--reader-header-height', `${header.getBoundingClientRect().height}px`);
 }
 
+function onSessionHashChange() {
+  if (isReaderDisposed) return;
+  const hash = window.location.hash.replace('#session-', '').replace('#', '');
+  if (hash && hash !== currentSessionId.value) void loadSession(hash);
+}
+
 onMounted(async () => {
   document.body.setAttribute('data-theme', uiStore.theme);
   syncReaderHeaderHeight();
@@ -2280,16 +2299,13 @@ onMounted(async () => {
     }
   }
 
-  await loadRealCourseData();
-  if (isReaderDisposed) return;
+  const mountedCourseId = courseStore.currentCourseId;
+  const mountedCourseLoad = loadRealCourseData();
+  const mountedCourseToken = courseLoadToken;
+  await mountedCourseLoad;
+  if (isReaderDisposed || mountedCourseToken !== courseLoadToken || mountedCourseId !== courseStore.currentCourseId) return;
 
-  // 監聽 URL Hash 變更
-  window.addEventListener('hashchange', () => {
-    const hash = window.location.hash.replace('#session-', '').replace('#', '');
-    if (hash && hash !== currentSessionId.value) {
-      loadSession(hash);
-    }
-  });
+  window.addEventListener('hashchange', onSessionHashChange);
 
   const initialHash = window.location.hash.replace('#session-', '').replace('#', '');
   // 僅以 course.json 的 sessions 為準；絕不臆造寫死的講次編號（例如舊版的 '02A'），
@@ -2302,7 +2318,14 @@ onMounted(async () => {
     if (!isReaderDisposed) isInitialMounted = true;
     return;
   }
-  await loadSession(targetId);
+  // Course bootstrap is complete: live navigation must stay enabled even if
+  // another request supersedes the initial session before it finishes.
+  isInitialMounted = true;
+  const initialCourseId = courseStore.currentCourseId;
+  const initialLoad = loadSession(targetId);
+  const initialLoadToken = sessionLoadToken;
+  await initialLoad;
+  if (isReaderDisposed || initialLoadToken !== sessionLoadToken || initialCourseId !== courseStore.currentCourseId) return;
   applyDeepLink();
   try { floatingActionsCollapsed.value = JSON.parse(localStorage.getItem(FLOATING_ACTIONS_KEY) || 'false') === true; } catch { floatingActionsCollapsed.value = false; }
   if (!isReaderDisposed) isInitialMounted = true;
@@ -2311,6 +2334,16 @@ onMounted(async () => {
 onUnmounted(() => {
   window.removeEventListener('beforeunload',warnProofreadLeave);
   isReaderDisposed = true;
+  ++sessionLoadToken;
+  ++courseLoadToken;
+  sessionAbort?.abort();
+  readerAbort.abort();
+  resourceCache.clear();
+  window.removeEventListener('hashchange', onSessionHashChange);
+  if (deepLinkSyncTimer !== null) clearTimeout(deepLinkSyncTimer);
+  if (tocSeekTimer !== null) clearTimeout(tocSeekTimer);
+  deepLinkSyncTimer = null;
+  tocSeekTimer = null;
   cancelPendingAudioRestore();
   persistCurrentPlaybackPosition(true);
   mediaSessionController.dispose();
@@ -2351,6 +2384,10 @@ function showEmptyTranscriptState() {
 }
 
 async function loadRealCourseData() {
+  if (isReaderDisposed) return;
+  const courseToken = ++courseLoadToken;
+  const courseId = courseStore.currentCourseId;
+  const isCurrent = () => !isReaderDisposed && courseToken === courseLoadToken && courseId === courseStore.currentCourseId;
   const baseUrl = import.meta.env.BASE_URL || '/';
   const cPath = courseStore.currentCoursePath;
   try {
@@ -2358,6 +2395,7 @@ async function loadRealCourseData() {
       resourceCache.get<any>(`${baseUrl}${cPath}/course.json`),
       resourceCache.get<any>(`${baseUrl}${cPath}/toc.json`).catch(() => null),
     ]);
+    if (!isCurrent()) return;
     if (data) {
       currentPublicationState.value = data.transcriptPublicationState || '';
       currentCourseStudyGuides.value = Array.isArray(data.studyGuides) ? data.studyGuides : null;
@@ -2393,6 +2431,7 @@ async function loadRealCourseData() {
     }
     if (tocData) courseStore.setTOC(tocData);
   } catch (err) {
+    if (!isCurrent()) return;
     console.error('載入課程基本資料失敗:', err);
     sessionLoadError.value = '課程資料載入失敗，未顯示其他課程內容。請檢查網路後重試。';
   }
@@ -2413,7 +2452,10 @@ watch(() => courseStore.currentCourseId, async (newCourseId, oldCourseId) => {
     url.searchParams.set('course', newCourseId);
     window.history.replaceState({}, '', url.toString());
   }
-  await loadRealCourseData();
+  const courseLoad = loadRealCourseData();
+  const transitionToken = courseLoadToken;
+  await courseLoad;
+  if (isReaderDisposed || transitionToken !== courseLoadToken || newCourseId !== courseStore.currentCourseId) return;
   // 若是「返回上次閱讀」跨課還原：優先還原到原講次（僅當該講存在，絕不臆造）。
   const restoreSessionId = pendingRestoreSessionId.value;
   pendingRestoreSessionId.value = null;
@@ -2439,6 +2481,11 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
   const targetCourseId = courseStore.currentCourseId;
   loadedPlaybackIdentity = null;
   const loadToken = ++sessionLoadToken;
+  if (deepLinkSyncTimer !== null) clearTimeout(deepLinkSyncTimer);
+  deepLinkSyncTimer = null;
+  sessionAbort?.abort();
+  const controller = sessionAbort = new AbortController();
+  const isCurrentLoad = () => !isReaderDisposed && loadToken === sessionLoadToken && targetCourseId === courseStore.currentCourseId;
   sessionLoadError.value = null;
   // UX Stage 1 (Q1): never keep the previous session's text on screen
   // under a new title while loading or after a failed load.
@@ -2504,9 +2551,11 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
     const cPath = courseStore.currentCoursePath;
     try {
       const url = `${baseUrl}${cPath}/sessions/session_${sessionId}.json`;
-    const useRebuild = currentSessionInfo.value?.sourceRebuildInReader && currentRebuildUrl.value;
+    const sessionInfo = currentSessionInfo.value;
+    const rebuildUrl = currentRebuildUrl.value;
+    const useRebuild = sessionInfo?.sourceRebuildInReader && rebuildUrl;
     const sourceText = useRebuild
-      ? await fetch(url, { cache: 'no-store' }).then(async (res) => {
+      ? await fetch(url, { cache: 'no-store', signal: controller.signal }).then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.text();
       })
@@ -2514,29 +2563,35 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
     let data = sourceText !== null
       ? JSON.parse(sourceText)
       : await resourceCache.get<any>(url);
-    if (loadToken !== sessionLoadToken) return;
+    if (!isCurrentLoad()) return;
     let rebuildFailed = false;
     if (useRebuild) {
       try {
-        const rebuildResponse = await fetch(currentRebuildUrl.value.replace(/\.html$/, '.json'), { cache: 'no-store' });
+        const rebuildResponse = await fetch(rebuildUrl.replace(/\.html$/, '.json'), { cache: 'no-store', signal: controller.signal });
         if (!rebuildResponse.ok) throw new Error(`HTTP ${rebuildResponse.status}`);
         const publicationText = await rebuildResponse.text();
+        if (!isCurrentLoad()) return;
         data = await projectApprovedRebuild(sourceText, JSON.parse(publicationText));
-        if (currentSessionInfo.value?.audioCalibrationOverlay) {
+        if (!isCurrentLoad()) return;
+        if (sessionInfo?.audioCalibrationOverlay) {
           try {
-            const timingResponse = await fetch(`${baseUrl}${cPath}/${currentSessionInfo.value.audioCalibrationOverlay}`, { cache: 'no-store' });
+            const timingResponse = await fetch(`${baseUrl}${cPath}/${sessionInfo.audioCalibrationOverlay}`, { cache: 'no-store', signal: controller.signal });
             if (!timingResponse.ok) throw new Error(`HTTP ${timingResponse.status}`);
-            data = await applyTimingOverlay(data, sourceText, publicationText, await timingResponse.text(), currentSessionInfo.value.audioCalibrationOverlayDigest);
+            if (!isCurrentLoad()) return;
+            data = await applyTimingOverlay(data, sourceText, publicationText, await timingResponse.text(), sessionInfo.audioCalibrationOverlayDigest);
           } catch (timingError) {
+            if (!isCurrentLoad()) return;
             data.qualityReview.readerNotice += ' 時間校準載入或版本驗證失敗，已保留原時間。';
             console.warn('時間校準驗證失敗:', timingError);
           }
         }
       } catch (error) {
+        if (!isCurrentLoad()) return;
         rebuildFailed = true;
         console.warn('重整版驗證失敗，保留原稿:', error);
       }
     }
+    if (!isCurrentLoad()) return;
     currentReaderRebuiltAt.value = data.readerRebuiltAt || '';
     const outlinePromise = data.sourceOutlineId
       ? resourceCache.get<any>(`${baseUrl}${cPath}/source_outlines/${data.sourceOutlineId}.json`).catch((outlineError) => {
@@ -2549,6 +2604,7 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
       return null;
     });
     const [outlineData, verseData] = await Promise.all([outlinePromise, versePromise]);
+    if (!isCurrentLoad()) return;
     sourceOutline.value = outlineData;
     verseAnnotations.value = {};
     if (verseData) {
@@ -2649,7 +2705,7 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
       };
     });
 
-    if (isReaderDisposed || loadToken !== sessionLoadToken) return;
+    if (!isCurrentLoad()) return;
     paragraphs.value = parsedParagraphs;
 
     const allSentences = parsedParagraphs.flatMap((p: any) => p.sentences);
@@ -2690,7 +2746,7 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
       scheduleYouTubePlayerSetup();
     }
   } catch (err) {
-    if (loadToken !== sessionLoadToken) return;
+    if (!isCurrentLoad()) return;
     paragraphs.value = [];
     playerStore.setSentences([]);
     currentAudioUrl.value = '';
@@ -2706,7 +2762,7 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
     sessionLoadError.value = `第 ${sessionId} 堂載入失敗，未顯示其他講次內容。請檢查網路後重試。`;
     console.error(`載入講次 ${sessionId} 逐字稿失敗:`, err);
   } finally {
-    if (loadToken === sessionLoadToken) isLoading.value = false;
+    if (isCurrentLoad()) isLoading.value = false;
   }
 }
 

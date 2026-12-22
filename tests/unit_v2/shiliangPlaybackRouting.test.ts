@@ -4,19 +4,22 @@ import { createPinia, setActivePinia } from 'pinia';
 import fs from 'node:fs';
 import App from '../../src/App.vue';
 import { useAnnotationStore } from '../../src/stores/annotation';
+import { usePlayerStore } from '../../src/stores/player';
 
-afterEach(()=>vi.restoreAllMocks());
+afterEach(()=>{ vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 // Command routing uses the published overlay when present; acoustic acceptance is tested separately.
 for (const sid of ['30','31']) for (const rapid of [false,true]) {
   it(`session ${sid} ${rapid?'rapidly routes different':'routes'} clicked approved sentence IDs to the same video and exact stored seconds`, async()=>{
+    vi.useFakeTimers({toFake:['setTimeout','clearTimeout','setInterval','clearInterval']});
     const settings=(window as any).happyDOM.settings;
-    const oldIframe=settings.disableIframePageLoading, oldScripts=settings.disableJavaScriptFileLoading, oldSuccess=settings.handleDisabledFileLoadingAsSuccess;
-    settings.disableIframePageLoading=true;settings.disableJavaScriptFileLoading=true;settings.handleDisabledFileLoadingAsSuccess=true;
+    const oldIframe=settings.enableIframePageLoading, oldScripts=settings.disableJavaScriptFileLoading, oldSuccess=settings.handleDisabledFileLoadingAsSuccess;
+    settings.enableIframePageLoading=false;settings.disableJavaScriptFileLoading=true;settings.handleDisabledFileLoadingAsSuccess=true;
     const frameWindow={postMessage:vi.fn()};
     vi.spyOn(HTMLIFrameElement.prototype,'contentWindow','get').mockReturnValue(frameWindow as unknown as Window);
     const pinia=createPinia();setActivePinia(pinia);
     const annotation=useAnnotationStore(pinia);
+    const player=usePlayerStore(pinia);
     window.history.replaceState({},'',`/?course=shi-liang-lun-er#session-${sid}`);
     const source=JSON.parse(fs.readFileSync(`courses/釋量論第二品/sessions/session_${sid}.json`,'utf8'));
     const timing=JSON.parse(fs.readFileSync(`courses/釋量論第二品/publications/lecture_${sid}_timing_overlay.json`,'utf8'));
@@ -28,16 +31,25 @@ for (const sid of ['30','31']) for (const rapid of [false,true]) {
     let now=100000;const time=vi.spyOn(Date,'now').mockImplementation(()=>now);
     const wrapper=mount(App,{attachTo:document.body,global:{plugins:[pinia]}});
     try {
+      // Verify the effective happy-dom setting, not an ignored ad-hoc property.
+      expect(settings.disableJavaScriptFileLoading).toBe(true);
       await flushPromises();
-      await vi.waitFor(()=>expect(wrapper.findAll('.paragraph-block > .sentence')).toHaveLength(rows.length));
-      for (const index of [0,8,34,Math.floor(rows.length/2),rows.length-1]) {
+      // Wait for the accepted overlay to be committed, not just a source-shaped DOM.
+      const testedIndices = [0,8,34,Math.floor(rows.length/2),rows.length-1];
+      await vi.waitFor(()=>{
+        for (const index of testedIndices) {
+          expect(player.sentences[index]?.id).toBe(rows[index].id);
+          expect(player.sentences[index]?.start_time).toBe(rows[index].start);
+        }
+      });
+      expect(wrapper.findAll('.paragraph-block > .sentence')).toHaveLength(rows.length);
+      for (const index of testedIndices) {
         const row=rows[index];now+=rapid?100:1000;
         const win=(wrapper.find('#youtube-iframe').element as HTMLIFrameElement).contentWindow!;
         const post=vi.spyOn(win,'postMessage');
         const sentence=wrapper.find(`.paragraph-block > .sentence[id="${row.id}"]`);
         const child=sentence.find('span');
         await (child.exists()?child:sentence).trigger('click');
-        await flushPromises();
         const url=new URL(wrapper.find('#youtube-iframe').attributes('src'));
         expect(url.pathname).toBe(`/embed/${source.youtubeVideoId}`);
         expect(Number(url.searchParams.get('start'))).toBe(Math.floor(row.start));
@@ -70,6 +82,18 @@ for (const sid of ['30','31']) for (const rapid of [false,true]) {
       await wrapper.find(`.sentence[id="${last.id}"]`).trigger('click');
       expect(annotation.isEditorOpen).toBe(true);
       selection.mockRestore();
-    } finally {wrapper.unmount();fetchMock.mockRestore();time.mockRestore();settings.disableIframePageLoading=oldIframe;settings.disableJavaScriptFileLoading=oldScripts;settings.handleDisabledFileLoadingAsSuccess=oldSuccess;}
+    } finally {
+      try {
+        wrapper.unmount();
+        await flushPromises();
+        await (window as any).happyDOM.abort();
+        await flushPromises();
+      } finally {
+        // A rejected async drain must still restore shared globals for the next case.
+        vi.clearAllTimers();
+        fetchMock.mockRestore();time.mockRestore();
+        settings.enableIframePageLoading=oldIframe;settings.disableJavaScriptFileLoading=oldScripts;settings.handleDisabledFileLoadingAsSuccess=oldSuccess;
+      }
+    }
   });
 }
