@@ -1101,6 +1101,7 @@ function loadRecentCourses() {
 }
 
 function recordRecentCourse(courseId: string) {
+  if (isUnlistedCourse(courseId)) return;
   try {
     const next = [courseId, ...recentCourseIds.value.filter((id) => id !== courseId)].slice(0, 3);
     recentCourseIds.value = next;

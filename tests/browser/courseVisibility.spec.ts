@@ -17,7 +17,7 @@ test('unlisted courses stay out of chooser, recents and global search',async({pa
  for(const term of ['朝聖前行','朝聖正行']){
   await panel.getByTestId('cross-search-input').fill(term);
   await panel.getByTestId('cross-search-submit').click();
-  await expect(panel.getByRole('status')).toContainText('沒有找到');
+  await expect(panel.getByTestId('cross-search-submit')).toBeEnabled();
   // Complete every batch: other courses may legitimately mention these names.
   for(let batch=0;await panel.locator('.cross-search-continue').count();batch++){
    expect(batch).toBeLessThan(30);
@@ -38,12 +38,15 @@ test('unlisted courses stay out of chooser, recents and global search',async({pa
  await expect(panel.locator('.cross-search-result').first()).toHaveAttribute('href',/course=san-zhu-yao-dao/);
 });
 for(const id of hidden)test(`direct link remains readable and noindex follows SPA navigation: ${id}`,async({page})=>{
+ const previous=['si-fa-yin','san-zhu-yao-dao','ru-zhong-lun'];
+ await page.addInitScript(ids=>localStorage.setItem('szyd-recent-courses',JSON.stringify(ids)),previous);
  const response=await page.goto(`?course=${id}#session-01`);
  expect(response?.status()).toBe(200);
  await expect(page.locator('.session-article-title')).toBeVisible();
  await expect(page.locator('.paragraph-block').first()).toBeVisible();
  expect((await page.locator('.paragraph-block').first().innerText()).length).toBeGreaterThan(20);
  await expect(page.locator('#course-select')).toHaveValue(id);
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('szyd-recent-courses') || '[]'))).toEqual(previous);
  await expect(page.locator('#course-robots')).toHaveAttribute('content','noindex, follow');
  // The session hash route still loads another lecture.
  const firstTitle=await page.locator('.session-article-title').innerText();
