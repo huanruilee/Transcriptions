@@ -395,7 +395,7 @@ def build(segments: list[dict], rules: list[dict], session_id: str, title: str,
             },
         },
         'audioUrl': f'https://gx10-2887.tail378c21.ts.net/audio/20261129-chaosheng-zhengxing/session_{int(session_id)}.mp3',
-        'courseId': '20261129-chaosheng-zhengxing',
+        'courseId': 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770',
         'transcriptStatus': 'candidate-review-required',
     }
     stats = {'sentences': total, 'paragraphs': len(para_objs), 'reviewNeeded': review_count,

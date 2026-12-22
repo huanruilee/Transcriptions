@@ -47,7 +47,7 @@ page = f"""<!doctype html>
 <html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第24講待聽核清單</title><style>body{{max-width:900px;margin:auto;padding:24px 18px 80px;font:17px/1.85 Georgia,"Noto Serif TC",serif;background:#f8f4ec;color:#28352b}}h1,h2{{color:#8b351d}}li{{margin:0 0 14px}}.t{{color:#555;font-size:15px}}a{{color:#6c3e22}}table{{border-collapse:collapse;width:100%;font-size:15px}}td,th{{border:1px solid #d8cdb8;padding:6px 8px;text-align:left;vertical-align:top}}code{{font-size:14px}}</style><main>
 <h1>第24講｜朝聖正行開示（臥佛殿迴向）待聽核清單</h1>
-<p><a href="../../../?course=20261129-chaosheng-zhengxing#session-24">返回第24講讀者頁</a> · <a href="https://gx10-2887.tail378c21.ts.net/audio/20261129-chaosheng-zhengxing/session_24.mp3">開啟原音</a></p>
+<p><a href="../../../?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-24">返回第24講讀者頁</a> · <a href="https://gx10-2887.tail378c21.ts.net/audio/20261129-chaosheng-zhengxing/session_24.mp3">開啟原音</a></p>
 
 <h2>一、本版怎麼來的（揭露）</h2>
 <ul>
@@ -85,7 +85,7 @@ page = f"""<!doctype html>
 <li class="t">導讀（contentOverview）：由 eNeural DeepSeek-V4.1-Flash-1017 依候選正文起草（pipeline MiniMax-M3 初稿僅供參考、未採用），逐項回查 sentenceId 原文，引文與正文逐字相符；未經人工聽核。</li>
 </ul>
 <p class="t">本頁生成時間：{datetime.datetime.now().strftime('%Y-%m-%d %H:%M')}。本頁不代表已人工聽核、已定稿或已發布。</p>
-<p><a href="../../../?course=20261129-chaosheng-zhengxing#session-24">返回第24講讀者頁</a></p>
+<p><a href="../../../?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-24">返回第24講讀者頁</a></p>
 </main></html>
 """
 open(OUT, 'w', encoding='utf-8').write(page)

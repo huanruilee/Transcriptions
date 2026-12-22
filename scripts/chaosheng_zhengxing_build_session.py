@@ -308,9 +308,9 @@ def update_registry(repo: Path, course: str, session_id: str, title: str, date: 
     store_path = repo / "src" / "stores" / "course.ts"
     store = store_path.read_text(encoding="utf-8")
     pattern = re.compile(
-        r"(id: '20261129-chaosheng-zhengxing',[\s\S]*?sessionCount: )(\d+)")
+        r"(id: 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770',[\s\S]*?sessionCount: )(\d+)")
     store, count = pattern.subn(lambda m: m.group(1) + str(len(sessions)), store, count=1)
-    store = re.sub(r"(id: '20261129-chaosheng-zhengxing',[\s\S]*?updatedAt: ')[^']*(')",
+    store = re.sub(r"(id: 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770',[\s\S]*?updatedAt: ')[^']*(')",
                    lambda m: m.group(1) + last_updated[:10] + m.group(2), store, count=1)
     store_path.write_text(store, encoding="utf-8")
     return {"courseJson": str(course_json_path), "totalSessions": len(sessions),

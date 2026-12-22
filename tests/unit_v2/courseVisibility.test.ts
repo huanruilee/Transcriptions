@@ -4,8 +4,8 @@ import {defineComponent} from 'vue';
 import {useCrossSearch} from '../../src/composables/useCrossSearch';
 import {createPinia,setActivePinia} from 'pinia';
 import {useCourseStore} from '../../src/stores/course';
-import {isUnlistedCourse,updateCourseRobots} from '../../src/utils/courseVisibility.js';
-const hidden=['chao-sheng-qian-xing-2026','20261129-chaosheng-zhengxing'];
+import {isUnlistedCourse,updateCourseRobots,RETIRED_COURSE_IDS} from '../../src/utils/courseVisibility.js';
+const hidden=['cs-31a390d2b7f08ec2edb01da1b97e4b314d997111','cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770'];
 describe('unlisted course discovery and direct access',()=>{
  beforeEach(()=>{setActivePinia(createPinia());document.head.innerHTML='';});
  it('keeps both direct routes and all other catalog entries',()=>{
@@ -23,7 +23,7 @@ describe('unlisted course discovery and direct access',()=>{
 
 it('filters even an old manifest before rendering filters or dispatching search shards',async()=>{
  const postMessage=vi.fn();
- vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({version:2,courses:[...hidden,'si-fa-yin'].map(courseId=>({courseId,shards:[{path:courseId}],sessionList:[]}))})})));
+ vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({version:2,courses:[...hidden,...RETIRED_COURSE_IDS,'si-fa-yin'].map(courseId=>({courseId,shards:[{path:courseId}],sessionList:[]}))})})));
  vi.stubGlobal('Worker',class {postMessage=postMessage;terminate(){};});
  let search:any;
  const wrapper=mount(defineComponent({setup(){search=useCrossSearch();return()=>null;}}));

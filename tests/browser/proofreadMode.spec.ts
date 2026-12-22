@@ -3,7 +3,7 @@ test('proofread real session: local persistence, export, deep link and mobile co
  // Native transport is stubbed below; remote metadata must not restore t=557
  // between the controlled playback click and the relative seek assertion.
  await page.route('**/*.mp3',route=>route.abort());
- await page.goto('?course=20261129-chaosheng-zhengxing&t=557&segId=seg-0033&proofread=1#session-09');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&t=557&segId=seg-0033&proofread=1#session-09');
  const panel=page.locator('.proofread-panel');
  await expect(panel).toBeVisible();
  await expect(page.locator('#seg-0033')).toHaveClass(/proofread-linked/);
@@ -48,7 +48,7 @@ test('proofread real session: local persistence, export, deep link and mobile co
  await expect(panel).toContainText('已匯出：');
  const data=JSON.parse(await panel.getByTestId('proofread-export').inputValue());
  expect(data.corrections).toHaveLength(1);
- expect(data.corrections[0]).toMatchObject({course:'20261129-chaosheng-zhengxing',session:'09',segId:'seg-0033',originalText:original,correctedText:original+'（校核測試）',action:'edit'});
+ expect(data.corrections[0]).toMatchObject({course:'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770',session:'09',segId:'seg-0033',originalText:original,correctedText:original+'（校核測試）',action:'edit'});
  await panel.getByRole('button',{name:'取消定位'}).click();
  await expect(page.locator('#seg-0033')).toHaveCount(0);
  await panel.getByTestId('proofread-filter').uncheck();
@@ -66,12 +66,12 @@ test('proofread real session: local persistence, export, deep link and mobile co
 });
 
 test('double-click inline edit confirms, cancels, persists and downloads the existing JSON schema',async({page})=>{
- await page.goto('?course=20261129-chaosheng-zhengxing&segId=seg-0033&proofread=1#session-09');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&segId=seg-0033&proofread=1#session-09');
  const row=page.locator('#seg-0033');
  const sentence=row.locator('.proofread-corrected');
  const original=await sentence.textContent();
  const raw=await row.locator('.proofread-raw').textContent();
- const key='reader-proofread:v1:["20261129-chaosheng-zhengxing","09","seg-0033"]';
+ const key='reader-proofread:v1:["cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770","09","seg-0033"]';
  await sentence.dblclick();
  const inline=row.getByTestId('proofread-inline');
  await expect(inline).toBeFocused();
@@ -113,7 +113,7 @@ test('double-click inline edit confirms, cancels, persists and downloads the exi
  const data=JSON.parse(Buffer.concat(chunks).toString('utf8'));
  expect(data.version).toBe(1);
  expect(data.corrections).toHaveLength(1);
- expect(data.corrections[0]).toMatchObject({course:'20261129-chaosheng-zhengxing',session:'09',segId:'seg-0033',originalText:original,correctedText:original+'（離焦校定）',action:'edit'});
+ expect(data.corrections[0]).toMatchObject({course:'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770',session:'09',segId:'seg-0033',originalText:original,correctedText:original+'（離焦校定）',action:'edit'});
  await page.getByRole('button',{name:'結束校核模式'}).click();
  await expect(page.locator('.proofread-panel')).toHaveCount(0);
  await expect(page.locator('#seg-0033')).toContainText(original!);
@@ -124,7 +124,7 @@ test('double-click inline edit confirms, cancels, persists and downloads the exi
 
 test('session 12 keeps a single draft through IME, playback and awaiting, with sticky exports',async({page})=>{
  await page.route('**/*.mp3',route=>route.abort());
- await page.goto('?course=20261129-chaosheng-zhengxing&proofread=1#session-12');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&proofread=1#session-12');
  const panel=page.locator('.proofread-panel');
  const toolbar=panel.locator('.proofread-toolbar');
  await expect(toolbar.locator('button:disabled')).toHaveCount(3);
@@ -179,7 +179,7 @@ test('session 12 keeps a single draft through IME, playback and awaiting, with s
 
 test('selection, timecodes, keyboard editing, offline queue, draft recovery and reviewed import',async({page,context})=>{
  await page.route(/^https:\/\//,route=>route.abort());
- await page.goto('?course=20261129-chaosheng-zhengxing&segId=seg-0033&proofread=1#session-09');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&segId=seg-0033&proofread=1#session-09');
  const panel=page.locator('.proofread-panel');const row=page.locator('#seg-0033');const text=row.locator('.proofread-corrected');
  await expect(text).toBeVisible();const original=await text.textContent();
  await expect(row.locator('.proofread-save-status')).toHaveText('○ 未修改');
@@ -225,7 +225,7 @@ test('selection, timecodes, keyboard editing, offline queue, draft recovery and 
  await row.locator('[data-action=next]').press('Enter');
  expect(await page.evaluate(()=>document.activeElement?.className)).toContain('proofread-corrected');
  await page.reload();await expect(text).toHaveText(original+'（未存草稿）');
- const data={version:1,corrections:[{course:'20261129-chaosheng-zhengxing',session:'09',segId:'seg-0033',originalText:original,correctedText:'匯入校訂版',action:'edit',time:new Date().toISOString()}]};
+ const data={version:1,corrections:[{course:'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770',session:'09',segId:'seg-0033',originalText:original,correctedText:'匯入校訂版',action:'edit',time:new Date().toISOString()}]};
  await panel.locator('.proofread-transfer>summary').click();
  await panel.getByLabel('匯入修正 JSON',{exact:true}).setInputFiles({name:'correction.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
  await expect(panel.getByTestId('import-preview')).toContainText('將覆蓋 1 句');
@@ -240,7 +240,7 @@ test('selection, timecodes, keyboard editing, offline queue, draft recovery and 
 
 test('header groups, scoped search, distinct playback marks, timecodes and mobile disclosure',async({page},testInfo)=>{
  await page.route(/^https:\/\//,route=>route.abort());
- await page.goto('?course=20261129-chaosheng-zhengxing#session-09');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-09');
  await expect(page.locator('.session-article-title')).toBeVisible();
  if(testInfo.project.name==='mobile')await page.locator('.header-tools>summary').click();
  for(const name of ['閱讀','校勘','資料'])await expect(page.getByRole('group',{name,exact:true})).toBeVisible();
@@ -271,7 +271,7 @@ test('header groups, scoped search, distinct playback marks, timecodes and mobil
 
 test('session and course navigation can be cancelled and recover the scoped draft',async({page})=>{
  await page.route(/^https:\/\//,route=>route.abort());
- await page.goto('?course=20261129-chaosheng-zhengxing&segId=seg-0033&proofread=1#session-09');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&segId=seg-0033&proofread=1#session-09');
  const row=page.locator('#seg-0033');await row.locator('[data-action=edit]').click();
  await row.getByTestId('proofread-inline').fill('跨講保留的草稿');
  page.once('dialog',dialog=>dialog.dismiss());
@@ -285,14 +285,14 @@ test('session and course navigation can be cancelled and recover the scoped draf
  await expect(row.getByTestId('proofread-inline')).toHaveValue('跨講保留的草稿');
  page.once('dialog',dialog=>dialog.dismiss());
  await page.locator('#course-select').selectOption('san-zhu-yao-dao',{force:true});
- await expect(page.locator('#course-select')).toHaveValue('20261129-chaosheng-zhengxing');
+ await expect(page.locator('#course-select')).toHaveValue('cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770');
  await expect(row.getByTestId('proofread-inline')).toHaveValue('跨講保留的草稿');
  page.once('dialog',dialog=>dialog.accept());
  await page.locator('#course-select').selectOption('san-zhu-yao-dao',{force:true});
  await expect(page.locator('.session-article-title')).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>(window as any).__TEST_API__.getState().sessionId)).toBe('01');
  // Unlisted courses remain reachable by direct links, not discovery dropdowns.
- await page.goto('?course=20261129-chaosheng-zhengxing&segId=seg-0033&proofread=1#session-09');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&segId=seg-0033&proofread=1#session-09');
  await expect.poll(()=>page.evaluate(()=>(window as any).__TEST_API__.getState().sessionId)).toBe('09');
  await expect(row.getByTestId('proofread-inline')).toHaveValue('跨講保留的草稿');
  await row.getByTestId('proofread-inline').press('Enter');
@@ -308,7 +308,7 @@ test('session and course navigation can be cancelled and recover the scoped draf
 
 test('B bottom workflow, resume, undo and playback modes',async({page})=>{
  await page.route('**/*.mp3',route=>route.abort());
- await page.goto('?course=20261129-chaosheng-zhengxing&proofread=1#session-12');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&proofread=1#session-12');
  const panel=page.locator('.proofread-panel');
  await expect(panel).toBeVisible();
  const bar=panel.locator('.proofread-bottom');
@@ -379,7 +379,7 @@ test('B bottom workflow, resume, undo and playback modes',async({page})=>{
 
 test('proofread rate survives reload without resume and resets media to 1x',async({page})=>{
  await page.route('**/*.mp3',route=>route.abort());
- await page.goto('?course=20261129-chaosheng-zhengxing&proofread=1#session-12');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&proofread=1#session-12');
  const rate=page.getByLabel('校核播放速度');
  await rate.selectOption('0.75');
  await expect(page.locator('#audio-element')).toHaveJSProperty('playbackRate',.75);
@@ -391,7 +391,7 @@ test('proofread rate survives reload without resume and resets media to 1x',asyn
 
 test('dark-theme next-awaiting flash keeps save-state text readable',async({page})=>{
  await page.route('**/*.mp3',route=>route.abort());
- await page.goto('?course=20261129-chaosheng-zhengxing&proofread=1#session-12');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&proofread=1#session-12');
  const panel=page.locator('.proofread-panel');await expect(panel).toBeVisible();
  if(await page.locator('.header-tools>summary').isVisible())await page.locator('.header-tools>summary').click();
  await page.locator('#theme-zen-btn').click();
@@ -413,7 +413,7 @@ test('dark-theme next-awaiting flash keeps save-state text readable',async({page
 test('mobile session drawer stays above the proofreading bottom bar',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.route('**/*.mp3',route=>route.abort());
- await page.goto('?course=20261129-chaosheng-zhengxing&proofread=1#session-12');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&proofread=1#session-12');
  await expect(page.locator('.proofread-bottom')).toBeVisible();
  await page.locator('#sidebar-toggle').click();
  const sidebar=page.locator('.sidebar');await expect(sidebar).toHaveClass(/mobile-open/);
@@ -430,7 +430,7 @@ test('mobile session drawer stays above the proofreading bottom bar',async({page
 
 test('cross-course switching asks once even when both courses have session-09 drafts',async({page})=>{
  await page.route(/^https:\/\//,route=>route.abort());
- await page.goto('?course=20261129-chaosheng-zhengxing&proofread=1&segId=seg-0033#session-09');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&proofread=1&segId=seg-0033#session-09');
  await page.locator('#seg-0033 [data-action=edit]').click();
  await page.getByTestId('proofread-inline').fill('甲課09未儲存草稿');
  await page.evaluate(async()=>{
@@ -442,13 +442,13 @@ test('cross-course switching asks once even when both courses have session-09 dr
  await page.locator('#course-select').selectOption('shi-liang-lun-er',{force:true});
  await expect.poll(()=>page.evaluate(()=>(window as any).__TEST_API__.getState().sessionId)).toBe('01');
  expect(prompts).toBe(1);
- expect(await page.evaluate(()=>localStorage.getItem('reader-proofread-draft:v1:20261129-chaosheng-zhengxing:09'))).toContain('甲課09未儲存草稿');
+ expect(await page.evaluate(()=>localStorage.getItem('reader-proofread-draft:v1:cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770:09'))).toContain('甲課09未儲存草稿');
  expect(await page.evaluate(()=>localStorage.getItem('reader-proofread-draft:v1:shi-liang-lun-er:09'))).toContain('乙課09草稿');
 });
 
 test('768px keeps mobile disclosure closed across resize and uses the mobile sidebar',async({page})=>{
  await page.route(/^https:\/\//,route=>route.abort());
- await page.goto('?course=20261129-chaosheng-zhengxing#session-09');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-09');
  await expect(page.locator('.session-article-title')).toBeVisible();
  await page.setViewportSize({width:767,height:900});
  const details=page.locator('.header-tools'),summary=details.locator('summary');
@@ -470,7 +470,7 @@ test('768px keeps mobile disclosure closed across resize and uses the mobile sid
 
 test('ordinary reader ignores dragged selection and opens the editor on native double-click',async({page})=>{
  await page.route(/^https:\/\//,route=>route.abort());
- await page.goto('?course=20261129-chaosheng-zhengxing#session-09');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-09');
  const sentence=page.locator('.paragraph-block > .sentence').first();
  await expect(sentence).toBeVisible();
  await sentence.scrollIntoViewIfNeeded();

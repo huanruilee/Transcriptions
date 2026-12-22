@@ -76,7 +76,7 @@ test('generator: manifest and shards cover reader courses deterministically', as
   const first = await generateSearchIndex(process.cwd());
   const second = await generateSearchIndex(process.cwd());
   assert.deepEqual(first.manifest, second.manifest);
-  const excluded = new Set(['chao-sheng-qian-xing-2026', '20261129-chaosheng-zhengxing']);
+  const excluded = new Set(['cs-31a390d2b7f08ec2edb01da1b97e4b314d997111', 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770']);
   const catalog = JSON.parse(fs.readFileSync('courses/catalog.json', 'utf8')).courses;
   assert.deepEqual(new Set(first.manifest.courses.map(c => c.courseId)), new Set(catalog.filter(c => !excluded.has(c.id)).map(c => c.id)));
   for (const shard of first.shards.values()) assert.ok(!excluded.has(shard.courseId));

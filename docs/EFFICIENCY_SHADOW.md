@@ -3,9 +3,9 @@
 本入口為 opt-in；舊 CLI 與三個 acceptance jobs 維持原行為。不要求第 2／7 講換管線。不覆寫任何課程檔案，影子未通過不得切換或 merge。依 [第一期範圍](FOUNDATION_PHASE1.md) 只支援朝聖正行既有 quality 01／02 與整課 correction-dates。其他產物尚未納管，遇到未知範圍跑 full。
 
 ```sh
-node scripts/transcript_pipeline.mjs --batch --course 20261129-chaosheng-zhengxing --session 01,02 --base HEAD --head HEAD
-node scripts/transcript_pipeline.mjs --batch --course 20261129-chaosheng-zhengxing --range 01:02 --base HEAD --head HEAD
-node scripts/transcript_pipeline.mjs --finalize --course 20261129-chaosheng-zhengxing --base HEAD --head HEAD --out-dir /tmp/fresh-shadow
+node scripts/transcript_pipeline.mjs --batch --course cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770 --session 01,02 --base HEAD --head HEAD
+node scripts/transcript_pipeline.mjs --batch --course cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770 --range 01:02 --base HEAD --head HEAD
+node scripts/transcript_pipeline.mjs --finalize --course cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770 --base HEAD --head HEAD --out-dir /tmp/fresh-shadow
 ```
 
 兩模式都從固定 Git commit 讀取來源及 baseline。batch 必須指定 session 清單或含端點的零填充 range，只讀取／解析該範圍的 session，不生成或改彙總；finalize 驗整課，使用現有 renderArtifacts（quality 模板、renderCorrectionDates），日期彙總從每講 SSOT 生成，不手改。finalize 傳入 base/head 時也委派既有 strict publish preflight，保留 blocking／legacy 語義。baseline 不可取得即失敗，新講無舊檔允許新原始軌。rawText 沿用 structural 模式的 concat 原始軌守衛；本入口不宣稱驗證人工來源映射。

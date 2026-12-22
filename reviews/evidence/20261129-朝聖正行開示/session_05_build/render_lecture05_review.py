@@ -54,7 +54,7 @@ def main(session_path, out_path):
         f'<title>第05講 朝聖正行開示（2026.12.01）｜待聽核清單</title>',
         f'<style>{STYLE}</style>',
         '<h1>第05講｜朝聖正行開示（2026.12.01 第二次問答）待聽核清單</h1>',
-        '<p><a href="../../../?course=20261129-chaosheng-zhengxing#session-05">返回第05講閱讀頁</a></p>',
+        '<p><a href="../../../?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-05">返回第05講閱讀頁</a></p>',
         f'<p>{esc(note)}</p>',
         f'<p>本頁列出本講正文標記為「待聽核」的 {len(flagged)} 句。句子是候選轉寫文字'
         '（待閱校版：機器辨識＋規則校正＋插入式標點還原）的閱讀版校訂結果，'

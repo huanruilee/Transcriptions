@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """session_24 contentOverview：eNeural DeepSeek-V4.1-Flash-1017 依候選正文起草（pipeline MiniMax-M3 初稿未採用）（引文逐字取自 session JSON）。
 
-用法：先跑 `node scripts/content_overview_pipeline.mjs --session 20261129-chaosheng-zhengxing/session_24 --apply`
+用法：先跑 `node scripts/content_overview_pipeline.mjs --session cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770/session_24 --apply`
 （生成 sourceDigest／generatedAt），再跑本腳本改寫條目與 review 明細。
 本腳本另以 pipeline 的 computeSourceDigest 重算 sourceDigest（正文併句改動後 pipeline 的
 --apply 會因 SOURCE_DIGEST_MISMATCH 而不寫回，故在此對現行 sentences 重算並寫入）。

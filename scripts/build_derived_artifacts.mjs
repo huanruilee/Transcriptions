@@ -22,7 +22,7 @@ export function renderArtifacts(course,sessions) {
   ]);
 }
 export function build({course=COURSE,outDir,sourceRef='HEAD',baselineRef=null,manifestPath}) {
-  if(![COURSE,'20261129-chaosheng-zhengxing'].includes(course))throw Error('Unsupported shadow course');
+  if(![COURSE,'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770'].includes(course))throw Error('Unsupported shadow course');
   const root=fs.realpathSync(git('rev-parse','--show-toplevel').toString().trim());
   function canonical(target) {
     let ancestor=path.resolve(target),tail=[];

@@ -20,7 +20,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {type Page} from '@playwright/test';
 
 const repoRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
-export const ADJUDICATION_COURSE_ID='20261129-chaosheng-zhengxing';
+export const ADJUDICATION_COURSE_ID='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770';
 const SIDECAR_URL=`**/adjudication/${ADJUDICATION_COURSE_ID}.json`;
 
 async function sidecarModule(){

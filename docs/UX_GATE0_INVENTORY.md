@@ -25,12 +25,12 @@ originalText 保留原文，可能含方括號或其他過渡旁註；text 的�
 | course | 清單講數 | 清單狀態分佈 | session 頂層分佈 |
 | --- | ---: | --- | --- |
 | shi-liang-lun-study-group-2025 | 52 | {'{"status": "candidate"}': 50, '{"status": "review-ready"}': 1, '{"status": "candidate", "transcriptPublicationState": "candidate-review-required"}': 1} | {'{"transcriptStatus": "candidate"}': 51, '{"transcriptStatus": "review-ready"}': 1} |
-| 20261129-chaosheng-zhengxing | 25 | {'{"publicationState": "candidate-review-required", "status": "candidate", "transcriptStatus": "candidate-review-required"}': 25} | {'{"publicationState": "candidate-review-required"}': 6, '{"publicationState": "candidate-review-required", "transcriptStatus": "candidate-review-required"}': 19} |
+| cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770 | 25 | {'{"publicationState": "candidate-review-required", "status": "candidate", "transcriptStatus": "candidate-review-required"}': 25} | {'{"publicationState": "candidate-review-required"}': 6, '{"publicationState": "candidate-review-required", "transcriptStatus": "candidate-review-required"}': 19} |
 | san-zhu-yao-dao | 25 | {'{"status": "candidate", "transcriptStatus": "candidate-review-required"}': 1, '{"publicationState": "candidate-review-required", "status": "candidate"}': 24} | {'{"publicationState": "published"}': 1, '{"publicationState": "candidate-review-required"}': 24} |
 | ru-zhong-lun | 219 | {'{"transcriptStatus": "review-ready"}': 46, '{}': 173} | {'{"transcriptPublicationState": "review-ready"}': 46, '{}': 173} |
 | si-nian-zhu | 8 | {'{"publicationState": "candidate-review-required", "status": "candidate", "transcriptStatus": "candidate-review-required"}': 8} | {'{"publicationState": "candidate-review-required"}': 8} |
 | si-fa-yin | 11 | {'{"publicationState": "candidate-review-required", "status": "candidate", "transcriptStatus": "candidate-review-required"}': 11} | {'{"publicationState": "candidate-review-required"}': 11} |
-| chao-sheng-qian-xing-2026 | 6 | {'{"publicationState": "candidate-review-required", "status": "candidate", "transcriptStatus": "candidate-review-required"}': 6} | {'{"publicationState": "candidate-review-required"}': 6} |
+| cs-31a390d2b7f08ec2edb01da1b97e4b314d997111 | 6 | {'{"publicationState": "candidate-review-required", "status": "candidate", "transcriptStatus": "candidate-review-required"}': 6} | {'{"publicationState": "candidate-review-required"}': 6} |
 | pusa-jiu-shi-zhe-yang-cheng-fo | 32 | {'{"publicationState": "candidate-review-required", "status": "candidate"}': 32} | {'{}': 26, '{"publicationState": "candidate-review-required"}': 6} |
 | shi-liang-lun-er | 32 | {'{"status": "published"}': 32} | {'{}': 32} |
 | jin-gang-jing-1999 | 12 | {'{"publicationState": "candidate-review-required", "status": "candidate", "transcriptStatus": "candidate-review-required"}': 12} | {'{"publicationState": "candidate-review-required", "transcriptPublicationState": "candidate-review-required"}': 12} |

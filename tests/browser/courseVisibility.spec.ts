@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-const hidden=['chao-sheng-qian-xing-2026','20261129-chaosheng-zhengxing'];
+const hidden=['cs-31a390d2b7f08ec2edb01da1b97e4b314d997111','cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770'];
 test('unlisted courses stay out of chooser, recents and global search',async({page})=>{
  await page.addInitScript(ids=>localStorage.setItem('szyd-recent-courses',JSON.stringify(ids)),hidden);
  await page.goto('');
@@ -60,4 +60,14 @@ for(const id of hidden)test(`direct link remains readable and noindex follows SP
  await expect(page.locator('#course-robots')).toHaveCount(0);
  await expect(page.locator('.paragraph-block').first()).toBeVisible();
  await expect(page).toHaveURL(/course=si-fa-yin/);
+});
+
+for(const retired of ['chao-sheng-qian-xing-2026','20261129-chaosheng-zhengxing'])test(`retired course link opens chooser without redirect: ${retired}`,async({page})=>{
+ const requests:string[]=[];
+ page.on('request',request=>requests.push(request.url()));
+ await page.goto(`?course=${retired}#session-16`);
+ await expect(page.locator('.course-choice')).toHaveCount(8);
+ await expect(page.locator('.session-article-title')).toHaveCount(0);
+ expect(new URL(page.url()).searchParams.get('course')).toBe(retired);
+ expect(requests.some(url=>url.includes('/sessions/'))).toBe(false);
 });
