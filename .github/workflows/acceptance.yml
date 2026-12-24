@@ -149,6 +149,13 @@ jobs:
           ffmpeg -version
           ffprobe -version
 
+      - name: Make apt archives readable for cache save
+        if: needs.foundation.outputs.tier != 'light'
+        run: |
+          # apt recreates archives/partial as root (0700); the cache post-step
+          # runs as the runner user and needs to read every path it archives.
+          sudo chmod -R a+rX /var/cache/apt/archives
+
       - name: Verify reproducible QA marking sidecars
         if: needs.foundation.outputs.tier != 'light'
         run: |
