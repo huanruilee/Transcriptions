@@ -267,7 +267,8 @@
         }
       ],
       "historicalASRWindowsPreserved": true,
-      "formalReview": "deferred-to-postpublish"
+      "formalReview": "deferred-to-postpublish",
+      "disclosureSyncedAt": "2026-12-24 16:53"
     }
   },
   "audioAvailable": true,
@@ -445,7 +446,7 @@
     "status": "ai-reviewed"
   },
   "durationSec": 6287.751875,
-  "lastUpdated": "2026-12-24 13:44",
+  "lastUpdated": "2026-12-24 16:53",
   "mediaType": "audio/mp3",
   "paragraphs": [
     {
@@ -7631,8 +7632,11 @@
       "publicationState": "candidate-review-required",
       "rawTextNote": "699 句 rawText 逐字未動（703 個現存句物件扣除 4 個合併句）；4 個合併句（seg-0186、seg-1567、seg-1594、seg-1710）的 rawText 為原 2–3 個來源段依序串接，原字不增不改；被併入的 6 個原句物件已移除，其 id 列於「2026-12-04 修正：冗詞清除＋懸空句界就地合併＋待核標記與公開清單同步（第 A 批，文字層）」那筆修訂的 removedSentenceIds（seg-0191、seg-1575、seg-1582、seg-1604、seg-1613、seg-1720）。",
       "rawTextUnchanged": false,
-      "reviewNeededCount": 47,
-      "sentenceCount": 703
+      "reviewNeededCount": 76,
+      "sentenceCount": 703,
+      "reviewNeededCountAtConsolidation": 47,
+      "reviewNeededCountNote": "2026-12-04 合併審查當時為 47 句；2026-12-24 16:53 依現行 reviewNeeded 旗標同步為 76 句（新增 29 句無聽音證據之改字／清除待核風險降回待核，未改旗標湊數）。",
+      "countSyncedAt": "2026-12-24 16:53"
     },
     "humanListened": false,
     "humanProofread": false,
@@ -7642,9 +7646,11 @@
       "appliedAt": "2026-12-03T09:10:00+08:00",
       "basis": "正文以 GX10 的詞級時碼轉寫為底，加同課術語與校字規則；Mac 文字比對作旁證，未逐句驗證。",
       "method": "術語規則套用於正文；rawText 保留由 ASR 詞序列繁化並去標點的對照文字。待聽核分為已暫校仍須核對的讀法，以及暫不改字、保留候選文字的辨識疑義。",
-      "reviewNeededSentences": 47,
+      "reviewNeededSentences": 76,
       "ruleCount": 100,
-      "ruleHits": 163
+      "ruleHits": 163,
+      "reviewNeededSentencesAtApplication": 47,
+      "reviewNeededSentencesNote": "2026-12-03 套用當時為 47 句；2026-12-24 16:53 同步為現行旗標 76 句。"
     }
   },
   "sentencesFromSegments": 1938,
