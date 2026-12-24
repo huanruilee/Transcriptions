@@ -72,7 +72,7 @@ jobs:
     needs: foundation
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     steps:
       - name: Require successful classification and applicable proof
@@ -100,9 +100,34 @@ jobs:
         if: needs.foundation.outputs.tier != 'light'
         run: npm ci
 
+      - name: Prepare apt archive cache
+        if: needs.foundation.outputs.tier != 'light'
+        run: |
+          # The hosted runner's docker-clean config deletes downloaded .deb
+          # files after install, which would make the cache post-step persist
+          # an empty directory. Drop it so apt keeps the archives.
+          sudo rm -f /etc/apt/apt.conf.d/docker-clean
+          sudo mkdir -p /var/cache/apt/archives/partial
+          # Let the runner user read/write the directory so actions/cache can
+          # restore into it; apt runs as root and reads restored files either way.
+          sudo chown -R "$(id -u):$(id -g)" /var/cache/apt/archives
+          sudo chmod -R u+rwX /var/cache/apt/archives
+
+      - name: Cache apt archives
+        if: needs.foundation.outputs.tier != 'light'
+        id: apt-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          # The package list lives in this workflow (see the install step), so
+          # hashing the workflow invalidates the cache when either the package
+          # list or the bootstrap script changes.
+          path: /var/cache/apt/archives
+          key: ${{ runner.os }}-apt-archives-${{ hashFiles('.github/workflows/acceptance.yml') }}
+
       - name: Install acoustic verification tools
         if: needs.foundation.outputs.tier != 'light'
         run: |
+          apt_log="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/apt-install.log"
           sources_dir="${APT_SOURCES_DIR:-/etc/apt}"
           # Use an HTTPS Ubuntu archive mirror: archive.ubuntu.com TLS stalls
           # and kernel.org's slow downloads exhausted the hosted job budget.
@@ -114,9 +139,22 @@ jobs:
             fi
           done
           sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update
-          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install --no-install-recommends -y ffmpeg
+          apt_start=$(date +%s)
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o APT::Keep-Downloaded-Packages=true install --no-install-recommends -y ffmpeg 2>&1 | tee "$apt_log"
+          apt_seconds=$(( $(date +%s) - apt_start ))
+          echo "APT_INSTALL_SECONDS=$apt_seconds"
+          grep -m1 '^Need to get' "$apt_log" || echo 'Need to get (nothing fetched)'
+          grep -m1 '^Fetched' "$apt_log" || echo 'Fetched nothing'
+          echo "APT_CACHED_DEBS=$(ls /var/cache/apt/archives/*.deb 2>/dev/null | wc -l)"
           ffmpeg -version
           ffprobe -version
+
+      - name: Make apt archives readable for cache save
+        if: needs.foundation.outputs.tier != 'light'
+        run: |
+          # apt recreates archives/partial as root (0700); the cache post-step
+          # runs as the runner user and needs to read every path it archives.
+          sudo chmod -R a+rX /var/cache/apt/archives
 
       - name: Verify reproducible QA marking sidecars
         if: needs.foundation.outputs.tier != 'light'
