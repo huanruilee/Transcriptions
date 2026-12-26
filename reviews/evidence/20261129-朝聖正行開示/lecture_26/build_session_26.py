@@ -70,6 +70,22 @@ if len(run) > 1:
     adjudication.append(dict(srcs=ids[1:], reason=f"ASR 連續重複輸出同一句（{len(run)} 次），保留 seg-{ids[0]:04d} 一次，其餘移除",
                              start=run[1]["start"], end=run[-1]["end"], authority="同原則", humanListened=False))
 
+# ---- 1b) Whisper 幻覺段：靜音窗重複輸出「請不吝點讚／訂閱…」等，排除於可讀正文 ------
+# 原文一律留在 raw_asr.json；不補文、不猜測聲音內容。
+HALLUCINATION_RE = re.compile(r"(明鏡與點點欄目|明镜与点点栏目|不吝點讚|不吝点赞|訂閱打賞|打赏支持|Amara\.org|Subtitles by|請不吝點讚|请不吝点赞)")
+hallucinated = []
+for s in segs:
+    if HALLUCINATION_RE.search(s["text"]):
+        removed.add(s["id"])
+        hallucinated.append(s["id"])
+        adjudication.append(dict(
+            srcs=[s["id"]],
+            reason=(f"Whisper 幻覺（{s['start']:.2f}–{s['end']:.2f} 秒窗重複輸出「請不吝點讚／訂閱…」），"
+                    "排除於可讀逐字稿，原文保留 raw_asr.json"),
+            start=s["start"], end=s["end"],
+            authority="編輯裁決：幻覺輸出不得進入可讀正文；raw_asr.json 全量保留原始證據，不補文、不猜測聲音內容",
+            humanListened=False))
+
 # ---- 具錨點名相規則（同課 corpus 高頻或 grounding／課程標題錨定）----------
 ANCHOR_RULES = [
     ("吳比丘", "五比丘", "同課 corpus「五比丘」123 處、grounding terminology；同音誤辨"),
@@ -106,6 +122,7 @@ for x in ledger_changes:
 
 sentences = []
 pending = []
+filler_only = []
 for sp in u["sentences"]:
     ids = [i for i in sp["ids"] if i not in removed]
     if not ids:
@@ -120,11 +137,56 @@ for sp in u["sentences"]:
     if not text:
         continue
     text = cc.convert(text)  # 殘留簡體一律轉繁（OpenCC s2twp，與課程慣例一致）
+    # 語助詞（哦／呃／嗯…）依編輯規範一律刪除；原文保留 rawText，逐項記 ledger 並標待核
+    filler_removed = []
+    stripped = re.sub(r"^[呃嗯欸喔哦]+[，、；：]?", "", text)
+    stripped = re.sub(r"([，、；：])[呃嗯欸喔哦]+(?=[，、；：])", r"\1", stripped)
+    stripped = re.sub(r"([，。？！；：])\1+", r"\1", stripped).strip("，、；： ")
+    if stripped != text:
+        for tok in re.findall(r"[呃嗯欸喔哦]+", text):
+            if tok not in stripped and tok not in filler_removed:
+                filler_removed.append(tok)
+        ledger_changes.append(dict(ids=ids, before="、".join(filler_removed), after="（刪除）",
+                                   ops=[f"刪除語助詞{'、'.join(filler_removed)}"],
+                                   basis="編輯規範：口語發語詞／語助詞一律刪除；原字保留 rawText"))
+        text = stripped
     # 句內連續重複片語（ASR 重複輸出殘留）：折疊為一次並標待核
     dup_reason = None
+
+    def fold_repeats(t, min_run=4):
+        """連續同詞（≥min_run 次）折疊為一次，保留首次與原句末標點。"""
+        parts = re.split(r"([，。？！；：])", t)
+        toks, seps = parts[0::2], parts[1::2] + [""]
+        pairs = list(zip(toks, seps))
+        out, i, hit = [], 0, None
+        while i < len(pairs):
+            tok, sep = pairs[i]
+            j = i + 1
+            while j < len(pairs) and pairs[j][0] == tok and tok.strip():
+                j += 1
+            run = j - i
+            if run >= min_run and len(tok.strip()) >= 2:
+                # 前詞已以本詞結尾（如「就像我一樣」＋「一樣」×100）→ 整段重複尾詞吸收
+                if out and out[-1][0].endswith(tok.strip()):
+                    out[-1] = (out[-1][0], pairs[j - 1][1])
+                else:
+                    out.append((tok, pairs[j - 1][1]))
+                hit = hit or tok.strip()
+                i = j
+                continue
+            out.append((tok, sep))
+            i += 1
+        if hit is None:
+            return t, None
+        rebuilt = "".join(tok + sep for tok, sep in out)
+        return rebuilt, hit
+
+    text, folded = fold_repeats(text)
+    if folded:
+        dup_reason = f"句內重複片語「{folded}」已折疊為一次，待聽核"
     m = re.search(r"([^，。？！；：]{6,}?)\1", text)
     if m:
-        dup_reason = f"句內重複片語「{m.group(1)}」已折疊為一次，待聽核"
+        dup_reason = dup_reason or f"句內重複片語「{m.group(1)}」已折疊為一次，待聽核"
         text = text.replace(m.group(1) + m.group(1), m.group(1))
     # 具錨點名相規則（同課 corpus 高頻＋grounding）
     rule_hit = []
@@ -146,6 +208,10 @@ for sp in u["sentences"]:
             text = text.replace(f["before"], f["after"], 1); rule_hit.append(f"{f['before']}→{f['after']}")
     if not text.endswith(("。", "？", "！", "」")):
         text += "？" if text.endswith(("嗎", "呢", "對不對")) or text.startswith(("為什麼", "難道")) else "。"
+    # 純冗詞／單字應答句（好。／是。…）不列獨立正文句；原文保留 raw_asr.json 並揭露
+    if re.fullmatch(r"(?:呃|嗯|啊|喔|哦|欸|唉|嘿|那|好|就是說|對|是)[，。、！？]*", text.strip()):
+        filler_only.extend(ids)
+        continue
     start, end = seg_start(g[0]), min(seg_end(g[-1]), d["audioDurationSec"])
     dur = end - start
     density = len(norm(text)) / dur if dur > 0 else 0
@@ -204,12 +270,15 @@ notice = (
     f"{len(segs)} 原始段；raw_asr.json 與正文 rawText 原樣保留（簡體、原始標點皆未覆寫）；"
     "只在 text 做 OpenCC s2twp 繁化、本機路由器 auto-fast（模型由路由器選派）單趟標點與有限校字，"
     f"逐項 before/after 見品質頁（{rule_hits} 處字面變更，全部標記待核）。"
-    f"原始 ASR 連續重複輸出段移除 {len(removed)} 段並公開揭露；未做 diarization，speaker 一律留空，不猜人名。"
+    f"原始 ASR 連續重複輸出段移除 {len(removed)} 段並公開揭露（含 Whisper 幻覺段 {len(hallucinated)} 段，原文保留 raw_asr.json）；未做 diarization，speaker 一律留空，不猜人名。"
     "無同講官方定稿；校字與標點未使用 agy 或 gx10 Codex 帳號池；內容導讀由 eNeural DeepSeek-V4.1-Flash-1214 (GBX-01) 生成並經逐項審核。"
 )
 if adjudication:
     notice += " 重複輸出移除：" + "；".join(
         f"{a['start']:.2f}–{a['end']:.2f} 秒 seg-{a['srcs'][0]:04d} 起共 {len(a['srcs'])} 段" for a in adjudication) + "。"
+if filler_only:
+    notice += (f" 另有{len(filler_only)}個純冗詞來源段未列獨立正文句（原文仍完整保存在raw_asr.json）："
+               + "、".join(f"seg-{i:04d}" for i in filler_only) + "。")
 if gaps:
     notice += " 未轉寫時間窗：" + "；".join(f"{g['start']:.3f}–{g['end']:.3f} 秒" for g in gaps) + "。"
 notice += " 版權屬原作者，此處僅自學參考用，禁止轉載。"
@@ -253,7 +322,9 @@ session = dict(
                          sha256=d["audioSha256"], durationSec=d["audioDurationSec"]),
         asrRaw=dict(path=str(RAW.relative_to(REPO)), sha256=sha(RAW), segmentCount=len(segs),
                     charCount=sum(len(x["text"]) for x in segs)),
-        cleanup=dict(removedSegments=len(removed), keptSegments=len(segs) - len(removed)),
+        cleanup=dict(removedSegments=len(removed), keptSegments=len(segs) - len(removed),
+                     fillerOnlySourceIds=filler_only,
+                     hallucinationSegments=hallucinated),
         sourceAdjudication=adjudication,
         untranscribedGaps=gaps,
         speakerMarking=dict(method="未做聲紋分離；speaker 一律留空，不猜人名", note="本講多人結行分享與法師開示交錯，未逐句聽核前不歸屬"),

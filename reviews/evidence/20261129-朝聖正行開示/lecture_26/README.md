@@ -6,9 +6,9 @@
 
 組裝原則：rawText 為原始 ASR 字串直接串接（連簡體與原始標點也不覆寫）；text 才經 OpenCC s2twp、具錨點校字與姓名中性化。`correction_ledger.json` 逐項記錄 before／after／ops／依據；`punctuation_units.json` 是本機逐字對齊的標點單元；`suggested_fixes.json` 為本機模型建議，僅在語料錨定過濾後套用（kept 45／rejected 70）。
 
-正文 1361 句／223 段，371 句待聽核（27.26%）。`reviewNeeded` 標在模型校字、低密度長窗、>80 字長句、重複折疊等。無 diarization，speaker 一律留空，不猜人名。
+正文 1357 句／222 段，370 句待聽核（27.27%）。`reviewNeeded` 標在模型校字、低密度長窗、>80 字長句、重複折疊等。無 diarization，speaker 一律留空，不猜人名。
 
-原始 ASR 連續重複輸出移除 20 段（seg-0413 起 15 段、seg-0479、seg-1882、seg-2556、seg-4077 起 2 段），完整內容留在 `raw_asr.json`；未轉寫時間窗 0.000–3.540、1403.280–1408.030、6197.840–6203.830、9887.020–9890.160 秒，不猜補。
+原始 ASR 連續重複輸出移除 20 段（seg-0413 起 15 段、seg-0479、seg-1882、seg-2556、seg-4077 起 2 段）；Whisper 幻覺段 seg-2243（5399.81–5399.99 秒，「請不吝點讚／訂閱」）排除於可讀正文、原文保留 `raw_asr.json`；另有 3 個純冗詞來源段（seg-1367、seg-1369、seg-4071）不列獨立正文句。以上完整內容留在 `raw_asr.json`；未轉寫時間窗 0.000–3.540、1403.280–1408.030、6197.840–6203.830、9869.840–9872.940、9887.020–9890.160 秒，不猜補。
 
 標點與有限校字走本機路由器 `auto-fast`（模型由路由器選派），未使用 agy 或 gx10 Codex 帳號池。`content_overview.json` 導讀由 eNeural DeepSeek-V4.1-Flash-1214 (GBX-01) 依已去姓名的候選正文生成並經逐項審核，evidence 每條最多 3 筆。品質頁 `courses/20261129-朝聖正行開示/publications/lecture_26_quality_review.html`。
 
