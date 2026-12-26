@@ -1,0 +1,951 @@
+{
+ "kept": [
+  {
+   "id": "seg-0085",
+   "before": "政務",
+   "after": "證悟",
+   "why": "指佛陀成道的當地，應為佛教用語「證悟」，語音辨識誤植為同音字「政務」。",
+   "anchor": "corpus=182"
+  },
+  {
+   "id": "seg-0209",
+   "before": "醫護",
+   "after": "依怙",
+   "why": "「自己才是自己的依怙」為佛教常見用語，音近誤作「醫護」",
+   "anchor": "corpus=5"
+  },
+  {
+   "id": "seg-0218",
+   "before": "無比丘",
+   "after": "五比丘",
+   "why": "佛教名相「五比丘」，音近誤作「無比丘」",
+   "anchor": "corpus=123"
+  },
+  {
+   "id": "seg-0250",
+   "before": "文師修",
+   "after": "聞思修",
+   "why": "佛教名詞「聞思修」（聞慧、思慧、修慧）",
+   "anchor": "corpus=15"
+  },
+  {
+   "id": "seg-0483",
+   "before": "助辦",
+   "after": "助伴",
+   "why": "皈依三寶中佛寶為助伴，非助辦",
+   "anchor": "corpus=5"
+  },
+  {
+   "id": "seg-0544",
+   "before": "苦地",
+   "after": "苦諦",
+   "why": "佛教四諦之一，音近誤辨",
+   "anchor": "corpus=28"
+  },
+  {
+   "id": "seg-0701",
+   "before": "姻緣",
+   "after": "因緣",
+   "why": "佛教名相「因緣」",
+   "anchor": "corpus=71"
+  },
+  {
+   "id": "seg-0735",
+   "before": "這形的",
+   "after": "這次的",
+   "why": "語音辨識同音誤植，前後文為「這次」朝聖目標",
+   "anchor": "corpus=6"
+  },
+  {
+   "id": "seg-0791",
+   "before": "初前",
+   "after": "粗淺",
+   "why": "固定用語應為「粗淺認識」，語音辨識誤記為近音字「初前」。",
+   "anchor": "corpus=2"
+  },
+  {
+   "id": "seg-0918",
+   "before": "藍品尼",
+   "after": "藍毗尼",
+   "why": "佛教聖地及地名通稱",
+   "anchor": "corpus=3"
+  },
+  {
+   "id": "seg-0980",
+   "before": "菩提加耶",
+   "after": "菩提伽耶",
+   "why": "佛教聖地地名（Bodh Gaya）標準譯名為「菩提伽耶」",
+   "anchor": "corpus=25"
+  },
+  {
+   "id": "seg-1371",
+   "before": "適量論",
+   "after": "釋量論",
+   "why": "指佛教著名論典《釋量論》",
+   "anchor": "corpus=24"
+  },
+  {
+   "id": "seg-1450",
+   "before": "我直時",
+   "after": "我執時",
+   "why": "佛教術語應為「我執」，「直」為同音錯字",
+   "anchor": "corpus=2"
+  },
+  {
+   "id": "seg-1588",
+   "before": "透遊",
+   "after": "頭陀",
+   "why": "悉達多太子苦修所行的佛教名相為「頭陀」。",
+   "anchor": "corpus=3"
+  },
+  {
+   "id": "seg-1597",
+   "before": "沾咬",
+   "after": "瞻仰",
+   "why": "「瞻仰佛世尊聖像」為固定佛教用語。",
+   "anchor": "corpus=7"
+  },
+  {
+   "id": "seg-1679",
+   "before": "公安",
+   "after": "公案",
+   "why": "佛教用語，指佛菩薩或祖師大德的典故事蹟",
+   "anchor": "corpus=68"
+  },
+  {
+   "id": "seg-2005",
+   "before": "樂瘦",
+   "after": "樂受",
+   "why": "佛教名相「樂受」",
+   "anchor": "corpus=37"
+  },
+  {
+   "id": "seg-2124",
+   "before": "正規儀",
+   "after": "正皈依",
+   "why": "佛教固定用語「正皈依」；語音辨識誤作正規儀",
+   "anchor": "corpus=7"
+  },
+  {
+   "id": "seg-2233",
+   "before": "文絲修",
+   "after": "聞思修",
+   "why": "佛教名相「聞思修」",
+   "anchor": "corpus=15"
+  },
+  {
+   "id": "seg-2265",
+   "before": "賈力",
+   "after": "假立",
+   "why": "佛教名相「分別假立」",
+   "anchor": "corpus=29"
+  },
+  {
+   "id": "seg-2269",
+   "before": "賈力",
+   "after": "假立",
+   "why": "佛教名相「分別假立」",
+   "anchor": "corpus=29"
+  },
+  {
+   "id": "seg-2291",
+   "before": "賈力",
+   "after": "假立",
+   "why": "佛教名相「分別假立」",
+   "anchor": "corpus=29"
+  },
+  {
+   "id": "seg-2301",
+   "before": "陷起",
+   "after": "現起",
+   "why": "佛教用語「現起」",
+   "anchor": "corpus=8"
+  },
+  {
+   "id": "seg-2304",
+   "before": "苦地",
+   "after": "苦諦",
+   "why": "佛教四諦「苦諦」",
+   "anchor": "corpus=28"
+  },
+  {
+   "id": "seg-2354",
+   "before": "適量論班",
+   "after": "釋量論班",
+   "why": "「釋量論」為佛教名相，「適」為同音誤植",
+   "anchor": "corpus=3"
+  },
+  {
+   "id": "seg-2372",
+   "before": "無字性",
+   "after": "無自性",
+   "why": "佛教名相「無自性」，語音辨識誤作「無字性」",
+   "anchor": "corpus=2"
+  },
+  {
+   "id": "seg-2476",
+   "before": "稀釋",
+   "after": "開示",
+   "why": "語音辨識同音誤植，前後文皆作「法師的開示」",
+   "anchor": "corpus=26"
+  },
+  {
+   "id": "seg-2531",
+   "before": "節級",
+   "after": "結集",
+   "why": "佛教名相「結集」；語音辨識誤作「節級」",
+   "anchor": "corpus=22"
+  },
+  {
+   "id": "seg-2726",
+   "before": "苦地",
+   "after": "苦諦",
+   "why": "佛教名相「苦諦」",
+   "anchor": "corpus=28"
+  },
+  {
+   "id": "seg-2729",
+   "before": "思維基地",
+   "after": "思維苦諦",
+   "why": "前後文皆談思維苦諦",
+   "anchor": "corpus=9"
+  },
+  {
+   "id": "seg-2734",
+   "before": "苦地",
+   "after": "苦諦",
+   "why": "佛教名相「苦諦」",
+   "anchor": "corpus=28"
+  },
+  {
+   "id": "seg-2739",
+   "before": "取運",
+   "after": "取蘊",
+   "why": "佛教名相「取蘊」",
+   "anchor": "corpus=14"
+  },
+  {
+   "id": "seg-2993",
+   "before": "世地",
+   "after": "四諦",
+   "why": "佛教名相，指苦集滅道「四諦」（因果四諦）",
+   "anchor": "corpus=18"
+  },
+  {
+   "id": "seg-3338",
+   "before": "曹盛",
+   "after": "朝聖",
+   "why": "音近錯字，指前往聖地朝聖活動",
+   "anchor": "corpus=147"
+  },
+  {
+   "id": "seg-3561",
+   "before": "實量論",
+   "after": "釋量論",
+   "why": "佛教論典名稱為《釋量論》（seg-3571 亦寫作「釋量論」）。",
+   "anchor": "corpus=24"
+  },
+  {
+   "id": "seg-3649",
+   "before": "瑕滿",
+   "after": "暇滿",
+   "why": "佛教固定用語為「暇滿人生」「暇滿意大」",
+   "anchor": "corpus=42"
+  },
+  {
+   "id": "seg-3739",
+   "before": "分別加厲",
+   "after": "分別假立",
+   "why": "前文 seg-3723 作「分別假立」，此處同音誤作「加厲」",
+   "anchor": "corpus=28"
+  },
+  {
+   "id": "seg-3741",
+   "before": "分別加厲",
+   "after": "分別假立",
+   "why": "同上，佛教名相「分別假立」",
+   "anchor": "corpus=28"
+  },
+  {
+   "id": "seg-3769",
+   "before": "適量論",
+   "after": "釋量論",
+   "why": "佛教論典名《釋量論》，與「適量」同音",
+   "anchor": "corpus=24"
+  },
+  {
+   "id": "seg-3927",
+   "before": "單著現世安樂",
+   "after": "貪著現世安樂",
+   "why": "佛教用語應為「貪著」",
+   "anchor": "corpus=23"
+  },
+  {
+   "id": "seg-3968",
+   "before": "付詞",
+   "after": "護持",
+   "why": "語境為仁波切事業的護持，音近誤辨",
+   "anchor": "corpus=8"
+  },
+  {
+   "id": "seg-3977",
+   "before": "不漫緩",
+   "after": "不慢緩",
+   "why": "發願文為「雖剎那頃不慢緩」",
+   "anchor": "corpus=10"
+  },
+  {
+   "id": "seg-3988",
+   "before": "祭送",
+   "after": "偈頌",
+   "why": "前文為偈頌，音近誤辨",
+   "anchor": "corpus=20"
+  },
+  {
+   "id": "seg-3990",
+   "before": "源起信公",
+   "after": "緣起信",
+   "why": "指緣起讚信，音近誤辨",
+   "anchor": "corpus=4"
+  },
+  {
+   "id": "seg-3992",
+   "before": "暗惡",
+   "after": "貪愛",
+   "why": "語境為降低對現世的貪著，音近誤辨",
+   "anchor": "corpus=9"
+  }
+ ],
+ "rejected": [
+  [
+   {
+    "id": "seg-0074",
+    "before": "糟糕",
+    "after": "昭告",
+    "why": "應為固定用語「昭告天下」，語音辨識誤將「昭告」聽改為音近字「糟糕」。"
+   },
+   "anchored=False rare=False"
+  ],
+  [
+   {
+    "id": "seg-0207",
+    "before": "收拾",
+    "after": "受持",
+    "why": "「受持」為佛教固定用語，與後文「最受用的部分」相應；語音辨識誤作「收拾」"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-0290",
+    "before": "左手",
+    "after": "著手",
+    "why": "「從小處著手」為固定用語，語音辨識誤作「左手」"
+   },
+   "anchored=False rare=False"
+  ],
+  [
+   {
+    "id": "seg-0293",
+    "before": "知道",
+    "after": "之道",
+    "why": "「尋求解決憂悲苦惱之道」為固定用語，誤作「知道」"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-0499",
+    "before": "菩提加野",
+    "after": "菩提伽耶",
+    "why": "佛教聖地地名，音譯固定作「菩提伽耶」"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-0500",
+    "before": "菩提加野",
+    "after": "菩提伽耶",
+    "why": "佛教聖地地名，音譯固定作「菩提伽耶」"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-0505",
+    "before": "適量論班",
+    "after": "攝類論班",
+    "why": "「攝類論」為佛教論典名，音近誤辨"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-0508",
+    "before": "適量論班",
+    "after": "攝類論班",
+    "why": "同上，論典名「攝類論」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-0519",
+    "before": "定下",
+    "after": "訂下",
+    "why": "「訂下目標」為固定用語，音近誤辨"
+   },
+   "anchored=False rare=False"
+  ],
+  [
+   {
+    "id": "seg-0557",
+    "before": "辛苦",
+    "after": "行苦",
+    "why": "三苦為苦苦、壞苦、行苦，語音辨識誤作「辛苦」"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-0700",
+    "before": "生生尊上",
+    "after": "生生尊長",
+    "why": "尊長為固定稱謂"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-0705",
+    "before": "菩提包含",
+    "after": "菩提伴侶",
+    "why": "語境指同行善友，應為「菩提伴侶」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-0717",
+    "before": "緣起贊",
+    "after": "緣起讚",
+    "why": "經論名《緣起讚》"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-0735",
+    "before": "此形的",
+    "after": "此次的",
+    "why": "語音辨識同音誤植，應為「此次」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-0762",
+    "before": "開始",
+    "after": "開示",
+    "why": "法師講授佛法指導稱為「開示」"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-1423",
+    "before": "菩提迦耶",
+    "after": "菩提伽耶",
+    "why": "佛教聖地名稱通常作「菩提伽耶」"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-1444",
+    "before": "正覺市",
+    "after": "正覺寺",
+    "why": "菩提伽耶聖地名稱應為「正覺寺」，「市」為同音錯字"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-1592",
+    "before": "如米",
+    "after": "乳糜",
+    "why": "牧女供應悉達多太子的食物稱為「乳糜」。"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-1659",
+    "before": "隻",
+    "after": "只",
+    "why": "副詞「只」表示僅僅，語音識別誤植為「隻」"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-1963",
+    "before": "安利",
+    "after": "安立",
+    "why": "佛教名相「安立」"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-1967",
+    "before": "藍燈節",
+    "after": "燃燈節",
+    "why": "藏傳佛教節日「燃燈節」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-1967",
+    "before": "共生丘基基",
+    "after": "共學期間",
+    "why": "語境為共學期間"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-1967",
+    "before": "輸生機會",
+    "after": "殊勝機會",
+    "why": "固定用語「殊勝機會」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-1998",
+    "before": "休息枝",
+    "after": "休息時",
+    "why": "語境為休息時"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2032",
+    "before": "作異",
+    "after": "作意",
+    "why": "佛教名相「作意」"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-2100",
+    "before": "施捨處",
+    "after": "施設處",
+    "why": "佛教名相「施設處」指安立假名所依之處"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2114",
+    "before": "佛陀主書",
+    "after": "佛陀足跡",
+    "why": "朝聖語境「佛陀足跡」；語音辨識誤作主書"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2203",
+    "before": "經社",
+    "after": "精舍",
+    "why": "讀音均為 jīng shè，且精舍為佛教寺院、僧侶修學之所。"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2232",
+    "before": "古如影水形",
+    "after": "苦如影隨形",
+    "why": "佛教常用語「苦如影隨形」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2238",
+    "before": "金社",
+    "after": "金閣寺",
+    "why": "京都寺院金閣寺，與後文「大師」指鹿苑寺"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2239",
+    "before": "金社",
+    "after": "金閣寺",
+    "why": "同上，指金閣寺"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2240",
+    "before": "隔空裡近",
+    "after": "隔空禮敬",
+    "why": "「禮敬」為固定用語"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2253",
+    "before": "思維繫統",
+    "after": "思維系統",
+    "why": "「繫」為「系」的同音錯字，指思維系統"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2263",
+    "before": "元旗",
+    "after": "緣起",
+    "why": "「元旗」為「緣起」的同音錯字，三種緣起為佛教名相"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-2299",
+    "before": "元氣",
+    "after": "怨氣",
+    "why": "語境為減少對性的依賴與爭議，應為「怨氣」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2311",
+    "before": "符合",
+    "after": "和合",
+    "why": "因緣和合為固定佛教用語"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-2318",
+    "before": "起決",
+    "after": "取決",
+    "why": "取決於為固定用語"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2323",
+    "before": "安利",
+    "after": "安立",
+    "why": "安立為佛教名相"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-2327",
+    "before": "這一程",
+    "after": "這一層",
+    "why": "語境為層次義"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2380",
+    "before": "波羅法會",
+    "after": "般若法會",
+    "why": "佛教名相「般若」，語音辨識誤作「波羅」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2408",
+    "before": "做定位",
+    "after": "坐定位",
+    "why": "「坐定位」指就座安坐，非「做」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2534",
+    "before": "大聖佛谷",
+    "after": "大乘佛果",
+    "why": "「佛谷」為「佛果」同音誤辨，且與前文「小聖行者」相對應為「大乘佛果」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2586",
+    "before": "隻是",
+    "after": "只是",
+    "why": "「隻」為「只」的同音錯字"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-2717",
+    "before": "行程",
+    "after": "行蘊",
+    "why": "上下文談觀察身心，應為「行蘊」"
+   },
+   "anchored=False rare=False"
+  ],
+  [
+   {
+    "id": "seg-2729",
+    "before": "思維護身符",
+    "after": "思維四聖諦",
+    "why": "佛教名相「四聖諦」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2739",
+    "before": "隻是",
+    "after": "只是",
+    "why": "同音錯字"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-2739",
+    "before": "投身",
+    "after": "受生",
+    "why": "佛教用語「受生」"
+   },
+   "anchored=False rare=False"
+  ],
+  [
+   {
+    "id": "seg-2985",
+    "before": "預境",
+    "after": "遇境",
+    "why": "修行用語，指遇到境界、情境時"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-2990",
+    "before": "預境",
+    "after": "遇境",
+    "why": "修行用語，指遇到境界、情境時"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-3205",
+    "before": "透遊",
+    "after": "透由",
+    "why": "語音辨識錯字，應為固定用語「透由」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-3205",
+    "before": "法醫",
+    "after": "法依",
+    "why": "語音辨識錯字，應為佛教用語「法依」（依憑佛法）"
+   },
+   "anchored=False rare=False"
+  ],
+  [
+   {
+    "id": "seg-3364",
+    "before": "目前",
+    "after": "幕前",
+    "why": "固定用語應為「幕前幕後」，「目前」為同音誤字"
+   },
+   "anchored=False rare=False"
+  ],
+  [
+   {
+    "id": "seg-3610",
+    "before": "自行",
+    "after": "自性",
+    "why": "上下文指由自性中感受內心的佛，應為「自性」。"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-3723",
+    "before": "我值",
+    "after": "我執",
+    "why": "佛教名相「我執」，語音辨識同音誤作「我值」"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-3775",
+    "before": "限量",
+    "after": "現量",
+    "why": "與下段「現量所引申」對應，指現量身體"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-3852",
+    "before": "無我會",
+    "after": "無我慧",
+    "why": "佛教名相「無我慧」；語音辨識誤作「會」"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-3852",
+    "before": "我之",
+    "after": "我執",
+    "why": "佛教名相「我執」；語音辨識誤作「之」"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-3855",
+    "before": "升起",
+    "after": "生起",
+    "why": "固定用語「生起」；語音辨識誤作「升起」"
+   },
+   "anchored=True rare=False"
+  ],
+  [
+   {
+    "id": "seg-3856",
+    "before": "升起",
+    "after": "生起",
+    "why": "固定用語「生起」；語音辨識誤作「升起」"
+   },
+   "before not in sentence"
+  ],
+  [
+   {
+    "id": "seg-3919",
+    "before": "單著",
+    "after": "耽著",
+    "why": "佛教名相「耽著」指貪著、執著，語音辨識誤作「單著」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-3922",
+    "before": "單著",
+    "after": "耽著",
+    "why": "同上，「耽著現世安樂」為固定用語"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-3934",
+    "before": "太單著",
+    "after": "太貪著",
+    "why": "語意應為「太貪著」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-3977",
+    "before": "生死生命",
+    "after": "生死有情",
+    "why": "緣起讚發願文為「願一切生死有情」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-3977",
+    "before": "聖生源起信",
+    "after": "聖教源起信",
+    "why": "發願文為「光顯聖教源起信」"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-3992",
+    "before": "世聖地",
+    "after": "世俗地",
+    "why": "與後文「降低對現世的貪著」相應，指世俗地"
+   },
+   "anchored=False rare=True"
+  ],
+  [
+   {
+    "id": "seg-3996",
+    "before": "聖地",
+    "after": "勝地",
+    "why": "指殊勝之地，音近誤辨"
+   },
+   "anchored=False rare=False"
+  ],
+  [
+   {
+    "id": "seg-3998",
+    "before": "東門",
+    "after": "洞門",
+    "why": "語境為踏出洞門，音近誤辨"
+   },
+   "anchored=False rare=False"
+  ],
+  [
+   {
+    "id": "seg-3998",
+    "before": "起見",
+    "after": "祈見",
+    "why": "語境為祈見聖地，音近誤辨"
+   },
+   "anchored=False rare=False"
+  ],
+  [
+   {
+    "id": "seg-3998",
+    "before": "聖地",
+    "after": "勝地",
+    "why": "指殊勝之地，音近誤辨"
+   },
+   "anchored=False rare=False"
+  ],
+  [
+   {
+    "id": "seg-4007",
+    "before": "幼澤",
+    "after": "宥澤",
+    "why": "人名音近誤辨"
+   },
+   "anchored=False rare=True"
+  ]
+ ]
+}

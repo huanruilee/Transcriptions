@@ -61,7 +61,7 @@ test('Stage 6 views, list trust, safe clipboard and mobile scroll containment',a
  // Backdrop dismissal and focus return.
  await trigger.click();await page.locator('.views-backdrop').click({position:{x:3,y:3}});await expect(trigger).toBeFocused();
  if(info.project.name==='mobile')await page.locator('#sidebar-toggle').click();
- const badges=page.locator('.session-list .trust-status-label');await expect(badges).toHaveCount(25);
+ const badges=page.locator('.session-list .trust-status-label');await expect(badges).toHaveCount(26);
  expect(await badges.first().evaluate(el=>{const reference=document.createElement('span');reference.style.color='var(--text-main)';el.append(reference);const expected=getComputedStyle(reference).color;reference.remove();return getComputedStyle(el).color===expected;})).toBe(true);
  for(const badge of await badges.all()) {await expect(badge).toContainText('△');await expect(badge).toContainText('待閱校版');expect(await badge.textContent()).not.toContain('%');}
  await expect(page.locator('.session-list progress,.session-list [role="progressbar"]')).toHaveCount(0);
