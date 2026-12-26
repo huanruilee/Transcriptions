@@ -168,10 +168,10 @@ export const useCourseStore = defineStore('course', {
         master: '如性法師',
         path: 'courses/20261129-朝聖正行開示',
         mediaType: 'audio/mp3',
-        sessionCount: 25,
-        updatedAt: '2026-12-15',
+        sessionCount: 26,
+        updatedAt: '2026-12-26',
         description:
-          '如性法師 2026 印度朝聖正行開示：行程中各處開示錄音，逐字稿由本機 Whisper ASR 轉寫，屬待閱校版。二十五講音檔由 GX10 自托管串流，不進 Git。第 22 講為法師指導與結行心得分享-2，第 25 講為法師指導與結行心得分享-1。',
+          '如性法師 2026 印度朝聖正行開示：行程中各處開示錄音，逐字稿由本機 Whisper ASR 轉寫，屬待閱校版。二十六講音檔由 GX10 自托管串流，不進 Git。第 22 講為法師指導與結行心得分享-2，第 25 講為法師指導與結行心得分享-1，第 26 講為 2026.12.25 八大聖地朝聖結行。',
       },
       {
         id: 'cs-31a390d2b7f08ec2edb01da1b97e4b314d997111',

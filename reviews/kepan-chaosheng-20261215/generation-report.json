@@ -1,5 +1,5 @@
 {
-  "generatedBy": "Codex (kepan review fix 2026-12-16)",
+  "generatedBy": "Codex (kepan review fix 2026-12-16); Codex (session09 finalize 2026-12-20); Codex (session14 finalize 2026-12-19); Hermes-agent (2026-12-26)",
   "sessions": {
     "10": {
       "status": "passed",
@@ -290,6 +290,24 @@
       ],
       "firstNodePercent": 0.050859267321394966,
       "maxGap": 1287.9500000000003,
+      "nodeCount": 14
+    },
+    "26": {
+      "status": "passed",
+      "generatedBy": "Hermes-agent (2026-12-26)",
+      "originalFormat": "2-space + final newline",
+      "attempts": 1,
+      "checkpoint": "/home/henry/kepan-chaosheng-20261215/checkpoints/session_26.json",
+      "history": [
+        {"attempt":1,"source":"/home/henry/.gx10/projects/chaosheng-26-20261226/wt/reviews/evidence/20261129-朝聖正行開示/lecture_26/toc_candidates/session_26.candidate.json","generatedBy":"Hermes-agent (2026-12-26)","passed":true,"errors":[],"warnings":["Traditional Chinese: basic common simplified-only character list; not a complete dictionary."],"firstNodePercent":0.035780938180242125,"maxGap":1030.3400000000001,"nodeCount":14}
+      ],
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "Traditional Chinese: basic common simplified-only character list; not a complete dictionary."
+      ],
+      "firstNodePercent": 0.035780938180242125,
+      "maxGap": 1030.3400000000001,
       "nodeCount": 14
     },
     "01": {
