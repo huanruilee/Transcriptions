@@ -5,8 +5,10 @@ session_26（2026.12.25 八大聖地朝聖結行，displayOrder 26 排最後）�
 揭露文字由 session_26.json 實值計算；correction-dates.html 由 scripts/course_correction_dates.mjs 重生成。
 """
 import json, datetime
+from pathlib import Path
 
-REPO = "/home/henry/.gx10/projects/chaosheng-26-20261226/wt"
+HERE = Path(__file__).resolve().parent
+REPO = str(HERE.parents[3])
 CD = f"{REPO}/courses/20261129-朝聖正行開示"
 NOW = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 MARK = "第二十六講（2026.12.25 八大聖地朝聖結行）"
@@ -24,7 +26,10 @@ DISCLOSURE = (
     f"本機 faster-whisper-large-v3-turbo，{meta['asrRaw']['segmentCount']} 原始段、"
     f"{S['durationSec']} 秒（{S['durationSec'] / 60:.1f} 分）；rawText 逐字保留；"
     f"text 僅 OpenCC s2twp 繁化、本機路由器 auto-fast（模型由路由器選派）單趟標點與有限校字（{qc['ruleHits']} 處字面變更，全數標記待核）；"
-    f"原始 ASR 連續重複輸出移除 {meta['cleanup']['removedSegments']} 段並公開揭露；未做 diarization、speaker 留空；"
+    f"原始 ASR 連續重複輸出與 Whisper 幻覺段移除 {meta['cleanup']['removedSegments']} 段並公開揭露"
+    f"（幻覺段 {len(meta['cleanup'].get('hallucinationSegments', []))} 段，原文保留 raw_asr.json）；"
+    f"純冗詞來源段 {len(meta['cleanup'].get('fillerOnlySourceIds', []))} 段未列獨立正文句；"
+    f"未做 diarization、speaker 留空；"
     f"逐項 before/after 見該講品質頁；未使用 agy 或 gx10 Codex 帳號池；內容導讀由 eNeural DeepSeek-V4.1-Flash-1214 (GBX-01) 生成並經逐項審核。"
     " 版權屬原作者，此處僅自學參考用，禁止轉載。"
 )
@@ -73,7 +78,8 @@ e = next(x for x in cat["courses"] if x["id"] == "cs-3a47579e4f8ed153dbcf462cc70
 e["totalSessions"] = cj["totalSessions"]
 e["description"] = e["description"].replace("二十五講音檔由 GX10 自托管串流", "二十六講音檔由 GX10 自托管串流")
 e["description"] = strip_previous(e["description"]) + " " + DISCLOSURE
-json.dump(cat, open(f"{REPO}/courses/catalog.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+json.dump(cat, open(f"{REPO}/courses/catalog.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+open(f"{REPO}/courses/catalog.json", "a", encoding="utf-8").write("\n")
 print(f"catalog.json: totalSessions={e['totalSessions']}")
 
 # ---- src/stores/course.ts --------------------------------------------------
