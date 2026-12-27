@@ -1,0 +1,263 @@
+// 朝聖正行 第26講 獨立播放器 — 頁面控制
+import {
+  SESSION_JSON, BOOK_L26_URL,
+  parsePlayerParams, flattenSegments, resolveSegmentIndex, buildPlayerUrl,
+  segmentProgress, formatTime,
+} from './player26.js';
+
+const $ = (id) => document.getElementById(id);
+
+const els = {
+  title: $('p26-title'),
+  meta: $('p26-meta'),
+  prev: $('p26-prev'),
+  current: $('p26-current'),
+  next: $('p26-next'),
+  bigplay: $('p26-bigplay'),
+  progressFill: $('p26-progress-fill'),
+  timeNow: $('p26-time-now'),
+  timeTotal: $('p26-time-total'),
+  prevSeg: $('p26-prev-seg'),
+  nextSeg: $('p26-next-seg'),
+  loop: $('p26-loop'),
+  status: $('p26-status'),
+  book: $('p26-book'),
+  audio: $('p26-audio'),
+};
+
+let segments = [];
+let index = -1;
+let sessionTitle = '';
+let loopEnabled = false;
+
+function setStatus(msg) {
+  els.status.textContent = msg;
+}
+
+function currentSegment() {
+  return index >= 0 && index < segments.length ? segments[index] : null;
+}
+
+function renderTexts() {
+  const seg = currentSegment();
+  const prev = index > 0 ? segments[index - 1] : null;
+  const next = index < segments.length - 1 ? segments[index + 1] : null;
+  els.prev.textContent = prev ? prev.text : '';
+  els.next.textContent = next ? next.text : '';
+  els.current.textContent = seg ? seg.text : '';
+  els.current.classList.toggle('is-pending', Boolean(seg && seg.reviewNeeded));
+  if (seg && seg.heading) {
+    els.meta.textContent = `第 ${index + 1} / ${segments.length} 段 · ${seg.heading}`;
+  } else if (seg) {
+    els.meta.textContent = `第 ${index + 1} / ${segments.length} 段`;
+  }
+  els.prevSeg.disabled = index <= 0;
+  els.nextSeg.disabled = index >= segments.length - 1;
+}
+
+function renderTimes() {
+  const seg = currentSegment();
+  const t = els.audio.currentTime || 0;
+  if (!seg) {
+    els.progressFill.style.width = '0%';
+    els.timeNow.textContent = '00:00';
+    els.timeTotal.textContent = '00:00';
+    return;
+  }
+  const pct = segmentProgress(seg, t);
+  els.progressFill.style.width = `${(pct * 100).toFixed(1)}%`;
+  els.timeNow.textContent = formatTime(Math.max(0, t));
+  els.timeTotal.textContent = formatTime(seg.end);
+}
+
+function syncUrl() {
+  const seg = currentSegment();
+  if (!seg) return;
+  const url = buildPlayerUrl(window.location.pathname, {
+    segId: seg.id,
+    time: Math.floor(seg.start * 10) / 10,
+  });
+  window.history.replaceState({}, '', url);
+}
+
+function seekToSegmentStart() {
+  const seg = currentSegment();
+  if (!seg) return;
+  try {
+    els.audio.currentTime = seg.start;
+  } catch {
+    /* 若瀏覽器尚未載入 metadata，等 loadedmetadata 再定位 */
+  }
+  renderTimes();
+}
+
+function selectSegment(nextIndex, { seek = true, keepPlaying = false } = {}) {
+  if (nextIndex < 0 || nextIndex >= segments.length) return;
+  const wasPlaying = !els.audio.paused;
+  index = nextIndex;
+  renderTexts();
+  syncUrl();
+  if (seek) seekToSegmentStart();
+  if (keepPlaying && wasPlaying) {
+    els.audio.play().catch(() => {
+      setStatus('瀏覽器暫停播放，請再按一次播放鍵。');
+    });
+  }
+}
+
+function playCurrent() {
+  const seg = currentSegment();
+  if (!seg) return;
+  // 一鍵播段首：若目前不在本段區間，先定位到段首
+  if (els.audio.currentTime < seg.start || els.audio.currentTime >= seg.end) {
+    seekToSegmentStart();
+  }
+  els.audio.play().catch(() => {
+    setStatus('瀏覽器阻擋自動播放，請按播放鍵。');
+    showBigPlay(true);
+  });
+}
+
+function showBigPlay(show) {
+  els.bigplay.classList.toggle('is-playing', !show);
+  els.bigplay.querySelector('.p26-bigplay-icon').textContent = show ? '▶' : '⏸';
+  els.bigplay.querySelector('.p26-bigplay-label').textContent = show ? '播放本段' : '暫停';
+}
+
+function handleSegmentEnd() {
+  const seg = currentSegment();
+  if (!seg) return;
+  if (loopEnabled) {
+    els.audio.currentTime = seg.start;
+    const p = els.audio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } else {
+    // 關閉循環：停段末，不自動連播下一段
+    els.audio.pause();
+    try {
+      els.audio.currentTime = seg.end;
+    } catch { /* ignore */ }
+    showBigPlay(true);
+    setStatus('本段播畢（單段循環未開啟，不自動接下一段）。');
+  }
+}
+
+function wire() {
+  els.bigplay.addEventListener('click', () => {
+    if (els.audio.paused) {
+      setStatus('');
+      playCurrent();
+    } else {
+      els.audio.pause();
+    }
+  });
+
+  els.audio.addEventListener('play', () => showBigPlay(false));
+  els.audio.addEventListener('pause', () => showBigPlay(true));
+
+  els.audio.addEventListener('loadedmetadata', () => {
+    // 首次定位到段首
+    seekToSegmentStart();
+  });
+
+  els.audio.addEventListener('timeupdate', () => {
+    const seg = currentSegment();
+    if (!seg) return;
+    if (els.audio.currentTime >= seg.end) {
+      if (loopEnabled || !els.audio.paused) {
+        // 段末處理（含暫停中也補上停止定位）
+        if (!loopEnabled && els.audio.paused) {
+          renderTimes();
+          return;
+        }
+        handleSegmentEnd();
+        return;
+      }
+    }
+    renderTimes();
+  });
+
+  els.audio.addEventListener('error', () => {
+    setStatus('音檔載入失敗，請重新整理或稍後再試。');
+  });
+
+  els.prevSeg.addEventListener('click', () => selectSegment(index - 1, { keepPlaying: true }));
+  els.nextSeg.addEventListener('click', () => selectSegment(index + 1, { keepPlaying: true }));
+
+  els.loop.addEventListener('change', () => {
+    loopEnabled = els.loop.checked;
+    setStatus(loopEnabled ? '單段循環：開（段末重播本段）。' : '單段循環：關（段末停止，不自動連播）。');
+  });
+
+  document.querySelectorAll('.p26-rate').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const rate = Number(btn.dataset.rate);
+      if (!Number.isFinite(rate)) return;
+      els.audio.playbackRate = rate;
+      document.querySelectorAll('.p26-rate').forEach((b) => b.classList.toggle('is-active', b === btn));
+    });
+  });
+
+  // 鍵盤：空白播放/暫停，左右換段
+  document.addEventListener('keydown', (event) => {
+    const tag = (event.target && event.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (event.code === 'Space') {
+      event.preventDefault();
+      els.bigplay.click();
+    } else if (event.code === 'ArrowLeft') {
+      selectSegment(index - 1, { keepPlaying: true });
+    } else if (event.code === 'ArrowRight') {
+      selectSegment(index + 1, { keepPlaying: true });
+    }
+  });
+}
+
+async function init() {
+  els.book.href = BOOK_L26_URL;
+  const params = parsePlayerParams(window.location.search, window.location.hash);
+
+  let session;
+  try {
+    const resp = await fetch(SESSION_JSON, { cache: 'no-cache' });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    session = await resp.json();
+  } catch (err) {
+    els.meta.textContent = '逐字稿載入失敗';
+    els.current.textContent = `無法載入 ${SESSION_JSON}（${err.message}）`;
+    setStatus('逐字稿載入失敗。');
+    return;
+  }
+
+  sessionTitle = session.title || '';
+  segments = flattenSegments(session);
+  if (!segments.length) {
+    els.current.textContent = '此講沒有可播放的段落。';
+    return;
+  }
+
+  els.title.textContent = `第${params.sessionId}講 ${sessionTitle}`;
+  document.title = `朝聖正行開示 第${params.sessionId}講 ${sessionTitle} · 段落播放器`;
+
+  const audioSrc = session.audioUrl || '';
+  if (audioSrc) {
+    els.audio.src = audioSrc;
+  } else {
+    setStatus('此講沒有音檔 URL。');
+  }
+
+  // 初始段落：深連結 segId 優先，其次 t，否則第一段
+  const startIndex = resolveSegmentIndex(segments, { segId: params.segId, time: params.time });
+  index = startIndex < 0 ? 0 : startIndex;
+  renderTexts();
+  renderTimes();
+  syncUrl();
+
+  // 不假裝 autoplay：保持暫停並顯示大播放鍵
+  showBigPlay(true);
+  els.audio.pause();
+
+  wire();
+}
+
+init();

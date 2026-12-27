@@ -1,0 +1,169 @@
+/* 朝聖正行 第26講 獨立播放器樣式（手機不溢出） */
+:root {
+  --p26-bg: #f6f3ed;
+  --p26-surface: #ffffff;
+  --p26-text: #272923;
+  --p26-muted: #6b7266;
+  --p26-accent: #2f6b45;
+  --p26-line: #d9d4c8;
+  --p26-pending: #a66a00;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--p26-bg);
+  color: var(--p26-text);
+  font-family: "Noto Serif TC", "Source Han Serif TC", serif;
+  line-height: 1.9;
+  overflow-x: hidden;
+}
+
+.p26 {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+.p26-head { text-align: center; margin-bottom: 18px; }
+.p26-course { margin: 0; font-size: 0.85rem; color: var(--p26-muted); }
+.p26-title { margin: 6px 0 4px; font-size: clamp(1.15rem, 4.2vw, 1.6rem); font-weight: 700; }
+.p26-meta { margin: 0; font-size: 0.85rem; color: var(--p26-muted); }
+
+.p26-stage {
+  background: var(--p26-surface);
+  border: 1px solid var(--p26-line);
+  border-radius: 14px;
+  padding: 18px 16px;
+  text-align: center;
+  margin-bottom: 16px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.p26-current {
+  margin: 12px 0;
+  font-size: clamp(1.05rem, 4.4vw, 1.3rem);
+  text-align: center;
+  line-height: 1.95;
+}
+.p26-current.is-pending { color: var(--p26-pending); }
+
+.p26-ctx {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--p26-muted);
+  opacity: 0.45;
+  line-height: 1.7;
+  min-height: 1.2em;
+}
+
+.p26-controls {
+  background: var(--p26-surface);
+  border: 1px solid var(--p26-line);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.p26-bigplay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 76px;
+  border: none;
+  border-radius: 12px;
+  background: var(--p26-accent);
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.p26-bigplay:active { background: #245339; }
+.p26-bigplay-icon { font-size: 1.4rem; }
+.p26-bigplay.is-playing { background: #3c4a41; }
+
+.p26-progress { margin: 16px 0 12px; }
+.p26-progress-track {
+  height: 8px;
+  background: var(--p26-line);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.p26-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--p26-accent);
+  transition: width 0.15s linear;
+}
+.p26-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--p26-muted);
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
+}
+
+.p26-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.p26-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.p26-group-label { font-size: 0.85rem; color: var(--p26-muted); }
+
+.p26-btn, .p26-rate {
+  border: 1px solid var(--p26-line);
+  background: #fff;
+  color: var(--p26-text);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.p26-btn:disabled { opacity: 0.4; cursor: default; }
+.p26-rate.is-active {
+  background: var(--p26-accent);
+  border-color: var(--p26-accent);
+  color: #fff;
+}
+
+.p26-loop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.p26-status {
+  margin: 12px 0 0;
+  min-height: 1.3em;
+  font-size: 0.85rem;
+  color: var(--p26-muted);
+}
+
+.p26-foot {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+.p26-book { color: var(--p26-accent); }
+.p26-copyright { margin: 6px 0 0; color: var(--p26-muted); }
+
+@media (max-width: 480px) {
+  .p26 { padding: 14px 10px 32px; }
+  .p26-stage, .p26-controls { padding: 12px 10px; border-radius: 10px; }
+  .p26-row { justify-content: center; }
+  .p26-btn, .p26-rate { padding: 6px 9px; font-size: 0.85rem; }
+}
