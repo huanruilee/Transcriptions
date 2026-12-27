@@ -15,7 +15,7 @@
       <section class="course-chooser-inner" aria-labelledby="course-chooser-title">
         <header class="chooser-header">
           <h1 id="course-chooser-title">請選擇課程</h1>
-          <p class="chooser-subtitle">逐字稿閱讀平台 · 共 {{ courseStore.listedCatalog.length }} 門課程</p>
+          <p class="chooser-subtitle">逐字稿閱讀平台 · 共 {{ courseStore.visibleCatalog.length }} 門課程</p>
         </header>
 
         <div v-if="recentCourses.length && !chooserSearch.trim()" class="chooser-recent">
@@ -73,6 +73,31 @@
         </div>
 
         <footer class="chooser-footer">
+          <div class="chooser-secret" data-testid="secret-entry">
+            <template v-if="!secretEntryStore.unlocked">
+              <form class="chooser-secret-form" @submit.prevent="submitSecretEntry">
+                <label class="chooser-secret-label" for="secret-entry-input">輸入暗語顯示隱藏講次</label>
+                <div class="chooser-secret-row">
+                  <input
+                    id="secret-entry-input"
+                    v-model="secretEntryInput"
+                    type="password"
+                    autocomplete="off"
+                    placeholder="暗語"
+                    aria-label="暗語"
+                    data-testid="secret-entry-input"
+                  />
+                  <button type="submit" class="chooser-secret-btn" data-testid="secret-entry-submit">送出</button>
+                </div>
+              </form>
+              <p v-if="secretEntryError" class="chooser-secret-error" role="alert" data-testid="secret-entry-error">{{ secretEntryError }}</p>
+            </template>
+            <template v-else>
+              <p class="chooser-secret-status" role="status" data-testid="secret-entry-unlocked">已顯示隱藏講次（{{ hiddenCourseCount }} 門）</p>
+              <button type="button" class="chooser-secret-btn" data-testid="secret-entry-clear" @click="clearSecretEntry">清除暗語</button>
+            </template>
+            <p class="chooser-secret-note">暗語只用來整理入口，不是密碼保護；知道連結的人仍可直接開啟。</p>
+          </div>
           <p>逐字稿由音檔轉寫產出；未經人工校稿者標示為待閱校版。</p>
           <p>版權屬原作者，此處僅自學參考用，禁止轉載。</p>
         </footer>
@@ -269,11 +294,11 @@
             v-model="courseStore.currentCourseId"
             class="course-dropdown"
           >
-            <option v-if="isUnlistedCourse(courseStore.currentCourseId)" :value="courseStore.currentCourseId" disabled hidden>
+            <option v-if="isUnlistedCourse(courseStore.currentCourseId) && !secretEntryStore.unlocked" :value="courseStore.currentCourseId" disabled hidden>
               {{ courseStore.currentCourse.title }} ({{ courseStore.currentCourse.master }})
             </option>
             <option
-              v-for="c in courseStore.listedCatalog"
+              v-for="c in courseStore.visibleCatalog"
               :key="c.id"
               :value="c.id"
             >
@@ -1029,6 +1054,7 @@ import StudyScaffoldingPanel from './components/StudyScaffoldingPanel.vue';
 import { usePlayerStore } from './stores/player';
 import {isUnlistedCourse,updateCourseRobots} from './utils/courseVisibility.js';
 import { useCourseStore, type CourseMeta } from './stores/course';
+import { useSecretEntryStore } from './stores/secretEntry';
 import { useUIStore } from './stores/ui';
 import { useAnnotationStore } from './stores/annotation';
 import SentenceEditorModal from './components/modals/SentenceEditorModal.vue';
@@ -1090,6 +1116,7 @@ import { formatSafeQuote } from './utils/citation';
 
 const playerStore = usePlayerStore();
 const courseStore = useCourseStore();
+const secretEntryStore = useSecretEntryStore();
 const uiStore = useUIStore();
 const annotationStore = useAnnotationStore();
 const readerAbort = new AbortController();
@@ -1139,15 +1166,35 @@ watch([() => courseStore.currentCourseId, isCourseChooserOpen], ([courseId, choo
 const RECENT_COURSES_KEY = 'szyd-recent-courses';
 const chooserSearch = ref('');
 const recentCourseIds = ref<string[]>([]);
+const secretEntryInput = ref('');
+const secretEntryError = ref('');
+const hiddenCourseCount = computed(
+  () => courseStore.catalog.filter((c: CourseMeta) => isUnlistedCourse(c.id)).length,
+);
+
+function submitSecretEntry() {
+  if (secretEntryStore.unlock(secretEntryInput.value)) {
+    secretEntryInput.value = '';
+    secretEntryError.value = '';
+  } else {
+    secretEntryError.value = '暗語不符，請再試一次';
+  }
+}
+
+function clearSecretEntry() {
+  secretEntryStore.lock();
+  secretEntryInput.value = '';
+  secretEntryError.value = '';
+}
 
 function loadRecentCourses() {
   try {
     const raw = localStorage.getItem(RECENT_COURSES_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) return;
-    // 僅保留公開目錄中的課程，最多 3 筆
+    // 僅保留目前可見目錄中的課程（未解鎖時不含隱藏講次），最多 3 筆
     recentCourseIds.value = parsed
-      .filter((id: unknown) => typeof id === 'string' && courseStore.listedCatalog.some((c: CourseMeta) => c.id === id))
+      .filter((id: unknown) => typeof id === 'string' && courseStore.visibleCatalog.some((c: CourseMeta) => c.id === id))
       .slice(0, 3);
   } catch {
     recentCourseIds.value = [];
@@ -1155,7 +1202,7 @@ function loadRecentCourses() {
 }
 
 function recordRecentCourse(courseId: string) {
-  if (isUnlistedCourse(courseId)) return;
+  if (isUnlistedCourse(courseId) && !secretEntryStore.unlocked) return;
   try {
     const next = [courseId, ...recentCourseIds.value.filter((id) => id !== courseId)].slice(0, 3);
     recentCourseIds.value = next;
@@ -1167,14 +1214,14 @@ function recordRecentCourse(courseId: string) {
 
 const recentCourses = computed<CourseMeta[]>(() =>
   recentCourseIds.value
-    .map((id) => courseStore.listedCatalog.find((c: CourseMeta) => c.id === id))
+    .map((id) => courseStore.visibleCatalog.find((c: CourseMeta) => c.id === id))
     .filter((c): c is CourseMeta => Boolean(c)),
 );
 
 const displayedCourses = computed<CourseMeta[]>(() => {
   const q = chooserSearch.value.trim().toLowerCase();
-  if (!q) return courseStore.listedCatalog as CourseMeta[];
-  return (courseStore.listedCatalog as CourseMeta[]).filter((c) =>
+  if (!q) return courseStore.visibleCatalog as CourseMeta[];
+  return (courseStore.visibleCatalog as CourseMeta[]).filter((c) =>
     [c.title, c.master, c.description].some((t) => (t || '').toLowerCase().includes(q)),
   );
 });
@@ -4856,6 +4903,81 @@ if (typeof window !== 'undefined') {
   margin: 0;
   font-size: 0.75rem;
   color: rgba(255, 255, 255, 0.6);
+}
+
+.chooser-secret {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+}
+
+.chooser-secret-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chooser-secret-label {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.chooser-secret-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.chooser-secret-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.chooser-secret-row input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.chooser-secret-btn {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.chooser-secret-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.chooser-footer .chooser-secret-status {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  color: #fff;
+}
+
+.chooser-secret-error {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  color: #ffb4a8;
+}
+
+.chooser-footer .chooser-secret-note {
+  margin: 8px 0 0;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.55);
 }
 
 /* ── 玻璃返回鈕（核准值：44×88 r22 深灰半透明＋白箭頭，跨三主題一致）── */
