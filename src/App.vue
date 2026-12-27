@@ -503,7 +503,7 @@
             </div>
 
             <p v-if="isPrivateAudio" class="audio-access-notice">限內部網路預覽；公開訪客仍可閱讀逐字稿。</p>
-            <p v-if="activeMediaType === 'audio/mp3' && !currentAudioUrl" class="audio-unavailable-banner" role="status">目前音檔不可用，仍可閱讀逐字稿。</p>
+            <p v-if="activeMediaType === 'audio/mp3' && !isLoading && (!currentAudioUrl || audioLoadFailed)" class="audio-unavailable-banner" role="status" data-testid="audio-unavailable">目前音檔不可用，仍可閱讀逐字稿。</p>
 
             <!-- YouTube 影片嵌入視窗 (釋量論課程影音同步) -->
             <div
@@ -788,8 +788,10 @@
     <!-- 置底播放列 -->
     <footer class="fixed-player" :style="proofreadMode ? {position:'static',marginBottom:'220px'} : undefined">
       <div class="player-info">
-        <span class="now-session">{{ currentSessionId }} 講</span>
-        <span class="time-readout">{{ formatTime(playerStore.currentTime) }}</span>
+        <span v-if="isLoading" class="skeleton skeleton-session" data-testid="player-skeleton" aria-hidden="true">&nbsp;</span>
+        <span v-else class="now-session">{{ currentSessionId }} 講</span>
+        <span v-if="isLoading || !mediaDuration" class="skeleton skeleton-time" data-testid="player-time-skeleton" aria-hidden="true">&nbsp;</span>
+        <span v-else class="time-readout">{{ formatTime(playerStore.currentTime) }}</span>
       </div>
 
       <div class="player-controls">
@@ -946,6 +948,7 @@
       :toc-nodes="currentTocTree"
       :active-session-id="currentSessionId"
       :is-open="uiStore.isTOCSheetOpen"
+      :current-time="playerStore.currentTime"
       @close="uiStore.closeAllDrawers"
       @seek="handleTOCSeek"
     />
@@ -966,7 +969,7 @@
       </div>
     </Transition>
     </template>
-    <CrossSearchPanel v-if="isCrossSearchOpen" @close="isCrossSearchOpen = false" />
+    <CrossSearchPanel v-if="isCrossSearchOpen" :current-course-id="courseStore.currentCourseId" @close="isCrossSearchOpen = false" />
   </div>
 </template>
 
@@ -1072,6 +1075,8 @@ const sourceOutline = ref<any>(null);
 const currentDiscussionQuestions = ref<any[]>([]);
 const currentTranscriptOverview = ref<TranscriptOverviewData | null>(null);
 const isAudioLoading = ref(false);
+// 音檔「確定失敗」才顯示不可用橫幅；載入中只显示載入中（P1-5）。
+const audioLoadFailed = ref(false);
 const floatingActionsCollapsed = ref(false);
 const FLOATING_ACTIONS_KEY = 'transcriptions-reader:v1:floating-actions-collapsed';
 const isCourseChooserOpen = ref(false);
@@ -2330,7 +2335,8 @@ async function initializeReader() {
   // another request supersedes the initial session before it finishes.
   isInitialMounted = true;
   const initialCourseId = courseStore.currentCourseId;
-  const initialLoad = loadSession(targetId);
+  // 首次載入保留 t/segId，讓 applyDeepLink 能讀到深連結參數（換講才清除）。
+  const initialLoad = loadSession(targetId, { preserveTimeLink: true });
   const initialLoadToken = sessionLoadToken;
   await initialLoad;
   if (isReaderDisposed || initialLoadToken !== sessionLoadToken || initialCourseId !== courseStore.currentCourseId) return;
@@ -2480,7 +2486,7 @@ watch(() => courseStore.currentCourseId, async (newCourseId, oldCourseId) => {
   await loadSession(firstSession,{skipProofreadGuard:true});
 });
 
-async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolean}={}) {
+async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolean,preserveTimeLink?:boolean}={}) {
   if (isReaderDisposed) return;
   if(!options.skipProofreadGuard && sessionId!==currentSessionId.value && !allowProofreadLeave())return;
   proofreadHasPending.value=false;
@@ -2495,6 +2501,17 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
   const controller = sessionAbort = new AbortController();
   const isCurrentLoad = () => !isReaderDisposed && loadToken === sessionLoadToken && targetCourseId === courseStore.currentCourseId;
   sessionLoadError.value = null;
+  mediaDuration.value = 0;
+  audioLoadFailed.value = false;
+  // 換講清除上一講的 t/segId 殘留（首次載入由 applyDeepLink 使用，保留）。
+  if (!options.preserveTimeLink && typeof window !== 'undefined') {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('t') || url.searchParams.has('segId')) {
+      url.searchParams.delete('t');
+      url.searchParams.delete('segId');
+      window.history.replaceState({}, '', url.toString());
+    }
+  }
   // UX Stage 1 (Q1): never keep the previous session's text on screen
   // under a new title while loading or after a failed load.
   paragraphs.value = [];
@@ -2517,6 +2534,8 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
   youtubeRestoreStart.value = null;
   explicitZeroSeek = false;
   playerStore.setSentences([]);
+  // 播放器骨架：換講後不顯示上一講的時間與時長。
+  playerStore.updateTime(0);
   currentSessionId.value = sessionId;
   window.location.hash = `session-${sessionId}`;
   isLoading.value = true;
@@ -2977,6 +2996,7 @@ function onNativeTimeUpdate(e: any) {
 function onNativePlay() {
   hasMediaEnded.value = false;
   isAudioLoading.value = false;
+  audioLoadFailed.value = false;
   isMediaPlaying.value = true;
   updateMediaSessionPlayback();
 }
@@ -2991,6 +3011,7 @@ function onNativeAudioError() {
   proofreadAudioError.value=audioUnavailableMessage.value;
   isAudioLoading.value = false;
   isMediaPlaying.value = false;
+  audioLoadFailed.value = true;
   uiStore.showToast(audioUnavailableMessage.value, 'warning', 6000);
 }
 
@@ -4177,6 +4198,24 @@ if (typeof window !== 'undefined') {
   font-size: 0.85rem;
   color: var(--text-muted);
   font-family: monospace;
+}
+
+/* 載入中骨架（P1-4）：不顯示上一講的時間與時長 */
+.skeleton {
+  display: inline-block;
+  border-radius: var(--radius-sm, 4px);
+  background: linear-gradient(90deg, var(--surface-bg) 25%, var(--border-color) 50%, var(--surface-bg) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.2s ease-in-out infinite;
+}
+.skeleton-session { width: 72px; height: 1em; }
+.skeleton-time { width: 48px; height: 0.85em; }
+@keyframes skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
 }
 
 .player-controls {
