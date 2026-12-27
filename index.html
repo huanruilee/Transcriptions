@@ -7,6 +7,16 @@
     <link rel="stylesheet" href="./src/styles/tokens.css" />
   </head>
   <body data-theme="parchment">
+    <script>
+      // 載入前套用已存主題，避免 reload 白閃（P1-5）。tokens 挂在 body[data-theme]。
+      try {
+        var saved = JSON.parse(localStorage.getItem('transcriptions-reader:v1') || '{}');
+        var theme = saved && saved.preferences && saved.preferences.theme;
+        if (theme === 'zen-dark' || theme === 'sepia' || theme === 'parchment') {
+          document.body.setAttribute('data-theme', theme);
+        }
+      } catch (e) {}
+    </script>
     <div id="app"></div>
     <script type="module" src="./src/main.ts"></script>
   </body>

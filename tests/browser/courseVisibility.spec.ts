@@ -71,3 +71,38 @@ for(const retired of ['chao-sheng-qian-xing-2026','20261129-chaosheng-zhengxing'
  expect(new URL(page.url()).searchParams.get('course')).toBe(retired);
  expect(requests.some(url=>url.includes('/sessions/'))).toBe(false);
 });
+
+const SECRET_KEY='szyd-secret-entry-v1';
+const SECRET_HASH='a7857c4d5b739ec6c337f919d5bdffaecdd66a3e3ea1b78e2d9f38f70fe6d461';
+test('homepage secret entry: wrong phrase is rejected, note does not claim password protection',async({page})=>{
+ await page.goto('');
+ await expect(page.locator('.course-choice')).toHaveCount(8);
+ await expect(page.getByTestId('secret-entry-input')).toBeVisible();
+ await expect(page.locator('.chooser-secret-note')).toContainText('不是密碼保護');
+ await page.getByTestId('secret-entry-input').fill('not-the-secret');
+ await page.getByTestId('secret-entry-submit').click();
+ await expect(page.getByTestId('secret-entry-error')).toBeVisible();
+ await expect(page.locator('.course-choice')).toHaveCount(8);
+ expect(await page.evaluate(key=>localStorage.getItem(key),SECRET_KEY)).toBeNull();
+});
+test('homepage secret entry: remembered device shows hidden courses; clearing hides them again',async({page})=>{
+ await page.addInitScript(([key,hash])=>localStorage.setItem(key,hash),[SECRET_KEY,SECRET_HASH]);
+ await page.goto('');
+ await expect(page.locator('.course-choice')).toHaveCount(10);
+ const chooser=page.locator('#course-chooser');
+ await expect(chooser).toContainText('朝聖前行課程');
+ await expect(chooser).toContainText('20261129-朝聖正行開示');
+ await expect(page.getByTestId('secret-entry-unlocked')).toContainText('2 門');
+ await page.getByTestId('secret-entry-clear').click();
+ await expect(page.locator('.course-choice')).toHaveCount(8);
+ await expect(page.getByTestId('secret-entry-input')).toBeVisible();
+ expect(await page.evaluate(key=>localStorage.getItem(key),SECRET_KEY)).toBeNull();
+ // Unlock again via persisted state, then open a hidden course from the chooser grid.
+ await page.evaluate(([key,hash])=>localStorage.setItem(key,hash),[SECRET_KEY,SECRET_HASH]);
+ await page.reload();
+ await expect(page.locator('.course-choice')).toHaveCount(10);
+ await page.locator('.course-choice',{hasText:'朝聖前行課程'}).click();
+ await expect(page.locator('.session-article-title')).toBeVisible();
+ await expect(page).toHaveURL(/course=cs-31a390d2b7f08ec2edb01da1b97e4b314d997111/);
+ await expect(page.locator('#course-robots')).toHaveAttribute('content','noindex, follow');
+});

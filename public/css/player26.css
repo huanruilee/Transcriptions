@@ -99,6 +99,13 @@ html, body {
   line-height: 1.95;
 }
 .p26-current.is-pending { color: var(--p26-pending); }
+/* 段內逐句高亮（播放中目前句） */
+.p26-sentence { border-radius: 3px; }
+.p26-sentence.is-pending { color: var(--p26-pending); }
+.p26-sentence.is-active {
+  background: #fdf3cf;
+  box-shadow: 0 0 0 2px #fdf3cf;
+}
 .p26-pending-badge {
   margin: 0 0 8px;
   font-size: 0.8rem;

@@ -1,0 +1,1978 @@
+{
+  "schema": "reader-suggestion-sidecar/v1",
+  "version": 1,
+  "courseId": "cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770",
+  "sessionId": "26",
+  "generatedAt": "2026-12-27T10:20:47.980Z",
+  "generator": {
+    "model": "auto-fast",
+    "batchSize": 30,
+    "calls": 13
+  },
+  "suggestions": [
+    {
+      "id": "sg-08506a6a8fef",
+      "sentenceId": "seg-0049",
+      "start": 257.55,
+      "end": 263.95,
+      "originalText": "連同一兩張自己最喜歡的照片，連同一兩張自己最喜歡的照片交給負責統整的同學。",
+      "expectedTextHash": "926254c96fb166be891b0515a6f523851f5fcd53695fcd313c53ca7ea234529e",
+      "wrong": "連同一兩張自己最喜歡的照片，連同一兩張自己最喜歡的照片交給負責統整的同學。",
+      "correct": "連同一兩張自己最喜歡的照片交給負責統整的同學。",
+      "offsets": [
+        0
+      ],
+      "type": "filler",
+      "reason": "「連同一兩張自己最喜歡的照片」連續重複，屬明顯冗詞重複。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-1"
+    },
+    {
+      "id": "sg-90e50ad92eb1",
+      "sentenceId": "seg-0061",
+      "start": 316.86,
+      "end": 337.99,
+      "originalText": "我想這趟朝聖之旅最讓我印象深刻的地方，最先跳出的是法師在五比丘迎佛塔為我們開示的畫面，在當時整體的氛圍感都掐在點上，那這個畫面在那一天就定格儲存了。",
+      "expectedTextHash": "3406aa870aa2bce2d119a302a63b13108b42291ed2e95213e06e01dfe67f43c0",
+      "wrong": "氛圍感都掐在點上",
+      "correct": "氛圍感都恰在點上",
+      "offsets": [
+        49
+      ],
+      "type": "homophone",
+      "reason": "「掐在點上」應為「恰在點上」，同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-1"
+    },
+    {
+      "id": "sg-e4e9dfeae1d4",
+      "sentenceId": "seg-0171",
+      "start": 621.38,
+      "end": 629.37,
+      "originalText": "我想著佛陀成道後去度化五比丘，正是因為他們成事一起修行的同伴。",
+      "expectedTextHash": "84df8930b6af5fd93de4f41c6f5c76e734ea752490110baa3d6d9f7445d7f051",
+      "wrong": "他們成事一起修行的同伴",
+      "correct": "他們曾是一起修行的同伴",
+      "offsets": [
+        19
+      ],
+      "type": "homophone",
+      "reason": "「成事」應為「曾是」，同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-1"
+    },
+    {
+      "id": "sg-41176fddf419",
+      "sentenceId": "seg-0183",
+      "start": 658.08,
+      "end": 671.04,
+      "originalText": "我想我會永遠記得那些蝦，在五比丘迎佛塔，藍天白雲，微風徐徐，法師坐在前面講法提問。",
+      "expectedTextHash": "fb7f02bb884c1b5b867541d435dfcff6481c52294576f55baf049d9a86e103e5",
+      "wrong": "那些蝦",
+      "correct": "那些霞",
+      "offsets": [
+        8
+      ],
+      "type": "homophone",
+      "reason": "「蝦」應為「霞」，指天空的雲霞，同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-1"
+    },
+    {
+      "id": "sg-c6ada9c878a3",
+      "sentenceId": "seg-0209",
+      "start": 736.65,
+      "end": 742.73,
+      "originalText": "第一點是調整新的方向，自己才是自己的依怙。",
+      "expectedTextHash": "7266f44a29a917cc633333319860cbca138dde69d493592023ae7a71c3513a1d",
+      "wrong": "調整新的方向",
+      "correct": "調整心的方向",
+      "offsets": [
+        4
+      ],
+      "type": "homophone",
+      "reason": "「新」應為「心」，指調整心的方向，同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-1"
+    },
+    {
+      "id": "sg-ad38be97cdb4",
+      "sentenceId": "seg-0218",
+      "start": 758.58,
+      "end": 780.15,
+      "originalText": "直到在鹿野苑的達美克塔法師引領我們，如何透過五比丘的公案，知道與自己生命的關聯，讓我體會到，如果我沒有將苦、離苦放在心中最重要的位置，並且在很多事情中做出取捨，縱使呢，我遇到佛陀，我有親自說法。",
+      "expectedTextHash": "4821283edca9d2380affccb1de17e23b8459f69ac3867554c0d4d41b749a0cc2",
+      "wrong": "我有親自說法",
+      "correct": "我親耳聽佛說法",
+      "offsets": [
+        90
+      ],
+      "type": "homophone",
+      "reason": "「我有親自說法」語意不通，應為「我親耳聽佛說法」之誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-2"
+    },
+    {
+      "id": "sg-792909e9e730",
+      "sentenceId": "seg-0241",
+      "start": 814.83,
+      "end": 829.68,
+      "originalText": "那另外呢，也總是渴望別人，可能是法師或同行來餵食我，不斷請教修行的方法，但是內心並沒有真正呢，對這些法生起需求。",
+      "expectedTextHash": "cbc0cc53ec29e3031b6d96bf383ae185dbf48c6651b2faedd4b174f9d72298db",
+      "wrong": "對這些法生起需求",
+      "correct": "對這些法生起希求",
+      "offsets": [
+        47
+      ],
+      "type": "terminology",
+      "reason": "佛學講記慣用「希求法」，此處「需求」疑為「希求」之誤。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-2"
+    },
+    {
+      "id": "sg-84af11b38bd8",
+      "sentenceId": "seg-0293",
+      "start": 920.84,
+      "end": 934.69,
+      "originalText": "那東門呢，其實是悉達多太子，在看到生老病死之後呢，決斷要離開皇宮，尋求解決憂悲苦惱知道的一個地方。",
+      "expectedTextHash": "df1fe95cc899fda11df67391108b1b8bbbbf96420380cd413bc88bc6ac211bcd",
+      "wrong": "尋求解決憂悲苦惱知道的一個地方",
+      "correct": "尋求解決憂悲苦惱之道的一個地方",
+      "offsets": [
+        33
+      ],
+      "type": "homophone",
+      "reason": "「知道」應為「之道」，指解決憂悲苦惱的方法。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-2"
+    },
+    {
+      "id": "sg-d5738b1f9cfa",
+      "sentenceId": "seg-0388",
+      "start": 1111.86,
+      "end": 1132.88,
+      "originalText": "那當時在現場，我問了同學們，如果我們在菩提迦耶成道，我們願意走兩百多公里到鹿野苑，只對五個人說法嗎？",
+      "expectedTextHash": "95ef67d6a092f41c473956b80671d93b376d21fdf5e3b0d1d4ce321936675d2a",
+      "wrong": "菩提迦耶",
+      "correct": "菩提伽耶",
+      "offsets": [
+        19
+      ],
+      "type": "terminology",
+      "reason": "前文 seg-0382、seg-0499 均作「菩提伽耶」，此處應統一。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-2"
+    },
+    {
+      "id": "sg-3a1905527924",
+      "sentenceId": "seg-0483",
+      "start": 1417.48,
+      "end": 1423.52,
+      "originalText": "但皈依的物件當中，佛寶只是助伴。",
+      "expectedTextHash": "b8c024172b73f3a7bc983781c25a6f2122a1ac74c67bc1e333f0daa06620f2fa",
+      "wrong": "皈依的物件",
+      "correct": "皈依的對象",
+      "offsets": [
+        1
+      ],
+      "type": "typo",
+      "reason": "「物件」為「對象」之誤，指皈依的對象。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-2"
+    },
+    {
+      "id": "sg-c2df29710ed3",
+      "sentenceId": "seg-0534",
+      "start": 1545.79,
+      "end": 1560.49,
+      "originalText": "在五比丘迎佛塔開示結束之後，我有第一次非常誠實的看到，自己跟世尊跟五比丘相比，我其實可能不是真心的需求法。",
+      "expectedTextHash": "f954ad497ea259ab5fa4bfdf1926ce4859e3724210f299cc5343dc96b198203c",
+      "wrong": "真心的需求法",
+      "correct": "真心希求法",
+      "offsets": [
+        46
+      ],
+      "type": "terminology",
+      "reason": "「需求法」疑為「希求法」之誤，講記慣用「希求」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-2"
+    },
+    {
+      "id": "sg-bbbd479fa4d8",
+      "sentenceId": "seg-0544",
+      "start": 1575.71,
+      "end": 1580.61,
+      "originalText": "一個是思維苦諦的時候，時間線停留了在今生。",
+      "expectedTextHash": "b69eb4747f89602c8e376a1a99995458aea93c612fe0edf950c43309bd6358fa",
+      "wrong": "停留了在今生",
+      "correct": "停留在今生",
+      "offsets": [
+        14
+      ],
+      "type": "typo",
+      "reason": "「了」為冗字，應刪。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-2"
+    },
+    {
+      "id": "sg-eea8e0f5815a",
+      "sentenceId": "seg-0701",
+      "start": 1946.36,
+      "end": 1953.9,
+      "originalText": "然後也理解到，承辦一件事情，是真的需要很多很多的因緣。感謝眾多的姻緣。",
+      "expectedTextHash": "4037d8a5aca2be656bb4c3d369154ac3373f1b7455a8a9e0357e1350b22368a2",
+      "wrong": "姻緣",
+      "correct": "因緣",
+      "offsets": [
+        32
+      ],
+      "type": "homophone",
+      "reason": "「因緣」為佛學術語，此處誤作「姻緣」。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-3"
+    },
+    {
+      "id": "sg-8297c1eeeeef",
+      "sentenceId": "seg-0705",
+      "start": 1953.9,
+      "end": 1960.54,
+      "originalText": "然後這一路得到很多菩提包含，還有同學，以及路人的關照，心裡是很感恩的。",
+      "expectedTextHash": "708b5571e32421aa50e17021155339e25318093101620bf3f500782a52775385",
+      "wrong": "菩提包含",
+      "correct": "菩提伽耶",
+      "offsets": [
+        9
+      ],
+      "type": "homophone",
+      "reason": "上下文為朝聖地點，「菩提伽耶」被誤辨為「菩提包含」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-3"
+    },
+    {
+      "id": "sg-e48bcbf58db9",
+      "sentenceId": "seg-0711",
+      "start": 1965.08,
+      "end": 1971.92,
+      "originalText": "向世界釋放大家、愛和對法的理解，以上心得，供養給法師。",
+      "expectedTextHash": "2a7683db171c0ed068bb7b81da7cb59f5f8dd79e3c5bee09942b21d17f9d70cf",
+      "wrong": "向世界釋放大家、愛和對法的理解",
+      "correct": "向世界釋放善意、愛和對法的理解",
+      "offsets": [
+        0
+      ],
+      "type": "homophone",
+      "reason": "「大家」與「善意」音近，語意上應為「釋放善意」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-3"
+    },
+    {
+      "id": "sg-93f698cbeef4",
+      "sentenceId": "seg-0735",
+      "start": 2022.58,
+      "end": 2033.46,
+      "originalText": "所以我這次的，此形的目標，就是希望能這樣的能力，能夠再進一步的提升。",
+      "expectedTextHash": "f8aae00388ddccc1fdc3f59907be97aeb47d5e51a257340cd78acefe9a7e3138",
+      "wrong": "此形",
+      "correct": "此行",
+      "offsets": [
+        7
+      ],
+      "type": "homophone",
+      "reason": "「此行」指這次朝聖之行，誤作「此形」。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-3"
+    },
+    {
+      "id": "sg-8ed69b839880",
+      "sentenceId": "seg-0834",
+      "start": 2235.38,
+      "end": 2251.7,
+      "originalText": "也就是在坐禪的情況，如果說聖地跟聖地之間，聖地是屬於坐禪修，聖地跟聖地之間是坐禪修的話，那在坐禪的情況，我覺得更可以捨心。",
+      "expectedTextHash": "a403721e1f09969d8afd0102e21bf567b90ca3fb39711f90feed4367da9c9e75",
+      "wrong": "捨心",
+      "correct": "攝心",
+      "offsets": [
+        58
+      ],
+      "type": "homophone",
+      "reason": "前文 seg-0829 作「攝心」，此處同義，誤作「捨心」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-3"
+    },
+    {
+      "id": "sg-83f227af2fea",
+      "sentenceId": "seg-0872",
+      "start": 2345.38,
+      "end": 2371.51,
+      "originalText": "應該是有關共生的問題吧？那在此感謝很多同學的提問，和法師的指導啊。那這個議題擴充套件了我很多思考的角度。法師的開示中有一段話令我感到非常的醍醐貫，不過這可能不是原句呢，意思是我們總是過度分析外境的真假。",
+      "expectedTextHash": "e99e4bf056ba4e022177cf36cbed3b9aa4ee82ecfa2a94cdba816dba71ca5519",
+      "wrong": "醍醐貫",
+      "correct": "醍醐灌頂",
+      "offsets": [
+        69
+      ],
+      "type": "typo",
+      "reason": "成語「醍醐灌頂」漏字誤作「醍醐貫」。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-3"
+    },
+    {
+      "id": "sg-3b4d76557b50",
+      "sentenceId": "seg-0872",
+      "start": 2345.38,
+      "end": 2371.51,
+      "originalText": "應該是有關共生的問題吧？那在此感謝很多同學的提問，和法師的指導啊。那這個議題擴充套件了我很多思考的角度。法師的開示中有一段話令我感到非常的醍醐貫，不過這可能不是原句呢，意思是我們總是過度分析外境的真假。",
+      "expectedTextHash": "e99e4bf056ba4e022177cf36cbed3b9aa4ee82ecfa2a94cdba816dba71ca5519",
+      "wrong": "擴充套件",
+      "correct": "擴充",
+      "offsets": [
+        38
+      ],
+      "type": "typo",
+      "reason": "「擴充套件」為簡體詞彙誤轉，應為「擴充」。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-3"
+    },
+    {
+      "id": "sg-0aabd74c2d6a",
+      "sentenceId": "seg-0949",
+      "start": 2621.94,
+      "end": 2625.14,
+      "originalText": "那接著我們請毗婆舍那般的同學。",
+      "expectedTextHash": "dcccf337e5b6eb104c0dd0e9b34c0a24aebe908bd188922cca3b620a78327882",
+      "wrong": "毗婆舍那般",
+      "correct": "毗婆舍那班",
+      "offsets": [
+        6
+      ],
+      "type": "homophone",
+      "reason": "「班」指班級，誤作「般」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-3"
+    },
+    {
+      "id": "sg-5384d6ff87dd",
+      "sentenceId": "seg-1159",
+      "start": 3184.46,
+      "end": 3199.25,
+      "originalText": "那沒想到在朝聖的過程中，尤其是在妻子供養的時候，經過法師一步之道，那每個細節會比較清楚，也比較到位。",
+      "expectedTextHash": "d30c8125ea79cf17a0986012515911c525b05f1006e1670a386dd62958dc5d04",
+      "wrong": "妻子供養",
+      "correct": "七支供養",
+      "offsets": [
+        16
+      ],
+      "type": "homophone",
+      "reason": "上下文談朝聖中法師指導供養，應為「七支供養」，「妻子」為同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-4"
+    },
+    {
+      "id": "sg-a2bd180c9ac4",
+      "sentenceId": "seg-1159",
+      "start": 3184.46,
+      "end": 3199.25,
+      "originalText": "那沒想到在朝聖的過程中，尤其是在妻子供養的時候，經過法師一步之道，那每個細節會比較清楚，也比較到位。",
+      "expectedTextHash": "d30c8125ea79cf17a0986012515911c525b05f1006e1670a386dd62958dc5d04",
+      "wrong": "一步之道",
+      "correct": "一步之遙",
+      "offsets": [
+        28
+      ],
+      "type": "homophone",
+      "reason": "「一步之遙」為固定說法，指距離很近。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-4"
+    },
+    {
+      "id": "sg-b0bee0d29679",
+      "sentenceId": "seg-1237",
+      "start": 3299.84,
+      "end": 3311.16,
+      "originalText": "那在清醒時，七支供養裡面，清醒或懺悔，就是在做的時候就會想起越多的過失。",
+      "expectedTextHash": "2fdbd9b0c4a4b775fd5d8241993adf950b62f54f70ef85e877c7f639c452fb99",
+      "wrong": "清醒或懺悔",
+      "correct": "懺悔或懺悔",
+      "offsets": [
+        13
+      ],
+      "type": "homophone",
+      "reason": "七支供養中並無「清醒」一項，此處應為「懺悔」；但原文重複，建議改為「懺悔」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-4"
+    },
+    {
+      "id": "sg-19630d1dd7b8",
+      "sentenceId": "seg-1268",
+      "start": 3345.8,
+      "end": 3372.52,
+      "originalText": "時俗時圈，那透過法師的故事跟公案，一步一步拆解自己沒有想透的問題，所以在朝聖時，就會多一點自己思考的空間。那回到加萊，我也一直在想這個，就覺得這一趟旅程。",
+      "expectedTextHash": "4466e3572f5ba90fab778bb0929e533bdefee89a1113e6e9fad11f4ed067190f",
+      "wrong": "回到加萊",
+      "correct": "回到加拿大",
+      "offsets": [
+        54
+      ],
+      "type": "homophone",
+      "reason": "「加萊」疑為地名誤辨，但無法確定原意，略過。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-4"
+    },
+    {
+      "id": "sg-9078c244558b",
+      "sentenceId": "seg-1423",
+      "start": 3638.46,
+      "end": 3647.29,
+      "originalText": "就是菩提迦耶正覺大塔，我們總共去了六次正覺大塔。",
+      "expectedTextHash": "44134cb5eaff53187ab71f86c04c7125df41276cf70974b904ce2e5e2386374f",
+      "wrong": "菩提迦耶",
+      "correct": "菩提伽耶",
+      "offsets": [
+        2
+      ],
+      "type": "terminology",
+      "reason": "講記用語為「菩提伽耶」，前文亦作「菩提伽耶」。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-4"
+    },
+    {
+      "id": "sg-b8331c8e038f",
+      "sentenceId": "seg-1472",
+      "start": 3825.95,
+      "end": 3833.79,
+      "originalText": "去了一趟聖地，我希望在改變自己過去觀唸的情形下，在不抱怨。",
+      "expectedTextHash": "2c8bde32f56bd4050b78ccaba0d68b50e070e5a5354a5fae6de282627f586610",
+      "wrong": "觀唸",
+      "correct": "觀念",
+      "offsets": [
+        17
+      ],
+      "type": "typo",
+      "reason": "「觀唸」為「觀念」的錯字。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-5"
+    },
+    {
+      "id": "sg-8217cc8726fa",
+      "sentenceId": "seg-1538",
+      "start": 3960.73,
+      "end": 3966.29,
+      "originalText": "前往佛聖、佛聖地朝聖，一直是我嚮往的事。",
+      "expectedTextHash": "0b3c6f0cccc4ea7df3f2d2af1836ebbfd80d0fb79d653b82c6a2064869a48d43",
+      "wrong": "前往佛聖、佛聖地朝聖",
+      "correct": "前往佛聖地朝聖",
+      "offsets": [
+        0
+      ],
+      "type": "filler",
+      "reason": "「佛聖、佛聖地」重複，應為「佛聖地」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-5"
+    },
+    {
+      "id": "sg-354aeb595968",
+      "sentenceId": "seg-1583",
+      "start": 4038.34,
+      "end": 4045.6,
+      "originalText": "這趟朝聖程中，我最深刻的聖地應該是菩提迦耶的正覺大塔。",
+      "expectedTextHash": "5c1cea70698aa3ff93b7189f3d248a494c6b91ba94d928bfe19fe080479b8191",
+      "wrong": "朝聖程中",
+      "correct": "朝聖過程中",
+      "offsets": [
+        2
+      ],
+      "type": "typo",
+      "reason": "「朝聖程中」疑漏「過」字，應為「朝聖過程中」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-5"
+    },
+    {
+      "id": "sg-c1e7300fc9fe",
+      "sentenceId": "seg-1618",
+      "start": 4118.06,
+      "end": 4134.48,
+      "originalText": "這裡所說的中道，它不是是遠離常斷二邊的中道，而是我們在日常修學應該更具體的，就是不要過度的寵欲享樂，也不要刻意地去修行苦行。",
+      "expectedTextHash": "993413b28acd5dd2d8ad8c700e27dd483fea5f45ea26279bfcb104ee1c17d87d",
+      "wrong": "它不是是遠離",
+      "correct": "它不是遠離",
+      "offsets": [
+        8
+      ],
+      "type": "filler",
+      "reason": "「是」字重複。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-5"
+    },
+    {
+      "id": "sg-9307f241cd79",
+      "sentenceId": "seg-1618",
+      "start": 4118.06,
+      "end": 4134.48,
+      "originalText": "這裡所說的中道，它不是是遠離常斷二邊的中道，而是我們在日常修學應該更具體的，就是不要過度的寵欲享樂，也不要刻意地去修行苦行。",
+      "expectedTextHash": "993413b28acd5dd2d8ad8c700e27dd483fea5f45ea26279bfcb104ee1c17d87d",
+      "wrong": "寵欲享樂",
+      "correct": "縱欲享樂",
+      "offsets": [
+        45
+      ],
+      "type": "typo",
+      "reason": "「寵欲」應為「縱欲」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-5"
+    },
+    {
+      "id": "sg-48a86d38af42",
+      "sentenceId": "seg-1626",
+      "start": 4136.72,
+      "end": 4151.19,
+      "originalText": "如果我們覺得有時間，我們就會一而再、再而三地拖延，然後這就是我們在對學習的放逸，然後到最後時間不夠的時候，去熬夜趕工，而成了苦心。",
+      "expectedTextHash": "d7d1f93933e1b00f4367daba1290dbe60e0ae0769a4af0289b4229d960147ba5",
+      "wrong": "而成了苦心",
+      "correct": "而成了苦行",
+      "offsets": [
+        59
+      ],
+      "type": "homophone",
+      "reason": "上下文談修行苦行，「苦心」應為「苦行」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-5"
+    },
+    {
+      "id": "sg-34aaf388ab2b",
+      "sentenceId": "seg-1638",
+      "start": 4164.27,
+      "end": 4191.74,
+      "originalText": "因為我其實是有以上數的問題，所以我想做出的調整，就是重新安排自己的時間，為思量課程理想明確的目標，然後重新做一次複習，也要把自己日常的修學，用中道的方式，好好地運用自己接下來的時間，然後最後感恩菩提邦的領隊。",
+      "expectedTextHash": "664ecdfff992c020f5babe79e8b5fc8496f8d11cada7052024cd7823ae6cd079",
+      "wrong": "為思量課程理想明確的目標",
+      "correct": "為思量課程釐清明確的目標",
+      "offsets": [
+        36
+      ],
+      "type": "typo",
+      "reason": "「理想」疑為「釐清」的同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-5"
+    },
+    {
+      "id": "sg-d5cec77cbee4",
+      "sentenceId": "seg-1770",
+      "start": 4575.96,
+      "end": 4590.29,
+      "originalText": "三寶當中，佛是我們修行的助伴，法才是我們的正歸依，所以會覺得離佛有一點點遙遠。",
+      "expectedTextHash": "884629279a554eb6e1a8e47482afb3c53d7dc0d80516e020652d86196469375c",
+      "wrong": "正歸依",
+      "correct": "正皈依",
+      "offsets": [
+        21
+      ],
+      "type": "terminology",
+      "reason": "「皈依」為佛學術語用字，講記中作「正皈依」。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-806aeca74872",
+      "sentenceId": "seg-1775",
+      "start": 4590.29,
+      "end": 4603.45,
+      "originalText": "但說真的，如果我們真的覺得法是正歸依的話，一旦我們認真學法，我們就不會覺得自己離世尊那麼遙遠。",
+      "expectedTextHash": "ab605d4dc7a887587e920e3bfddd03d27161d613fa3dfeed4b55809790fbaa64",
+      "wrong": "正歸依",
+      "correct": "正皈依",
+      "offsets": [
+        15
+      ],
+      "type": "terminology",
+      "reason": "同上，「皈依」為術語用字。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-bce03845dd20",
+      "sentenceId": "seg-1849",
+      "start": 4789.1,
+      "end": 4797.18,
+      "originalText": "此外透遊緣起站，瞭解世尊從緣起信空的角度，而不是從離異的角度來宣說。",
+      "expectedTextHash": "ae3216220f1232b882646bdcfa171a23015eb9008f4e4205bd175c5d1152f60b",
+      "wrong": "透遊緣起站",
+      "correct": "透過緣起站",
+      "offsets": [
+        2
+      ],
+      "type": "typo",
+      "reason": "「透遊」不成詞，應為「透過」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-cf6df41e5c36",
+      "sentenceId": "seg-1849",
+      "start": 4789.1,
+      "end": 4797.18,
+      "originalText": "此外透遊緣起站，瞭解世尊從緣起信空的角度，而不是從離異的角度來宣說。",
+      "expectedTextHash": "ae3216220f1232b882646bdcfa171a23015eb9008f4e4205bd175c5d1152f60b",
+      "wrong": "緣起信空",
+      "correct": "緣起性空",
+      "offsets": [
+        13
+      ],
+      "type": "terminology",
+      "reason": "「緣起性空」為佛學術語，「信空」為誤辨。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-f5bc07df5d15",
+      "sentenceId": "seg-1849",
+      "start": 4789.1,
+      "end": 4797.18,
+      "originalText": "此外透遊緣起站，瞭解世尊從緣起信空的角度，而不是從離異的角度來宣說。",
+      "expectedTextHash": "ae3216220f1232b882646bdcfa171a23015eb9008f4e4205bd175c5d1152f60b",
+      "wrong": "離異",
+      "correct": "離一",
+      "offsets": [
+        25
+      ],
+      "type": "terminology",
+      "reason": "與「緣起性空」相對者為「離一」，「離異」為同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-ea84eb4a6850",
+      "sentenceId": "seg-1872",
+      "start": 4833.73,
+      "end": 4848.57,
+      "originalText": "那朝聖後，對大部分聖地的感覺，包括南平尼園、龍洞、菩提樹、奇樹及孤獨園、鹿野苑等，都因為有了這個劇情畫面，將人事物連結在一起，而鮮活起來，而鮮活起來。",
+      "expectedTextHash": "74aa94dafebda0425da412fb8c83d7d16c5e8f671a2611ca692c4d7932da6df2",
+      "wrong": "南平尼園",
+      "correct": "藍毗尼園",
+      "offsets": [
+        17
+      ],
+      "type": "terminology",
+      "reason": "聖地「藍毗尼園」為固定譯名，「南平尼園」為誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-f3d69cd52ef1",
+      "sentenceId": "seg-1872",
+      "start": 4833.73,
+      "end": 4848.57,
+      "originalText": "那朝聖後，對大部分聖地的感覺，包括南平尼園、龍洞、菩提樹、奇樹及孤獨園、鹿野苑等，都因為有了這個劇情畫面，將人事物連結在一起，而鮮活起來，而鮮活起來。",
+      "expectedTextHash": "74aa94dafebda0425da412fb8c83d7d16c5e8f671a2611ca692c4d7932da6df2",
+      "wrong": "奇樹及孤獨園",
+      "correct": "祇樹給孤獨園",
+      "offsets": [
+        29
+      ],
+      "type": "terminology",
+      "reason": "聖地「祇樹給孤獨園」為固定譯名，原文漏字誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-f85d31abaae4",
+      "sentenceId": "seg-1872",
+      "start": 4833.73,
+      "end": 4848.57,
+      "originalText": "那朝聖後，對大部分聖地的感覺，包括南平尼園、龍洞、菩提樹、奇樹及孤獨園、鹿野苑等，都因為有了這個劇情畫面，將人事物連結在一起，而鮮活起來，而鮮活起來。",
+      "expectedTextHash": "74aa94dafebda0425da412fb8c83d7d16c5e8f671a2611ca692c4d7932da6df2",
+      "wrong": "而鮮活起來，而鮮活起來",
+      "correct": "而鮮活起來",
+      "offsets": [
+        63
+      ],
+      "type": "filler",
+      "reason": "句尾重複「而鮮活起來」，為冗詞重複。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-df376989fc6c",
+      "sentenceId": "seg-1899",
+      "start": 4877.07,
+      "end": 4883.37,
+      "originalText": "大部分的聖地，或多或少，都有出動到我。但印象最深刻的是七葉窟。",
+      "expectedTextHash": "b48b30a619951ee7182fad802178b51d7b341306e71dea1805fc4d69d756c6bd",
+      "wrong": "出動到我",
+      "correct": "觸動到我",
+      "offsets": [
+        14
+      ],
+      "type": "homophone",
+      "reason": "「觸動」與「出動」同音誤辨，語意應為觸動。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-13d7596c2f13",
+      "sentenceId": "seg-1904",
+      "start": 4883.37,
+      "end": 4901.95,
+      "originalText": "在七葉窟的時候，拓有法師開示，瞭解到由於有大迦葉尊者、阿難尊者、優波離尊者等五百位大阿羅漢的發心整理，佛所說的經律論三藏，才得以流傳後世，後人才有解脫的可能。",
+      "expectedTextHash": "cebc0202ad7bb9dd6d93423d8501072fcfe57b325df63cef64e866ab369c71c5",
+      "wrong": "拓有法師",
+      "correct": "如法師",
+      "offsets": [
+        8
+      ],
+      "type": "typo",
+      "reason": "「拓有」不成詞，疑為法師名誤辨；此處僅指出明顯錯字。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-a0e796f65364",
+      "sentenceId": "seg-1937",
+      "start": 4930.54,
+      "end": 4935.82,
+      "originalText": "在背後護持、採經供養的，護持僧團的居士大德們，就更加感恩。",
+      "expectedTextHash": "783f4b771f175cd99c64d956c24004982698e1e8de5857ed8e23744d89a81b7b",
+      "wrong": "採經供養",
+      "correct": "財經供養",
+      "offsets": [
+        6
+      ],
+      "type": "homophone",
+      "reason": "與「護持僧團」並列者應為財物供養，「採經」為同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-2b133ee83156",
+      "sentenceId": "seg-1942",
+      "start": 4935.82,
+      "end": 4939.36,
+      "originalText": "如果沒有他們，教法不可能註疏流傳。",
+      "expectedTextHash": "6def558278fcc8d2a23ec69b05c9ae053d01734b4387e5e135385c85954ac1ee",
+      "wrong": "註疏流傳",
+      "correct": "住世流傳",
+      "offsets": [
+        12
+      ],
+      "type": "homophone",
+      "reason": "「教法住世流傳」為常見表述，「註疏」為同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-752212c3c794",
+      "sentenceId": "seg-1945",
+      "start": 4939.36,
+      "end": 4943.52,
+      "originalText": "那在這段朝聖中，我最收錄的開示是什麼？",
+      "expectedTextHash": "c197463a52befe6275f0b6f1bf7fd1d6a3ee09828982b1558a26496e72325d0d",
+      "wrong": "我最收錄的開示",
+      "correct": "我最受用的開示",
+      "offsets": [
+        8
+      ],
+      "type": "homophone",
+      "reason": "「受用」與「收錄」音近誤辨，語意應為受用。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-60f1ece9e782",
+      "sentenceId": "seg-1963",
+      "start": 4962.86,
+      "end": 4967,
+      "originalText": "所以苦樂受是完全觀待心，如何安利？",
+      "expectedTextHash": "db408562a3064a3cae830b9c028c1ca825e70f16d91bc1a2f038a4747d3848c4",
+      "wrong": "如何安利",
+      "correct": "如何安立",
+      "offsets": [
+        12
+      ],
+      "type": "homophone",
+      "reason": "「安立」為中觀術語，「安利」為同音誤辨。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-28e4fdbba877",
+      "sentenceId": "seg-2051",
+      "start": 5063.87,
+      "end": 5069.07,
+      "originalText": "不能成為佈施，而是丟棄物品，就跟佈施是無關的。",
+      "expectedTextHash": "29d8c4d3037a745e367750a606cba02d4c50bf7da8e4ea48fb9febf145719733",
+      "wrong": "佈施",
+      "correct": "布施",
+      "offsets": [
+        4,
+        16
+      ],
+      "type": "terminology",
+      "reason": "佛學術語作「布施」，講記用字一致。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-db577a1f06d1",
+      "sentenceId": "seg-2094",
+      "start": 5127.05,
+      "end": 5134.69,
+      "originalText": "在回答，繼續當成當一位CEO，完全是觀待比他更有權利的董事會來決定的。",
+      "expectedTextHash": "1bccaf50d86fc0b1966ed0b8860e898546da35b5a5d57287f38d8c241445b667",
+      "wrong": "在回答，繼續當成當一位CEO",
+      "correct": "再回答，繼續當成一位CEO",
+      "offsets": [
+        0
+      ],
+      "type": "typo",
+      "reason": "「在回答」應為「再回答」；「當成當」重複冗字。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-eec13ef348c3",
+      "sentenceId": "seg-2100",
+      "start": 5134.69,
+      "end": 5144.75,
+      "originalText": "那這就跟毗婆舍那第20講所提到的某一法存在與否的關鍵，跟施捨處無關，而是跟假名者是否具有一定的權力。",
+      "expectedTextHash": "a0e374cec01b1c04c6e59f7dec344cc6db80d714defb77fa24bf2234e84e36e3",
+      "wrong": "施捨處",
+      "correct": "施設處",
+      "offsets": [
+        28
+      ],
+      "type": "terminology",
+      "reason": "中觀術語「施設處」指假立所依，「施捨處」為同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-6"
+    },
+    {
+      "id": "sg-cb961233ca0d",
+      "sentenceId": "seg-2191",
+      "start": 5280.86,
+      "end": 5287.88,
+      "originalText": "有近萬名生徒，這個規模放在任何時代，都是宗教史上的繁榮。",
+      "expectedTextHash": "9e9c38f8fb97e663c4f5e1d093747d37c75d15ec1f6b02eedac084d03b4ff25c",
+      "wrong": "生徒",
+      "correct": "僧徒",
+      "offsets": [
+        4
+      ],
+      "type": "terminology",
+      "reason": "「生徒」指學生，此處指那爛陀大學的僧眾，應為「僧徒」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-7"
+    },
+    {
+      "id": "sg-8b18ced08afb",
+      "sentenceId": "seg-2209",
+      "start": 5321.76,
+      "end": 5329.62,
+      "originalText": "今天我所讀的經典，大多都是大師當年搬三月裡千辛萬苦，靠人力揹回來的。",
+      "expectedTextHash": "2de878a6d5b20feb325427fcc2fdefb43253705f4167b5a6b7d2f196d4799694",
+      "wrong": "搬三月裡",
+      "correct": "般舟三昧",
+      "offsets": [
+        17
+      ],
+      "type": "homophone",
+      "reason": "「搬三月裡」為「般舟三昧」的同音誤辨，指大師當年修般舟三昧。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-7"
+    },
+    {
+      "id": "sg-29e88bf153ff",
+      "sentenceId": "seg-2223",
+      "start": 5350.46,
+      "end": 5358.62,
+      "originalText": "應該沒有人無始生來就是鈍根或者利根，可是聞思的質量和狀態卻不堪比。",
+      "expectedTextHash": "739186ccde7f488808ac20e9f7694772964b028baa60b058ea317981002c36e2",
+      "wrong": "不堪比",
+      "correct": "不可比",
+      "offsets": [
+        29
+      ],
+      "type": "typo",
+      "reason": "「不堪比」不成詞，應為「不可比」。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-7"
+    },
+    {
+      "id": "sg-b84b434a26b6",
+      "sentenceId": "seg-2245",
+      "start": 5401.9,
+      "end": 5407.34,
+      "originalText": "珍惜現有的學習資源，我把自己準備好，願得失捨受。",
+      "expectedTextHash": "2906c87b231ec49546c5312799a5565595f6f0c1c8eeb0da68ff3add6d9e9976",
+      "wrong": "願得失捨受",
+      "correct": "願得捨受",
+      "offsets": [
+        18
+      ],
+      "type": "typo",
+      "reason": "「失」為衍字，應為「願得捨受」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-7"
+    },
+    {
+      "id": "sg-b9dcbf7f90b7",
+      "sentenceId": "seg-2253",
+      "start": 5419.96,
+      "end": 5427.55,
+      "originalText": "四諦和無我的法類，透過串習把它們連起來，形成一個思維繫統。",
+      "expectedTextHash": "34ff267c1463afaaf582aefc551881a1bc6884143a13ddeabe5dbb4909d1d239",
+      "wrong": "思維繫統",
+      "correct": "思維系統",
+      "offsets": [
+        24
+      ],
+      "type": "typo",
+      "reason": "「繫統」為「系統」的錯字。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-7"
+    },
+    {
+      "id": "sg-e4ad81519c40",
+      "sentenceId": "seg-2265",
+      "start": 5447,
+      "end": 5457.71,
+      "originalText": "帶著對這些法語的思考，其中法師在農洞的關於苦樂的分別假立的開示，印象深刻。",
+      "expectedTextHash": "3edf5738ef907b4b6039fd2eb5f6bdc6afb8d0752c107dec3fa6450eca7d683b",
+      "wrong": "農洞",
+      "correct": "農場",
+      "offsets": [
+        16
+      ],
+      "type": "typo",
+      "reason": "「農洞」不成詞，依上下文應為「農場」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-7"
+    },
+    {
+      "id": "sg-56c6b0133102",
+      "sentenceId": "seg-2269",
+      "start": 5457.71,
+      "end": 5473.06,
+      "originalText": "法師用了一個簡單的事件，把分別假立如何作用於我們的心，從而產生苦受和樂受的過程，原理解釋的清晰、明白、淺顯易懂。",
+      "expectedTextHash": "9cd1fe744201490a08b51ebcbc26f4cef0717228233d0af78620562e59bfdf6f",
+      "wrong": "原理解釋的清晰",
+      "correct": "原理解釋得清晰",
+      "offsets": [
+        40
+      ],
+      "type": "typo",
+      "reason": "補語應作「解釋得清晰」。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-7"
+    },
+    {
+      "id": "sg-58d0db1ff785",
+      "sentenceId": "seg-2342",
+      "start": 5608.72,
+      "end": 5618.3,
+      "originalText": "生活節奏，每天給自己安排一段安靜的時間，練習收攝身心，不期待每次多長，但要堅持不中亂。",
+      "expectedTextHash": "ebdf61baa43403e74a190c989889deb16dc9263b5c13c4994329a79680fc72e0",
+      "wrong": "不中亂",
+      "correct": "不中斷",
+      "offsets": [
+        39
+      ],
+      "type": "typo",
+      "reason": "「不中亂」不成詞，應為「不中斷」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-7"
+    },
+    {
+      "id": "sg-f8b637c77bac",
+      "sentenceId": "seg-2380",
+      "start": 5713.88,
+      "end": 5722,
+      "originalText": "我希望將來能向波羅法會上聽聞的眾生，能夠瞭解且通達空性的意理。",
+      "expectedTextHash": "8b41c53d45fe153951900b1c8ee7a5be50736de01faecf9ffe9a2b0b183e14a9",
+      "wrong": "波羅法會",
+      "correct": "般若法會",
+      "offsets": [
+        7
+      ],
+      "type": "terminology",
+      "reason": "「波羅」應為「般若」，指般若法會。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-7"
+    },
+    {
+      "id": "sg-d26fe31e73f2",
+      "sentenceId": "seg-2380",
+      "start": 5713.88,
+      "end": 5722,
+      "originalText": "我希望將來能向波羅法會上聽聞的眾生，能夠瞭解且通達空性的意理。",
+      "expectedTextHash": "8b41c53d45fe153951900b1c8ee7a5be50736de01faecf9ffe9a2b0b183e14a9",
+      "wrong": "意理",
+      "correct": "義理",
+      "offsets": [
+        28
+      ],
+      "type": "typo",
+      "reason": "「意理」應為「義理」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-7"
+    },
+    {
+      "id": "sg-34f378ab5a2b",
+      "sentenceId": "seg-2382",
+      "start": 5722,
+      "end": 5738.93,
+      "originalText": "而這次感謝法師在釋量論的課程還有朝聖的前行課程，一直到靈鷲山，反覆為我們宣說無我的道理，對初分的無我才有更明顯的框架以及認識。",
+      "expectedTextHash": "bec23b62ad10fe9439cb93a4d60b0093a302d878e5288afc940ce487d6e22043",
+      "wrong": "初分",
+      "correct": "粗分",
+      "offsets": [
+        45
+      ],
+      "type": "homophone",
+      "reason": "「初分」為「粗分」的同音誤辨，指粗分的無我。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-7"
+    },
+    {
+      "id": "sg-3e51e151b797",
+      "sentenceId": "seg-2412",
+      "start": 5803.59,
+      "end": 5812.17,
+      "originalText": "法師為我們準備的護身符有沾到了邊，也就是思維因果四諦無我的法類。",
+      "expectedTextHash": "7b0b775a2e1dfc9c6f55a2b29a2cacee77805d65ae57ce459f0f83001022c8be",
+      "wrong": "有沾到了邊",
+      "correct": "有沾到一點邊",
+      "offsets": [
+        11
+      ],
+      "type": "typo",
+      "reason": "「沾到了邊」語意不通，應為「沾到一點邊」",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-8"
+    },
+    {
+      "id": "sg-34bc76a230a6",
+      "sentenceId": "seg-2531",
+      "start": 6109.31,
+      "end": 6120.33,
+      "originalText": "就像剛才同學提到的，雖然當時結集的是小聖的阿羅漢。",
+      "expectedTextHash": "d3f22eb1427b3cc3331dba2405123214e45d3f22085f48b53b30c7ddff9ea993",
+      "wrong": "小聖的阿羅漢",
+      "correct": "小乘的阿羅漢",
+      "offsets": [
+        18
+      ],
+      "type": "terminology",
+      "reason": "「小聖」非術語，應為「小乘」",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-8"
+    },
+    {
+      "id": "sg-241a4114c6b2",
+      "sentenceId": "seg-2555",
+      "start": 6191.82,
+      "end": 6197.84,
+      "originalText": "內心是有被震撼到的，內心是有被震撼到的。",
+      "expectedTextHash": "42363925c636e3155de40e24fdf99b685f72be49b5ce607897f24473a7c37268",
+      "wrong": "內心是有被震撼到的，內心是有被震撼到的。",
+      "correct": "內心是有被震撼到的。",
+      "offsets": [
+        0
+      ],
+      "type": "filler",
+      "reason": "整句重複，屬冗詞重複",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-8"
+    },
+    {
+      "id": "sg-f101bb7f809b",
+      "sentenceId": "seg-2586",
+      "start": 6310.98,
+      "end": 6318.76,
+      "originalText": "這才是真正的結行，所謂的結行，不是隻是念一個迴向文而已。",
+      "expectedTextHash": "2e6bb275e14318b2443616a3316cfd03482c772e0b8c4c2c376a7c378f4b9d34",
+      "wrong": "不是隻是念",
+      "correct": "不是只是念",
+      "offsets": [
+        15
+      ],
+      "type": "typo",
+      "reason": "「隻是」為「只是」的錯字",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-8"
+    },
+    {
+      "id": "sg-e24dbd361838",
+      "sentenceId": "seg-2642",
+      "start": 6487.07,
+      "end": 6492.33,
+      "originalText": "那拘屍那羅有兩個景點，第一個景點是凱薩利亞大塔。",
+      "expectedTextHash": "240f157a3a46253f9ba3cb009b6fdc84601a50ecc6b3457a276877d742764faa",
+      "wrong": "凱薩利亞大塔",
+      "correct": "拘尸那羅大塔",
+      "offsets": [
+        17
+      ],
+      "type": "terminology",
+      "reason": "拘屍那羅聖地的大塔應為「拘尸那羅大塔」，「凱薩利亞」為誤辨",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-8"
+    },
+    {
+      "id": "sg-d531c01beb46",
+      "sentenceId": "seg-2701",
+      "start": 6619.46,
+      "end": 6645.74,
+      "originalText": "就是有去反覆思維了護身符當中因果是地跟無我的道理然後在我能力所及的範圍當中把行程裡聽到了開始放到這個框架裡面然後在行程當中預警的時候就試著去使用這個護身符那在思維這個護身符的過程中。",
+      "expectedTextHash": "380ffabb94c868757153170d73ec9e921faca444e91869c541ed18281ab88f08",
+      "wrong": "因果是地",
+      "correct": "因果四諦",
+      "offsets": [
+        14
+      ],
+      "type": "homophone",
+      "reason": "「是地」為「四諦」的同音誤辨",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-8"
+    },
+    {
+      "id": "sg-06e46b20ae16",
+      "sentenceId": "seg-2701",
+      "start": 6619.46,
+      "end": 6645.74,
+      "originalText": "就是有去反覆思維了護身符當中因果是地跟無我的道理然後在我能力所及的範圍當中把行程裡聽到了開始放到這個框架裡面然後在行程當中預警的時候就試著去使用這個護身符那在思維這個護身符的過程中。",
+      "expectedTextHash": "380ffabb94c868757153170d73ec9e921faca444e91869c541ed18281ab88f08",
+      "wrong": "預警的時候",
+      "correct": "遇境的時候",
+      "offsets": [
+        61
+      ],
+      "type": "homophone",
+      "reason": "「預警」為「遇境」的同音誤辨",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-8"
+    },
+    {
+      "id": "sg-fd6ff9d1e9d8",
+      "sentenceId": "seg-2726",
+      "start": 6688.34,
+      "end": 6698.38,
+      "originalText": "那我原本在朝聖前的設想，並沒有想要在苦諦上多琢磨，想要比較把比較多的力氣。",
+      "expectedTextHash": "e046bfb6295535418f246428237be8810538882e7e9b3454a4f822f436058469",
+      "wrong": "想要比較把比較多的力氣",
+      "correct": "想要把比較多的力氣",
+      "offsets": [
+        25
+      ],
+      "type": "filler",
+      "reason": "「比較」重複，屬冗詞",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-8"
+    },
+    {
+      "id": "sg-d39cb95baf72",
+      "sentenceId": "seg-2739",
+      "start": 6726.45,
+      "end": 6736.17,
+      "originalText": "行苦指的不是隻是投身時想要取蘊的狀態，而是我們時時刻刻都要都想要取的那種狀況。",
+      "expectedTextHash": "71f52a3b9587e79665f6180d23d8408a19cbbb1f2385bec3b79ffe018ea31caf",
+      "wrong": "不是隻是投身時",
+      "correct": "不是只是投生時",
+      "offsets": [
+        4
+      ],
+      "type": "typo",
+      "reason": "「隻是」為「只是」錯字；「投身」應為「投生」",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-8"
+    },
+    {
+      "id": "sg-ea49a8b6d2a5",
+      "sentenceId": "seg-2739",
+      "start": 6726.45,
+      "end": 6736.17,
+      "originalText": "行苦指的不是隻是投身時想要取蘊的狀態，而是我們時時刻刻都要都想要取的那種狀況。",
+      "expectedTextHash": "71f52a3b9587e79665f6180d23d8408a19cbbb1f2385bec3b79ffe018ea31caf",
+      "wrong": "都要都想要取",
+      "correct": "都想要取",
+      "offsets": [
+        27
+      ],
+      "type": "filler",
+      "reason": "「都要」與「都想要」重複",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-8"
+    },
+    {
+      "id": "sg-9227a92ae16c",
+      "sentenceId": "seg-2808",
+      "start": 6891.66,
+      "end": 6895.6,
+      "originalText": "那這個聖地是凱撒裡亞大塔。",
+      "expectedTextHash": "0a011f50645982d769ae8429c9c252e774ba801721bcb6952e1f89d72257d9df",
+      "wrong": "凱撒裡亞",
+      "correct": "凱撒利亞",
+      "offsets": [
+        6
+      ],
+      "type": "typo",
+      "reason": "地名「凱撒利亞」的「利」被誤作「裡」。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-99b5c9f0491e",
+      "sentenceId": "seg-2821",
+      "start": 6926.77,
+      "end": 6935.36,
+      "originalText": "那他把缽留下來給離策主人，並告訴眾生說，因壞之物慾使不壞，終無此理。",
+      "expectedTextHash": "e52f02eed3e43920b3cdd61ad1717924a03c77d0e3fb00379c841fed37280c41",
+      "wrong": "離策主人",
+      "correct": "離車主人",
+      "offsets": [
+        8
+      ],
+      "type": "terminology",
+      "reason": "毘舍離的「離車」族（Licchavi）為佛學專名，此處誤作「離策」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-030d648fe56b",
+      "sentenceId": "seg-2821",
+      "start": 6926.77,
+      "end": 6935.36,
+      "originalText": "那他把缽留下來給離策主人，並告訴眾生說，因壞之物慾使不壞，終無此理。",
+      "expectedTextHash": "e52f02eed3e43920b3cdd61ad1717924a03c77d0e3fb00379c841fed37280c41",
+      "wrong": "因壞之物慾使不壞",
+      "correct": "因壞之物欲使不壞",
+      "offsets": [
+        20
+      ],
+      "type": "typo",
+      "reason": "「欲使」的「欲」誤作「慾」。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-f679fd217376",
+      "sentenceId": "seg-2827",
+      "start": 6943.84,
+      "end": 6950.45,
+      "originalText": "那天我在落塔的時候，有同學提供我那個七色寶石。",
+      "expectedTextHash": "196957d24933670f22bf29ddaf6a974f1cac874759981baa6c511f3858d57114",
+      "wrong": "落塔",
+      "correct": "繞塔",
+      "offsets": [
+        4
+      ],
+      "type": "homophone",
+      "reason": "朝聖時「繞塔」為常見行儀，「落塔」為同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-51d7d6395923",
+      "sentenceId": "seg-2855",
+      "start": 7015.55,
+      "end": 7031.98,
+      "originalText": "所以在這裡我就重新思考了這一點，然後也也想到了，就是七支當中，那個法師有提示我們請佛住世的那個那一段落，有提到說我們請佛住世。",
+      "expectedTextHash": "71acd2141c0199b58f5b8d98cc40906bcb6f71b0918c21e805d8d5a4b3e3a5b0",
+      "wrong": "也也想到了",
+      "correct": "也想到了",
+      "offsets": [
+        18
+      ],
+      "type": "filler",
+      "reason": "「也」字連續重複，屬語助詞冗贅。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-d1f36135fd29",
+      "sentenceId": "seg-2875",
+      "start": 7058.87,
+      "end": 7086.03,
+      "originalText": "佛設立前說的一段話。那時候法師解釋了深深色力跟法深色力，還有見色力如見佛的內涵，然後還有裡面，法師提到了所謂的見佛，就是初階的話，確實就像表面所說的，見到色力就像見到佛一樣，見到佛的所說的法這樣，但進階的見佛。",
+      "expectedTextHash": "8d7418e2cfd2bad5b3a99d82b296984b76830d3f800ff06483e34d19e7c03cf1",
+      "wrong": "佛設立前說的一段話",
+      "correct": "佛設利前說的一段話",
+      "offsets": [
+        0
+      ],
+      "type": "terminology",
+      "reason": "下文「深深色力」「法深色力」「見色力」皆指「設利」（舍利），此處「立」為「利」之誤。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-15cb63b0a552",
+      "sentenceId": "seg-2875",
+      "start": 7058.87,
+      "end": 7086.03,
+      "originalText": "佛設立前說的一段話。那時候法師解釋了深深色力跟法深色力，還有見色力如見佛的內涵，然後還有裡面，法師提到了所謂的見佛，就是初階的話，確實就像表面所說的，見到色力就像見到佛一樣，見到佛的所說的法這樣，但進階的見佛。",
+      "expectedTextHash": "8d7418e2cfd2bad5b3a99d82b296984b76830d3f800ff06483e34d19e7c03cf1",
+      "wrong": "深深色力",
+      "correct": "身身色力",
+      "offsets": [
+        18
+      ],
+      "type": "terminology",
+      "reason": "與下文「法深色力」對舉，應為「身身色力」（見身如見佛），「深」為同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-5dbdf8c6f837",
+      "sentenceId": "seg-2875",
+      "start": 7058.87,
+      "end": 7086.03,
+      "originalText": "佛設立前說的一段話。那時候法師解釋了深深色力跟法深色力，還有見色力如見佛的內涵，然後還有裡面，法師提到了所謂的見佛，就是初階的話，確實就像表面所說的，見到色力就像見到佛一樣，見到佛的所說的法這樣，但進階的見佛。",
+      "expectedTextHash": "8d7418e2cfd2bad5b3a99d82b296984b76830d3f800ff06483e34d19e7c03cf1",
+      "wrong": "法深色力",
+      "correct": "法身色力",
+      "offsets": [
+        23
+      ],
+      "type": "terminology",
+      "reason": "與「身身色力」對舉，應為「法身色力」，「深」為同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-36712e96bc34",
+      "sentenceId": "seg-2875",
+      "start": 7058.87,
+      "end": 7086.03,
+      "originalText": "佛設立前說的一段話。那時候法師解釋了深深色力跟法深色力，還有見色力如見佛的內涵，然後還有裡面，法師提到了所謂的見佛，就是初階的話，確實就像表面所說的，見到色力就像見到佛一樣，見到佛的所說的法這樣，但進階的見佛。",
+      "expectedTextHash": "8d7418e2cfd2bad5b3a99d82b296984b76830d3f800ff06483e34d19e7c03cf1",
+      "wrong": "見色力如見佛",
+      "correct": "見設利如見佛",
+      "offsets": [
+        30
+      ],
+      "type": "terminology",
+      "reason": "「色力」為「設利」（舍利）之同音誤辨，與下文「見到色力就像見到佛一樣」一致。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-773b08d1f4d1",
+      "sentenceId": "seg-2875",
+      "start": 7058.87,
+      "end": 7086.03,
+      "originalText": "佛設立前說的一段話。那時候法師解釋了深深色力跟法深色力，還有見色力如見佛的內涵，然後還有裡面，法師提到了所謂的見佛，就是初階的話，確實就像表面所說的，見到色力就像見到佛一樣，見到佛的所說的法這樣，但進階的見佛。",
+      "expectedTextHash": "8d7418e2cfd2bad5b3a99d82b296984b76830d3f800ff06483e34d19e7c03cf1",
+      "wrong": "見到色力就像見到佛一樣",
+      "correct": "見到設利就像見到佛一樣",
+      "offsets": [
+        75
+      ],
+      "type": "terminology",
+      "reason": "同上，「色力」應為「設利」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-9cee601851ba",
+      "sentenceId": "seg-2892",
+      "start": 7098.96,
+      "end": 7107.43,
+      "originalText": "因為我記得，法師在菩提伽耶的時候，他透過我們在共生的時候，遇到了境界。",
+      "expectedTextHash": "20a80ba68521f2b135f571f5bbd56ac47f630bbf52d62ac89bd2fb6a0455a333",
+      "wrong": "共生的時候",
+      "correct": "共修的時候",
+      "offsets": [
+        23
+      ],
+      "type": "homophone",
+      "reason": "法師帶領大眾「共修」，「共生」為同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-d6caf48201fa",
+      "sentenceId": "seg-2908",
+      "start": 7130.71,
+      "end": 7136.77,
+      "originalText": "在龍洞佈施時、佈施乞丐時，可能有的一些狀況情境。",
+      "expectedTextHash": "029f5520d7eb0d8fa21ddc5487d447d81646d4221dfe56db5c2fc14d20ca5a8c",
+      "wrong": "龍洞佈施時",
+      "correct": "龍洞布施時",
+      "offsets": [
+        1
+      ],
+      "type": "typo",
+      "reason": "「布施」為佛學術語用字，此處誤作「佈施」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-3ef252b686d2",
+      "sentenceId": "seg-2908",
+      "start": 7130.71,
+      "end": 7136.77,
+      "originalText": "在龍洞佈施時、佈施乞丐時，可能有的一些狀況情境。",
+      "expectedTextHash": "029f5520d7eb0d8fa21ddc5487d447d81646d4221dfe56db5c2fc14d20ca5a8c",
+      "wrong": "佈施乞丐時",
+      "correct": "布施乞丐時",
+      "offsets": [
+        7
+      ],
+      "type": "typo",
+      "reason": "同上，「布施」誤作「佈施」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-ca7c5f2db9a4",
+      "sentenceId": "seg-3048",
+      "start": 7473.18,
+      "end": 7497.48,
+      "originalText": "雖然我就想說世尊已經入滅了，但是因為他所留下的緣起性空甚深教法還留在世間，那還留在世間也是要透過歷代傳承祖師他們努力以護持才有保留至今，讓我們有機會學習以聽聞嘛。",
+      "expectedTextHash": "d1f76788607fdfae40391ceacf297c10e07f9a373a833cd847420cae33abf0e0",
+      "wrong": "努力以護持",
+      "correct": "努力護持",
+      "offsets": [
+        56
+      ],
+      "type": "filler",
+      "reason": "「以」字冗贅，刪去後語意更順。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-8f86f78fe090",
+      "sentenceId": "seg-3069",
+      "start": 7506.99,
+      "end": 7511.75,
+      "originalText": "不但能親自來到佛陀就是涅槃的聖地朝聖。",
+      "expectedTextHash": "cc364aa70b4ecaeee64041f747c17ecbe92e25406335a9a72ef378df329b7eb0",
+      "wrong": "佛陀就是涅槃的聖地",
+      "correct": "佛陀涅槃的聖地",
+      "offsets": [
+        7
+      ],
+      "type": "filler",
+      "reason": "「就是」為口語冗詞，刪去後語意完整。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-33cc731c7e02",
+      "sentenceId": "seg-3072",
+      "start": 7511.75,
+      "end": 7521.83,
+      "originalText": "而且還能在，和有緣的法師如性法師的引導下，可以學習緣起性空這一點，我真的是很感恩。",
+      "expectedTextHash": "2df25bb5cf1441c97ba1d9e60a51adc9c271ddf576c22f4c4f0f47be867cb1ef",
+      "wrong": "而且還能在，和有緣的法師",
+      "correct": "而且還能在有緣的法師",
+      "offsets": [
+        0
+      ],
+      "type": "punctuation",
+      "reason": "「在」後逗號多餘，造成斷句不順。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-f7d5dc9c9977",
+      "sentenceId": "seg-3092",
+      "start": 7540.1,
+      "end": 7548.4,
+      "originalText": "譬如協調/尤其是，在煩惱方面，然後可能也需要培養一些慈悲，然後也希望自己的智慧可以增長。",
+      "expectedTextHash": "b945a24ea6579507d66d6479e733bb7f70714ccef24b034e376e024040f07062",
+      "wrong": "譬如協調/尤其是",
+      "correct": "譬如協調，尤其是",
+      "offsets": [
+        0
+      ],
+      "type": "punctuation",
+      "reason": "斜線為辨識殘留符號，應改為逗號。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-75ba9953e8f0",
+      "sentenceId": "seg-3183",
+      "start": 7659.72,
+      "end": 7663.12,
+      "originalText": "就是需要有他自身的因緣在呢？",
+      "expectedTextHash": "bacb5c0bb47249646633532ecd5d13f157b637772f29bd359069641675f5cd61",
+      "wrong": "因緣在呢？",
+      "correct": "因緣呢？",
+      "offsets": [
+        9
+      ],
+      "type": "filler",
+      "reason": "句末「在」為語助詞冗贅，刪去後語意完整。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-07502f3cebc8",
+      "sentenceId": "seg-3216",
+      "start": 7713.33,
+      "end": 7718.73,
+      "originalText": "也感恩各位同學的陪伴和菩提班的照顧和幫助，謝謝。",
+      "expectedTextHash": "ecb959ebd8194ed88795a7f35ab8f7ac0d3b3a9f099ab64408835e9a29312cd2",
+      "wrong": "菩提班的照顧",
+      "correct": "菩提邦的照顧",
+      "offsets": [
+        11
+      ],
+      "type": "typo",
+      "reason": "前文作「菩提邦」，此處「班」為同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-9"
+    },
+    {
+      "id": "sg-f8fa23657835",
+      "sentenceId": "seg-3502",
+      "start": 8295.01,
+      "end": 8310.94,
+      "originalText": "以前呢，從未認真體會坐監修的專注度，這一回真實感受到從坐上延續到坐監，心被法設定的力道，超乎原本的想像。",
+      "expectedTextHash": "3b54066243e76a914dc6ba011dde28c117157f0a87418e1473870eba3150517c",
+      "wrong": "坐監修",
+      "correct": "坐禪修",
+      "offsets": [
+        10
+      ],
+      "type": "homophone",
+      "reason": "「坐禪」為禪修用語，誤辨為「坐監」；後文「從坐上延續到坐監」同誤，應為「坐禪」",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-11"
+    },
+    {
+      "id": "sg-6f3904561f22",
+      "sentenceId": "seg-3502",
+      "start": 8295.01,
+      "end": 8310.94,
+      "originalText": "以前呢，從未認真體會坐監修的專注度，這一回真實感受到從坐上延續到坐監，心被法設定的力道，超乎原本的想像。",
+      "expectedTextHash": "3b54066243e76a914dc6ba011dde28c117157f0a87418e1473870eba3150517c",
+      "wrong": "從坐上延續到坐監",
+      "correct": "從坐上延續到坐禪",
+      "offsets": [
+        26
+      ],
+      "type": "homophone",
+      "reason": "「坐禪」誤辨為「坐監」",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-11"
+    },
+    {
+      "id": "sg-88663e468675",
+      "sentenceId": "seg-3527",
+      "start": 8343.32,
+      "end": 8345.64,
+      "originalText": "過去在思考地路時。",
+      "expectedTextHash": "cbfd91b76d69845ee09a84650632d2adb88e25edca6a747706d11df138d82cd9",
+      "wrong": "地路",
+      "correct": "理路",
+      "offsets": [
+        5
+      ],
+      "type": "homophone",
+      "reason": "上下文談學習理路，「地路」應為「理路」",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-11"
+    },
+    {
+      "id": "sg-52faec100c00",
+      "sentenceId": "seg-3625",
+      "start": 8568.98,
+      "end": 8595.51,
+      "originalText": "因為當我走進七處孤獨園的時候，我心中就自然浮現了那個景象，就是一時佛在舍衛國七處孤獨園，與大比丘眾1250人聚的影像。在法師的帶領下，感覺自己就好像在世尊的一個引領下，走進這個學習佛法的聖地。",
+      "expectedTextHash": "a7d6b38a59777f1c03c32495e54f30f56cb6dbc6c76c841bec98728c143e81e1",
+      "wrong": "七處孤獨園",
+      "correct": "祇樹給孤獨園",
+      "offsets": [
+        6,
+        38
+      ],
+      "type": "terminology",
+      "reason": "經文為「祇樹給孤獨園」，非「七處孤獨園」",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-11"
+    },
+    {
+      "id": "sg-74d13feb795f",
+      "sentenceId": "seg-3625",
+      "start": 8568.98,
+      "end": 8595.51,
+      "originalText": "因為當我走進七處孤獨園的時候，我心中就自然浮現了那個景象，就是一時佛在舍衛國七處孤獨園，與大比丘眾1250人聚的影像。在法師的帶領下，感覺自己就好像在世尊的一個引領下，走進這個學習佛法的聖地。",
+      "expectedTextHash": "a7d6b38a59777f1c03c32495e54f30f56cb6dbc6c76c841bec98728c143e81e1",
+      "wrong": "1250人聚",
+      "correct": "千二百五十人俱",
+      "offsets": [
+        49
+      ],
+      "type": "terminology",
+      "reason": "經文作「與大比丘眾千二百五十人俱」，「人聚」為「人俱」之誤",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-11"
+    },
+    {
+      "id": "sg-0bbc794b2d0e",
+      "sentenceId": "seg-3649",
+      "start": 8637.58,
+      "end": 8641.94,
+      "originalText": "我們應該要思考暇滿人生跟瑕滿意大的法義。",
+      "expectedTextHash": "e8ec16d266465c19e18895a3d93973a7b7b9b47a724a2f6461c4d9fe31289a67",
+      "wrong": "瑕滿意大",
+      "correct": "暇滿義大",
+      "offsets": [
+        12
+      ],
+      "type": "homophone",
+      "reason": "「暇滿」為術語，誤作「瑕滿」；「義大」誤作「意大」",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-11"
+    },
+    {
+      "id": "sg-425db35bdf86",
+      "sentenceId": "seg-3706",
+      "start": 8778.75,
+      "end": 8792.14,
+      "originalText": "前面詩節又講到，法師用這個上吐下瀉來做這個苦苦壞苦的一個一個說明來聽而來說到，就是說一切唯有分別假立。",
+      "expectedTextHash": "19175942f98ed46188be78290d3318f21ed98b3294686154ab4e4e9808477371",
+      "wrong": "詩節",
+      "correct": "偈頌",
+      "offsets": [
+        2
+      ],
+      "type": "homophone",
+      "reason": "前後文均作「偈頌」，「詩節」為同音誤辨",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-11"
+    },
+    {
+      "id": "sg-31b305c0edd6",
+      "sentenceId": "seg-3706",
+      "start": 8778.75,
+      "end": 8792.14,
+      "originalText": "前面詩節又講到，法師用這個上吐下瀉來做這個苦苦壞苦的一個一個說明來聽而來說到，就是說一切唯有分別假立。",
+      "expectedTextHash": "19175942f98ed46188be78290d3318f21ed98b3294686154ab4e4e9808477371",
+      "wrong": "一個一個說明來聽而來說到",
+      "correct": "一個一個說明，來聽聞來說到",
+      "offsets": [
+        26
+      ],
+      "type": "typo",
+      "reason": "「聽而」應為「聽聞」",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-11"
+    },
+    {
+      "id": "sg-356806166285",
+      "sentenceId": "seg-3716",
+      "start": 8808,
+      "end": 8823.96,
+      "originalText": "在這過程當中發現，只要我的眼根一接觸外境，我的分別智就很自然，而且非常迅速的會對所看到的這個、這個境這個相做出判斷跟貼標籤的心緒，幾乎是不假思。",
+      "expectedTextHash": "818a31265c14da0651777324e51403c4b86e6f7680a5b130357a3a092e54ef9d",
+      "wrong": "不假思",
+      "correct": "不假思索",
+      "offsets": [
+        68
+      ],
+      "type": "typo",
+      "reason": "成語「不假思索」漏字",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-11"
+    },
+    {
+      "id": "sg-b0899adda719",
+      "sentenceId": "seg-3723",
+      "start": 8826.86,
+      "end": 8831.88,
+      "originalText": "那當時有被自己這種分別假立，跟我值的這種力量嚇到？",
+      "expectedTextHash": "fbcb3f304b82a48e7486b2007c77c67e18f3598097243f13103a0e580ab28afa",
+      "wrong": "我值",
+      "correct": "我執",
+      "offsets": [
+        15
+      ],
+      "type": "homophone",
+      "reason": "佛學術語「我執」誤作「我值」",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-11"
+    },
+    {
+      "id": "sg-843ee4627f53",
+      "sentenceId": "seg-3741",
+      "start": 8882.2,
+      "end": 8888.28,
+      "originalText": "我還不敢講，唯有分別假立，就是把分別加厲，這件事情拿出來想一下，就算當下沒有辦法真的去除煩惱。",
+      "expectedTextHash": "7b38cf0bf216882269bd92c71dc24162a7a608327f9b91692378c7bd3bd14866",
+      "wrong": "分別加厲",
+      "correct": "分別假立",
+      "offsets": [
+        16
+      ],
+      "type": "homophone",
+      "reason": "上下文均作「分別假立」，「加厲」為同音誤辨",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-11"
+    },
+    {
+      "id": "sg-95b1fff8c8b6",
+      "sentenceId": "seg-3748",
+      "start": 8897.86,
+      "end": 8903.38,
+      "originalText": "那最後，我想要請教法師，帶領我們完成朝聖之旅？",
+      "expectedTextHash": "c87aa613f976c706d1ad9afe18ae050b22e39e651bea61b338bfb1be0f9a1391",
+      "wrong": "我想要請教法師，帶領我們完成朝聖之旅？",
+      "correct": "我想要請教法師，帶領我們完成朝聖之旅。",
+      "offsets": [
+        4
+      ],
+      "type": "punctuation",
+      "reason": "此句為陳述句，句末不應使用問號。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-12"
+    },
+    {
+      "id": "sg-db2d34c58023",
+      "sentenceId": "seg-3769",
+      "start": 8960,
+      "end": 8963.66,
+      "originalText": "那最後有我們請釋量論班的一位同學。",
+      "expectedTextHash": "355527b5379c1c08aab625e9b586cefd859ad326cf1eea4edfed3aad496a9e40",
+      "wrong": "那最後有我們請釋量論班的一位同學。",
+      "correct": "那最後有請釋量論班的一位同學。",
+      "offsets": [
+        0
+      ],
+      "type": "filler",
+      "reason": "「有我們請」語序冗贅，刪去「我們」使句子通順。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-12"
+    },
+    {
+      "id": "sg-e23ae58a47ff",
+      "sentenceId": "seg-3802",
+      "start": 9072.21,
+      "end": 9090.15,
+      "originalText": "那心只停留在自己的家裡，但是朝聖之後，因為我們有身臨其境之後，那回來在誦經就會感覺到比較立體，然後這個場景是比較具象，這樣如同說說好像自己在現場聽佛講法。",
+      "expectedTextHash": "73f5eaac44d2b0164c48192a69d7915e07da1a9df4e321aeb1d35dc56b414868",
+      "wrong": "這樣如同說說好像自己在現場聽佛講法。",
+      "correct": "這樣如同說好像自己在現場聽佛講法。",
+      "offsets": [
+        59
+      ],
+      "type": "filler",
+      "reason": "「說說」為連續重複的冗詞。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-12"
+    },
+    {
+      "id": "sg-9beb2ac4d26f",
+      "sentenceId": "seg-3815",
+      "start": 9113.53,
+      "end": 9120.85,
+      "originalText": "就是法師那天特別強調的就是叫我們思維暇滿，然後特別解釋什麼叫閒暇，什麼叫做圓滿。",
+      "expectedTextHash": "7f28135367c272d6c9060b8db19dcc223546b0638babb1f893420bf675f8e3d7",
+      "wrong": "什麼叫閒暇",
+      "correct": "什麼叫暇滿",
+      "offsets": [
+        27
+      ],
+      "type": "terminology",
+      "reason": "前文為「思維暇滿」，此處應為「暇滿」而非「閒暇」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-12"
+    },
+    {
+      "id": "sg-bc22c5c1b79b",
+      "sentenceId": "seg-3895",
+      "start": 9325.64,
+      "end": 9339.16,
+      "originalText": "那所以我會感恩佛陀，讓我今生能夠值遇佛法，然後讓我能夠在什麼都沒有的情況之下，我能夠帶走僅有的法，然後來到去投生。",
+      "expectedTextHash": "be0095ff31d6461d53135753e392fca03b7a3d20536f1ba9dbbfbd0bbd5f23b9",
+      "wrong": "然後來到去投生",
+      "correct": "然後來去投生",
+      "offsets": [
+        49
+      ],
+      "type": "filler",
+      "reason": "「來到去」語意重複冗贅。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-12"
+    },
+    {
+      "id": "sg-09cd6ebf3139",
+      "sentenceId": "seg-3977",
+      "start": 9510.06,
+      "end": 9529.78,
+      "originalText": "好，那最後呢，我法師在臥佛殿那邊有帶領我們，一起用這一個緣起讚的一個發願文，就是願一切生死生命，住持能仁妙教法，光顯聖生源起信，雖剎那頃不慢緩。",
+      "expectedTextHash": "c26a061e27d625be7c150a1d62593145f27bf994b372b3862c8b3140e444ba37",
+      "wrong": "願一切生死生命",
+      "correct": "願一切生死有情",
+      "offsets": [
+        40
+      ],
+      "type": "terminology",
+      "reason": "緣起讚發願文為「願一切生死有情」，此處「生命」為誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-12"
+    },
+    {
+      "id": "sg-c3e8df58be8a",
+      "sentenceId": "seg-3977",
+      "start": 9510.06,
+      "end": 9529.78,
+      "originalText": "好，那最後呢，我法師在臥佛殿那邊有帶領我們，一起用這一個緣起讚的一個發願文，就是願一切生死生命，住持能仁妙教法，光顯聖生源起信，雖剎那頃不慢緩。",
+      "expectedTextHash": "c26a061e27d625be7c150a1d62593145f27bf994b372b3862c8b3140e444ba37",
+      "wrong": "光顯聖生源起信",
+      "correct": "光顯聖教緣起信",
+      "offsets": [
+        56
+      ],
+      "type": "terminology",
+      "reason": "發願文為「光顯聖教緣起信」，「聖生源起」為同音誤辨。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-12"
+    },
+    {
+      "id": "sg-509779be72d5",
+      "sentenceId": "seg-3992",
+      "start": 9550.5,
+      "end": 9562.1,
+      "originalText": "但是我們可以從我們的下手處，就是從世聖地，然後從降低對現世的貪愛，這樣一個貪著的這一部分能夠做起。",
+      "expectedTextHash": "4b3a5281cac1477b824955784c0cf0b937e59c250b322fee0ecb6720538bdd2e",
+      "wrong": "就是從世聖地",
+      "correct": "就是從聖地",
+      "offsets": [
+        14
+      ],
+      "type": "filler",
+      "reason": "「世聖地」多出「世」字，應為「從聖地」。",
+      "confidence": "context-guarded",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-12"
+    },
+    {
+      "id": "sg-ebac068b01a0",
+      "sentenceId": "seg-4009",
+      "start": 9594.63,
+      "end": 9599.99,
+      "originalText": "又讓我再次回到當時的，感謝您的感謝您的感謝您的感謝您的感謝您。",
+      "expectedTextHash": "278e415c9c659035e6de5b2e392df057e3766bef7c1947acdd2ea74d1ba5309d",
+      "wrong": "感謝您的感謝您的感謝您的感謝您的感謝您。",
+      "correct": "感謝您。",
+      "offsets": [
+        11
+      ],
+      "type": "filler",
+      "reason": "「感謝您的」連續重複五次，為明顯冗詞重複。",
+      "confidence": "unambiguous",
+      "source": "auto-fast:auto-fast",
+      "batchId": "batch-12"
+    }
+  ]
+}

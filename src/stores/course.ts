@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import {isUnlistedCourse} from '../utils/courseVisibility.js';
+import {useSecretEntryStore} from './secretEntry';
 
 export interface SessionMeta {
   id: string;
@@ -194,6 +195,12 @@ export const useCourseStore = defineStore('course', {
   getters: {
     listedCatalog(state): CourseMeta[] {
       return state.catalog.filter(c => !isUnlistedCourse(c.id));
+    },
+    // 課程選擇頁實際顯示的目錄：預設同 listedCatalog；首頁輸入暗語解鎖後
+    // 才把 unlisted 課程一併列出（軟隱藏入口，非存取控制）。
+    visibleCatalog(state): CourseMeta[] {
+      const secretEntry = useSecretEntryStore();
+      return secretEntry.unlocked ? state.catalog : state.catalog.filter(c => !isUnlistedCourse(c.id));
     },
     currentCourse(state) {
       return state.catalog.find((c) => c.id === state.currentCourseId) || state.catalog[0];
