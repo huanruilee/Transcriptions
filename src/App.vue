@@ -2335,7 +2335,8 @@ async function initializeReader() {
   // another request supersedes the initial session before it finishes.
   isInitialMounted = true;
   const initialCourseId = courseStore.currentCourseId;
-  const initialLoad = loadSession(targetId);
+  // 首次載入保留 t/segId，讓 applyDeepLink 能讀到深連結參數（換講才清除）。
+  const initialLoad = loadSession(targetId, { preserveTimeLink: true });
   const initialLoadToken = sessionLoadToken;
   await initialLoad;
   if (isReaderDisposed || initialLoadToken !== sessionLoadToken || initialCourseId !== courseStore.currentCourseId) return;

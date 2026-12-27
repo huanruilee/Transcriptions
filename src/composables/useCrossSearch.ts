@@ -7,9 +7,10 @@ export function useCrossSearch(measureLayout:()=>unknown=()=>{},measureFilters:(
  const baseUrl=import.meta.env.BASE_URL || '/';
  const query=ref(''),courseFilter=ref(''),sessionFilter=ref(''),nodeFilter=ref(''),fieldFilter=ref('body');
  const courses=shallowRef<any[]>([]),loading=ref(false),error=ref(''),searched=ref(false),lastQuery=ref(''),results=shallowRef<any[]>([]),total=ref(0),composing=ref(false),complete=ref(true),diagnostics=ref<any>(null);
- // 批次進度：自動續搜時顯示 x/y 批，未搜完不得宣稱「沒有找到」。
+ // 批次進度：每次搜尋一批（至多 2 個分片）並顯示 x/y 批，未搜完不得宣稱「沒有找到」。
+ // 依 Stage 8a 契約，單次搜尋不得自行續抓下一批（每次搜尋最多 2 個 .gz.bin），
+ // 續搜一律由使用者按「繼續搜尋下一批」觸發。
  const batchesDone=ref(0),batchesTotal=ref(0);
- const MAX_AUTO_BATCHES=40;
  const selectedCourse=computed(()=>courses.value.find(c=>c.courseId===courseFilter.value));
  const sessionSource=computed(()=>selectedCourse.value?.sessionList || []);
  const nodeSource=computed(()=>(selectedCourse.value?.nodeList || []).filter((n:any)=>!sessionFilter.value||n.id.startsWith(`${sessionFilter.value}:`)));
@@ -74,11 +75,6 @@ export function useCrossSearch(measureLayout:()=>unknown=()=>{},measureFilters:(
     results.value=results.value.slice(0,rendered);
     loading.value=false;total.value+=data.total;next=data.next;complete.value=data.complete;lastQuery.value=query.value.trim();searched.value=true;
     batchesDone.value+=1;
-    // 自動續搜：一批未完就接著搜下一批，直到完整範圍搜完或達批次上限。
-    if(!data.complete && !disposed && data.id===id && batchesDone.value<MAX_AUTO_BATCHES && next<targets.length){
-     await yieldRenderTask();
-     if(data.id===id && !disposed && !composing.value)void runSearch(true);
-    }
    };worker.onerror=()=>{loading.value=false;error.value='搜尋 Worker 執行失敗，請重試。';worker?.terminate();worker=null;};}
    resultStart=continuation?results.value.length:0;
    worker.postMessage({id:request,targets,start:next,term,filters:{sessionId:sessionFilter.value,nodeId:nodeFilter.value,field:fieldFilter.value},baseUrl});

@@ -80,6 +80,7 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
  await panel.getByRole('button',{name:'清除篩選'}).click();await expect(panel.getByTestId('cross-search-course')).toHaveValue('');
  await input.fill('絕不存在xyz');await submit.click();await expect(submit).toBeEnabled();
  await expect(panel).toContainText('尚未搜尋完整範圍');
- await expect(panel.getByRole('status')).toContainText('目前已查範圍沒有找到');
+ await expect(panel.getByRole('status')).toContainText('未搜完，暫不判定結果');
+ await expect(panel.getByRole('status')).not.toContainText('沒有找到');
  expect((await panel.getByRole('button',{name:'繼續搜尋下一批'}).boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
