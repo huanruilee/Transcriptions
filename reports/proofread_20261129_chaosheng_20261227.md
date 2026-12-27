@@ -229,6 +229,15 @@
 ## 四、確認非誤字／仍待聽音檔項目
 
 - `session_20.json seg-0280`：**確認非誤字**（「沒有辦**法醫**好」為子字串誤報，未更動）。
-- `session_06.json seg-1681`：`赤藏論`（rawText 同作「赤藏論」，疑為《釋量論》或《現觀莊嚴論》，建議聽音檔確認）。
-- `session_26.json seg-1237`：`清醒或懺悔`（rawText 作「清醉」，疑為「請罪／懺罪」，保留待音檔確認）。
-- `session_08.json seg-0054`：同句其餘口誤（如 `證據他` 疑為「正覺塔」、`變態` 疑為「繞塔」）保留待音檔確認。
+- `session_06.json seg-1681`：`赤藏論`（rawText 同作「赤藏論」，疑為《釋量論》或《現觀莊嚴論》，無音證可改，維持待核，須人耳聽核）。
+- `session_26.json seg-1237`：`清醒或懺悔`（rawText 作「清醉」；五引擎讀音近 jìng-zuì，候選「淨罪」；無音證可改，維持待核，須人耳聽核）。
+- `session_08.json seg-0054`：同句其餘口誤（`證據他` 候選「正覺塔」、`變態` 候選「點燈」；rawText 保留原字）無音證可改，維持待核，須人耳聽核。
+
+## 五、v2 整合到最新 main（2026-12-28）
+
+- 分支 `fix/chaosheng-zhengxing-proofread-v2-20261227` 基於 origin/main `4209dd5c`（已含 #714 第26講、#715 第02講），取代 PR #719 舊分支。
+- 衝突解法：session_02／session_26 與 #714/#715 同檔衝突，逐句比對後兩邊校對並存（v2 安全錯字與統一寫法優先；main 已修的 `生身舍利`、`正覺大塔`、`正等覺` 等保留）。rawText、seg id、start/end 全數未動（17 講逐句比對：0 差異）。
+- Codex P1：17 講 `contentOverview.sourceDigest` 與 overview 引文同步新字（`SOURCE_DIGEST_MISMATCH` 修正），`npm run summaries:audit` 通過。
+- 衍生檔重生：`publications/lecture_02_quality_review.html`（正式渲染器 `scripts/lib/derived/quality_01_02.mjs`）、`lecture_26_quality_review.html`（`reviews/evidence/.../lecture_26/render_quality_page_26.py`）、其餘 10 講待聽核表候選正文同步、`correction-dates.html`（`scripts/course_correction_dates.mjs`）、`course.json`（`disclosure_sync.mjs --write`）；`build_derived_artifacts.mjs --check-baseline` 三個輸出 byte 相同。
+- 17 講 `lastUpdated` 更新為 `2026-12-28 00:45`（preflight strict-sessions 要求）。
+- 待聽音檔三處維持待核未改（見第四節）。
