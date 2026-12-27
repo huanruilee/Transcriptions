@@ -26,8 +26,8 @@ test('single model-supported repetition removed without losing genuine 畢竟 tr
 test('candidate stays unconfirmed and all old/new unresolved sentences remain flagged',()=>{
  assert.equal(d.publicationState,'candidate-review-required');
  assert.equal(d.qualityReview.humanProofread,false);assert.equal(d.qualityReview.humanListened,null);
- for(const id of ['seg-0012','seg-0013','seg-0017','seg-0023','seg-0024','seg-0028','seg-0030','seg-0057','seg-0134','seg-0171','seg-0173']) assert.equal(ix.get(id).reviewNeeded,true,id);
- assert.equal(ss.filter(s=>s.reviewNeeded).length,11);
+ for(const id of ['seg-0012','seg-0013','seg-0017','seg-0023','seg-0024','seg-0028','seg-0029','seg-0030','seg-0057','seg-0134','seg-0171','seg-0173']) assert.equal(ix.get(id).reviewNeeded,true,id);
+ assert.equal(ss.filter(s=>s.reviewNeeded).length,12);
  for(const id of ['seg-0112','seg-0147','seg-0148','seg-0159','seg-0184','seg-0481']) assert.equal(ix.get(id).reviewNeeded,false,id);
  assert.match(ix.get('seg-0013').text,/因緣具體/);assert.match(ix.get('seg-0159').text,/拿來的供養/);
  assert.ok(ix.get('seg-0481').text.endsWith('？'));assert.match(ix.get('seg-0171').text,/生起證量。$/);

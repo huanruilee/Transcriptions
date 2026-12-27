@@ -136,7 +136,7 @@ merge(
   `${get('seg-0370').text.replace(/我們只想要在大巨蛋上。$/, '我們只想要在大巨蛋講法，')}${get('seg-0371').text}`,
 );
 
-// ── 3) 待核標記：移除已聽核者、新增音窗未定者 ──────────────────────────────
+// ── 3) 待核標記：移除已依音窗核對者（模型重辨識，非人工聽核）、新增音窗未定者 ──
 function clearFlag(id) {
   const s = get(id);
   s.reviewNeeded = false;
@@ -167,6 +167,11 @@ flag(
   '「跟」字待聽核：2026-12-27 音窗 w03（5:58–6:45）作「因為當時現在的學的法」，未輸出「跟」；正文依校讀 brief 作「因為當時跟現在所學的法」，為候選校字，非人工聽核。',
   '2026-12-27 校讀 brief [6:20]：補「跟」並改「所學的法」；音窗未得「跟」字，保留待核。',
 );
+flag(
+  'seg-0029',
+  '「究竟」二字待聽核：2026-12-27 音窗 w04（6:35–7:12）、x02（6:58–7:12）皆作「就不是修行」未見「究竟」；正文依 brief 不代補，保留原句待核。非人工聽核。',
+  '2026-12-27 校讀 brief [7:05]：因為修禪定就不是修行，核是否究竟修行；音窗未得「究竟」，依 brief 保留待聽核，正文不改，原 rawText 不改。',
+);
 {
   const s = get('seg-0028');
   s.uncertainty = '2026-12-27 更新：音窗 w04（6:35–7:12）與 x02（6:58–7:12）皆作「那剛才禪定肯定沒用」，肯否作「沒用」（large-v3 為「能用」，仍為模型分歧）；「剛才／光修」兩窗亦不一致，正文依校讀 brief 作「光修」。非人工聽核。';
@@ -184,13 +189,14 @@ const notice = qr.readerNotice;
 const oldListStart = notice.indexOf('待核逐項清單：');
 const oldListEnd = notice.indexOf('另11個缺文窗');
 if (oldListStart < 0 || oldListEnd < 0) throw new Error('readerNotice structure changed');
-const newList = '待核逐項清單（2026-12-27 校讀後 11 句）：'
+const newList = '待核逐項清單（2026-12-27 校讀後 12 句）：'
   + 'seg-0057（495.02–507.69秒）「我想要得到的反應是，看完這個公案，難道各位都不會冒出很多個問號嗎」句末問號待聽核；'
   + 'seg-0012（365.20–367.48秒）「關鍵在自己成為修行者」，「在」字為校讀候選、音窗未見，待聽核；'
   + 'seg-0013（367.48–370.18秒）具體／具足用字待核，保留具體；'
   + 'seg-0017（377.90–380.40秒）「因為當時跟現在所學的法」，「跟」字為校讀候選、音窗未見，待聽核；'
   + 'seg-0023（401.57–405.13秒）、seg-0024（405.13–409.83秒）偈頌依底本核字，實際誦讀待核；'
   + 'seg-0028（421.50–423.24秒）光修／剛才與能用／沒用模型分歧，原因記於該句 uncertainty；'
+  + 'seg-0029（423.24–425.57秒）「因為修禪定就不是修行」，音窗未得「究竟」二字，依 brief 保留待聽核；'
   + 'seg-0030（425.57–428.84秒）中間語句聽不清，未猜補名相；'
   + 'seg-0134（1692.60–1704.30秒）「它」已依音窗校正，句尾好了／一會兒待聽核；'
   + 'seg-0171（3098.52–3157.47秒）正量／證量同音，依語境用證量；'
@@ -199,8 +205,8 @@ let newNotice = notice.slice(0, oldListStart) + newList + ' ' + notice.slice(old
 const tailStart = newNotice.indexOf('2026-12-11 正文一致性修正：');
 if (tailStart < 0) throw new Error('readerNotice tail changed');
 newNotice = newNotice.slice(0, tailStart)
-  + '2026-12-27 校讀（Lee 13:25 brief）：七處跨句合併（seg-0057/0058、seg-0092/0093、seg-0100/0101、seg-0145/0146、seg-0175/0176、seg-0273/0274、seg-0370/0371）保留 rawText 串接；稱謂「菩提幫」統一為「菩提邦」；已聽核者移除待核 8 句（seg-0112、seg-0147、seg-0148、seg-0146、seg-0159、seg-0184、seg-0481，及合併後 seg-0145），新增 4 句待核（seg-0057、seg-0012、seg-0017、seg-0134）；現為 517 句／122 段／待核 11 句。所有音窗判讀均為 Whisper 模型重辨識，非人工聽核；「師父」依其他講次慣例保留（講者為法師、學員稱「師父」亦見第09、16講），不統一改「法師」。'
-  + newNotice.slice(tailStart).replace('待聽核句數仍為 14。', '待聽核句數於該日後為 14，2026-12-27 校讀後為 11。');
+  + '2026-12-27 校讀（Lee 13:25 brief）：七處跨句合併（seg-0057/0058、seg-0092/0093、seg-0100/0101、seg-0145/0146、seg-0175/0176、seg-0273/0274、seg-0370/0371）保留 rawText 串接；稱謂「菩提幫」統一為「菩提邦」；依音窗核對（模型重辨識，非人工聽核）移除待核 7 句（seg-0112、seg-0147、seg-0148、seg-0159、seg-0184、seg-0481，及因合併消失的 seg-0146），新增 5 句待核（seg-0057、seg-0012、seg-0017、seg-0134、seg-0029）；現為 517 句／122 段／待核 12 句。所有音窗判讀均為 Whisper 模型重辨識，非人工聽核；「師父」依其他講次慣例保留（講者為法師、學員稱「師父」亦見第09、16講），不統一改「法師」。'
+  + newNotice.slice(tailStart).replace('待聽核句數仍為 14。', '待聽核句數於該日後為 14，2026-12-27 校讀後為 12。');
 qr.readerNotice = newNotice;
 qr.editorialNotes = qr.editorialNotes ?? {};
 qr.editorialNotes.updatedAt = '2026-12-27';
@@ -208,7 +214,7 @@ doc._meta.revisions = doc._meta.revisions ?? [];
 doc._meta.revisions.push({
   revision: '2026-12-27 第01講校讀（Lee brief 13:25）',
   reason: '套用 Lee 逐項校讀 brief：稱謂統一、同音誤字、斷句標點、待核清理與新增待核；逐項依據見 reviews/evidence/20261129-朝聖正行開示/session_01_proofread_20261227/README.md。',
-  scope: '7 組跨句合併（rawText 串接不變，524→517 句，123→122 段）；已聽核移除待核 7 句＋合併句 1；新增待核 4 句（seg-0057、seg-0012、seg-0017、seg-0134）；待核 14→11。',
+  scope: '7 組跨句合併（rawText 串接不變，524→517 句，123→122 段）；依音窗核對（模型重辨識，非人工聽核）移除待核 7 句（含因合併消失的 seg-0146）；新增待核 5 句（seg-0057、seg-0012、seg-0017、seg-0134、seg-0029）；待核 14→12。',
   nonGoals: '不改 rawText、start/end 以外的段落結構與 heading；不宣稱人工聽核；humanListened 維持 null。',
   evidence: 'reviews/evidence/20261129-朝聖正行開示/session_01_proofread_20261227/',
 });
