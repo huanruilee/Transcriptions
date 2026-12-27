@@ -184,6 +184,11 @@ flag(
   s.uncertainty = '「眼、智、慧、明、覺」第三、四字仍有疑：《雜阿含》379 經作「生眼、智、明、覺」；2026-12-27 音窗 r03/z08 作「眼智慧洞察一切／洞察之後／明／明指的是什麼／明指的是」；已依 brief [62:54] 將「明指的是什麼」以標點拆句，未改句界，非人工聽核。';
   s.reviewNote = `2026-12-27 校讀 brief [62:54]：「明指的是什麼」拆句（標點斷句，不改句界）。${s.reviewNote ?? ''}`;
 }
+{
+  const s = get('seg-0471');
+  s.uncertainty = '「打禪七」：turbo『打荊棘』、large-v3『打經期』皆不成詞；2026-12-27 音窗 n04、y04（3935s）作「打荆棋」，正文依上下文暫定「打禪七」，無音窗直證可定講者原詞，非人工聽核。';
+  s.reviewNote = `2026-12-27 校讀 brief [65:49]：打荊棘／打經期→暫定「打禪七」[待聽核]；依 n04、y04 音窗保留待核。${s.reviewNote ?? ''}`;
+}
 
 // ── 4) readerNotice／來源揭露同步 ──────────────────────────────────────────
 ss = doc.paragraphs.flatMap(p => p.sentences);
@@ -216,6 +221,11 @@ if (qr.readerNotice.includes('另實測 2 句的 rawText 有片段')) {
       'seg-0017（刪重複（raw 內重複、正文保留一次））、seg-0139（刪重複（raw 內重複、正文保留一次））、seg-0332（刪重複（raw 內重複、正文保留一次）；合併 seg-0333）');
 }
 doc._meta.sentenceSplit.sentences = ss.length;
+// _meta 舊數字同步（P2）：readerBodyDrops 摘要、Dice measured、reanchor 句數
+doc._meta.editorialChanges.readerBodyDrops =
+  'reader 正文相對 rawText 有 3 句出現片段未呈現（句界搬移 0 段、壓縮刪除 0 段、刪重複 3 段、兩軌措辭差 0 段）；Codex 終審點名且語意受影響者已標 reviewNeeded。逐筆分類見本檔 _meta.sentenceSplit.textRawTextChunkDrops 的 items 陣列；公開頁 PENDING_REVIEW.md §D-2 已同步全稿 326 句／62 段／15 句待核。';
+doc._meta.sentenceSplit.textRawTextDice.measured = ss.length;
+doc._meta.editorialChanges.reanchor = doc._meta.editorialChanges.reanchor.replace(/共 \d+ 句有 rawText/, `共 ${ss.length} 句有 rawText`);
 doc._meta.sentenceSplit.paragraphs = doc.paragraphs.length;
 
 const pendingIds = ss.filter(s => s.reviewNeeded === true).map(s => s.id);
