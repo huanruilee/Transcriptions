@@ -10,8 +10,10 @@ import {
   COPYRIGHT_LINE, BOOK_L26_URL, PLAYBACK_RATES,
   resolveTrustTier, resolveSessionDisclosure, trustStatusLabel,
   TRUST_TIERS, TRUST_VALUE_MAP, TRUST_FIELD_NAMES, TRUST_METADATA,
-  isInteractiveTarget,
+  isInteractiveTarget, buildParagraphUnits, resolveParagraphIndex,
+  sentenceIndexInParagraph,
 } from '../../public/js/player26.js';
+import { BOOK_PARAGRAPHS } from '../../public/js/player26-paragraphs.js';
 
 const SESSION_FILE = path.join('courses', COURSE_PATH, 'sessions', `session_${SESSION_ID}.json`);
 
@@ -177,4 +179,83 @@ test('全域快捷鍵讓給已聚焦的互動元素（Space 不再搶按鈕）',
   assert.equal(isInteractiveTarget(el('BODY')), false);
   assert.equal(isInteractiveTarget(el('DIV')), false);
   assert.equal(isInteractiveTarget(null), false);
+});
+
+test('成書段落對照表：94 段、連續覆蓋全講 1357 句、無重疊無遺漏', () => {
+  const session = JSON.parse(fs.readFileSync(SESSION_FILE, 'utf8'));
+  const flat = flattenSegments(session);
+  assert.equal(flat.length, 1357);
+  assert.equal(BOOK_PARAGRAPHS.length, 94);
+  const byId = new Map(flat.map((s, i) => [s.id, i]));
+  let expected = 0;
+  for (const entry of BOOK_PARAGRAPHS) {
+    assert.ok(byId.has(entry.from), `from 應存在：${entry.from}`);
+    assert.ok(byId.has(entry.to), `to 應存在：${entry.to}`);
+    assert.equal(byId.get(entry.from), expected, `${entry.bookmark} 應緊接上一段`);
+    assert.ok(byId.get(entry.to) >= byId.get(entry.from));
+    expected = byId.get(entry.to) + 1;
+  }
+  assert.equal(expected, flat.length, '應覆蓋到最後一句');
+});
+
+test('段落清單：播放範圍＝段落第一句 start 到最後一句 end，每段多句', () => {
+  const session = JSON.parse(fs.readFileSync(SESSION_FILE, 'utf8'));
+  const units = buildParagraphUnits(session);
+  assert.equal(units.length, 94);
+  const first = units[0];
+  assert.equal(first.id, 'ch26_p001');
+  assert.equal(first.fromId, 'seg-0001');
+  assert.equal(first.start, 3.54);
+  assert.ok(first.sentences.length >= 2, '一段應含多句');
+  assert.ok(first.end > first.start);
+  assert.equal(first.start, first.sentences[0].start);
+  assert.equal(first.end, first.sentences[first.sentences.length - 1].end);
+  for (let i = 1; i < units.length; i += 1) {
+    assert.ok(units[i].start >= units[i - 1].end, '段落區間應依時間遞增且不重疊');
+  }
+  const last = units[units.length - 1];
+  assert.equal(last.toId, 'seg-4079');
+  assert.equal(last.end, 9893.46);
+});
+
+test('段落反查：segId 可反查所屬段落（含段中句），t 亦可；既有 Doc 94 個 segId 全部命中段首', () => {
+  const session = JSON.parse(fs.readFileSync(SESSION_FILE, 'utf8'));
+  const units = buildParagraphUnits(session);
+  assert.equal(resolveParagraphIndex(units, { segId: 'seg-0001' }), 0);
+  // 段中句也屬於同一段
+  assert.equal(resolveParagraphIndex(units, { segId: 'seg-0005' }), 0);
+  // 每個成書連結 segId（= 段落第一句）都命中該段段首
+  BOOK_PARAGRAPHS.forEach((entry, i) => {
+    const idx = resolveParagraphIndex(units, { segId: entry.from });
+    assert.equal(idx, i, `${entry.bookmark} ${entry.from} 應反查到第 ${i} 段`);
+    assert.equal(units[idx].fromId, entry.from);
+  });
+  const mid = units[50];
+  assert.equal(resolveParagraphIndex(units, { time: mid.start + 1 }), 50);
+  assert.equal(resolveParagraphIndex(units, { time: 999999 }), units.length - 1);
+  assert.equal(resolveParagraphIndex(units, {}), 0);
+  assert.equal(resolveParagraphIndex([], { time: 1 }), -1);
+});
+
+test('段內逐句定位：timeupdate 落在哪一句', () => {
+  const session = JSON.parse(fs.readFileSync(SESSION_FILE, 'utf8'));
+  const units = buildParagraphUnits(session);
+  const unit = units[0];
+  assert.ok(unit.sentences.length >= 3);
+  assert.equal(sentenceIndexInParagraph(unit, unit.sentences[0].start), 0);
+  assert.equal(sentenceIndexInParagraph(unit, unit.sentences[1].start + 0.01), 1);
+  assert.equal(sentenceIndexInParagraph(unit, unit.end - 0.01), unit.sentences.length - 1);
+  assert.equal(sentenceIndexInParagraph(unit, unit.end + 5), unit.sentences.length - 1);
+  assert.equal(sentenceIndexInParagraph(null, 0), 0);
+});
+
+test('buildParagraphUnits 跳過壞資料，不猜範圍', () => {
+  const session = JSON.parse(fs.readFileSync(SESSION_FILE, 'utf8'));
+  const units = buildParagraphUnits(session, [
+    { bookmark: 'bad1', from: 'seg-9999', to: 'seg-9999' },
+    { bookmark: 'bad2', from: 'seg-0033', to: 'seg-0001' },
+    { bookmark: 'ok', from: 'seg-0001', to: 'seg-0005' },
+  ]);
+  assert.equal(units.length, 1);
+  assert.equal(units[0].id, 'ok');
 });
