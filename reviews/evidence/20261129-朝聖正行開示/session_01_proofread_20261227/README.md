@@ -56,7 +56,7 @@ language=zh、beam_size=10、temperature=0、vad_filter=true、condition_on_prev
 ## 結果
 
 - 句數 524 → 517（7 組跨句合併）；段落 123 → 122（p-038 併入 p-037）。
-- 待核 14 → 11：移除 seg-0112、seg-0147、seg-0148、seg-0159、seg-0184、seg-0481；新增 seg-0057、seg-0012、seg-0017、seg-0134。
+- 待核 14 → 12：移除 seg-0112、seg-0147、seg-0148、seg-0159、seg-0184、seg-0481，及因合併消失的 seg-0146；新增 seg-0057、seg-0012、seg-0017、seg-0134、seg-0029（依 brief [7:05] 保留待聽核，正文不改）。
 - rawText 逐字串接 sha256 `2ffd354f64afa4e70812bc878d3c56b76cf593a8947b120091002e27e71eac93` 與合併前相同（無字遺失、無重編）。
 - 真名中性化維持（`possibleNameLeaks` 0）；11 段缺文（`untranscribedGaps`）照舊；`humanListened` 仍為 `null`。
 - `contentOverview.sourceDigest` 重算：`sha256:428d249f29554de04ecd2837ab44e00104b7bbc7aa8677d403721c3ac76e7ec3`。
