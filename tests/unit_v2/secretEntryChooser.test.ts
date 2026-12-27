@@ -50,6 +50,10 @@ describe('首頁暗語入口 UI', () => {
 
   it('已記住暗語的裝置：首頁顯示 10 門（含兩門隱藏講次），清除後回到 8 門並移除 localStorage', async () => {
     window.localStorage.setItem(SECRET_ENTRY_STORAGE_KEY, SECRET_ENTRY_HASH);
+    window.localStorage.setItem(
+      'szyd-recent-courses',
+      JSON.stringify(['cs-31a390d2b7f08ec2edb01da1b97e4b314d997111', 'si-fa-yin']),
+    );
     wrapper = mount(App, { attachTo: document.body });
     await flushPromises();
     expect(wrapper.findAll('.course-choice')).toHaveLength(10);
@@ -63,5 +67,7 @@ describe('首頁暗語入口 UI', () => {
     expect(wrapper.findAll('.course-choice')).toHaveLength(8);
     expect(window.localStorage.getItem(SECRET_ENTRY_STORAGE_KEY)).toBeNull();
     expect(wrapper.find('[data-testid="secret-entry-input"]').exists()).toBe(true);
+    // 清除後隱藏講次不該繼續佔用最近觀看名額
+    expect(JSON.parse(window.localStorage.getItem('szyd-recent-courses') || '[]')).toEqual(['si-fa-yin']);
   });
 });

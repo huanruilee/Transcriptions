@@ -84,7 +84,8 @@
                     type="password"
                     autocomplete="off"
                     placeholder="暗語"
-                    aria-label="暗語"
+                    :aria-invalid="secretEntryError ? 'true' : 'false'"
+                    aria-describedby="secret-entry-note"
                     data-testid="secret-entry-input"
                   />
                   <button type="submit" class="chooser-secret-btn" data-testid="secret-entry-submit">送出</button>
@@ -96,7 +97,7 @@
               <p class="chooser-secret-status" role="status" data-testid="secret-entry-unlocked">已顯示隱藏講次（{{ hiddenCourseCount }} 門）</p>
               <button type="button" class="chooser-secret-btn" data-testid="secret-entry-clear" @click="clearSecretEntry">清除暗語</button>
             </template>
-            <p class="chooser-secret-note">暗語只用來整理入口，不是密碼保護；知道連結的人仍可直接開啟。</p>
+            <p id="secret-entry-note" class="chooser-secret-note">暗語只用來整理入口，不是密碼保護；知道連結的人仍可直接開啟。</p>
           </div>
           <p>逐字稿由音檔轉寫產出；未經人工校稿者標示為待閱校版。</p>
           <p>版權屬原作者，此處僅自學參考用，禁止轉載。</p>
@@ -1185,6 +1186,18 @@ function clearSecretEntry() {
   secretEntryStore.lock();
   secretEntryInput.value = '';
   secretEntryError.value = '';
+  // 登出時一併清掉記錄：隱藏講次不該佔用最近觀看名額，
+  // 也不讓「返回上次閱讀」停在一門已收起的課程。
+  const visibleIds = new Set(courseStore.visibleCatalog.map((c: CourseMeta) => c.id));
+  recentCourseIds.value = recentCourseIds.value.filter((id) => visibleIds.has(id));
+  try {
+    if (recentCourseIds.value.length) localStorage.setItem(RECENT_COURSES_KEY, JSON.stringify(recentCourseIds.value));
+    else localStorage.removeItem(RECENT_COURSES_KEY);
+  } catch {
+    // localStorage 不可用：僅記憶體狀態已更新
+  }
+  const point = lastReadingPoint.value;
+  if (point && !visibleIds.has(point.courseId)) lastReadingPoint.value = null;
 }
 
 function loadRecentCourses() {
