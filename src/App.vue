@@ -538,6 +538,29 @@
           <button type="button" class="proofread-toggle" :aria-pressed="proofreadMode" @click="proofreadMode = !proofreadMode">{{ proofreadMode ? '結束校核模式' : '進入校核模式' }}</button>
           <ProofreadPanel v-if="proofreadMode" :key="`${courseStore.currentCourseId}-${currentSessionId}`" :course="courseStore.currentCourseId" :session="currentSessionId" :sentences="proofreadSentences" :active-id="playerStore.activeSentenceId" :playback-rate="playerStore.playbackRate" :current-time="playerStore.currentTime" :playing="isMediaPlaying" :audio-error="proofreadAudioError" @rate="playerStore.playbackRate=$event" @mode="proofreadPlayback=$event" @pause="pauseMedia" @pending="proofreadHasPending=$event" @play="playProofreadSentence" />
 
+          <SuggestionPanel
+            v-if="suggestionPanelOpen"
+            ref="suggestionPanelRef"
+            :visible="suggestions.visible.value"
+            :decisions="suggestions.decisions.value"
+            :counts="suggestions.counts.value"
+            :groups="suggestions.groups.value"
+            :filter="suggestions.filter.value"
+            :filtered="suggestions.filtered.value"
+            :cursor="suggestions.cursor.value"
+            :error="suggestions.error.value"
+            :export-json="suggestions.exportJson"
+            @close="suggestionPanelOpen = false"
+            @update:filter="suggestions.filter.value = $event as any"
+            @select="seekToSuggestion"
+            @move="moveSuggestion"
+            @accept="suggestions.decide($event, 'accept')"
+            @reject="suggestions.decide($event, 'reject')"
+            @undo="suggestions.undo($event)"
+            @accept-group="suggestions.decideGroup($event, 'accept')"
+            @audition="auditionSuggestion"
+          />
+
           <StudyScaffoldingPanel
             v-if="currentStudyScaffolding"
             :scaffolding="currentStudyScaffolding"
@@ -653,6 +676,25 @@
                 @click.stop="openSentenceEditor(s)"
               >
                 📌 筆記
+              </span>
+              <!-- AI 建議徽章（唯讀顯示層；裁決不寫入正文） -->
+              <button
+                v-if="sentenceSuggestionRows(s.id).length"
+                type="button"
+                class="sentence-suggestion-badge"
+                :class="{ 'is-decided': sentenceSuggestionRows(s.id).every(row => suggestions.decisions.value[row.id]) }"
+                :data-testid="`suggestion-badge-${s.id}`"
+                :aria-label="`${suggestionBadgeLabel(s.id)}，開啟 AI 建議面板`"
+                @click.stop="openSuggestionPanel(s)"
+              >{{ suggestionBadgeLabel(s.id) }}</button>
+              <span
+                v-if="acceptedSuggestionRows(s.id).length"
+                class="sentence-suggestion-accepted"
+                title="已接受（未回寫）；原字保留"
+              >
+                <template v-for="row in acceptedSuggestionRows(s.id)" :key="`accepted-${row.id}`">
+                  <del>{{ row.wrong }}</del><ins>{{ row.correct }}</ins>
+                </template>
               </span>
             </span>
             <ReaderFigure v-for="(figure, figureIndex) in s.figures"
@@ -976,7 +1018,7 @@
 <script setup lang="ts">
 import { projectApprovedRebuild } from './utils/approvedRebuildReader.js';
 import { applyTimingOverlay } from './utils/audioCalibrationOverlay.js';
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue';
 import AdjudicationPanel from './components/AdjudicationPanel.vue';
 import CrossSearchPanel from './components/CrossSearchPanel.vue';
 import TransitionNote from './components/TransitionNote.vue';
@@ -1031,8 +1073,11 @@ import {
 } from './composables/useTranscriptOverview';
 import { buildDeepLink, parseDeepLink, resolveSegmentAtTime } from './utils/deepLink';
 import {scrollToTarget} from './utils/scrollToTarget';
+import {auditionWindow} from './utils/adjudication';
 import {hasPendingProofread} from './utils/proofreadSync';
 import ProofreadPanel from './components/ProofreadPanel.vue';
+import SuggestionPanel from './components/SuggestionPanel.vue';
+import {useSuggestions} from './composables/useSuggestions';
 import BookmarkPanel from './components/BookmarkPanel.vue';
 import QaParagraphLabel from './components/QaParagraphLabel.vue';
 import {useQaMarks} from './composables/useQaMarks';
@@ -1080,6 +1125,7 @@ const audioLoadFailed = ref(false);
 const floatingActionsCollapsed = ref(false);
 const FLOATING_ACTIONS_KEY = 'transcriptions-reader:v1:floating-actions-collapsed';
 const isCourseChooserOpen = ref(false);
+const suggestionFetchEnabled = ref(false);
 const isCrossSearchOpen = ref(false);
 const isChoosingCourse = ref(false);
 // Keep crawler hints in step with SPA navigation, including the chooser.
@@ -2221,6 +2267,9 @@ function stopResizing() {
 // 全域快捷鍵
 function setupKeyboardShortcuts() {
   window.addEventListener('keydown', (e: KeyboardEvent) => {
+    // AI 建議面板取得焦點時，j/k/a/r/u 由面板處理，全域快捷鍵不攔截。
+    const target = e.target as HTMLElement | null;
+    if (target && typeof target.closest === 'function' && target.closest('[data-testid="suggestion-panel"]')) return;
     handleGlobalKeyDown(e, {
       onTogglePlay: () => {
         toggleMediaPlay();
@@ -2311,6 +2360,8 @@ async function initializeReader() {
       return;
     }
   }
+
+  suggestionFetchEnabled.value = true;
 
   const mountedCourseId = courseStore.currentCourseId;
   const mountedCourseLoad = loadRealCourseData();
@@ -2810,6 +2861,84 @@ const adjudication = useAdjudication({
   youtube: () => ytPlayer,
   loadSession,
 });
+
+// AI 建議（裁決介面）：唯讀顯示層，裁決只存 localStorage 新 key，永不回寫正文。
+const suggestionDecidedBy = ref('lee');
+const suggestions = useSuggestions({
+  courseId: () => courseStore.currentCourseId,
+  sessionId: currentSessionId,
+  sentences: () => playerStore.sentences as any[],
+  decidedBy: () => suggestionDecidedBy.value,
+  // 課程選擇器顯示時（無 course 參數）不得發出任何 fetch。
+  enabled: () => suggestionFetchEnabled.value && !isCourseChooserOpen.value,
+});
+watch(isCourseChooserOpen, (open) => {
+  if (!open) suggestionFetchEnabled.value = true;
+});
+const suggestionPanelOpen = ref(false);
+function openSuggestionPanel(sentence?: any) {
+  suggestionPanelOpen.value = true;
+  if (sentence && suggestions.sentenceMap.value.get(sentence.id)?.length) {
+    const rows = suggestions.filtered.value;
+    const index = rows.findIndex((row) => row.sentenceId === sentence.id);
+    if (index >= 0) suggestions.cursor.value = index;
+  }
+  nextTick(() => suggestionPanelRef.value?.focus());
+}
+const suggestionPanelRef = ref<InstanceType<typeof SuggestionPanel> | null>(null);
+function seekToSuggestion(row: {start: number; sentenceId: string} | null) {
+  if (!row) return;
+  const sentence = playerStore.sentences.find((s) => s.id === row.sentenceId);
+  const target = sentence ? (sentence.start_time ?? row.start) : row.start;
+  if (Number.isFinite(target)) seekToTime(target);
+  if (row.sentenceId) scrollToTarget(document.getElementById(row.sentenceId));
+}
+function moveSuggestion(delta: number) {
+  const row = suggestions.move(delta);
+  seekToSuggestion(row);
+}
+function auditionSuggestion(row: {start: number}) {
+  const audio = activeMediaType.value === 'audio/mp3' && currentAudioUrl.value
+    ? document.getElementById('audio-element') as HTMLAudioElement : null;
+  const youtube = activeMediaType.value === 'video/youtube' ? ytPlayer : null;
+  const windowRange = auditionWindow(row.start);
+  const finish = () => {
+    try { if (audio) audio.pause(); else youtube?.pauseVideo(); } catch {}
+  };
+  try {
+    if (audio) {
+      audio.currentTime = windowRange.start;
+      void audio.play().catch(() => uiStore.showToast('音檔不可用，無法試聽', 'warning', 2500));
+    } else if (youtube) {
+      youtube.unMute?.();
+      youtube.seekTo(windowRange.start, true);
+      youtube.playVideo();
+    } else {
+      uiStore.showToast('音檔不可用或 YouTube 尚未就緒，無法試聽。', 'warning', 2500);
+      return;
+    }
+  } catch {
+    uiStore.showToast('音檔不可用，無法試聽', 'warning', 2500);
+    return;
+  }
+  globalThis.setTimeout(finish, 3000);
+}
+function sentenceSuggestionRows(sentenceId: string) {
+  return suggestions.sentenceMap.value.get(sentenceId) || [];
+}
+function acceptedSuggestionRows(sentenceId: string) {
+  return sentenceSuggestionRows(sentenceId).filter((row) => suggestions.decisions.value[row.id]?.decision === 'accept');
+}
+function suggestionBadgeLabel(sentenceId: string) {
+  const rows = sentenceSuggestionRows(sentenceId);
+  if (!rows.length) return '';
+  const decided = rows.filter((row) => suggestions.decisions.value[row.id]).length;
+  const accepted = rows.filter((row) => suggestions.decisions.value[row.id]?.decision === 'accept').length;
+  if (decided === 0) return `AI 建議 ${rows.length}`;
+  if (accepted === rows.length) return `已接受 ${accepted}（未回寫）`;
+  if (decided === rows.length) return `已拒絕 ${rows.length - accepted}`;
+  return `AI 建議 ${rows.length}（已裁決 ${decided}）`;
+}
 
 function sentenceSegments(sentence: any) {
   const text = annotationStore.corrections[sentence.id]?.corrected || sentence.text || '';
@@ -4099,6 +4228,50 @@ if (typeof window !== 'undefined') {
 .sentence-note-badge:hover {
   background: #fde68a;
   transform: translateY(-1px);
+}
+
+.sentence-suggestion-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #1d4ed8;
+  background: #dbeafe;
+  border: 1px solid #93c5fd;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-left: 4px;
+  min-height: 24px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.sentence-suggestion-badge.is-decided {
+  color: #4b5563;
+  background: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+.sentence-suggestion-accepted {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin-left: 4px;
+  vertical-align: middle;
+  font-size: 0.86em;
+}
+
+.sentence-suggestion-accepted del {
+  color: #6b7280;
+  text-decoration: line-through;
+}
+
+.sentence-suggestion-accepted ins {
+  text-decoration: none;
+  color: #166534;
+  background: #dcfce7;
+  padding: 0 3px;
+  border-radius: 3px;
 }
 
 .sentence.search-matched {
