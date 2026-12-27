@@ -1,8 +1,8 @@
-// 朝聖正行 第26講 獨立播放器 — 頁面控制
+// 朝聖正行 第26講 獨立播放器 — 頁面控制（播放單位＝成書段落）
 import {
   SESSION_JSON, BOOK_L26_URL, SESSION_ID,
-  parsePlayerParams, flattenSegments, resolveSegmentIndex, buildPlayerUrl,
-  segmentProgress, formatTime, resolveSessionDisclosure, isInteractiveTarget,
+  parsePlayerParams, buildParagraphUnits, resolveParagraphIndex, buildPlayerUrl,
+  sentenceIndexInParagraph, formatTime, resolveSessionDisclosure, isInteractiveTarget,
 } from './player26.js';
 
 const $ = (id) => document.getElementById(id);
@@ -33,7 +33,7 @@ const els = {
   audio: $('p26-audio'),
 };
 
-let segments = [];
+let units = [];
 let index = -1;
 let sessionTitle = '';
 let loopEnabled = false;
@@ -42,27 +42,63 @@ function setStatus(msg) {
   els.status.textContent = msg;
 }
 
-function currentSegment() {
-  return index >= 0 && index < segments.length ? segments[index] : null;
+function currentUnit() {
+  return index >= 0 && index < units.length ? units[index] : null;
+}
+
+function unitText(unit) {
+  return unit ? unit.sentences.map((s) => s.text).join('') : '';
+}
+
+function snippet(text, max = 60) {
+  if (!text) return '';
+  const flat = text.replace(/\s+/g, ' ').trim();
+  return flat.length > max ? `${flat.slice(0, max)}…` : flat;
+}
+
+/** 段落文字：逐句以 <span data-seg> 呈現，供段內逐句高亮 */
+function renderParagraph(unit) {
+  els.current.textContent = '';
+  if (!unit) return;
+  const pending = unit.sentences.some((s) => s.reviewNeeded);
+  unit.sentences.forEach((s, i) => {
+    const span = document.createElement('span');
+    span.className = 'p26-sentence';
+    span.dataset.seg = s.id;
+    span.dataset.index = String(i);
+    span.textContent = s.text;
+    if (s.reviewNeeded) span.classList.add('is-pending');
+    els.current.appendChild(span);
+  });
+  els.current.classList.toggle('is-pending', pending);
+  els.pendingBadge.hidden = !pending;
 }
 
 function renderTexts() {
-  const seg = currentSegment();
-  const prev = index > 0 ? segments[index - 1] : null;
-  const next = index < segments.length - 1 ? segments[index + 1] : null;
-  els.prev.textContent = prev ? prev.text : '';
-  els.next.textContent = next ? next.text : '';
-  els.current.textContent = seg ? seg.text : '';
-  const pending = Boolean(seg && seg.reviewNeeded);
-  els.current.classList.toggle('is-pending', pending);
-  els.pendingBadge.hidden = !pending;
-  if (seg && seg.heading) {
-    els.meta.textContent = `第 ${index + 1} / ${segments.length} 段 · ${seg.heading}`;
-  } else if (seg) {
-    els.meta.textContent = `第 ${index + 1} / ${segments.length} 段`;
+  const unit = currentUnit();
+  renderParagraph(unit);
+  const prev = index > 0 ? units[index - 1] : null;
+  const next = index < units.length - 1 ? units[index + 1] : null;
+  els.prev.textContent = prev ? snippet(unitText(prev)) : '';
+  els.next.textContent = next ? snippet(unitText(next)) : '';
+  if (unit) {
+    const head = unit.heading ? ` · ${unit.heading}` : '';
+    els.meta.textContent = `第 ${index + 1} / ${units.length} 段（${unit.sentences.length} 句）${head}`;
+  } else {
+    els.meta.textContent = '';
   }
   els.prevSeg.disabled = index <= 0;
-  els.nextSeg.disabled = index >= segments.length - 1;
+  els.nextSeg.disabled = index >= units.length - 1;
+}
+
+/** 段內逐句高亮（隨 timeupdate 跟隨） */
+function renderSentenceHighlight(currentTime) {
+  const unit = currentUnit();
+  if (!unit) return;
+  const active = sentenceIndexInParagraph(unit, currentTime);
+  els.current.querySelectorAll('.p26-sentence').forEach((span, i) => {
+    span.classList.toggle('is-active', i === active);
+  });
 }
 
 // 待核揭露：文案與欄位來源同 reader（TrustStatusLabel + ReaderNotice）
@@ -113,50 +149,53 @@ function renderDisclosure(session) {
 }
 
 function renderTimes() {
-  const seg = currentSegment();
+  const unit = currentUnit();
   const t = els.audio.currentTime || 0;
-  if (!seg) {
+  if (!unit) {
     els.progressFill.style.width = '0%';
     els.timeNow.textContent = '00:00';
     els.timeTotal.textContent = '00:00';
     return;
   }
-  const pct = segmentProgress(seg, t);
+  const span = unit.end - unit.start;
+  const pct = span > 0 ? Math.min(1, Math.max(0, (t - unit.start) / span)) : 0;
   els.progressFill.style.width = `${(pct * 100).toFixed(1)}%`;
-  // 時間一律以「本段」為基準：段內已播／段長，避免與進度條語意不一致
-  const elapsed = Math.min(Math.max(0, t - seg.start), seg.end - seg.start);
+  // 時間一律以「本段」為基準：段內已播／段長
+  const elapsed = Math.min(Math.max(0, t - unit.start), span);
   els.timeNow.textContent = formatTime(elapsed);
-  els.timeTotal.textContent = formatTime(seg.end - seg.start);
+  els.timeTotal.textContent = formatTime(span);
 }
 
+/** URL 同步：維持既有格式（segId＝段落第一句、t＝段落起點），既有 94 個成書連結格式不變 */
 function syncUrl() {
-  const seg = currentSegment();
-  if (!seg) return;
+  const unit = currentUnit();
+  if (!unit) return;
   const url = buildPlayerUrl(window.location.pathname, {
-    segId: seg.id,
-    time: Math.floor(seg.start * 10) / 10,
+    segId: unit.fromId,
+    time: Math.floor(unit.start * 10) / 10,
   });
   window.history.replaceState({}, '', url);
 }
 
-function seekToSegmentStart() {
-  const seg = currentSegment();
-  if (!seg) return;
+function seekToParagraphStart() {
+  const unit = currentUnit();
+  if (!unit) return;
   try {
-    els.audio.currentTime = seg.start;
+    els.audio.currentTime = unit.start;
   } catch {
     /* 若瀏覽器尚未載入 metadata，等 loadedmetadata 再定位 */
   }
   renderTimes();
+  renderSentenceHighlight(unit.start);
 }
 
-function selectSegment(nextIndex, { seek = true, keepPlaying = false } = {}) {
-  if (nextIndex < 0 || nextIndex >= segments.length) return;
+function selectParagraph(nextIndex, { seek = true, keepPlaying = false } = {}) {
+  if (nextIndex < 0 || nextIndex >= units.length) return;
   const wasPlaying = !els.audio.paused;
   index = nextIndex;
   renderTexts();
   syncUrl();
-  if (seek) seekToSegmentStart();
+  if (seek) seekToParagraphStart();
   if (keepPlaying && wasPlaying) {
     els.audio.play().catch(() => {
       setStatus('瀏覽器暫停播放，請再按一次播放鍵。');
@@ -165,11 +204,11 @@ function selectSegment(nextIndex, { seek = true, keepPlaying = false } = {}) {
 }
 
 function playCurrent() {
-  const seg = currentSegment();
-  if (!seg) return;
+  const unit = currentUnit();
+  if (!unit) return;
   // 一鍵播段首：若目前不在本段區間，先定位到段首
-  if (els.audio.currentTime < seg.start || els.audio.currentTime >= seg.end) {
-    seekToSegmentStart();
+  if (els.audio.currentTime < unit.start || els.audio.currentTime >= unit.end) {
+    seekToParagraphStart();
   }
   els.audio.play().catch(() => {
     setStatus('瀏覽器阻擋自動播放，請按播放鍵。');
@@ -185,21 +224,23 @@ function showBigPlay(show) {
   els.bigplay.setAttribute('aria-label', label);
 }
 
-function handleSegmentEnd() {
-  const seg = currentSegment();
-  if (!seg) return;
+/** 段末：循環開＝回段首續播整段；循環關＝停在段末不自動接下一段 */
+function handleParagraphEnd() {
+  const unit = currentUnit();
+  if (!unit) return;
   if (loopEnabled) {
-    els.audio.currentTime = seg.start;
+    els.audio.currentTime = unit.start;
+    renderSentenceHighlight(unit.start);
     const p = els.audio.play();
     if (p && typeof p.catch === 'function') p.catch(() => {});
   } else {
-    // 關閉循環：停段末，不自動連播下一段
     els.audio.pause();
     try {
-      els.audio.currentTime = seg.end;
+      els.audio.currentTime = unit.end;
     } catch { /* ignore */ }
     showBigPlay(true);
-    setStatus('本段播畢（單段循環未開啟，不自動接下一段）。');
+    renderTimes();
+    setStatus('本段播畢（段落循環未開啟，不自動接下一段）。');
   }
 }
 
@@ -218,30 +259,44 @@ function wire() {
 
   els.audio.addEventListener('loadedmetadata', () => {
     // 首次定位到段首
-    seekToSegmentStart();
+    seekToParagraphStart();
   });
 
   els.audio.addEventListener('timeupdate', () => {
-    const seg = currentSegment();
-    if (!seg) return;
+    const unit = currentUnit();
+    if (!unit) return;
     // 只有播放中才處理段末（暫停中不重複觸發，避免循環模式被排隊事件誤重播）
-    if (!els.audio.paused && els.audio.currentTime >= seg.end) {
-      handleSegmentEnd();
+    if (!els.audio.paused && els.audio.currentTime >= unit.end) {
+      handleParagraphEnd();
       return;
     }
     renderTimes();
+    renderSentenceHighlight(els.audio.currentTime);
+  });
+
+  els.audio.addEventListener('ended', () => {
+    const unit = currentUnit();
+    if (!unit) return;
+    if (loopEnabled) {
+      handleParagraphEnd();
+      return;
+    }
+    els.audio.pause();
+    showBigPlay(true);
+    renderTimes();
+    setStatus('音檔播畢。');
   });
 
   els.audio.addEventListener('error', () => {
     setStatus('音檔載入失敗，請重新整理或稍後再試。');
   });
 
-  els.prevSeg.addEventListener('click', () => selectSegment(index - 1, { keepPlaying: true }));
-  els.nextSeg.addEventListener('click', () => selectSegment(index + 1, { keepPlaying: true }));
+  els.prevSeg.addEventListener('click', () => selectParagraph(index - 1, { keepPlaying: true }));
+  els.nextSeg.addEventListener('click', () => selectParagraph(index + 1, { keepPlaying: true }));
 
   els.loop.addEventListener('change', () => {
     loopEnabled = els.loop.checked;
-    setStatus(loopEnabled ? '單段循環：開（段末重播本段）。' : '單段循環：關（段末停止，不自動連播）。');
+    setStatus(loopEnabled ? '段落循環：開（段末回段首重播整段）。' : '段落循環：關（段末停止，不自動連播）。');
   });
 
   document.querySelectorAll('.p26-rate').forEach((btn) => {
@@ -264,9 +319,9 @@ function wire() {
       event.preventDefault();
       els.bigplay.click();
     } else if (event.code === 'ArrowLeft') {
-      selectSegment(index - 1, { keepPlaying: true });
+      selectParagraph(index - 1, { keepPlaying: true });
     } else if (event.code === 'ArrowRight') {
-      selectSegment(index + 1, { keepPlaying: true });
+      selectParagraph(index + 1, { keepPlaying: true });
     }
   });
 
@@ -293,8 +348,8 @@ async function init() {
   }
 
   sessionTitle = session.title || '';
-  segments = flattenSegments(session);
-  if (!segments.length) {
+  units = buildParagraphUnits(session);
+  if (!units.length) {
     els.current.textContent = '此講沒有可播放的段落。';
     return;
   }
@@ -316,11 +371,12 @@ async function init() {
     setStatus('此講沒有音檔 URL。');
   }
 
-  // 初始段落：深連結 segId 優先，其次 t，否則第一段
-  const startIndex = resolveSegmentIndex(segments, { segId: params.segId, time: params.time });
+  // 初始段落：深連結 segId 反查所屬段落，其次 t，否則第一段
+  const startIndex = resolveParagraphIndex(units, { segId: params.segId, time: params.time });
   index = startIndex < 0 ? 0 : startIndex;
   renderTexts();
   renderTimes();
+  renderSentenceHighlight(units[index].start);
   syncUrl();
 
   // 不假裝 autoplay：保持暫停並顯示大播放鍵
