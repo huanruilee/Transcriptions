@@ -388,11 +388,11 @@
         }
       ],
       "reviewedBy": "gpt-6.1-sol / openai-codex (Hermes writer textual self-review; not independent formal review or audio listening)",
-      "sourceDigest": "sha256:4034db242e81c8df0b3c90f1cabe6d50a825e21eacbafc757184cad9cc9ca616"
+      "sourceDigest": "sha256:eeb4d37386c5248d69feadb12150d87c085a554cc527622fa02cd5d70bf3954f"
     },
     "revisionNote": "MiniMax-M3 以正式 Responses helper 真生成；首輪10點拒收，第二輪限定既有13點中7點重整（2/3/2），去除跨群重複與疑義正讀結論。MiniMax複核 incomplete:max_output_tokens 未冒充成功；gpt-6.1-sol 逐引句文字自審，不是獨立Codex終審或人工聽核。正文與15待核不變。 本輪為 post-generation privacy edit 與 digest update：僅三句人物稱呼中性去識別；既有MiniMax-M3生成輸入、輸出、generatedAt/generatedBy不變，未生成新一輪。7點摘要及9筆引文未引用三句，保持逐字直接支持。 [finalize] 導讀引句與 sourceDigest 依最終正文重算。 [dedup] 導讀引句與 sourceDigest 依去重後正文重算。",
     "schemaVersion": 1,
-    "sourceDigest": "sha256:237e48add03eb1d9efe2b133851cb3bcda23325772c6b3128dc50fcb81a3789c",
+    "sourceDigest": "sha256:eeb4d37386c5248d69feadb12150d87c085a554cc527622fa02cd5d70bf3954f",
     "sourceTranscriptId": "cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770/session_05",
     "status": "ai-reviewed"
   },
