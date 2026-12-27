@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 套用 reader 裁決匯出 JSON 到 session 檔（機械套用，需先人工開 PR 審閱）。
-// 安全規則：rawText 唯讀；hash 不符即中止；offsets 與 wrong 必須吻合；只寫 text 欄位；輸出報告。
+// 安全規則：rawText 唯讀；hash 不符即中止；offsets 與 wrong 必須吻合；同句所有命中位置皆套用；
+// 重疊（單筆內或跨筆）整筆跳過；寫檔前再次比對 rawText 不變量。只寫 text 欄位；輸出報告。
 // 用法：node scripts/apply_reader_adjudication.mjs --export <file.json> [--course <id>] [--write] [--report <file>]
 import {readFile, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -33,7 +34,9 @@ const originalRaw = new Map(sentences.map((s) => [s.id, s.rawText]));
 
 const accepted = (exp.decisions || []).filter((d) => d.decision === 'accept');
 const report = {courseId, sessionId: exp.sessionId, accepted: accepted.length, applied: 0, skipped: [], appliedRows: []};
-const edits = [];
+
+// 每筆裁決展開為所有 offsets 的 span；任一段不吻合或重疊則整筆跳過。
+const bySentence = new Map();
 for (const d of accepted) {
   const s = byId.get(d.sentenceId);
   if (!s) { report.skipped.push({id: d.suggestionId, why: 'sentence-not-found'}); continue; }
@@ -41,37 +44,65 @@ for (const d of accepted) {
   const hash = createHash('sha256').update(s.text).digest('hex');
   if (hash !== d.expectedTextHash) { report.skipped.push({id: d.suggestionId, why: 'hash-mismatch'}); continue; }
   const offsets = Array.isArray(d.offsets) ? d.offsets : [];
-  if (!offsets.length || !offsets.every((o) => s.text.slice(o, o + d.wrong.length) === d.wrong)) {
+  if (!offsets.length || typeof d.wrong !== 'string' || !d.wrong || typeof d.correct !== 'string' || d.wrong === d.correct) {
     report.skipped.push({id: d.suggestionId, why: 'offsets-mismatch'});
     continue;
   }
-  edits.push({sentence: s, d, offsets});
+  if (!offsets.every((o) => Number.isInteger(o) && o >= 0 && s.text.slice(o, o + d.wrong.length) === d.wrong)) {
+    report.skipped.push({id: d.suggestionId, why: 'offsets-mismatch'});
+    continue;
+  }
+  const spans = offsets.map((o) => ({start: o, end: o + d.wrong.length}));
+  const list = bySentence.get(s.id) || [];
+  list.push({sentence: s, d, spans});
+  bySentence.set(s.id, list);
 }
 
-// 同句多筆：由後往前套用，避免 offset 位移；重疊則跳過。
-const bySentence = new Map();
-for (const e of edits) {
-  const list = bySentence.get(e.sentence.id) || [];
-  list.push(e);
-  bySentence.set(e.sentence.id, list);
-}
-for (const [sentenceId, list] of bySentence) {
+for (const [sentenceId, entries] of bySentence) {
+  // 同句所有 span 重疊檢查（含同筆內多 offset 與跨筆）
+  const all = [];
+  for (const e of entries) for (const span of e.spans) all.push({...span, id: e.d.suggestionId});
+  const overlapped = new Set();
+  const sortedSpans = [...all].sort((a, b) => a.start - b.start || a.end - b.end);
+  for (let i = 1; i < sortedSpans.length; i += 1) {
+    if (sortedSpans[i].start < sortedSpans[i - 1].end) {
+      overlapped.add(sortedSpans[i].id);
+      overlapped.add(sortedSpans[i - 1].id);
+    }
+  }
   const s = byId.get(sentenceId);
   let text = s.text;
-  const sorted = [...list].sort((a, b) => b.offsets[0] - a.offsets[0]);
-  let lastStart = Infinity;
-  for (const e of sorted) {
-    if (e.offsets[0] + e.d.wrong.length > lastStart) {
+  const acceptedEntries = entries.filter((e) => {
+    if (overlapped.has(e.d.suggestionId)) {
       report.skipped.push({id: e.d.suggestionId, why: 'overlap'});
-      continue;
+      return false;
     }
-    const o = e.offsets[0];
-    text = text.slice(0, o) + e.d.correct + text.slice(o + e.d.wrong.length);
-    lastStart = o;
+    return true;
+  });
+  // 由後往前套用所有 offset
+  const edits = [];
+  for (const e of acceptedEntries) for (const span of e.spans) edits.push({...span, e});
+  edits.sort((a, b) => b.start - a.start);
+  for (const edit of edits) {
+    text = text.slice(0, edit.start) + edit.e.d.correct + text.slice(edit.end);
     report.applied += 1;
-    report.appliedRows.push({sentenceId, suggestionId: e.d.suggestionId, wrong: e.d.wrong, correct: e.d.correct, offset: o});
+    report.appliedRows.push({
+      sentenceId,
+      suggestionId: edit.e.d.suggestionId,
+      wrong: edit.e.d.wrong,
+      correct: edit.e.d.correct,
+      offset: edit.start,
+    });
   }
   s.text = text;
+}
+
+// 寫檔前 rawText 不變量（比照 apply_transcript_decisions 的寫前檢查）
+for (const s of sentences) {
+  if (typeof s.rawText === 'string' && s.rawText !== originalRaw.get(s.id)) {
+    console.error(`rawText 不變量失敗：${s.id}`);
+    process.exit(4);
+  }
 }
 
 const reportPath = args.report || path.join(repoRoot, `adjudication-apply-report-${courseId}-session_${exp.sessionId}.json`);

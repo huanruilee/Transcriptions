@@ -24,12 +24,16 @@ test('reader AI 建議：徽章、面板鍵盤裁決、localStorage 與 JSON 匯
 
   const cursorRow = panel.locator('.suggestion-row.is-cursor').first();
   const cursorText = await cursorRow.innerText();
+  // 時間碼必須來自句子的 start（不是 0:00）。
+  const timeText = await cursorRow.locator('.suggestion-time').innerText();
+  expect(timeText).not.toBe('0:00');
   // 面板取得焦點：'j' 移動游標，不是全域後退 10 秒。
   const timeBefore = await page.evaluate(() => (window as any).__TEST_API__?.getState()?.currentTime ?? 0);
   await page.keyboard.press('j');
   await expect(panel.locator('.suggestion-row.is-cursor').first()).not.toHaveText(cursorText);
   const timeAfter = await page.evaluate(() => (window as any).__TEST_API__?.getState()?.currentTime ?? 0);
   expect(timeAfter).toBeGreaterThan(timeBefore - 12);
+  expect(timeAfter).toBeGreaterThan(0);
 
   await page.keyboard.press('k');
   const firstRow = panel.locator('.suggestion-row.is-cursor').first();
@@ -56,4 +60,8 @@ test('reader AI 建議：徽章、面板鍵盤裁決、localStorage 與 JSON 匯
   const sentenceAfter = await page.locator('#seg-0049').innerText();
   expect(sentenceAfter.startsWith(sentenceBefore.trim()) || sentenceAfter.includes('連同一兩張')).toBe(true);
   await expect(panel).toContainText('版權屬原作者，此處僅自學參考用，禁止轉載。');
+
+  // Escape 關閉面板；關閉後全域 j/k 恢復。
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
 });

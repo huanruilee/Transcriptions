@@ -74,7 +74,7 @@ export function parseSuggestionSidecar(data: unknown): Suggestion[] {
     if (!item || typeof item !== 'object') continue;
     const s = item as Record<string, unknown>;
     const text = typeof s.originalText === 'string' ? s.originalText : null;
-    const hash = typeof s.expectedTextHash === 'string' ? s.expectedTextHash : null;
+    const hash = typeof s.expectedTextHash === 'string' && /^[0-9a-f]{64}$/i.test(s.expectedTextHash) ? s.expectedTextHash : null;
     if (
       typeof s.id !== 'string' || !s.id ||
       typeof s.sentenceId !== 'string' || !s.sentenceId ||

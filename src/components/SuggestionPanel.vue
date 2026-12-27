@@ -103,6 +103,7 @@ const emit = defineEmits<{
   'accept-group': [{rows: Suggestion[]}];
   audition: [Suggestion];
   'update:filter': [string];
+  'toggle-play': [];
 }>();
 const panelRef = ref<HTMLElement | null>(null);
 const json = ref('');
@@ -166,7 +167,13 @@ function onPanelKeydown(event: KeyboardEvent) {
     const s = props.filtered[props.cursor];
     if (s) emit('undo', s);
   } else if (event.code === 'Space') {
+    event.preventDefault();
     event.stopPropagation();
+    emit('toggle-play');
+  } else if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    emit('close');
   }
 }
 function exportDecisions() {
@@ -202,23 +209,23 @@ watch(() => props.error, () => { json.value = ''; message.value = ''; });
   border: 1px solid var(--border-color, #b5a58b);
   border-radius: 10px;
   background: var(--surface-bg, #fffdf7);
-  color: var(--text-primary, #2b2118);
+  color: var(--text-main, #2b2118);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
   overflow-wrap: anywhere;
 }
-.suggestion-panel:focus { outline: 2px solid var(--accent, #8a5a2b); }
+.suggestion-panel:focus { outline: 2px solid var(--accent-color, #8a5a2b); }
 .suggestion-panel-header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .suggestion-panel h2 { font-size: 1.1rem; margin: 0; }
 .suggestion-progress { font-size: .85rem; margin: .4rem 0; }
 .suggestion-filters { margin: .3rem 0; }
 .suggestion-list { list-style: none; margin: 0; padding: 0; max-height: 18rem; overflow: auto; }
 .suggestion-row { padding: .5rem; border: 1px solid transparent; border-bottom-color: var(--border-color, #d9cdb8); }
-.suggestion-row.is-cursor { border-color: var(--accent, #8a5a2b); background: var(--cursor-bg, #fff3d6); }
-.suggestion-row.is-accepted .suggestion-change { color: var(--success, #1f6f3f); }
+.suggestion-row.is-cursor { border-color: var(--accent-color, #8a5a2b); background: var(--highlight-bg, #fff3d6); }
+.suggestion-row.is-accepted .suggestion-change { color: var(--diff-ins-text, #1f6f3f); }
 .suggestion-row.is-rejected .suggestion-change { text-decoration: line-through; opacity: .7; }
 .suggestion-row-head { display: flex; flex-wrap: wrap; gap: .35rem; font-size: .78rem; align-items: center; }
-.suggestion-confidence.unambiguous { color: var(--success, #1f6f3f); font-weight: 600; }
-.suggestion-confidence.context-guarded { color: var(--warning, #8a5a2b); }
+.suggestion-confidence.unambiguous { color: var(--diff-ins-text, #1f6f3f); font-weight: 600; }
+.suggestion-confidence.context-guarded { color: var(--accent-color, #8a5a2b); }
 .suggestion-change { margin: .25rem 0; font-weight: 600; }
 .suggestion-reason { margin: .15rem 0 .35rem; font-size: .82rem; }
 .suggestion-row-actions button, .suggestion-batch button, .suggestion-export button, .suggestion-panel-close {

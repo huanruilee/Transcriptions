@@ -559,6 +559,7 @@
             @undo="suggestions.undo($event)"
             @accept-group="suggestions.decideGroup($event, 'accept')"
             @audition="auditionSuggestion"
+            @toggle-play="toggleMediaPlay()"
           />
 
           <StudyScaffoldingPanel
@@ -2876,11 +2877,18 @@ watch(isCourseChooserOpen, (open) => {
   if (!open) suggestionFetchEnabled.value = true;
 });
 const suggestionPanelOpen = ref(false);
+let suggestionAuditionTimer: number | null = null;
 function openSuggestionPanel(sentence?: any) {
   suggestionPanelOpen.value = true;
   if (sentence && suggestions.sentenceMap.value.get(sentence.id)?.length) {
-    const rows = suggestions.filtered.value;
-    const index = rows.findIndex((row) => row.sentenceId === sentence.id);
+    let rows = suggestions.filtered.value;
+    let index = rows.findIndex((row) => row.sentenceId === sentence.id);
+    if (index < 0) {
+      // 目前篩選看不到該句時切回全部，游標仍定位到該句。
+      suggestions.filter.value = 'all';
+      rows = suggestions.filtered.value;
+      index = rows.findIndex((row) => row.sentenceId === sentence.id);
+    }
     if (index >= 0) suggestions.cursor.value = index;
   }
   nextTick(() => suggestionPanelRef.value?.focus());
@@ -2897,12 +2905,16 @@ function moveSuggestion(delta: number) {
   const row = suggestions.move(delta);
   seekToSuggestion(row);
 }
-function auditionSuggestion(row: {start: number}) {
+function auditionSuggestion(row: {start: number; sentenceId?: string}) {
+  const sentence = row.sentenceId ? playerStore.sentences.find((s) => s.id === row.sentenceId) : null;
+  const startTime = Number.isFinite(sentence?.start_time) ? (sentence!.start_time as number) : row.start;
   const audio = activeMediaType.value === 'audio/mp3' && currentAudioUrl.value
     ? document.getElementById('audio-element') as HTMLAudioElement : null;
   const youtube = activeMediaType.value === 'video/youtube' ? ytPlayer : null;
-  const windowRange = auditionWindow(row.start);
+  const windowRange = auditionWindow(startTime);
+  if (suggestionAuditionTimer !== null) globalThis.clearTimeout(suggestionAuditionTimer);
   const finish = () => {
+    suggestionAuditionTimer = null;
     try { if (audio) audio.pause(); else youtube?.pauseVideo(); } catch {}
   };
   try {
@@ -2921,7 +2933,7 @@ function auditionSuggestion(row: {start: number}) {
     uiStore.showToast('音檔不可用，無法試聽', 'warning', 2500);
     return;
   }
-  globalThis.setTimeout(finish, 3000);
+  suggestionAuditionTimer = globalThis.setTimeout(finish, 3000);
 }
 function sentenceSuggestionRows(sentenceId: string) {
   return suggestions.sentenceMap.value.get(sentenceId) || [];

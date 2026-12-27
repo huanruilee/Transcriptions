@@ -10,6 +10,10 @@ const COURSE = args.course;
 const SESSION = String(args.session || '');
 const MODEL = String(args.model || 'auto-fast');
 const BATCH_SIZE = Number(args.batch || 30);
+if (!Number.isFinite(BATCH_SIZE) || BATCH_SIZE < 20 || BATCH_SIZE > 50) {
+  console.error('--batch 必須介於 20–50');
+  process.exit(2);
+}
 const ROUTER = process.env.ROUTER_URL || 'http://127.0.0.1:18770/v1/chat/completions';
 const DRY = Boolean(args.dry);
 const TYPES = ['typo', 'terminology', 'punctuation', 'filler', 'homophone'];
@@ -51,7 +55,10 @@ let calls = 0;
 const rawSuggestions = [];
 for (let i = 0; i < targets.length; i += BATCH_SIZE) {
   const batch = targets.slice(i, i + BATCH_SIZE);
-  const payload = batch.map((s) => ({sentenceId: s.id, text: s.text}));
+  const payload = batch.map((s) => {
+    const idx = sentences.findIndex((x) => x.id === s.id);
+    return {sentenceId: s.id, prev: sentences[idx - 1]?.text || '', text: s.text, next: sentences[idx + 1]?.text || ''};
+  });
   const body = {
     model: MODEL,
     temperature: 0,
@@ -75,6 +82,7 @@ for (let i = 0; i < targets.length; i += BATCH_SIZE) {
     }
     const data = await response.json();
     const content = data?.choices?.[0]?.message?.content || '';
+    if (data?.usage) console.log(JSON.stringify({batch: i / BATCH_SIZE + 1, usage_total_tokens: data.usage.total_tokens}));
     const jsonText = content.match(/\{[\s\S]*\}/)?.[0];
     if (!jsonText) continue;
     try {
@@ -116,8 +124,8 @@ for (const row of rawSuggestions) {
   out.push({
     id: `sg-${createHash('sha1').update(`${row.sentenceId}|${wrong}|${correct}`).digest('hex').slice(0, 12)}`,
     sentenceId: row.sentenceId,
-    start: sentence.start_time ?? 0,
-    end: sentence.end_time ?? 0,
+    start: sentence.start ?? sentence.start_time ?? 0,
+    end: sentence.end ?? sentence.end_time ?? 0,
     originalText: sentence.text,
     expectedTextHash: createHash('sha256').update(sentence.text).digest('hex'),
     wrong,
