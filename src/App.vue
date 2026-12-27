@@ -553,6 +553,7 @@
             @close="suggestionPanelOpen = false"
             @update:filter="suggestions.filter.value = $event as any"
             @select="seekToSuggestion"
+            @set-cursor="suggestions.cursor.value = $event"
             @move="moveSuggestion"
             @accept="suggestions.decide($event, 'accept')"
             @reject="suggestions.decide($event, 'reject')"

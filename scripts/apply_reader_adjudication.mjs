@@ -64,10 +64,15 @@ for (const [sentenceId, entries] of bySentence) {
   for (const e of entries) for (const span of e.spans) all.push({...span, id: e.d.suggestionId});
   const overlapped = new Set();
   const sortedSpans = [...all].sort((a, b) => a.start - b.start || a.end - b.end);
-  for (let i = 1; i < sortedSpans.length; i += 1) {
-    if (sortedSpans[i].start < sortedSpans[i - 1].end) {
-      overlapped.add(sortedSpans[i].id);
-      overlapped.add(sortedSpans[i - 1].id);
+  let maxEnd = -1;
+  let maxEndId = '';
+  for (const span of sortedSpans) {
+    if (span.start < maxEnd) {
+      overlapped.add(span.id);
+      overlapped.add(maxEndId);
+    } else if (span.end > maxEnd) {
+      maxEnd = span.end;
+      maxEndId = span.id;
     }
   }
   const s = byId.get(sentenceId);
@@ -99,7 +104,7 @@ for (const [sentenceId, entries] of bySentence) {
 
 // 寫檔前 rawText 不變量（比照 apply_transcript_decisions 的寫前檢查）
 for (const s of sentences) {
-  if (typeof s.rawText === 'string' && s.rawText !== originalRaw.get(s.id)) {
+  if (s.rawText !== originalRaw.get(s.id)) {
     console.error(`rawText 不變量失敗：${s.id}`);
     process.exit(4);
   }

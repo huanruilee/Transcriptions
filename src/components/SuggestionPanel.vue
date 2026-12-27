@@ -38,7 +38,7 @@
           :aria-selected="index === cursor"
           :data-suggestion-id="s.id"
           :data-sentence-id="s.sentenceId"
-          @click="$emit('select', s)"
+          @click="onRowClick(s, index)"
         >
           <div class="suggestion-row-head">
             <span class="suggestion-time">{{ formatTime(s.start) }}</span>
@@ -96,6 +96,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   close: [];
   select: [Suggestion];
+  'set-cursor': [number];
   move: [number];
   accept: [Suggestion];
   reject: [Suggestion];
@@ -181,7 +182,8 @@ function exportDecisions() {
   message.value = '已產生裁決 JSON；尚未回寫正文，需 agent 開 PR 套用。';
 }
 async function copyDecisions() {
-  const value = json.value || JSON.stringify(props.exportJson(), null, 2);
+  // 一律重新產生，避免沿用舊快照。
+  const value = JSON.stringify(props.exportJson(), null, 2);
   json.value = value;
   try {
     await navigator.clipboard.writeText(value);
@@ -189,6 +191,10 @@ async function copyDecisions() {
   } catch {
     message.value = '複製失敗，請使用下載或匯出 JSON。';
   }
+}
+function onRowClick(suggestion: Suggestion, index: number) {
+  emit('set-cursor', index);
+  emit('select', suggestion);
 }
 function focus() {
   panelRef.value?.focus();
