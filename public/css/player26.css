@@ -32,6 +32,55 @@ html, body {
 .p26-title { margin: 6px 0 4px; font-size: clamp(1.15rem, 4.2vw, 1.6rem); font-weight: 700; }
 .p26-meta { margin: 0; font-size: 0.85rem; color: var(--p26-muted); }
 
+.p26-session-warn {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--p26-pending);
+}
+
+/* 待核揭露（與 reader 的 TrustStatusLabel + ReaderNotice 同一份欄位） */
+.p26-disclosure {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--p26-surface);
+  border: 1px solid var(--p26-line);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: var(--p26-text);
+}
+.p26-trust {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  margin: 0 0 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--p26-pending);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+.p26-trust-icon { color: var(--p26-pending); font-weight: 700; }
+.p26-notice { margin: 0; word-break: break-word; overflow-wrap: anywhere; }
+.p26-notice.is-collapsed {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.p26-notice-toggle {
+  margin-top: 4px;
+  padding: 2px 10px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.p26-notice-link { color: var(--p26-accent); }
+
 .p26-stage {
   background: var(--p26-surface);
   border: 1px solid var(--p26-line);

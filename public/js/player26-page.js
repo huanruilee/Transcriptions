@@ -1,8 +1,8 @@
 // 朝聖正行 第26講 獨立播放器 — 頁面控制
 import {
-  SESSION_JSON, BOOK_L26_URL,
+  SESSION_JSON, BOOK_L26_URL, SESSION_ID,
   parsePlayerParams, flattenSegments, resolveSegmentIndex, buildPlayerUrl,
-  segmentProgress, formatTime,
+  segmentProgress, formatTime, resolveSessionDisclosure, isInteractiveTarget,
 } from './player26.js';
 
 const $ = (id) => document.getElementById(id);
@@ -10,6 +10,13 @@ const $ = (id) => document.getElementById(id);
 const els = {
   title: $('p26-title'),
   meta: $('p26-meta'),
+  sessionWarn: $('p26-session-warn'),
+  disclosure: $('p26-disclosure'),
+  trust: $('p26-trust'),
+  trustIcon: $('p26-trust-icon'),
+  trustLabel: $('p26-trust-label'),
+  notice: $('p26-notice'),
+  noticeToggle: $('p26-notice-toggle'),
   prev: $('p26-prev'),
   current: $('p26-current'),
   next: $('p26-next'),
@@ -53,6 +60,48 @@ function renderTexts() {
   }
   els.prevSeg.disabled = index <= 0;
   els.nextSeg.disabled = index >= segments.length - 1;
+}
+
+// 待核揭露：文案與欄位來源同 reader（TrustStatusLabel + ReaderNotice）
+let noticeExpanded = false;
+
+function measureNotice() {
+  const el = els.notice;
+  if (!el || !el.textContent.trim()) return;
+  const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || 0;
+  const overflows = lineHeight > 0 && el.scrollHeight > lineHeight * 2 + 1;
+  els.noticeToggle.hidden = !overflows;
+  if (!overflows) {
+    noticeExpanded = false;
+    el.classList.remove('is-collapsed');
+  } else {
+    el.classList.toggle('is-collapsed', !noticeExpanded);
+  }
+  els.noticeToggle.setAttribute('aria-expanded', String(noticeExpanded));
+  els.noticeToggle.textContent = noticeExpanded ? '收合' : '展開';
+}
+
+function renderDisclosure(session) {
+  const d = resolveSessionDisclosure(session);
+  els.disclosure.hidden = false;
+  els.trustIcon.textContent = d.icon;
+  els.trustLabel.textContent = d.label;
+  els.trust.dataset.trustTier = d.tier;
+
+  els.notice.textContent = d.notice ? `閱讀提醒：${d.notice}` : '';
+  if (d.reviewPath) {
+    if (d.notice) els.notice.append(' ');
+    const link = document.createElement('a');
+    link.href = d.reviewPath;
+    link.className = 'p26-notice-link';
+    link.textContent = '原音抽查與待覆核清單';
+    els.notice.append(link);
+  }
+  els.notice.classList.add('is-collapsed');
+  noticeExpanded = false;
+  measureNotice();
+  window.addEventListener('resize', measureNotice);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureNotice);
 }
 
 function renderTimes() {
@@ -198,10 +247,10 @@ function wire() {
     });
   });
 
-  // 鍵盤：空白播放/暫停，左右換段
+  // 鍵盤：空白播放/暫停，左右換段；已聚焦的互動元素（按鈕、連結、欄位）保留原生行為
   document.addEventListener('keydown', (event) => {
-    const tag = (event.target && event.target.tagName) || '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (isInteractiveTarget(event.target)) return;
     if (event.code === 'Space') {
       event.preventDefault();
       els.bigplay.click();
@@ -210,6 +259,11 @@ function wire() {
     } else if (event.code === 'ArrowRight') {
       selectSegment(index + 1, { keepPlaying: true });
     }
+  });
+
+  els.noticeToggle.addEventListener('click', () => {
+    noticeExpanded = !noticeExpanded;
+    measureNotice();
   });
 }
 
@@ -238,6 +292,13 @@ async function init() {
 
   els.title.textContent = `第${params.sessionId}講 ${sessionTitle}`;
   document.title = `朝聖正行開示 第${params.sessionId}講 ${sessionTitle} · 段落播放器`;
+
+  if (!params.sessionSupported) {
+    els.sessionWarn.hidden = false;
+    els.sessionWarn.textContent = `本頁目前僅製作第${SESSION_ID}講；連結指定的第${params.requestedSession}講尚未提供，以下為第${SESSION_ID}講。`;
+  }
+
+  renderDisclosure(session);
 
   const audioSrc = session.audioUrl || '';
   if (audioSrc) {

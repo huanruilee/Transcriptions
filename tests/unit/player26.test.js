@@ -8,6 +8,9 @@ import {
   parsePlayerParams, flattenSegments, resolveSegmentIndex, buildPlayerUrl,
   segmentProgress, formatTime, COURSE_PATH, SESSION_ID, SESSION_JSON,
   COPYRIGHT_LINE, BOOK_L26_URL, PLAYBACK_RATES,
+  resolveTrustTier, resolveSessionDisclosure, trustStatusLabel,
+  TRUST_TIERS, TRUST_VALUE_MAP, TRUST_FIELD_NAMES, TRUST_METADATA,
+  isInteractiveTarget,
 } from '../../public/js/player26.js';
 
 const SESSION_FILE = path.join('courses', COURSE_PATH, 'sessions', `session_${SESSION_ID}.json`);
@@ -80,4 +83,98 @@ test('回書連結指向成書 Doc 第26講', () => {
 
 test('變速選項為 0.75 / 1 / 1.25 / 1.5', () => {
   assert.deepEqual(PLAYBACK_RATES, [0.75, 1, 1.25, 1.5]);
+});
+
+test('閱讀狀態語彙與 src/utils/trustStatus.ts 完全一致（防漂移）', () => {
+  const source = fs.readFileSync(path.join('src', 'utils', 'trustStatus.ts'), 'utf8');
+
+  const tsTiers = {};
+  for (const m of source.matchAll(/^\s*(\w+):\s*'([^']+)',$/gmu)) tsTiers[m[1]] = m[2];
+  for (const [key, label] of Object.entries(TRUST_TIERS)) {
+    assert.equal(tsTiers[key], label, `TRUST_TIERS.${key} 應與 trustStatus.ts 相同`);
+  }
+
+  const tsMap = new Map();
+  for (const m of source.matchAll(/\[\s*'([^']+)'\s*,\s*TRUST_TIERS\.(\w+)\s*\]/gu)) {
+    tsMap.set(m[1], TRUST_TIERS[m[2]]);
+  }
+  assert.ok(tsMap.size > 0, '應解析到 trustStatus.ts 的 VALUE_MAP');
+  assert.deepEqual([...TRUST_VALUE_MAP.entries()].sort(), [...tsMap.entries()].sort(),
+    'VALUE_MAP 應逐項相同');
+
+  const fieldBlock = source.match(/const FIELD_NAMES = \[([\s\S]*?)\] as const;/u)?.[1] ?? '';
+  const tsFields = [...fieldBlock.matchAll(/'([^']+)'/gu)].map((m) => m[1]);
+  assert.deepEqual(TRUST_FIELD_NAMES, tsFields, 'FIELD_NAMES 順序應相同');
+
+  for (const m of source.matchAll(/\[TRUST_TIERS\.(\w+)\]:\s*\{[^}]*icon:\s*'([^']+)'/gu)) {
+    assert.equal(TRUST_METADATA[TRUST_TIERS[m[1]]].icon, m[2], `icon 應相同：${m[1]}`);
+  }
+});
+
+test('閱讀狀態 fail closed：未知或缺失一律初稿', () => {
+  assert.equal(resolveTrustTier({ publicationState: 'candidate-review-required' }), TRUST_TIERS.REVIEW);
+  assert.equal(resolveTrustTier({ transcriptStatus: '待閱校版' }), TRUST_TIERS.REVIEW);
+  assert.equal(resolveTrustTier({ status: 'bogus-status', publicationState: 'published' }), TRUST_TIERS.DRAFT);
+  assert.equal(resolveTrustTier(null), TRUST_TIERS.DRAFT);
+  assert.equal(resolveTrustTier(''), TRUST_TIERS.DRAFT);
+  assert.equal(trustStatusLabel({ transcriptStatus: 'not-transcribed' }), '🎬 逐字稿待製作');
+});
+
+test('第26講 session JSON 的待核揭露資料完整（同 reader 欄位）', () => {
+  const session = JSON.parse(fs.readFileSync(SESSION_FILE, 'utf8'));
+  const d = resolveSessionDisclosure(session);
+  assert.equal(session.publicationState, 'candidate-review-required');
+  assert.equal(session.qualityReview?.humanProofread, false);
+  assert.equal(d.publicationState, 'candidate-review-required');
+  assert.equal(d.humanProofread, false);
+  assert.equal(d.tier, TRUST_TIERS.REVIEW);
+  assert.equal(d.icon, '△');
+  assert.equal(d.label, '文字狀態：待閱校版');
+  assert.ok(d.notice.length > 20, '應帶出 reader 的 qualityReview.readerNotice');
+  assert.equal(d.notice, session.qualityReview.readerNotice.trim());
+  assert.equal(d.reviewPath, `courses/${COURSE_PATH}/publications/lecture_26_quality_review.html`);
+  assert.ok(fs.existsSync(d.reviewPath), `品質頁應存在：${d.reviewPath}`);
+});
+
+test('揭露資料：沒有 readerNotice / 非法 reviewPage 時不亂生連結', () => {
+  const d = resolveSessionDisclosure({ publicationState: 'draft', qualityReview: { reviewPage: '../evil.html' } });
+  assert.equal(d.notice, '');
+  assert.equal(d.reviewPath, '');
+  assert.equal(d.tier, TRUST_TIERS.DRAFT);
+});
+
+test('深連結 session 參數：只做第26講，非 26 標記為不支援', () => {
+  const ok = parsePlayerParams('?segId=seg-0001', '#session-26');
+  assert.equal(ok.sessionId, '26');
+  assert.equal(ok.requestedSession, '26');
+  assert.equal(ok.sessionSupported, true);
+
+  const bare = parsePlayerParams('?segId=seg-0001', '#session');
+  assert.equal(bare.sessionId, '26');
+  assert.equal(bare.requestedSession, null);
+  assert.equal(bare.sessionSupported, true);
+
+  const other = parsePlayerParams('?session=27&segId=seg-0001');
+  assert.equal(other.sessionId, '26', '頁面仍載入第26講');
+  assert.equal(other.requestedSession, '27');
+  assert.equal(other.sessionSupported, false);
+
+  const otherHash = parsePlayerParams('', '#session-27');
+  assert.equal(otherHash.sessionId, '26');
+  assert.equal(otherHash.requestedSession, '27');
+  assert.equal(otherHash.sessionSupported, false);
+});
+
+test('全域快捷鍵讓給已聚焦的互動元素（Space 不再搶按鈕）', () => {
+  const el = (tagName, role) => ({ tagName, getAttribute: (name) => (name === 'role' ? role : null) });
+  assert.equal(isInteractiveTarget(el('BUTTON')), true);
+  assert.equal(isInteractiveTarget(el('A')), true);
+  assert.equal(isInteractiveTarget(el('INPUT')), true);
+  assert.equal(isInteractiveTarget(el('TEXTAREA')), true);
+  assert.equal(isInteractiveTarget(el('SELECT')), true);
+  assert.equal(isInteractiveTarget(el('SPAN', 'button')), true);
+  assert.equal(isInteractiveTarget({ isContentEditable: true, tagName: 'DIV' }), true);
+  assert.equal(isInteractiveTarget(el('BODY')), false);
+  assert.equal(isInteractiveTarget(el('DIV')), false);
+  assert.equal(isInteractiveTarget(null), false);
 });
