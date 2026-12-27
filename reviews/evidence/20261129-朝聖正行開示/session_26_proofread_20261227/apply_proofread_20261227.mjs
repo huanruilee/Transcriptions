@@ -112,7 +112,7 @@ rep('seg-0654', '傳過這些地，這些博物', '穿過這些地、這些薄�
 rep('seg-0688', '更決定世尊', '更貼近世尊');
 rep('seg-0700', '生生尊上', '生生增上');
 rep('seg-0701', '感謝眾多的姻緣', '感謝眾多的因緣');
-rep('seg-0711', '釋放大家', '釋放大愛');
+rep('seg-0711', '向世界釋放大家、愛和', '向世界釋放大愛和');
 rep('seg-0735', '此形', '此行');
 rep('seg-0872', '醍醐貫', '醍醐灌頂');
 rep('seg-0901', '設立是真的', '舍利是真的');
@@ -173,6 +173,8 @@ rep('seg-3103', '來生最部位', '來生最怖畏');
 rep('seg-3103', '佛法以墨', '佛法隱沒');
 rep('seg-3166', '緣起、淨空', '緣起性空');
 rep('seg-3247', '醫護', '依怙');
+rep('seg-3309', '生生舍利', '生身舍利');
+rep('seg-3312', '法生設立', '法身舍利');
 for (const id of ['seg-3413', 'seg-3419']) rep(id, '加比羅未成', '迦毗羅衛城');
 rep('seg-3423', '希臘多太子', '悉達多太子');
 rep('seg-3481', '羞恥', '修持');
@@ -208,6 +210,10 @@ flag('seg-1175', '「頂禮會長歪」為校讀候選：原轉寫作「頂級�
   '2026-12-27 校讀 brief [53:23]：頂級→頂禮 [待聽核]。');
 flag('seg-1353', '「能靜下心來」為校讀候選：原轉寫作「被激下心來」；未經人工聽核，待聽核。',
   '2026-12-27 校讀 brief [57:25]：被激下→能靜下 [待聽核]。');
+flag('seg-0407', '學員姓名「耀廷」保留原字：brief §0 指示人名保留原字加待聽核；未經人工聽核。',
+  '2026-12-27 校讀 brief §0：人名（如藥婷／耀廷、小語）保留原字加 [待聽核]。');
+flag('seg-2757', '「辛苦」在此疑指行苦（上文 seg-2739 正在解說行苦），但 brief §1 的「辛苦→行苦」門檻為「僅與苦苦、壞苦並列」，此句未並列，依 brief 保留原文待聽核。',
+  '2026-12-27 校讀 brief §1 門檻外：辛苦疑為行苦，保留原字待聽核。');
 flag('seg-2209', '「跋山涉水」為候選之一：brief 列「跋山涉水/翻山越嶺」二選，音窗未定；未經人工聽核，待聽核。',
   '2026-12-27 校讀 brief [88:41]：搬三月裡→跋山涉水/翻山越嶺 [待聽核]，本稿取前者。');
 
@@ -251,7 +257,7 @@ if (typeof qr.readerNotice !== 'string') throw new Error('readerNotice missing')
 qr.readerNotice = qr.readerNotice
   .replace(/(讀者正文共\s*)\d+\s*句、\d+\s*段/gu, `$1${ss.length} 句、${doc.paragraphs.length} 段`)
   .replace(/(待聽核\s*)\d+\s*[／/]\s*\d+\s*句（[\d.]+%）/gu, `$1${pendingIds.length}／${ss.length} 句（${(100 * pendingIds.length / ss.length).toFixed(2)}%）`);
-const stamp = '2026-12-27 校讀（Lee 13:22 brief）：依逐段清單修正佛學名相、聖地、引用經句與 OpenCC 誤轉（共 ' + changes.length + ' 處字面修訂）；另新增五句待聽核（seg-0196、seg-1065、seg-1171、seg-1175、seg-1353），並於既有待核句補註 seg-0183、seg-0688、seg-2209；現為 ' + ss.length + ' 句／' + doc.paragraphs.length + ' 段／待核 ' + pendingIds.length + ' 句。所有修訂依校讀 brief 與全域規則，非人工聽核；humanListened 維持 null。';
+const stamp = '2026-12-27 校讀（Lee 13:22 brief）：依逐段清單修正佛學名相、聖地、引用經句與 OpenCC 誤轉（共 ' + changes.length + ' 處字面修訂）；另新增七句待聽核（seg-0196、seg-1065、seg-1171、seg-1175、seg-1353、seg-0407、seg-2757），並於既有待核句補註 seg-0183、seg-0688、seg-2209；現為 ' + ss.length + ' 句／' + doc.paragraphs.length + ' 段／待核 ' + pendingIds.length + ' 句。所有修訂依校讀 brief 與全域規則，非人工聽核；humanListened 維持 null。';
 if (!qr.readerNotice.includes('2026-12-27 校讀（Lee 13:22 brief）')) {
   qr.readerNotice = qr.readerNotice.replace(/\s*$/, '\n\n') + stamp;
 }
@@ -262,7 +268,7 @@ if (!doc._meta.revisions.some(r => r.revision === '2026-12-27 第26講校讀（L
   doc._meta.revisions.push({
     revision: '2026-12-27 第26講校讀（Lee brief 13:22）',
     reason: '套用 Lee 逐項校讀 brief：佛學名相、聖地、引用經句、OpenCC 誤轉與待核標記；逐項依據見 reviews/evidence/20261129-朝聖正行開示/session_26_proofread_20261227/README.md。',
-    scope: `${changes.length} 處字面修訂；另新增五句待聽核（seg-0196、seg-1065、seg-1171、seg-1175、seg-1353）；待核 ${pendingIds.length} 句。`,
+    scope: `${changes.length} 處字面修訂；另新增七句待聽核（seg-0196、seg-1065、seg-1171、seg-1175、seg-1353、seg-0407、seg-2757）；待核 ${pendingIds.length} 句。`,
     nonGoals: '不改 rawText、start/end、段落結構與 heading；不宣稱人工聽核；humanListened 維持 null。',
     evidence: 'reviews/evidence/20261129-朝聖正行開示/session_26_proofread_20261227/',
   });
