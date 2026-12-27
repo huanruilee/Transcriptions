@@ -55,5 +55,6 @@ language=zh、beam_size=10、temperature=0、vad_filter=true、condition_on_prev
 - 保留待核 15 句（seg-0001、seg-0008、seg-0023、seg-0069、seg-0119、seg-0150、seg-0157、seg-0330、seg-0331、seg-0349、seg-0373、seg-0411、seg-0424、seg-0449、seg-0471）均已更新 uncertainty／reviewNote，載明 2026-12-27 音窗證據（seg-0471 為 2026-12-27 音窗 n04／y04 重辨識後補記 uncertainty；所有音窗皆為 faster-whisper large-v3-turbo 模型重辨識，非人工聽核）。
 - 字面修訂 13 處（見 `applied_changes.json`）。
 - rawText 逐字串接 sha256 `bcd73ab6af2373f936d47ca05dfb66e5b99a98946ce86fefba46910efdc1bd9c` 與修訂前相同（合併僅重組，無字遺失、無重編；句序與 start/end 未變，seg-0332 之 end 後移至 2506.05（併入原 seg-0333 區間））。
-- `contentOverview.sourceDigest` 已重算；`lastUpdated` 改為 2026-12-27 17:56。
+- `contentOverview.sourceDigest` 已重算；`lastUpdated` 改為 2026-12-27 18:35。
 - `scripts/disclosure_sync.mjs --write` 同步 session_02.json／course.json／PENDING_REVIEW.md；品質頁 `publications/lecture_02_quality_review.html` 以正式產生器重產（flagged 15、gaps 0）。
+- drops 清冊（`_meta.sentenceSplit.textRawTextChunkDrops`）共 5 筆：刪重複 4（seg-0017、seg-0139、seg-0332、seg-0339）、編輯刪除 1（seg-0349 毛毛蟲譬喻，依 brief [46:44] 移除、rawText 保留）；readerNotice／readerBodyDrops／PENDING_REVIEW §D-2／EDITORIAL_NOTES 數字同步為 5 句。

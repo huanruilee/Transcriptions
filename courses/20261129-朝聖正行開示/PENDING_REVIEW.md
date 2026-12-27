@@ -173,7 +173,7 @@ seg-0147三處攝類學以直接音訊模型補查，責任比例一半／一部
 
 ## D-2. raw 段配對與正文差異
 
-全講 rawText 串接 33,129 bytes，SHA256 `bcd73ab6af2373f936d47ca05dfb66e5b99a98946ce86fefba46910efdc1bd9c`，與基準 byte-identical；480 個 raw 段整段獨佔所有權分配，全覆蓋。text/rawText Dice median 1.000、min 0.571、<0.3 為 0 句、<0.5 為 0 句（326 句）。正文相對 rawText 有 3 句刪重複片段：seg-0017「他們五個不是同時證悟的」、seg-0139「這些都屬於高談闊論」、seg-0332「不要老是虎頭蛇尾。」（原 seg-0332／seg-0333 口語重複句合併為 seg-0332，rawText 串接不變），正文各保留一次；句界搬移 0 段、壓縮刪除 0 段、兩軌措辭差 0 段。分類依 `_meta.sentenceSplit.textRawTextChunkDrops`；兩軌措辭差另依各句 reviewNote 揭露，不代表全稿無措辭差。
+全講 rawText 串接 33,129 bytes，SHA256 `bcd73ab6af2373f936d47ca05dfb66e5b99a98946ce86fefba46910efdc1bd9c`，與基準 byte-identical；480 個 raw 段整段獨佔所有權分配，全覆蓋。text/rawText Dice median 1.000、min 0.571、<0.3 為 0 句、<0.5 為 0 句（326 句）。正文相對 rawText 有 5 句出現片段未呈現：seg-0017「他們五個不是同時證悟的」、seg-0139「這些都屬於高談闊論」、seg-0332「不要老是虎頭蛇尾。」（原 seg-0332／seg-0333 口語重複句合併為 seg-0332，rawText 串接不變）、seg-0339「其實這就是苦行。」四句屬刪重複（raw 內重複、正文保留一次），另 seg-0349「就像毛毛蟲在啃桑葉一樣。」屬編輯刪除（依 Lee 校對 brief [46:44] 移除譬喻句、rawText 保留）；句界搬移 0 段、壓縮刪除 0 段、兩軌措辭差 0 段。分類依 `_meta.sentenceSplit.textRawTextChunkDrops`；兩軌措辭差另依各句 reviewNote 揭露，不代表全稿無措辭差。
 
 ## E. 公開限制
 
