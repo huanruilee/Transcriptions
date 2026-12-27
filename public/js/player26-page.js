@@ -16,6 +16,7 @@ const els = {
   trustIcon: $('p26-trust-icon'),
   trustLabel: $('p26-trust-label'),
   notice: $('p26-notice'),
+  pendingBadge: $('p26-pending-badge'),
   noticeToggle: $('p26-notice-toggle'),
   prev: $('p26-prev'),
   current: $('p26-current'),
@@ -52,7 +53,9 @@ function renderTexts() {
   els.prev.textContent = prev ? prev.text : '';
   els.next.textContent = next ? next.text : '';
   els.current.textContent = seg ? seg.text : '';
-  els.current.classList.toggle('is-pending', Boolean(seg && seg.reviewNeeded));
+  const pending = Boolean(seg && seg.reviewNeeded);
+  els.current.classList.toggle('is-pending', pending);
+  els.pendingBadge.hidden = !pending;
   if (seg && seg.heading) {
     els.meta.textContent = `第 ${index + 1} / ${segments.length} 段 · ${seg.heading}`;
   } else if (seg) {
@@ -79,6 +82,11 @@ function measureNotice() {
   }
   els.noticeToggle.setAttribute('aria-expanded', String(noticeExpanded));
   els.noticeToggle.textContent = noticeExpanded ? '收合' : '展開';
+  const link = el.querySelector('a');
+  if (link) {
+    if (overflows && !noticeExpanded) link.setAttribute('tabindex', '-1');
+    else link.removeAttribute('tabindex');
+  }
 }
 
 function renderDisclosure(session) {
@@ -115,8 +123,10 @@ function renderTimes() {
   }
   const pct = segmentProgress(seg, t);
   els.progressFill.style.width = `${(pct * 100).toFixed(1)}%`;
-  els.timeNow.textContent = formatTime(Math.max(0, t));
-  els.timeTotal.textContent = formatTime(seg.end);
+  // 時間一律以「本段」為基準：段內已播／段長，避免與進度條語意不一致
+  const elapsed = Math.min(Math.max(0, t - seg.start), seg.end - seg.start);
+  els.timeNow.textContent = formatTime(elapsed);
+  els.timeTotal.textContent = formatTime(seg.end - seg.start);
 }
 
 function syncUrl() {
@@ -168,9 +178,11 @@ function playCurrent() {
 }
 
 function showBigPlay(show) {
+  const label = show ? '播放本段' : '暫停';
   els.bigplay.classList.toggle('is-playing', !show);
   els.bigplay.querySelector('.p26-bigplay-icon').textContent = show ? '▶' : '⏸';
-  els.bigplay.querySelector('.p26-bigplay-label').textContent = show ? '播放本段' : '暫停';
+  els.bigplay.querySelector('.p26-bigplay-label').textContent = label;
+  els.bigplay.setAttribute('aria-label', label);
 }
 
 function handleSegmentEnd() {
@@ -212,16 +224,10 @@ function wire() {
   els.audio.addEventListener('timeupdate', () => {
     const seg = currentSegment();
     if (!seg) return;
-    if (els.audio.currentTime >= seg.end) {
-      if (loopEnabled || !els.audio.paused) {
-        // 段末處理（含暫停中也補上停止定位）
-        if (!loopEnabled && els.audio.paused) {
-          renderTimes();
-          return;
-        }
-        handleSegmentEnd();
-        return;
-      }
+    // 只有播放中才處理段末（暫停中不重複觸發，避免循環模式被排隊事件誤重播）
+    if (!els.audio.paused && els.audio.currentTime >= seg.end) {
+      handleSegmentEnd();
+      return;
     }
     renderTimes();
   });
@@ -243,7 +249,10 @@ function wire() {
       const rate = Number(btn.dataset.rate);
       if (!Number.isFinite(rate)) return;
       els.audio.playbackRate = rate;
-      document.querySelectorAll('.p26-rate').forEach((b) => b.classList.toggle('is-active', b === btn));
+      document.querySelectorAll('.p26-rate').forEach((b) => {
+        b.classList.toggle('is-active', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
     });
   });
 

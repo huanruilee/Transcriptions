@@ -6,7 +6,7 @@
   --p26-muted: #6b7266;
   --p26-accent: #2f6b45;
   --p26-line: #d9d4c8;
-  --p26-pending: #a66a00;
+  --p26-pending: #8a5a00; /* 白底對比約 5.9:1（WCAG AA） */
 }
 
 * { box-sizing: border-box; }
@@ -99,6 +99,11 @@ html, body {
   line-height: 1.95;
 }
 .p26-current.is-pending { color: var(--p26-pending); }
+.p26-pending-badge {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  color: var(--p26-pending);
+}
 
 .p26-ctx {
   margin: 0;

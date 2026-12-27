@@ -27,6 +27,7 @@
     <section class="p26-stage" aria-label="目前段落">
       <p class="p26-ctx p26-ctx-prev" id="p26-prev" aria-hidden="true"></p>
       <blockquote class="p26-current" id="p26-current">（載入逐字稿中…）</blockquote>
+      <p class="p26-pending-badge" id="p26-pending-badge" hidden>🔍 此段待聽核</p>
       <p class="p26-ctx p26-ctx-next" id="p26-next" aria-hidden="true"></p>
     </section>
 
@@ -52,10 +53,10 @@
 
         <div class="p26-group" role="group" aria-label="變速">
           <span class="p26-group-label">速度</span>
-          <button type="button" class="p26-rate" data-rate="0.75">0.75×</button>
-          <button type="button" class="p26-rate is-active" data-rate="1">1×</button>
-          <button type="button" class="p26-rate" data-rate="1.25">1.25×</button>
-          <button type="button" class="p26-rate" data-rate="1.5">1.5×</button>
+          <button type="button" class="p26-rate" data-rate="0.75" aria-pressed="false">0.75×</button>
+          <button type="button" class="p26-rate is-active" data-rate="1" aria-pressed="true">1×</button>
+          <button type="button" class="p26-rate" data-rate="1.25" aria-pressed="false">1.25×</button>
+          <button type="button" class="p26-rate" data-rate="1.5" aria-pressed="false">1.5×</button>
         </div>
 
         <div class="p26-group">
