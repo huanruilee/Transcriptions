@@ -61,7 +61,8 @@ def _require(ok, message):
 
 
 def _wire(value):
-    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + '\n').encode('ascii')
+    return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=False,
+                       allow_nan=False) + '\n').encode('utf-8')
 
 
 def _json(raw):
