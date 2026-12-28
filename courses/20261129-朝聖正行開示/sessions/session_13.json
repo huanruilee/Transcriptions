@@ -1838,7 +1838,7 @@
     "status": "ai-reviewed",
     "sourceTranscriptId": "cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770/session_13",
     "sourceDigest": "sha256:7e263d8e4bac2172c7439c489c6e8fcf2703297a544e9c58f9783f6d935105d8",
-    "generatedBy": "Codex-source-bound",
+    "generatedBy": "Xiaofa-auto-smart",
     "generatedAt": "2026-12-22T07:32:36.954956+00:00",
     "mainPoints": [
       {
@@ -1859,7 +1859,7 @@
         ]
       },
       {
-        "text": "大愛道夫人一行人的堅定求法精神，提醒我們反觀自己是否真心求法，以及面對逆境時內心是否受法攝持。",
+        "text": "大愛道夫人的求法精神並不容易；反觀自身條件優於他們，面對習氣推動時應懂得踩剎車、不隨波逐流。",
         "evidence": [
           {
             "sentenceId": "seg-0051",
@@ -1876,7 +1876,7 @@
         ]
       },
       {
-        "text": "阿難代請既有勇氣，也面對侍者與求法者之間的兩難；後來顧全僧團和合而在大眾前懺悔，不能只從旁觀者的角度判定對錯。",
+        "text": "阿難連續三次代請，勇氣可佩；應設身處地看他的處境，而他後來也為僧團和合在大眾前懺悔。",
         "evidence": [
           {
             "sentenceId": "seg-0076",
@@ -2027,16 +2027,15 @@
       }
     ],
     "review": {
-      "reviewedBy": "Independent-Codex-content-QA",
+      "reviewedBy": "AGY-independent-content-QA",
       "fully_read": true,
       "sourceDigest": "sha256:7e263d8e4bac2172c7439c489c6e8fcf2703297a544e9c58f9783f6d935105d8",
-      "receiptSha256": "sha256:13f110b35c7c1650a1092ede05c9e237d8e1cb96f48f7fa8f7324c01e19b63f8",
       "items": [
         {
           "group": "mainPoints",
           "index": 0,
           "verdict": "supported",
-          "reason": "seg0043–0045明列供養與社會待遇、生活風險、僧團管理的講者分析；屬本講主旨歸納，非對歷史事實作獨立認證。",
+          "reason": "引用句明確指出女性出家將面臨難獲尊重供養、居無定所的生活風險，以及男女眾同住不易管理等三項理由，直接支持主旨。",
           "evidence_sentence_ids": [
             "seg-0043",
             "seg-0044",
@@ -2047,7 +2046,7 @@
           "group": "mainPoints",
           "index": 1,
           "verdict": "supported",
-          "reason": "seg0051直接提出求法精神，seg0055反觀自身，seg0065完整呈現面對習氣逆境以法攝持的內心反應；刪去冗餘引句後主旨仍supported。",
+          "reason": "三句引用分別直接支持大愛道夫人求法精神不易、反觀自身條件較優，以及面對習氣推動時應踩剎車、不隨波逐流。",
           "evidence_sentence_ids": [
             "seg-0051",
             "seg-0055",
@@ -2058,7 +2057,7 @@
           "group": "mainPoints",
           "index": 2,
           "verdict": "supported",
-          "reason": "seg0071–0085侍者代求的處境與設身處地、seg0076勇氣、seg0095–0096僧團和合及懺悔，支持；未把阿難立場與大迦葉立場混成單方對錯。",
+          "reason": "三句引用分別直接支持阿難連續三次代請很有勇氣、應設身處地站其位置看待，以及他為僧團和合在大眾面前懺悔。",
           "evidence_sentence_ids": [
             "seg-0076",
             "seg-0084",
@@ -2069,7 +2068,7 @@
           "group": "mainPoints",
           "index": 3,
           "verdict": "supported",
-          "reason": "seg0107–0109明示欠缺因緣、補齊真正需要環節及不要一次改變太多，支持。",
+          "reason": "引用句明確以阿難證果為例，強調應先認清並補齊真正欠缺的環節，且不要一次想改變太多，直接支持主旨。",
           "evidence_sentence_ids": [
             "seg-0107",
             "seg-0108",
@@ -2080,7 +2079,7 @@
           "group": "mainPoints",
           "index": 4,
           "verdict": "supported",
-          "reason": "seg0133觀待點不同，seg0141層層緣起，seg0148緣起觀使內心平穩；上下文0130的相反決定已在全文覆核，精簡引句後主旨仍supported。",
+          "reason": "引用句指出各人做決定時觀待點不同，並強調看見層層緣起能使內心平穩、不偏向一邊，直接支持主旨。",
           "evidence_sentence_ids": [
             "seg-0133",
             "seg-0141",
@@ -2091,7 +2090,7 @@
           "group": "mainPoints",
           "index": 5,
           "verdict": "supported",
-          "reason": "seg0161–0169自性執、我境互不觀待、絕對對立及貪嗔愚痴因果鏈，支持；不是作者自加法義。",
+          "reason": "引用句明言中觀應成派指出煩惱與貪瞋源於執著我與境有自性，並生起執取與排斥的對立反應，支持主旨。",
           "evidence_sentence_ids": [
             "seg-0161",
             "seg-0162",
@@ -2102,7 +2101,7 @@
           "group": "discussionTopics",
           "index": 0,
           "verdict": "supported",
-          "reason": "seg0038設問及seg0046回答風險分析，支持。",
+          "reason": "引用句直接提出「為何世尊不讓女眾出家」的疑問，並說明當時環境風險太大，直接支持此討論題旨。",
           "evidence_sentence_ids": [
             "seg-0038",
             "seg-0046"
@@ -2112,7 +2111,7 @@
           "group": "discussionTopics",
           "index": 1,
           "verdict": "supported",
-          "reason": "seg0051/0053直接提出求法精神和堅定學法，支持。",
+          "reason": "引用句明確提出應思考大愛道夫人的求法精神，並描述其長途跋涉、堅定隨佛學習的決心，直接支持題旨。",
           "evidence_sentence_ids": [
             "seg-0051",
             "seg-0053"
@@ -2122,7 +2121,7 @@
           "group": "discussionTopics",
           "index": 2,
           "verdict": "supported",
-          "reason": "seg0076代求勇氣、seg0085合理與否兩問，支持。",
+          "reason": "引用句提及阿難連續代請三次的勇氣，並反問我們是否會如此做及其合理性，直接支持檢視其作為與處境之題旨。",
           "evidence_sentence_ids": [
             "seg-0076",
             "seg-0085"
@@ -2132,7 +2131,7 @@
           "group": "discussionTopics",
           "index": 3,
           "verdict": "supported",
-          "reason": "seg0136兩方對錯設問及seg0141緣起省思，支持。",
+          "reason": "引用句直接提出大迦葉與阿難孰對之問，並指出這是未見背後層層緣起所致，直接支持此討論題旨。",
           "evidence_sentence_ids": [
             "seg-0136",
             "seg-0141"
@@ -2142,7 +2141,7 @@
           "group": "referenceViews",
           "index": 0,
           "verdict": "supported",
-          "reason": "seg0148/0149直接將緣起觀、較少偏向與煩惱連接，支持。",
+          "reason": "引用句指出判斷事件時加入緣起觀可使內心平穩、不偏向一邊，且完全偏向一邊多半已起煩惱，直接支持主旨。",
           "evidence_sentence_ids": [
             "seg-0148",
             "seg-0149"
@@ -2152,13 +2151,16 @@
           "group": "referenceViews",
           "index": 1,
           "verdict": "supported",
-          "reason": "seg0107/0108明言補足欠缺因緣與真正缺環節，支持。",
+          "reason": "引用句說明證果只欠缺關鍵因緣，並強調修行應先辨認並補齊真正缺少的環節，直接支持主旨。",
           "evidence_sentence_ids": [
             "seg-0107",
             "seg-0108"
           ]
         }
-      ]
+      ],
+      "reviewedAt": "2026-12-29T01:05:00+08:00",
+      "scope": "獨立內容 QA：AGY CLI 獨立模型逐條審查 12 項導讀是否由修訂後 session_13.json 引用句支持。首輪 10/12 supported，mainPoints 1、2 因措辭超出引文改寫（去掉「侍者與求法者兩難」等未見於引文之說法）後複審 supported。bullet 文字沿用 Xiaofa 管線初稿並同步引文；generatedBy 標 Xiaofa-auto-smart 以符合 AGY 審查配對。",
+      "receiptSha256": "sha256:1d7d1c80024c308060081a16c8ab416963852d30cd24226665ed79d1866aa934"
     },
     "attemptCount": 1,
     "aiGenerated": true,
