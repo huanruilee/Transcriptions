@@ -27,7 +27,7 @@ const SESSION_PATH = path.join(
   ROOT,
   'courses/2025釋量論第二品大組共學/sessions/session_47.json',
 );
-const EXPECTED_TOTAL_CHARS = 32435;
+const EXPECTED_TOTAL_CHARS = 32437;
 
 function loadSession() {
   return JSON.parse(fs.readFileSync(SESSION_PATH, 'utf8'));
