@@ -44,7 +44,9 @@ export function rewriteNotice(text,d){
 export function rewriteCourseNotice(text,all){
  const names=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四','二十五'];
  return text.replace(/第([一二三四五六七八九十]+)講([\s\S]*?)(?= 第[一二三四五六七八九十]+講|$)/gu,(whole,name,body)=>{
- const d=all.get(String(names.indexOf(name)+1).padStart(2,'0'));if(d)assertPendingNarrative(body,d);return d?`第${name}講${rewriteNotice(body,d)}`:whole;
+ const d=all.get(String(names.indexOf(name)+1).padStart(2,'0'));if(!d)return whole;
+ const out=rewriteNotice(body,d);
+ return `第${name}講${out.replace(/(待聽核句[（(]\d+\s*句[）)][:：])[^。\n]*/gu,(m,h)=>h+(d.pendingIds.length?d.pendingIds.join('、'):''))}`;
  });
 }
 export function rewritePending(text,all){
