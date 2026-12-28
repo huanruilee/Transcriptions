@@ -89,9 +89,9 @@ test('historical fraction snapshots and revision fields remain verbatim',()=>{
  assert.deepEqual(JSON.parse(generate(f=>files.get(f),course).get(`${course}/sessions/session_01.json`))._meta.revisions,[{scope:'最終正文 912 句'}]);
 });
 import {rewriteCourseNotice} from '../../scripts/disclosure_sync.mjs';
-test('course lecture sections also reject stale embedded lists',()=>{
+test('course lecture sections regenerate stale embedded lists from SSOT',()=>{
  const all=new Map([['01',{sentences:2,paragraphs:1,pending:2,pendingIds:['seg-01','seg-02']}]]);
- assert.throws(()=>rewriteCourseNotice('第一講待聽核句（2 句）：seg-01。',all),/SSOT/);
+ assert.equal(rewriteCourseNotice('第一講待聽核句（2 句）：seg-01。',all),'第一講待聽核句（2 句）：seg-01、seg-02。');
  assert.equal(rewriteCourseNotice('第一講待聽核句（2 句）：seg-01、seg-02。',all),'第一講待聽核句（2 句）：seg-01、seg-02。');
 });
 
