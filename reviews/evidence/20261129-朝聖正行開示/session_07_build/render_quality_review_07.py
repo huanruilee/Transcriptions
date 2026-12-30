@@ -84,6 +84,7 @@ def main():
              f'<p><a href="{esc(BACK)}">返回第{SID}講閱讀頁</a> · '
              f'<a href="{esc(audio)}">開啟原音</a></p>')
     p.append(f'<p>{esc(qr.get("readerNotice", ""))}</p>')
+    p.append('<p>版權屬原作者，此處僅自學參考用，禁止轉載。</p>')
     p.append(
         f'<p>本頁列出本講正文標記為「待聽核」的 {n} 句（全文 {total} 句）。'
         "正文是候選轉寫文字（本機 Whisper ASR 繁化＋標點規範化＋LLM 單趟逐句校訂"
@@ -125,9 +126,18 @@ def main():
         newly_txt = ("；本輪新標（基線未標、因未定讀法群組或本輪指定需聽核而標記）%s 句：%s。"
                      % (closure.get("newlyFlaggedThisRoundSentences", 0),
                         "、".join(newly) or "—")) if newly else "。"
+        add = (cr.get("reviewNeededComposition") or {}).get("postClosureAdditions") or {}
+        add_txt = ""
+        if add:
+            add_txt = ('；其後 %s另新標 %s 句（%s：新共識流程校稿未達共識，保留原文並標記待聽核），'
+                       '故 %s＋%s＝%d 句現行待聽核。'
+                       % (add.get("round", ""), add.get("sentences", 0),
+                          "、".join(add.get("ids") or []),
+                          closure.get("total", 0), add.get("sentences", 0), n))
         closure_html = ('<p>待聽核 %d 句的對帳：基線 %s 句待核中，解除 %s 句、保留 %s 句；'
                         '其中 %s 句屬長句切分（seg-0173 兩半皆待核、seg-0269 僅後半待核），共多出 %s 句%s'
-                        '故 %s＋%s＋%s＝%d 句（來源 build_report.reconciliation.closureCheck）。</p>'
+                        '故 %s＋%s＋%s＝%s 句%s（來源 build_report.reconciliation.closureCheck'
+                        '＋session_07.json reviewNeeded 實值）。</p>'
                         % (n, closure.get("baselineFlagged", 0), closure.get("resolved", 0),
                            closure.get("keptFlaggedBase", 0),
                            len(recon.get("splitKeptIds") or []),
@@ -135,7 +145,8 @@ def main():
                            newly_txt,
                            closure.get("keptFlaggedBase", 0),
                            closure.get("splitFlaggedExtraSentences", 0),
-                           closure.get("newlyFlaggedThisRoundSentences", 0), n))
+                           closure.get("newlyFlaggedThisRoundSentences", 0),
+                           closure.get("total", 0), add_txt))
     p.append(f'<article><h2>待聽核句一覽</h2>{closure_html}'
              f'<ul class="pending">{"".join(lis)}</ul></article>')
 
