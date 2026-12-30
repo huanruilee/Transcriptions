@@ -52,8 +52,14 @@ test('session_05 split sentences each own a distinct audio boundary', () => {
     assert.ok(group[i].start > group[i - 1].start, `${group[i].id} must start after ${group[i - 1].id}`);
     assert.ok(group[i].start >= group[i - 1].end - 1e-9, `${group[i].id} must not start before ${group[i - 1].id} ends`);
   }
-  // reviewNeeded flags are a separate axis and must survive the timing fix untouched.
-  assert.equal(rows.filter(s => s.reviewNeeded === true).length, 39);
+  // Pending review is a separate axis: later content reviews may add honest flags.
+  // Keep the timing assertions above strict, and verify current disclosure truth.
+  const pendingIds = rows.filter(s => s.reviewNeeded === true).map(s => s.id);
+  assert.equal(session._meta.disclosure.pending, pendingIds.length);
+  assert.deepEqual(session._meta.disclosure.pendingIds, pendingIds);
+  const course = JSON.parse(fs.readFileSync(new URL('course.json', COURSE), 'utf8'));
+  const entry = course.sessions.find(s => String(s.sessionId).padStart(2, '0') === '05');
+  assert.equal(entry?.disclosure?.pending, pendingIds.length);
 });
 
 test('the gate fires when two sentences still share one start', () => {

@@ -28,6 +28,10 @@ export default defineConfig({
     },
   },
   test: {
+    // Reader suites mount full published transcripts and own browser globals.
+    // Run each file in isolation without competing Vitest file workers; keep
+    // the complete unfiltered suite and the existing per-test deadlines.
+    fileParallelism: false,
     globals: true,
     environment: 'happy-dom',
     // happy-dom 21 預設停用 iframe 頁面載入（改由 enable* 旗標明確 opt-in）。
