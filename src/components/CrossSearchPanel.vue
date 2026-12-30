@@ -41,15 +41,19 @@
         <button type="button" @click="clearFilters">清除篩選</button>
         <button type="submit" class="cross-search-submit" data-testid="cross-search-submit" :disabled="loading">搜尋</button>
       </form>
-      <p v-if="loading" role="status" class="cross-search-status">載入索引中…（首次搜尋需下載分片，之後快取重用）</p>
+      <p v-if="loading" role="status" class="cross-search-status" data-testid="cross-search-progress">
+        搜尋中…已搜 {{ batchesDone }}/{{ batchesTotal }} 批。
+      </p>
       <p v-else-if="error" role="alert" class="cross-search-status cross-search-error">{{ error }}</p>
-      <p v-else-if="searched && !results.length" role="status" class="cross-search-status">
-        {{ !complete ? '目前已查範圍沒有找到' : '沒有找到' }}「{{ lastQuery }}」的段落。請換個詞，或確認課程範圍。
+      <p v-else-if="searched && !results.length && complete" role="status" class="cross-search-status">
+        沒有找到「{{ lastQuery }}」的段落。請換個詞，或確認課程範圍。
+      </p>
+      <p v-else-if="searched && !complete" role="status" class="cross-search-status" data-testid="cross-search-partial">
+        尚未搜尋完整範圍：已查 {{ batchesDone }}/{{ batchesTotal }} 批、{{ results.length }} 段（未搜完，暫不判定結果）。<button type="button" class="cross-search-continue" :disabled="loading" @click="runSearch(true)">繼續搜尋下一批</button>
       </p>
       <p v-else-if="searched" role="status" class="cross-search-status">
-        {{ !complete ? '目前已查範圍共' : '共' }} {{ total }} 段{{ total > results.length ? `，先顯示前 ${results.length} 段` : '' }}。已達第 {{ results.length }} 個結果。點結果跳到該講對應時間。
+        共 {{ total }} 段{{ total > results.length ? `，先顯示前 ${results.length} 段` : '' }}。已達第 {{ results.length }} 個結果。點結果跳到該講對應時間。
       </p>
-      <p v-if="searched && !complete" class="cross-search-status">目前僅搜尋部分分片，尚未搜尋完整範圍。<button type="button" class="cross-search-continue" :disabled="loading" @click="runSearch(true)">繼續搜尋下一批</button></p>
       <p class="cross-search-copyright">{{ COPYRIGHT_LINE }}</p>
       <ul ref="resultsRef" v-if="results.length" :aria-busy="loading" class="cross-search-results">
         <li v-for="r in results" :key="r.key" v-memo="[r]">
@@ -64,18 +68,20 @@
 </template>
 
 <script setup lang="ts">
-import {nextTick,onMounted,ref} from 'vue';
+import {computed,nextTick,onMounted,onBeforeUnmount,ref,shallowRef,watch} from 'vue';
 import {patchSearchOptions} from '../utils/nativeSearchOptions';
+import {planBatch} from '../utils/searchBudget.js';
 function syncOptions(el:HTMLSelectElement,binding:{value:{rows:any[],selected:string,kind:'session'|'node'}}){
  const {rows,selected,kind}=binding.value;patchSearchOptions(el,rows,selected,kind);
 }
 const vSearchOptions={mounted:syncOptions,updated:syncOptions};
 import {useCrossSearch} from '../composables/useCrossSearch';
+const props=defineProps<{currentCourseId?:string}>();
 defineEmits<{close:[]}>();
 const inputRef=ref<HTMLInputElement|null>(null);
 const resultsRef=ref<HTMLElement|null>(null);
 const formRef=ref<HTMLElement|null>(null);
-const {diagnostics,query,courseFilter,sessionFilter,nodeFilter,fieldFilter,courses,sessions,nodes,sessionsLoading,nodesLoading,sessionsKey,nodesKey,loading,error,searched,lastQuery,results,total,complete,composing,runSearch,clearFilters,COPYRIGHT_LINE}=useCrossSearch(()=>resultsRef.value?.getBoundingClientRect(),()=>formRef.value?.getBoundingClientRect());
+const {diagnostics,query,courseFilter,sessionFilter,nodeFilter,fieldFilter,courses,sessions,nodes,sessionsLoading,nodesLoading,sessionsKey,nodesKey,loading,error,searched,lastQuery,results,total,complete,composing,batchesDone,batchesTotal,runSearch,clearFilters,COPYRIGHT_LINE}=useCrossSearch(()=>resultsRef.value?.getBoundingClientRect(),()=>formRef.value?.getBoundingClientRect(),()=>props.currentCourseId);
 onMounted(async()=>{await nextTick();inputRef.value?.focus();});
 </script>
 

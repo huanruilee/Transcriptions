@@ -29,7 +29,7 @@ STYLE = ("body{font:18px/1.8 system-ui;max-width:900px;margin:2rem auto;padding:
          "color:#25312c;background:#faf9f5}article{border-top:1px solid #bbb;padding:1rem 0}"
          "h1{font-size:1.4rem}h2{font-size:1.05rem}a{color:#285f4a}")
 BACK = ("https://huanruilee.github.io/Transcriptions/"
-        "?course=20261129-chaosheng-zhengxing#session-07")
+        "?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-07")
 SID = "07"
 
 

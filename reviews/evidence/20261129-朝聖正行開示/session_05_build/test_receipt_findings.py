@@ -67,7 +67,7 @@ class ReceiptRegression(unittest.TestCase):
         self.assertIn(str(len(pending))+' 句',self.s['qualityReview']['readerNotice'])
         page=(R/'courses/20261129-朝聖正行開示/publications/lecture_05_quality_review.html').read_text()
         for x in pending:self.assertIn('data-review-id="'+x['id']+'"',page)
-        self.assertIn('?course=20261129-chaosheng-zhengxing#session-05',page)
+        self.assertIn('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-05',page)
         self.assertEqual(self.s['contentOverview']['sourceDigest'],mod('fix_session_05').compute_source_digest(self.s))
         def walk(o):
             if isinstance(o,dict):

@@ -19,7 +19,7 @@ Vite dev server 即時計算，正式 build 將 sidecar 寫入 `dist/adjudicatio
 
 過渡旁註只在 resolveTrustTier 等於「待閱校版」時顯示。發布、定稿、初稿及未知狀態都不顯示。正文原詞保留，CSS 偽元素顯示 `[疑:建議詞]`；user-select:none，加上正文選取 copy 清理。引用功能繼續沿用既有清理規則。旁註隱藏設定使用 `transcriptions-reader:v1:transition-notes-hidden`，storage 不可用時仍可當頁切換。
 
-在閱讀網址加 `adjudicate=1` 開啟獨立面板，例如 `?course=20261129-chaosheng-zhengxing&adjudicate=1#session-07`。預設按當前講次查看，可選全課，再依 wrong→correct 分組；次數為詞出現次數，句數另列。勾選後執行批次改／不改／待聽，也可逐筆或整組裁決。未裁決的勾選不會直接匯出。先選依據，再執行裁決；試聽不自動宣稱已聽核。
+在閱讀網址加 `adjudicate=1` 開啟獨立面板，例如 `?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&adjudicate=1#session-07`。預設按當前講次查看，可選全課，再依 wrong→correct 分組；次數為詞出現次數，句數另列。勾選後執行批次改／不改／待聽，也可逐筆或整組裁決。未裁決的勾選不會直接匯出。先選依據，再執行裁決；試聽不自動宣稱已聽核。
 
 跨講試聽先載入目標講次，再核對原句與 sidecar 一致。試聽使用媒體時間 `[max(0,start-1),start+2]` 自動停止；近開頭可短於三秒。原生音訊等 metadata 就緒才 seek，失敗／停滯誠實提示。YouTube 使用就緒的 IFrame API；未就緒時提示無法試聽。新試聽、切換講次、離開頁面會清理舊監聽與計時器。
 

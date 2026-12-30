@@ -1,5 +1,4 @@
 // Presentation v1: extracted without template changes from the evidence renderer.
-const COURSE_ID = '20261129-chaosheng-zhengxing';
 const AUDITED_STYLE =
   'body{font:18px/1.8 system-ui;max-width:900px;margin:2rem auto;padding:0 1rem;' +
   'color:#25312c;background:#faf9f5}article{border-top:1px solid #bbb;padding:1rem 0}' +
@@ -22,6 +21,7 @@ const num = v => {
 };
 
 export function renderQualityReview(id, course, session) {
+  const COURSE_ID = course.courseId;
   const entry = course.sessions.find(s => s.sessionId === id);
   const audio = session.audioUrl
     || session._meta?.audioSource?.url

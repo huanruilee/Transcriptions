@@ -83,7 +83,7 @@ print(f"course.json: totalSessions={cj['totalSessions']} sessions={len(cj['sessi
 
 # ---- courses/catalog.json --------------------------------------------------
 cat = json.load(open(f'{REPO}/courses/catalog.json', encoding='utf-8'))
-e = next(x for x in cat['courses'] if x['id'] == '20261129-chaosheng-zhengxing')
+e = next(x for x in cat['courses'] if x['id'] == 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')
 e['totalSessions'] = cj['totalSessions']
 e['description'] = e['description'].replace('二十講音檔由 GX10 自托管串流', '二十三講音檔由 GX10 自托管串流')
 e['description'] = strip_previous(e['description']) + ' ' + DISCLOSURE
@@ -93,7 +93,7 @@ print(f"catalog.json: totalSessions={e['totalSessions']}")
 # ---- src/stores/course.ts --------------------------------------------------
 ts_path = f'{REPO}/src/stores/course.ts'
 ts = open(ts_path, encoding='utf-8').read()
-block_start = ts.index("id: '20261129-chaosheng-zhengxing'")
+block_start = ts.index("id: 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770'")
 block = ts[block_start:block_start + 900]
 nb = (block.replace('sessionCount: 22,', 'sessionCount: 23,')
           .replace("updatedAt: '2026-12-14',", "updatedAt: '2026-12-15',")

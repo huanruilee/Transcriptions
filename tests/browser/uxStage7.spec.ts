@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
-const entry='?course=20261129-chaosheng-zhengxing#session-07';
+const entry='?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-07';
 test('Stage 7 local bookmark, seek, native JSON restore and fragment Markdown',async({page},info)=>{
  await page.setViewportSize(info.project.name==='desktop'?{width:1280,height:800}:{width:390,height:844});
  // Locally generated silent WAV exercises the native media element without remote audio.

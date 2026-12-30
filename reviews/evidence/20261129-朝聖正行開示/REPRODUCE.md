@@ -26,8 +26,8 @@ python3 reviews/evidence/20261129-朝聖正行開示/rebuild_ledgers.py all   # 
 node scripts/check_session.mjs --file "courses/20261129-朝聖正行開示/sessions/session_02.json" --strict
 node scripts/check_session.mjs --file "courses/20261129-朝聖正行開示/sessions/session_03.json" --strict
 npm run audit:reading-quality -- "courses/20261129-朝聖正行開示"
-node scripts/content_overview_pipeline.mjs --session "20261129-chaosheng-zhengxing/session_02" --force --apply
-node scripts/content_overview_pipeline.mjs --session "20261129-chaosheng-zhengxing/session_03" --force --apply
+node scripts/content_overview_pipeline.mjs --session "cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770/session_02" --force --apply
+node scripts/content_overview_pipeline.mjs --session "cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770/session_03" --force --apply
 ```
 
 `rebuild_ledgers.py` 只讀輸入、只寫 ledger 與 PENDING_REVIEW，不碰正文；因此它可以重複執行，結果決定於當下的 `session_NN.json`。本版支援 02 與 03，無參數等同 `all`。
