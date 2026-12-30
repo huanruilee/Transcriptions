@@ -5,6 +5,38 @@ import {isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
 export const DEFAULT_COURSE='courses/20261129-朝聖正行開示';
 export const BEGIN='<!-- BEGIN GENERATED DISCLOSURE -->', END='<!-- END GENERATED DISCLOSURE -->';
+export const PENDING_BEGIN='<!-- BEGIN GENERATED PENDING LISTS -->', PENDING_END='<!-- END GENERATED PENDING LISTS -->';
+function oneLine(value){return (typeof value==='string'?value:'').replace(/\s+/gu,' ').trim();}
+// Per-sentence detail for the generated §A list; order matches stats().pendingIds.
+export function pendingDetails(session){
+ const out=[];
+ for(const p of session.paragraphs)for(const s of p.sentences)if(s.reviewNeeded===true){
+  out.push({id:s.id,start:typeof s.start==='number'?s.start:null,end:typeof s.end==='number'?s.end:null,text:oneLine(s.text),reviewNote:oneLine(s.reviewNote),uncertainty:oneLine(s.uncertainty)});
+ }
+ return out;
+}
+function pendingItem(index,x){
+ const span=x.start!==null&&x.end!==null?` ${x.start}–${x.end}秒`:'';
+ const lines=[`${index}. \`${x.id}\`${span}：${x.reviewNote||'（無 reviewNote）'}`];
+ if(x.text)lines.push(`   正文：${x.text}`);
+ if(x.uncertainty)lines.push(`   - 待核依據：${x.uncertainty}`);
+ return lines;
+}
+// §A is rebuilt from session JSON: one subsection per lecture, one item per
+// reviewNeeded sentence, so heading count = item count = SSOT count.
+export function pendingListsSection(all,details){
+ const lines=[PENDING_BEGIN,'## A. 句級待人工聽核（全課程逐講逐筆清單；SSOT＝各 session JSON reviewNeeded，由 scripts/disclosure_sync.mjs 自動重產，勿手改）',''];
+ for(const [id,d] of all){
+  const list=details.get(id)??[];
+  if(list.length!==d.pending)throw Error(`pending detail count differs from SSOT for session ${id}`);
+  lines.push(`### session_${id}（${d.pending} 句）`,'');
+  if(!list.length)lines.push('（現行無待聽核句）');
+  else list.forEach((x,i)=>lines.push(...pendingItem(i+1,x)));
+  lines.push('');
+ }
+ lines.push(PENDING_END);
+ return lines.join('\n');
+}
 export function stats(session){
  if(!Array.isArray(session.paragraphs))throw Error('paragraphs must be an array');
  const sentences=session.paragraphs.flatMap(p=>{if(!Array.isArray(p.sentences))throw Error('sentences must be an array');return p.sentences;});
@@ -49,11 +81,18 @@ export function rewriteCourseNotice(text,all){
  return `第${name}講${out.replace(/(待聽核句[（(]\d+\s*句[）)][:：])[^。\n]*/gu,(m,h)=>h+(d.pendingIds.length?d.pendingIds.join('、'):''))}`;
  });
 }
-export function rewritePending(text,all){
- return text.split(/(?=^# session_\d+：)/mu).map((part,i)=>{
+export function rewritePending(text,all,details){
+ const rewritten=text.split(/(?=^# session_\d+：)/mu).map((part,i)=>{
  const id=part.match(/^# session_(\d+)：/mu)?.[1]??(i===0?'01':null);
  return all.has(id)?rewriteNotice(part,all.get(id)):part;
  }).join('');
+ if(!details)return rewritten;
+ const block=pendingListsSection(all,details);
+ const begins=rewritten.split(PENDING_BEGIN).length-1,ends=rewritten.split(PENDING_END).length-1;
+ if(begins!==ends||begins>1)throw Error('invalid generated pending list markers');
+ if(!begins)return block+'\n\n'+rewritten;
+ const start=rewritten.indexOf(PENDING_BEGIN),end=rewritten.indexOf(PENDING_END);
+ return rewritten.slice(0,start)+block+rewritten.slice(end+PENDING_END.length);
 }
 export function stripGenerated(text){const begins=text.split(BEGIN).length-1,ends=text.split(END).length-1;if(begins!==ends||begins>1)throw Error('invalid generated disclosure markers');return text.replace(new RegExp(`${BEGIN}[\\s\\S]*?${END}\\n?`,'u'),'');}
 // Reject unknown JSON formatting rather than silently reformatting the file.
@@ -91,9 +130,9 @@ export function assertPendingNarrative(text,d){
  }
 }
 export function generate(read,course=DEFAULT_COURSE){
- const output=new Map(),all=new Map();const coursePath=`${course}/course.json`,orig=read(coursePath),catalog=JSON.parse(orig);
+ const output=new Map(),all=new Map(),details=new Map();const coursePath=`${course}/course.json`,orig=read(coursePath),catalog=JSON.parse(orig);
  for(const entry of catalog.sessions){
- const id=String(entry.sessionId).padStart(2,'0'),file=`${course}/sessions/session_${id}.json`,source=read(file),s=JSON.parse(source),d=stats(s);all.set(id,d);
+ const id=String(entry.sessionId).padStart(2,'0'),file=`${course}/sessions/session_${id}.json`,source=read(file),s=JSON.parse(source),d=stats(s);all.set(id,d);details.set(id,pendingDetails(s));
  s._meta??={};s._meta.disclosure=d;
  // Rewrite only current narrative fields; revision arrays are historical evidence.
  for(const key of ['pipeline','textNormalization'])if(typeof s._meta[key]==='string')s._meta[key]=rewriteNotice(s._meta[key],d);
@@ -105,9 +144,9 @@ export function generate(read,course=DEFAULT_COURSE){
  }
  if(catalog.qualityReview?.readerNotice)catalog.qualityReview.readerNotice=rewriteCourseNotice(catalog.qualityReview.readerNotice,all);
  output.set(coursePath,jsonText(orig,catalog));
- const pendingPath=`${course}/PENDING_REVIEW.md`,pending=stripGenerated(read(pendingPath));
+ const pendingPath=`${course}/PENDING_REVIEW.md`,pending=stripGenerated(read(pendingPath)).replace(/^\n+/u,'');
  const table=[BEGIN,'| 講次 | 句 | 段 | 待核 | 待核 sentence id |','| --- | ---: | ---: | ---: | --- |',...[...all].map(([id,d])=>`| ${id} | ${d.sentences} | ${d.paragraphs} | ${d.pending} | ${d.pendingIds.join('、')||'—'} |`),END].join('\n')+'\n';
- output.set(pendingPath,table+rewritePending(pending,all));return output;
+ output.set(pendingPath,table+'\n'+rewritePending(pending,all,details));return output;
 }
 export function sync({root='.',course=DEFAULT_COURSE,write=false}={}){
  const read=f=>fs.readFileSync(path.join(root,f),'utf8'),output=generate(read,course),changed=[];

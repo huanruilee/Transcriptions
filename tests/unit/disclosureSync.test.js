@@ -109,3 +109,41 @@ test('generator synchronizes course date from session without bumping session da
  assert.deepEqual(sync({root,course}),[]);
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
+import {PENDING_BEGIN,PENDING_END} from '../../scripts/disclosure_sync.mjs';
+const pendingBlock=(text)=>{const a=text.indexOf(PENDING_BEGIN),b=text.indexOf(PENDING_END);return a<0||b<a?'':text.slice(a,b);};
+const pendingCounts=(block)=>[...block.matchAll(/^### session_(\d+)（(\d+) 句）$/gmu)].map(m=>{const body=block.slice(m.index+m[0].length).split(/^### /mu)[0];return {id:m[1],heading:Number(m[2]),items:(body.match(/^\d+\. `/gmu)??[]).length};});
+test('§A per-lecture pending lists are regenerated from session JSON and follow reviewNeeded',()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'disclosure-pending-')),course='courses/fixture',dir=path.join(root,course);fs.mkdirSync(path.join(dir,'sessions'),{recursive:true});
+ try{
+ fs.writeFileSync(path.join(dir,'course.json'),JSON.stringify({sessions:[{sessionId:'01'}]},null,2)+'\n');
+ const file=path.join(dir,'sessions/session_01.json');
+ const session=()=>({paragraphs:[{sentences:[
+  {id:'a',rawText:'原甲',text:'文甲',reviewNeeded:true,reviewNote:'註一'},
+  {id:'b',rawText:'原乙',text:'文乙',reviewNeeded:false},
+  {id:'c',rawText:'原丙',text:'文丙',reviewNeeded:true,start:1,end:2.5,reviewNote:'註二',uncertainty:'依據二'}]}]});
+ fs.writeFileSync(file,JSON.stringify(session(),null,2)+'\n');
+ const stale='# fixture\n\n# session_01：fixture\n\n## A. 句級待人工聽核（99 句）\n\n1. `stale` 舊清單項目。\n';
+ fs.writeFileSync(path.join(dir,'PENDING_REVIEW.md'),stale);
+ const cli=mode=>spawnSync(process.execPath,['scripts/disclosure_sync.mjs',mode,'--root',root,'--course',course],{encoding:'utf8'});
+ assert.equal(cli('--write').status,0);
+ const text=()=>fs.readFileSync(path.join(dir,'PENDING_REVIEW.md'),'utf8');
+ assert.deepEqual(pendingCounts(pendingBlock(text())),[{id:'01',heading:2,items:2}]);
+ const block=pendingBlock(text());
+ assert.ok(block.includes('`a`')&&block.includes('`c`')&&!block.includes('`b`')&&!block.includes('stale'));
+ assert.ok(block.includes('待核依據：依據二'));
+ assert.equal(text().split(PENDING_BEGIN).length-1,1);
+ const data=session();data.paragraphs[0].sentences[2].reviewNeeded=false;fs.writeFileSync(file,JSON.stringify(data,null,2)+'\n');
+ assert.equal(cli('--check').status,1);assert.equal(cli('--write').status,0);
+ assert.deepEqual(pendingCounts(pendingBlock(text())),[{id:'01',heading:1,items:1}]);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+test('committed §A heading count, item count and session JSON reviewNeeded agree for every lecture',()=>{
+ const text=fs.readFileSync(`${DEFAULT_COURSE}/PENDING_REVIEW.md`,'utf8'),counts=pendingCounts(pendingBlock(text));
+ assert.ok(counts.length>0);
+ for(const {id,heading,items} of counts){
+  const session=JSON.parse(fs.readFileSync(`${DEFAULT_COURSE}/sessions/session_${id}.json`,'utf8'));
+  const actual=session.paragraphs.flatMap(p=>p.sentences).filter(s=>s.reviewNeeded===true).length;
+  assert.equal(heading,actual,`session ${id} heading count`);
+  assert.equal(items,actual,`session ${id} item count`);
+ }
+});
