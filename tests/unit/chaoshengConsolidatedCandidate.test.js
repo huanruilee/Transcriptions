@@ -28,8 +28,10 @@ test('candidate stays unconfirmed and all old/new unresolved sentences remain fl
  assert.equal(d.qualityReview.humanProofread,false);assert.equal(d.qualityReview.humanListened,null);
  // 2026-12-29 新共識流程（候選→guardrail→獨立 review→裁決→agy）再校：新增 6 句待核
  // （seg-0002 菩提邦、seg-0273/0278/0280/0306/0370），原 12 句全部保留。
- for(const id of ['seg-0002','seg-0012','seg-0013','seg-0017','seg-0023','seg-0024','seg-0028','seg-0029','seg-0030','seg-0057','seg-0134','seg-0171','seg-0173','seg-0273','seg-0278','seg-0280','seg-0306','seg-0370']) assert.equal(ix.get(id).reviewNeeded,true,id);
- assert.equal(ss.filter(s=>s.reviewNeeded).length,18);
+ // 2026-12-30 v2 全量重跑（18 批／517 句）：review 未達共識且裁決未翻正 2 句留待核
+ // （seg-0145「讓你們自己用功啊」句號／問號、seg-0491「一個祖師大德們」衍字），18→20。
+ for(const id of ['seg-0002','seg-0012','seg-0013','seg-0017','seg-0023','seg-0024','seg-0028','seg-0029','seg-0030','seg-0057','seg-0134','seg-0145','seg-0171','seg-0173','seg-0273','seg-0278','seg-0280','seg-0306','seg-0370','seg-0491']) assert.equal(ix.get(id).reviewNeeded,true,id);
+ assert.equal(ss.filter(s=>s.reviewNeeded).length,20);
  for(const id of ['seg-0112','seg-0147','seg-0148','seg-0159','seg-0184','seg-0481']) assert.equal(ix.get(id).reviewNeeded,false,id);
  assert.match(ix.get('seg-0013').text,/因緣具體/);assert.match(ix.get('seg-0159').text,/拿來的供養/);
  assert.ok(ix.get('seg-0481').text.endsWith('？'));assert.match(ix.get('seg-0171').text,/生起證量。$/);
