@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs';
 const evidence=process.env.STAGE6_EVIDENCE;
-const entry='?course=20261129-chaosheng-zhengxing#session-07';
+const entry='?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-07';
 test('Stage 6 views, list trust, safe clipboard and mobile scroll containment',async({page},info)=>{
  if(info.project.name==='desktop')await page.setViewportSize({width:1280,height:800});
  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(process.env.READER_BASE_URL || 'http://127.0.0.1:4173').origin});
@@ -61,7 +61,7 @@ test('Stage 6 views, list trust, safe clipboard and mobile scroll containment',a
  // Backdrop dismissal and focus return.
  await trigger.click();await page.locator('.views-backdrop').click({position:{x:3,y:3}});await expect(trigger).toBeFocused();
  if(info.project.name==='mobile')await page.locator('#sidebar-toggle').click();
- const badges=page.locator('.session-list .trust-status-label');await expect(badges).toHaveCount(25);
+ const badges=page.locator('.session-list .trust-status-label');await expect(badges).toHaveCount(26);
  expect(await badges.first().evaluate(el=>{const reference=document.createElement('span');reference.style.color='var(--text-main)';el.append(reference);const expected=getComputedStyle(reference).color;reference.remove();return getComputedStyle(el).color===expected;})).toBe(true);
  for(const badge of await badges.all()) {await expect(badge).toContainText('△');await expect(badge).toContainText('待閱校版');expect(await badge.textContent()).not.toContain('%');}
  await expect(page.locator('.session-list progress,.session-list [role="progressbar"]')).toHaveCount(0);

@@ -40,8 +40,8 @@ test('equivalent repository paths cannot bypass the baseline',async()=>{
 });
 test('standalone edit-mode may precede positional course arguments',async()=>{
  const {spawnSync}=await import('node:child_process');
- const result=spawnSync(process.execPath,['scripts/check_session.mjs','--edit-mode','finalized-correction','20261129-chaosheng-zhengxing','01'],{encoding:'utf8'});
- assert.equal(result.status,0,result.stderr);assert.equal(JSON.parse(result.stdout).courseId,'20261129-chaosheng-zhengxing');
+ const result=spawnSync(process.execPath,['scripts/check_session.mjs','--edit-mode','finalized-correction','cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770','01'],{encoding:'utf8'});
+ assert.equal(result.status,0,result.stderr);assert.equal(JSON.parse(result.stdout).courseId,'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770');
 });
 test('large existing baseline session is readable beyond one MiB',async()=>{
  const {computeSessionMetrics}=await import('../../scripts/check_session.mjs');const fs=await import('node:fs');

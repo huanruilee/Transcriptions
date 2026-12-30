@@ -145,7 +145,7 @@ python3 scripts/init_course.py \
 | 層級 | 規則 | 範例 |
 |---|---|---|
 | repo 課程目錄 | `<批次前綴>-<課程名>` | `courses/20261129-朝聖正行開示/` |
-| catalog id | `<批次前綴>-<拼音 slug>` | `20261129-chaosheng-zhengxing` |
+| catalog id | `<批次前綴>-<拼音 slug>` | `cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770` |
 | iCloud 音檔／逐字稿 | `<批次前綴>-YYYY-MM-DD_地點_法師名稱.副檔名` | `20261129-2026-10-02_瓦拉纳西_如性法師.m4a` |
 
 紀律：

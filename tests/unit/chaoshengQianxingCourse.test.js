@@ -34,7 +34,7 @@ test('朝聖前行課程音檔只存 gx10 自托管，repo 內不得出現 mp3',
 
 test('course.json / toc.json 登記 6 節（五講＋結行）且維持待閱校', () => {
   const course = readJson(path.join(COURSE_DIR, 'course.json'));
-  assert.equal(course.courseId, 'chao-sheng-qian-xing-2026');
+  assert.equal(course.courseId, 'cs-31a390d2b7f08ec2edb01da1b97e4b314d997111');
   assert.equal(course.master, '如性法師');
   assert.equal(course.totalSessions, 6);
   assert.equal(course.sessions.length, 6);
@@ -74,7 +74,7 @@ test('磁碟上的 session 檔數與 course.json 宣告一致（跨來源一致�
 
 test('grounding.json 完整，且 reference inventory 的 local_path/sha256 與實檔相符', () => {
   const g = readJson(path.join(COURSE_DIR, 'grounding.json'));
-  assert.equal(g.courseId, 'chao-sheng-qian-xing-2026');
+  assert.equal(g.courseId, 'cs-31a390d2b7f08ec2edb01da1b97e4b314d997111');
   assert.ok(g.verified_at);
   assert.ok(Array.isArray(g.high_frequency_doctrinal_terms) && g.high_frequency_doctrinal_terms.length > 0);
   for (const term of g.high_frequency_doctrinal_terms) assert.ok(term.term, 'term 缺 term 欄位');

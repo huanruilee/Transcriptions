@@ -105,7 +105,8 @@
               "properties": {
                 "start": { "type": "number" },
                 "end": { "type": "number" },
-                "text": { "type": "string" }
+                "text": { "type": "string" },
+                "figures": { "type": "array", "description": "選用的句後插圖；每項遵循下方 ReaderFigure 契約。", "items": { "type": "object" } }
               },
               "required": ["start", "end", "text"]
             }
@@ -118,6 +119,46 @@
   "required": ["sessionId", "paragraphs"]
 }
 ```
+
+
+### 3.1 句後插圖（選用 `sentences[].figures`）
+
+`figures` 為附加陣列；省略或空陣列時維持既有閱讀。每項必要欄位如下；無效項目略過，不產生圖片或外連。僅在明確獲准使用的圖片上新增此欄位，不能由 metadata 推定版權授權或人工聽核。
+
+| 欄位 | 型別與契約 |
+| --- | --- |
+| `id` | 非空英數、底線、連字號識別碼；同句內唯一，不改句 ID |
+| `image` | 相對課程根目錄的本地點陣圖：`figures/<目錄>/<檔名>.webp`（亦支援 png/jpg/jpeg）；路徑各節只允許英數、底線、連字號。拒絕外部 URL、絕對路徑、穿越、百分比編碼、反斜線、查詢字串及片段 |
+| `width`, `height` | 1–10000 正整數，為圖片固有尺寸；第 26 講均為 1280 × 720 |
+| `caption` | 非空圖說，同時作為 alt（已知取捨：螢幕閱讀器會讀圖說與 figcaption 兩次；保留是為了圖片本身有非視覺等價文字，見下）；描述圖片身分與脈絡，不將 OCR 當作已核定文字 |
+| `videoTimeSec` | 有限且非負的影片秒數；來源連結取向下整秒 |
+| `transcriptTimeSec` | 有限且非負的逐字稿對照秒數；僅供溯源，不作音訊 seek 或限制在句內／音訊長度內 |
+| `source.videoId` | 11 字元 YouTube ID，僅英數、底線、連字號；保留大小寫 |
+| `source.label` | 非空來源標籤 |
+| `frameSha256` | 原始 JPEG frame 的 SHA-256，64 個小寫十六進位字元；不是加浮水印後 WebP 的 hash |
+
+閱讀器在每句 span 後依陣列順序插入同層 `<figure>`，維持 `.paragraph-block > .sentence` 及既有 ID。圖片帶尺寸、`loading="lazy"`、`decoding="async"`，窄螢幕不溢出；載入失敗顯示替代訊息並保留圖說及來源。來源以 `target="_blank" rel="noopener noreferrer"` 開啟 YouTube 影片時間碼，不觸發句子播放。圖說保留「版權屬原作者，此處僅自學參考用，禁止轉載。」。匯出及儲存鍵維持原契約。
+
+第 26 講範例：
+
+```json
+{
+  "id": "fig-26-001",
+  "image": "figures/session_26/fig-26-001.webp",
+  "width": 1280,
+  "height": 720,
+  "caption": "第26講投影片 01：1. 煩惱生起時如何正確思惟",
+  "videoTimeSec": 31.61,
+  "transcriptTimeSec": 10.81,
+  "source": {
+    "videoId": "HAiJ0WAWB_s",
+    "label": "來源：YouTube 如來法性影音頻道 第26講"
+  },
+  "frameSha256": "3113a2d1987f3bcafea8a1973cda1ba044dac86db37447913f1296e17dbca621"
+}
+```
+
+此講使用既定 `videoTimeSec - transcriptTimeSec = 20.8`，取核准 mapping 的第一個 `sentences` ID 作錨點，保留 `seg-0002` 的兩張圖片。最後一張保留 `transcriptTimeSec: 2439.2`／`videoTimeSec: 2460` 並錨定 `seg-0129`；其逐字稿時間超出原音長度，這是已知映射，不能宣稱精準句內對齊或改用音訊跳轉。
 
 ---
 

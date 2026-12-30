@@ -5,7 +5,7 @@ test('Stage 8b evidence-derived static labels, disclosure, scroll performance an
  const cdp=await context.newCDPSession(page);if(info.project.name==='mobile')await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
  const requests:string[]=[];page.on('request',r=>requests.push(r.url()));
  await page.route('**/sessions/session_01.json',async route=>{const response=await route.fetch(),data=await response.json();data.audioUrl='';if(data.paragraphs?.[0]?.sentences?.[0])data.paragraphs[0].sentences[0].text+='[旁註:Stage8b秘密]';await route.fulfill({response,json:data});});
- await page.goto('?course=20261129-chaosheng-zhengxing#session-01');
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-01');
  const labels=page.locator('.qa-paragraph-label');
  const folder=process.env.STAGE8B_EVIDENCE||info.outputDir;fs.mkdirSync(folder,{recursive:true});
  await expect(labels.first()).toContainText('QA 問答範圍');
@@ -34,6 +34,6 @@ test('Stage 8b evidence-derived static labels, disclosure, scroll performance an
  // No structural evidence: no controls or fake MAIN label.
  await page.goto('?course=san-zhu-yao-dao#session-01');await expect(page.locator('.paragraph-block').first()).toBeVisible();await expect(page.locator('.qa-navigation')).toHaveCount(0);await expect(labels).toHaveCount(0);
  // Stale sidecar fingerprint must fail closed without hiding the transcript.
- await page.route('**/qa-marks/20261129-chaosheng-zhengxing/01.json',async route=>{const response=await route.fetch(),data=await response.json();data.signature='stale';await route.fulfill({response,json:data});});
- await page.goto('?course=20261129-chaosheng-zhengxing#session-01');await expect(page.locator('.paragraph-block').first()).toBeVisible();await expect(page.locator('.qa-navigation')).toHaveCount(0);await expect(labels).toHaveCount(0);
+ await page.route('**/qa-marks/cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770/01.json',async route=>{const response=await route.fetch(),data=await response.json();data.signature='stale';await route.fulfill({response,json:data});});
+ await page.goto('?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-01');await expect(page.locator('.paragraph-block').first()).toBeVisible();await expect(page.locator('.qa-navigation')).toHaveCount(0);await expect(labels).toHaveCount(0);
 });

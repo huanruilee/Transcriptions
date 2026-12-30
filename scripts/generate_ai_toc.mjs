@@ -281,7 +281,7 @@ async function main(){
  const reportPath=path.join(reportDir,'generation-report.json');const report=fs.existsSync(reportPath)?read(reportPath):{generatedBy:'MiniMax-M3',sessions:{}};
  const priorFailures=Object.fromEntries(Object.entries(report.sessions).filter(([,s])=>s.status==='failed'));
  if(Object.keys(priorFailures).length){report.previousFailedRuns??=[];report.previousFailedRuns.push({recordedAt:new Date().toISOString(),sessions:priorFailures});}
- if(course.courseId==='20261129-chaosheng-zhengxing')backup(dir,reportDir);
+ if(course.courseId==='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')backup(dir,reportDir);
  const sections=new Map((toc.sections||[]).map(s=>[s.sessionId,s]));let failed=false;
  const timestamp=taipeiTimestamp(),coursePath=path.join(dir,'course.json');
  for(const meta of course.sessions){

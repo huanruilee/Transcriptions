@@ -86,12 +86,12 @@ def main():
 
     # ---- catalog.json delta --------------------------------------------
     catalog = json.loads((REPO / "courses/catalog.json").read_text(encoding="utf-8"))
-    cat = next(c for c in catalog["courses"] if c["id"] == "20261129-chaosheng-zhengxing")
+    cat = next(c for c in catalog["courses"] if c["id"] == "cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770")
     (out / "catalog.session04.delta.json").write_text(
         json.dumps(
             {
                 "target": "courses/catalog.json",
-                "apply": "update the 20261129-chaosheng-zhengxing entry: totalSessions 3 -> 5 (04+05), description '三講' -> '五講', sourceVerification to mention 第四講音窗證據; keep publicationState=candidate-review-required",
+                "apply": "update the cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770 entry: totalSessions 3 -> 5 (04+05), description '三講' -> '五講', sourceVerification to mention 第四講音窗證據; keep publicationState=candidate-review-required",
                 "current": {
                     "id": cat["id"],
                     "totalSessions": cat.get("totalSessions"),
@@ -121,13 +121,13 @@ def main():
     store = (REPO / "src/stores/course.ts").read_text(encoding="utf-8")
     (out / "course-store.session04.delta.md").write_text(
         "# src/stores/course.ts（共用索引，由下游單一 writer 套用）\n\n"
-        "本講（session_04）新增後，`20261129-chaosheng-zhengxing` 條目需更新：\n\n"
+        "本講（session_04）新增後，`cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770` 條目需更新：\n\n"
         "- `sessionCount: 3` → `5`（第四講＋第五講兩位 writer 都落地後；只落本講時為 4）\n"
         "- `description` 內「三講音檔由 GX10 自托管串流」→ 五講同句\n\n"
         "現況行（實測自 origin/main）：\n\n"
         "```\n"
         + "\n".join(
-            line for line in store.splitlines() if "20261129-chaosheng-zhengxing" in line or "三講音檔" in line
+            line for line in store.splitlines() if "cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770" in line or "三講音檔" in line
         )
         + "\n```\n",
         encoding="utf-8",

@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { computeSessionMetrics, evaluateLastUpdatedBump, evaluateStrictSession } from './check_session.mjs';
 import {generate,DEFAULT_COURSE} from './disclosure_sync.mjs';
+import {isCourseIdOnlyMigration} from './lib/course_id_migration.mjs';
 import { projectApprovedRebuild } from '../src/utils/approvedRebuildReader.js';
 
 const CANONICAL = /^courses\/[^/]+\/sessions\/session_[0-9]+[A-Z]?\.json$/u;
@@ -170,9 +171,13 @@ async function main() {
       const baseline = a.read(row.path);
       const quality = evaluateStrictSession(computeSessionMetrics(source, process.cwd(), row.path, base, baseline, values['edit-mode'], {headRef:head}));
       const date = evaluateLastUpdatedBump(source.lastUpdated, baseline?.lastUpdated);
+      const coursePath=row.path.split('/sessions/')[0];
+      let idOnly=false;
+      try{idOnly=isCourseIdOnlyMigration(baseline,source,a.read(coursePath+'/course.json'),b.read(coursePath+'/course.json'),a.read('courses/catalog.json'),b.read('courses/catalog.json'),coursePath);}catch{/* No complete mapping: require the normal date gate. */}
+      const dateViolations=date.violations.filter(message=>!(idOnly&&message.startsWith('lastUpdated unchanged from base')));
       blocking.push(
         ...quality.violations.map(message => ({code:'STRICT_SESSION_QUALITY',message})),
-        ...(disclosureOnly(row.path)?[]:date.violations).map(message => ({code:'LAST_UPDATED',message})),
+        ...(disclosureOnly(row.path)?[]:dateViolations).map(message => ({code:'LAST_UPDATED',message})),
       );
     }
     return {...row,blocking,legacy,warnings};

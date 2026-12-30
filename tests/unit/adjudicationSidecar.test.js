@@ -23,11 +23,11 @@ test('context guards are mandatory and negatives veto even positive contexts', (
 import fs from 'node:fs';
 import {generateSidecars} from '../../scripts/adjudication_sidecar.mjs';
 test('production lexicon vetoes all doctrinal negative examples and is deterministic',()=>{
- const rules=JSON.parse(fs.readFileSync('config/adjudication-lexicon.json','utf8')).courses['20261129-chaosheng-zhengxing'];
+ const rules=JSON.parse(fs.readFileSync('config/adjudication-lexicon.json','utf8')).courses['cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770'];
  const negatives=JSON.parse(fs.readFileSync('config/doctrinal-disambiguation-rules.json','utf8')).rules.map(r=>r.negative_example);
  for(const rule of rules)for(const negative of [...negatives,...(rule.negativeExamples||[])])assert.equal(ruleMatches(rule,negative),false,negative);
  const first=generateSidecars();assert.deepEqual(generateSidecars(),first);
- const rows=first['20261129-chaosheng-zhengxing'].candidates;assert.ok(rows.length>0);
+ const rows=first['cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770'].candidates;assert.ok(rows.length>0);
  assert.ok(rows.every(r=>['unambiguous','context-guarded'].includes(r.confidence)));
  assert.ok(rows.some(r=>r.confidence==='context-guarded'));
  // 2026-12-16 session_07（龍洞）修復：樂壽→樂受、苦壽→苦受等 unambiguous 規則已套用於正文，
@@ -40,10 +40,10 @@ test('production lexicon vetoes all doctrinal negative examples and is determini
 test('baseline session_07 snapshot still feeds the Stage 4a/4b browser contract',()=>{
  // tests/browser/fixtures/adjudicationFixture.ts 用同一份基線正文＋同一產生器驗證裁決 UI；
  // 此處守住 fixture 仍然有效，且過渡旁註首筆仍是樂壽→樂受。
- const rules=JSON.parse(fs.readFileSync('config/adjudication-lexicon.json','utf8')).courses['20261129-chaosheng-zhengxing'];
+ const rules=JSON.parse(fs.readFileSync('config/adjudication-lexicon.json','utf8')).courses['cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770'];
  const negatives=JSON.parse(fs.readFileSync('config/doctrinal-disambiguation-rules.json','utf8')).rules.map(r=>r.negative_example).filter(Boolean);
  const baseline=JSON.parse(fs.readFileSync('.git-baseline-session07.json','utf8'));
- const rows=buildSessionCandidates({courseId:'20261129-chaosheng-zhengxing',sessionId:'07',status:'candidate',document:baseline,
+ const rows=buildSessionCandidates({courseId:'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770',sessionId:'07',status:'candidate',document:baseline,
   rules:rules.map(r=>({...r,negativeExamples:[...(r.negativeExamples||[]),...negatives]}))});
  assert.ok(rows.length>0);
  assert.ok(rows.some(r=>r.confidence==='unambiguous'&&r.wrong==='樂壽'));

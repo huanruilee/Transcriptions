@@ -16,7 +16,7 @@ afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals();document.body.innerHTML=
 describe('play/pause cancels bounded audition',()=>{
  it.each(['playing','paused','loading','session-loading'])('audio %s stays paused without restarting',async state=>{
   vi.useFakeTimers();
-  const c={courseId:'20261129-chaosheng-zhengxing',sessionId:'07',sentenceId:'s',text:'原文',start:10};
+  const c={courseId:'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770',sessionId:'07',sentenceId:'s',text:'原文',start:10};
   vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({version:1,courseId:c.courseId,candidates:[c]})})));
   const audio=document.createElement('audio');audio.id='audio-element';document.body.append(audio);let paused=true;
   Object.defineProperties(audio,{readyState:{value:state==='loading'?0:1},paused:{get:()=>paused}});
@@ -37,7 +37,7 @@ describe('play/pause cancels bounded audition',()=>{
   wrapper.unmount();
  });
  it.each([true,false])('YouTube playing=%s cancels without restarting, then toggles normally',async initiallyPlaying=>{
-  vi.useFakeTimers();const c={courseId:'20261129-chaosheng-zhengxing',sessionId:'07',sentenceId:'s',text:'原文',start:10};
+  vi.useFakeTimers();const c={courseId:'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770',sessionId:'07',sentenceId:'s',text:'原文',start:10};
   vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({version:1,courseId:c.courseId,candidates:[c]})})));
   const playing={value:false};const play=vi.fn(()=>{playing.value=true;});const pause=vi.fn(()=>{playing.value=false;});
   const youtube={seekTo:vi.fn(),playVideo:play,pauseVideo:pause,getCurrentTime:()=>9,getPlayerState:()=>playing.value?1:2};

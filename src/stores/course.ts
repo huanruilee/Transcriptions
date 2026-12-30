@@ -1,4 +1,6 @@
 import { defineStore } from 'pinia';
+import {isUnlistedCourse} from '../utils/courseVisibility.js';
+import {useSecretEntryStore} from './secretEntry';
 
 export interface SessionMeta {
   id: string;
@@ -160,20 +162,20 @@ export const useCourseStore = defineStore('course', {
           '如性法師主講，2020 年 7 月導論與臺灣營隊十講，共 11 講。闡釋諸行無常、有漏皆苦、諸法無我、涅槃寂靜四法印。',
       },
       {
-        id: '20261129-chaosheng-zhengxing',
+        id: 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770',
         icon: '🛕',
         accent: 'linear-gradient(160deg, #C08A3E, #7A5320)',
         title: '20261129-朝聖正行開示',
         master: '如性法師',
         path: 'courses/20261129-朝聖正行開示',
         mediaType: 'audio/mp3',
-        sessionCount: 25,
-        updatedAt: '2026-12-15',
+        sessionCount: 26,
+        updatedAt: '2026-12-26',
         description:
-          '如性法師 2026 印度朝聖正行開示：行程中各處開示錄音，逐字稿由本機 Whisper ASR 轉寫，屬待閱校版。二十五講音檔由 GX10 自托管串流，不進 Git。第 22 講為法師指導與結行心得分享-2，第 25 講為法師指導與結行心得分享-1。',
+          '如性法師 2026 印度朝聖正行開示：行程中各處開示錄音，逐字稿由本機 Whisper ASR 轉寫，屬待閱校版。二十六講音檔由 GX10 自托管串流，不進 Git。第 22 講為法師指導與結行心得分享-2，第 25 講為法師指導與結行心得分享-1，第 26 講為 2026.12.25 八大聖地朝聖結行。',
       },
       {
-        id: 'chao-sheng-qian-xing-2026',
+        id: 'cs-31a390d2b7f08ec2edb01da1b97e4b314d997111',
         icon: '🛕',
         accent: 'linear-gradient(160deg, #C08A3E, #7A5320)',
         title: '朝聖前行課程',
@@ -191,6 +193,15 @@ export const useCourseStore = defineStore('course', {
   }),
 
   getters: {
+    listedCatalog(state): CourseMeta[] {
+      return state.catalog.filter(c => !isUnlistedCourse(c.id));
+    },
+    // 課程選擇頁實際顯示的目錄：預設同 listedCatalog；首頁輸入暗語解鎖後
+    // 才把 unlisted 課程一併列出（軟隱藏入口，非存取控制）。
+    visibleCatalog(state): CourseMeta[] {
+      const secretEntry = useSecretEntryStore();
+      return secretEntry.unlocked ? state.catalog : state.catalog.filter(c => !isUnlistedCourse(c.id));
+    },
     currentCourse(state) {
       return state.catalog.find((c) => c.id === state.currentCourseId) || state.catalog[0];
     },
