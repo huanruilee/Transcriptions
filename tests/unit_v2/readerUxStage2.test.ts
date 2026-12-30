@@ -45,11 +45,11 @@ describe('Reader UX Stage 2 contracts', () => {
       theme: 'sepia', fontSizeRatio: 1.2, playbackRate: 1.5, autoFollow: false, showReviewMarks: true, showTransitionNotes: true,
     });
 
-    savePlaybackPosition('20261129-chaosheng-zhengxing', '22', 123.45, fakeStorage);
-    expect(loadPlaybackPosition('20261129-chaosheng-zhengxing', '22', fakeStorage)).toBe(123.45);
-    savePlaybackPosition('20261129-chaosheng-zhengxing', '22', 0, fakeStorage);
-    expect(loadPlaybackPosition('20261129-chaosheng-zhengxing', '22', fakeStorage)).toBe(0);
-    expect(loadPlaybackPosition('20261129-chaosheng-zhengxing', '21', fakeStorage)).toBe(0);
+    savePlaybackPosition('cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770', '22', 123.45, fakeStorage);
+    expect(loadPlaybackPosition('cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770', '22', fakeStorage)).toBe(123.45);
+    savePlaybackPosition('cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770', '22', 0, fakeStorage);
+    expect(loadPlaybackPosition('cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770', '22', fakeStorage)).toBe(0);
+    expect(loadPlaybackPosition('cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770', '21', fakeStorage)).toBe(0);
   });
 
   it('Media Session 只註冊共識中的五個 action，並更新 metadata、state、position', () => {

@@ -115,3 +115,111 @@ class Checks(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check()
         self.assertEqual(self.calls, [])
+
+
+class ReadingQualityPolicy(unittest.TestCase):
+    def setUp(self):
+        self.policy = runpy.run_path(str(runner))['reading_quality_policy']
+
+    def report(self, **values):
+        return {'errors': [], 'sourceTexts': [], 'sessions': [
+            {'file': f'session_{key}.json', 'ok': value} for key, value in values.items()]}
+
+    def test_touched_fail_blocks(self):
+        result = self.policy(self.report(old=False), self.report(old=False), ['session_old.json'])
+        self.assertFalse(result['ok'])
+        self.assertEqual(result['blocking'], ['touched session must PASS: session_old.json'])
+
+    def test_pass_to_fail_blocks(self):
+        result = self.policy(self.report(old=True), self.report(old=False), [])
+        self.assertFalse(result['ok'])
+        self.assertIn('PASS to FAIL: session_old.json', result['blocking'])
+
+    def test_untouched_legacy_is_disclosed(self):
+        result = self.policy(self.report(old=False, target=True), self.report(old=False, target=True), ['session_target.json'])
+        self.assertTrue(result['ok'])
+        self.assertEqual(result['legacyDebt'], ['session_old.json'])
+
+    def test_missing_session_and_source_failure_block(self):
+        with self.assertRaises(ValueError):
+            self.policy(self.report(old=True), self.report(), [])
+        bad = self.report(old=True)
+        bad['sourceTexts'] = [{'file': 'bad.txt', 'ok': False}]
+        self.assertFalse(self.policy(self.report(old=True), bad, [])['ok'])
+
+
+class ReadingQualitySnapshots(Checks):
+    def test_real_snapshot_audits_ignore_unstaged_content_and_disclose_legacy(self):
+        audit = self.repo / 'scripts/audit_reading_quality.mjs'
+        audit.parent.mkdir()
+        audit.write_text("""import fs from 'node:fs';
+import path from 'node:path';
+const dir = process.argv[2];
+const sessions = fs.readdirSync(path.join(dir, 'sessions')).sort().map(file => ({file,
+ ok: JSON.parse(fs.readFileSync(path.join(dir, 'sessions', file))).pass === true}));
+const report = {ok:sessions.every(s => s.ok),errors:[],sourceTexts:[],sessions};
+console.log(JSON.stringify(report)); process.exit(report.ok ? 0 : 1);
+""")
+        self.source.write_text('{"pass":true}')
+        legacy = self.source.with_name('session_02.json')
+        legacy.write_text('{"pass":false}')
+        self.git('add', '.')
+        self.git('-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'auditor')
+        self.base = self.git('rev-parse', 'HEAD')
+        self.stage('{"pass":true,"changed":true}')
+        self.source.write_text('{"pass":false}')  # Never audit unstaged bytes.
+        index_before = self.git('write-tree')
+        result = self.tools['reading_quality'](self.repo, 'courses/c', self.base)
+        self.assertEqual(self.git('write-tree'), index_before)
+        self.assertTrue(result['ok'])
+        self.assertEqual(result['legacyDebt'], ['session_02.json'])
+        self.assertEqual(result['touchedSessions'], ['session_01.json'])
+        self.assertEqual(result['audits']['staged']['exit_code'], 1)
+        self.git('add', '.')
+        self.assertFalse(self.tools['reading_quality'](self.repo, 'courses/c', self.base)['ok'])
+
+    def test_audit_process_error_does_not_become_legacy(self):
+        def execute(argv, **kwargs):
+            return subprocess.CompletedProcess(argv, 2, b'', b'broken auditor')
+        with self.assertRaisesRegex(ValueError, 'auditor failed'):
+            self.tools['reading_quality'](self.repo, 'courses/c', self.base, execute)
+
+    def test_first_session_has_empty_git_baseline(self):
+        self.git('reset', '--hard', self.base)
+        self.git('rm', str(self.source.relative_to(self.repo)))
+        self.git('-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'no course sessions')
+        self.base = self.git('rev-parse', 'HEAD')
+        self.source.parent.mkdir(parents=True, exist_ok=True)
+        self.source.write_text('{"pass":true}')
+        self.git('add', '.')
+        scripts = self.repo / 'scripts'
+        scripts.mkdir()
+        (scripts / 'audit_reading_quality.mjs').write_text("""import fs from 'node:fs'; import path from 'node:path';
+const dir=process.argv[2]; const sessions=fs.existsSync(path.join(dir,'sessions')) ? fs.readdirSync(path.join(dir,'sessions')).map(file=>({file,ok:true})) : [];
+const errors=sessions.length ? [] : [{code:'NO_SESSIONS_FOUND',message:'No sessions'}];
+const sourceTexts=fs.existsSync(path.join(dir,'source_text')) ? fs.readdirSync(path.join(dir,'source_text')).map(file=>({file,ok:fs.readFileSync(path.join(dir,'source_text',file),'utf8')!=='bad'})) : [];
+const report={ok:!errors.length && sourceTexts.every(s=>s.ok),courseDir:dir,errors,sourceTexts,sessions}; console.log(JSON.stringify(report)); process.exit(report.ok?0:1);
+""")
+        self.git('add', '.')
+        result = self.tools['reading_quality'](self.repo, 'courses/c', self.base)
+        self.assertTrue(result['ok'])
+        self.assertTrue(result['audits']['base']['empty_session_inventory'])
+        self.assertEqual(result['audits']['base']['report']['errors'][0]['code'], 'NO_SESSIONS_FOUND')
+
+        # A Step-0 metadata-only base is also valid; source checks still run.
+        self.source.unlink()
+        (self.repo / 'courses/c/course.json').write_text('{}')
+        source = self.repo / 'courses/c/source_text/reference.txt'
+        source.parent.mkdir()
+        source.write_text('valid')
+        self.git('add', '-A')
+        self.git('-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'grounding before first session')
+        self.base = self.git('rev-parse', 'HEAD')
+        self.source.write_text('{"pass":true}')
+        self.git('add', '.')
+        self.assertTrue(self.tools['reading_quality'](self.repo, 'courses/c', self.base)['ok'])
+        source.write_text('bad')
+        self.git('add', '.')
+        result = self.tools['reading_quality'](self.repo, 'courses/c', self.base)
+        self.assertFalse(result['ok'])
+        self.assertIn('source text must PASS: reference.txt', result['blocking'])
