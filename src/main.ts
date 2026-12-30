@@ -1,3 +1,5 @@
+import {updateCourseRobots} from './utils/courseVisibility.js';
+updateCourseRobots(new URLSearchParams(window.location.search).get('course'));
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import App from './App.vue';

@@ -58,7 +58,7 @@ jobs:
       - name: Build reviewable shadow from tested commit
         if: steps.classify.outputs.tier != 'light'
         run: |
-          node scripts/build_derived_artifacts.mjs --course 20261129-chaosheng-zhengxing --source-ref "$GITHUB_SHA" --out-dir "$RUNNER_TEMP/foundation-shadow" --check-baseline "$GITHUB_SHA" --manifest "$RUNNER_TEMP/foundation-shadow/manifest.json"
+          node scripts/build_derived_artifacts.mjs --course cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770 --source-ref "$GITHUB_SHA" --out-dir "$RUNNER_TEMP/foundation-shadow" --check-baseline "$GITHUB_SHA" --manifest "$RUNNER_TEMP/foundation-shadow/manifest.json"
       - name: Save foundation evidence
         if: always() && steps.classify.outputs.tier != 'light'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

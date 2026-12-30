@@ -30,10 +30,14 @@ test('one foundation proof per run, downstream jobs fail closed and keep their n
 });
 test('light simulator runs local checks and full simulator requests unchanged complete jobs',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'classifier-integration-'));
+ // Exercise the actual staged snapshot, including candidate data updates. HEAD
+ // may still contain an older disclosure; no branch/ref or real author is changed.
+ const tree=execFileSync('git',['write-tree'],{encoding:'utf8'}).trim();
+ const snapshot=execFileSync('git',['commit-tree',tree,'-p','HEAD'],{encoding:'utf8',input:'Synthetic staged CI simulator fixture\n',env:{...process.env,GIT_AUTHOR_NAME:'CI fixture',GIT_AUTHOR_EMAIL:'ci-fixture@example.invalid',GIT_COMMITTER_NAME:'CI fixture',GIT_COMMITTER_EMAIL:'ci-fixture@example.invalid',GIT_AUTHOR_DATE:'2000-01-01T00:00:00Z',GIT_COMMITTER_DATE:'2000-01-01T00:00:00Z'}}).trim();
  try{
  for(const [name,files,tier] of [['light',[{status:'M',path:'courses/20261129-朝聖正行開示/sessions/session_01.json'}],'light'],['full',[{status:'M',path:'scripts/x.mjs'}],'full']]){
  const file=path.join(dir,name+'.json');fs.writeFileSync(file,JSON.stringify(files));
- const result=JSON.parse(execFileSync(process.execPath,['scripts/ci_light_checks.mjs','--base','HEAD','--head','HEAD','--files',file],{encoding:'utf8'}));
+ const result=JSON.parse(execFileSync(process.execPath,['scripts/ci_light_checks.mjs','--base',snapshot,'--head',snapshot,'--files',file],{encoding:'utf8'}));
  assert.equal(result.effectiveTier,tier);assert.equal(result.pass,true);if(tier==='light'){for(const name of ['rawText-invariants','disclosure','derived-diff-boundary','preflight','batch','generator-consistency'])assert.ok(result.checks.some(c=>c.name===name&&c.pass));assert.ok(result.durationMs<120000);}
  }
  }finally{fs.rmSync(dir,{recursive:true,force:true});}

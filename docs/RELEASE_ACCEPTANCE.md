@@ -85,8 +85,12 @@ python3 scripts/transcription-checks.py --contract "$EVIDENCE/contract.json" \
 - **接續同一輪**時先確認原工作樹、依賴、執行環境及來源未變，排除原故障後在相同指令末尾加 `--resume`。程式核對 HEAD、index tree、完整 diff、base、契約、指令、工具版本、部分環境選項與完成項目的 log 雜湊。失敗的項目重跑並另存 log，已通過的項目不重跑。拒絕未 stage 的變更與未追蹤檔。發現不符、換機、重裝依賴或輸入改變時用新目錄，不複製舊 PASS。
 - 此命令只在受信的本機環境執行專案測試，需支援 POSIX 檔案鎖。無法認證操作者、外部原件或忽略檔。不得從他人提供的目錄直接續跑。不同 context、review mode、來源或封包需依專則重綁，不重用終審收據。FORMAL 分批仍用下方專用 argv 和驗證，不能套用本捷徑。獨立 review、課程稽核、實際瀏覽器與部署仍分開驗收。
 
+一般單講的 reading-quality 以 exact base commit 與 staged tree 各跑完整 course audit，兩份資料均使用 staged tree 的同一份 auditor 與門檻。直接執行 `npm run audit:reading-quality -- "$COURSE"` 仍忠實回報全課 PASS／FAIL；不得修改其原始 verdict。發布判定為：(a) base 至 staged diff 觸及的 session 必須 PASS；(b) base PASS 的 session 不得變 FAIL 或消失；(c) base 已 FAIL 且未觸及的 session 列為 `legacyDebt`，不阻擋本次發布。新增 FAIL、缺失報告、執行錯誤及 source_text FAIL 仍阻擋。新課首講若 Git base inventory 證明無 session，可保留並僅豁免 baseline 的 `NO_SESSIONS_FOUND`（含僅有 Step 0 metadata 的課程）；仍執行 baseline audit、保留 inventory 與原始錯誤，staged 的新講必須 PASS，source_text 檢查不豁免。揭露與 rawText 等既有紅線不變。
+
+當輪 reading-quality log 必須保留 base SHA、index tree、觸及清單、blocking、legacyDebt，以及 base／staged 完整原始報告（含每講 violations、warnings、radar cards）、真正 exit code 與輸出雜湊；不得把 legacy FAIL 改寫成 session PASS。PR body 說明歷史舊債範圍及本次目標講結果。FORMAL 分批的原 argv／完整全課 PASS 驗證保持不變，不能將本 baseline wrapper 冒充 FORMAL 報告；需要 FORMAL 的升級仍須符合該段要求。
+
 八個必要 manifest 標籤及實際命令：
-- `reading-quality`：`npm run audit:reading-quality -- "$COURSE"`
+- `reading-quality`：`python3 scripts/transcription-checks.py --reading-quality-course "$COURSE" --base "$COMPARISON_BASE_SHA"`（一般單講 baseline／no-regression；FORMAL 分批仍依下方專用完整課程報告）
 - `strict`：`node scripts/check_session.mjs --file "$COURSE/$SESSION" --strict`
 - `summaries`：`npm run summaries:audit`
 - `npm-test`：`npm test`
@@ -115,7 +119,7 @@ node scripts/transcript-publish-preflight.mjs --base "$COMPARISON_BASE_SHA" --he
   "head": "<被測的原HEAD完整SHA>",
   "tree": "<git write-tree的完整SHA>",
   "diff_sha256": "<完整staged binary diff的SHA256>",
-  "tests": [{"name": "reading-quality", "command": ["npm", "run", "audit:reading-quality", "--", "<實際課程>"], "exit_code": 0, "log": "<實際完整log的路徑>"}]
+  "tests": [{"name": "reading-quality", "command": ["python3", "scripts/transcription-checks.py", "--reading-quality-course", "<實際課程>", "--base", "<實際完整base SHA>"], "exit_code": 0, "log": "<實際完整log的路徑>"}]
 }
 ```
 
@@ -185,7 +189,7 @@ Obligations v1 頂層只允許 `version: 1`、`files`、`dependencies`、`unreso
 
 <a id="formal-batch-opt-in"></a>
 
-**FORMAL 分批驗證（僅核准第 08 講待閱校版）**。預設仍走 §5 單包；此處限《朝聖正行開示》`20261129-chaosheng-zhengxing`／`sessions/session_08.json`／`candidate`，依 owner 的明確許可採用經獨立工程 review、exact-head CI、正常合併的工具（#566、#570）。不擴及其他講次、strict 或 confirmed。合成測試、結構預檢或 generate 封存都不能取代最終 `check` 的 `PASS`。採用本路徑不等於資料傳送授權，也不省略三線、實頁或部署驗收；本講只允許送審稿件與必要文字證據，未授權傳送原音檔，若完成審查必須傳送原音檔，應停止。
+**FORMAL 分批驗證（僅核准第 08 講待閱校版）**。預設仍走 §5 單包；此處限《朝聖正行開示》`cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770`／`sessions/session_08.json`／`candidate`，依 owner 的明確許可採用經獨立工程 review、exact-head CI、正常合併的工具（#566、#570）。不擴及其他講次、strict 或 confirmed。合成測試、結構預檢或 generate 封存都不能取代最終 `check` 的 `PASS`。採用本路徑不等於資料傳送授權，也不省略三線、實頁或部署驗收；本講只允許送審稿件與必要文字證據，未授權傳送原音檔，若完成審查必須傳送原音檔，應停止。
 
 - 由獨立審查方核准 obligations、所需原件、跨批語意依賴和授權。FORMAL 必須提供非空 `--source-context` 原件及至少一組原始跨批 dependency spans；其餘必要原件仍須列齊。若純文字契約無法提供必需音訊／外部原件，或完整 prompt 含原件、指令與跨批紀錄超過 192000 bytes（或選用更低上限），記 `BLOCKED`，不截短、不 fallback。
 - FORMAL 同組所指的同一原檔／patch 區間不得重複或重疊，換批號不會使位元組變成另一份原件；不同有效組可重用共同上下文。`index` span 必須是完整已分派 range，`patch` span 必須由完整的 hunk 與 shard 交集組成（第一個 hunk 包含檔頭）；行形式（line-form）只要求每個 span 落在 hunk／檔頭與 shard 的交集邊界，**不要求鋪滿所觸及的整個 region**——同一 hunk 內兩個 line-form span 之間若有未宣稱的間隙仍會被接受。以 `{byte_offset, byte_bytes, sha256}` 形式宣稱時（單一 diff 行超過分片上限即須改用），`byte_offset` 從該檔 `diff --git` 起算，且同一份原件在所屬組內的位元組區間必須恰好鋪滿所觸及的每個完整 hunk／檔頭區間（缺一段、重複或只給節錄即拒絕，不得只給切點旁的節錄）。不能用切點旁任意一行頂替兩側所需原件。結構檢查不代替獨立判斷 range 是否包含完整語意。

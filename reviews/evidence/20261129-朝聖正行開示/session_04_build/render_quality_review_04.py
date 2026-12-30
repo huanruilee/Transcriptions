@@ -71,7 +71,7 @@ def main():
     parts.append(f"<style>{AUDITED_STYLE}</style>")
     parts.append("<h1>第04講｜朝聖正行開示（2026.12.01 正覺大塔）待聽核清單</h1>")
     parts.append(
-        '<p><a href="../../../?course=20261129-chaosheng-zhengxing#session-04">返回第04講閱讀頁</a></p>'
+        '<p><a href="../../../?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-04">返回第04講閱讀頁</a></p>'
     )
     parts.append(
         f"<p>本頁列出本講正文標記為「待聽核」的 {len(flagged)} 句：所列文字是<strong>候選轉寫文字（待閱校版）</strong>，"

@@ -43,11 +43,9 @@ describe('iOS 風格 UI（feat/ios-style-ui）', () => {
     await flushPromises();
 
     expect(wrapper.find('#course-chooser').exists()).toBe(true);
-    // 10 課＝10 個圖示磚，每磚都有漸層圖示
-    // （2026-11-28 新增「朝聖前行課程」：5 講＋結行，共 6 節，待閱校版）
-    // （2026-11-29 新增「20261129-朝聖正行開示」批次骨架，待音檔上傳）
-    expect(wrapper.findAll('.course-choice')).toHaveLength(10);
-    expect(wrapper.findAll('.course-choice-icon')).toHaveLength(10);
+    // 八門公開課程顯示圖示磚；朝聖前行與正行保留直接連結。
+    expect(wrapper.findAll('.course-choice')).toHaveLength(8);
+    expect(wrapper.findAll('.course-choice-icon')).toHaveLength(8);
     const firstIcon = wrapper.findAll('.course-choice-icon')[0];
     expect(firstIcon.attributes('style') || '').toContain('gradient');
     // 圖示磚保留課程說明（入中論 description）

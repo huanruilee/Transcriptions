@@ -163,7 +163,7 @@ def write_source_texts():
     for index, entry in enumerate(all_pending, start=1):
         entry["id"] = f"PC-{index:02d}"
     (WORK / "pending_confirmations.json").write_text(json.dumps({
-        "courseId": "chao-sheng-qian-xing-2026",
+        "courseId": "cs-31a390d2b7f08ec2edb01da1b97e4b314d997111",
         "generatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "note": "三校稿內校稿者留給編輯的人工指令／存疑標記；已自底本正文移除，內容保留於此待 Henry 裁決。",
         "items": all_pending,

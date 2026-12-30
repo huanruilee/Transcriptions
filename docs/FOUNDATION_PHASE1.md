@@ -8,7 +8,7 @@
 僅朝聖正行第 01、02 講 quality 頁與本課 correction-dates。
 
 ```sh
-node scripts/build_derived_artifacts.mjs --course 20261129-chaosheng-zhengxing \
+node scripts/build_derived_artifacts.mjs --course cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770 \
   --source-ref HEAD --out-dir /tmp/derived-shadow \
   --check-baseline HEAD --manifest /tmp/derived-shadow/manifest.json
 node --test tests/unit/foundationDerived.test.js tests/unit/foundationRawText.test.js

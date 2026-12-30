@@ -23,13 +23,13 @@
 ```
 python3 reviews/evidence/20261129-朝聖正行開示/lecture_24/build_session_24.py
 python3 reviews/evidence/20261129-朝聖正行開示/lecture_24/register_session_24.py
-node scripts/content_overview_pipeline.mjs --session 20261129-chaosheng-zhengxing/session_24 --apply
+node scripts/content_overview_pipeline.mjs --session cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770/session_24 --apply
 python3 reviews/evidence/20261129-朝聖正行開示/lecture_24/apply_overview_24.py
 node scripts/course_correction_dates.mjs
 python3 reviews/evidence/20261129-朝聖正行開示/lecture_24/render_quality_page_24.py
 ```
 注意：build 腳本會覆寫 session_24.json（含 contentOverview 以外欄位）；contentOverview 需另以
-`node scripts/content_overview_pipeline.mjs --session 20261129-chaosheng-zhengxing/session_24 --apply` 生成。
+`node scripts/content_overview_pipeline.mjs --session cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770/session_24 --apply` 生成。
 
 ## 已知限制
 - 未經人工聽核；底本「捨身命」與 ASR「捨生命」差異未改字（seg-0008 標 reviewNeeded）。
