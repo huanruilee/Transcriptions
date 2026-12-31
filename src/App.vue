@@ -2400,6 +2400,12 @@ function isEventInsideSidebar(e?: Event): boolean {
 const SCROLL_GESTURE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar']);
 
 function onScrollGestureKey(e: KeyboardEvent) {
+  // 已被快捷鍵消費的事件（例如 Space 切換播放時 preventDefault）不算捲動手勢，
+  // 否則平滑捲動期間補送的 scroll 事件會繞過抑制窗口，永久解除自動跟隨。
+  if (e.defaultPrevented) return;
+  // 在文字輸入／可編輯範圍內用的方向鍵是編輯鍵，不是視窗捲動鍵。
+  const target = e.target as HTMLElement | null;
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
   if (SCROLL_GESTURE_KEYS.has(e.key)) markUserGesture();
 }
 

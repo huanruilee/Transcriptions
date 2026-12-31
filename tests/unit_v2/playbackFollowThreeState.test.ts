@@ -155,6 +155,18 @@ describe('P0-2 三態跟隨狀態機（跟隨中／手動捲離／恢復跟隨�
     expect(appSource).toContain('  scrollToTarget(el, options);');
   });
 
+  it('已消費的快捷鍵與編輯用方向鍵不得解除抑制窗口（codex P2）', () => {
+    const body = sliceBetween(appSource, 'function onScrollGestureKey(', 'const INTERACTIVE_SELECTOR');
+    // Space 被 handleGlobalKeyDown preventDefault 消費時，不得標記為捲動手勢。
+    expect(body).toContain('if (e.defaultPrevented) return;');
+    // 輸入／可編輯範圍內的方向鍵是編輯鍵，不是視窗捲動鍵。
+    expect(body).toContain("target.tagName === 'INPUT'");
+    expect(body).toContain("target.tagName === 'TEXTAREA'");
+    expect(body).toContain('target.isContentEditable');
+    // 未被消費的捲動鍵仍然解除窗口。
+    expect(body).toContain('if (SCROLL_GESTURE_KEYS.has(e.key)) markUserGesture();');
+  });
+
   it('TOC 錨點跳轉：明確導覽一律捲到目標句並恢復跟隨；關閉自動跟隨時只跳時間', () => {
     expect(appSource).toContain('function seekToTimeFromNavigation(timestamp: number)');
     const navBody = sliceBetween(appSource, 'function seekToTimeFromNavigation(timestamp: number)', 'function formatTime(');
