@@ -63,9 +63,10 @@ defineEmits<{
 @media (max-width: 768px) {
   .mobile-reader-controls {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 4px 8px;
     padding: 4px 10px;
     background-color: var(--sidebar-bg);
     border-bottom: 1px solid var(--border-color);

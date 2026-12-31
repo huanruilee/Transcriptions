@@ -8,6 +8,7 @@ import {
   captureReadingAnchor,
   loadPureReadingMode,
   restoreReadingAnchor,
+  restoreReadingAnchorStably,
   savePureReadingMode,
 } from '../../src/utils/pureReadingMode';
 
@@ -167,6 +168,13 @@ describe('純閱讀模式：DOM 契約', () => {
     expect(appSource).toContain('togglePureReadingMode');
   });
 
+  it('純閱讀暫停校核模式（不丟草稿）且手機控制列可換行（codex P2）', () => {
+    expect(appSource).toContain('proofreadSuspendedByPureReading');
+    expect(appSource).toContain('pureReadingAnchorCancel');
+    const mobileSource = fs.readFileSync('src/components/MobileReaderControls.vue', 'utf8');
+    expect(mobileSource).toMatch(/\.mobile-reader-controls\s*\{[^}]*flex-wrap:\s*wrap/);
+  });
+
   it('防白閃 script 位於 body 開 tag 之後且讀新 key', () => {
     const bodyIndex = indexHtml.indexOf('<body');
     const scriptIndex = indexHtml.indexOf('szyd-pure-reading-v1');
@@ -178,5 +186,93 @@ describe('純閱讀模式：DOM 契約', () => {
   it('純閱讀 CSS 以 body[data-pure-reading="true"] 為前綴且無硬編碼色', () => {
     expect(pureCss).toContain('body[data-pure-reading="true"]');
     expect(pureCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+  });
+});
+
+describe('純閱讀模式：錨點校正的 listener 清理（codex P2）', () => {
+  function fakeWindow() {
+    const listeners = new Map<string, Set<() => void>>();
+    const win = {
+      scrollY: 0,
+      scrollBy: () => {},
+      addEventListener: (type: string, fn: () => void) => {
+        if (!listeners.has(type)) listeners.set(type, new Set());
+        listeners.get(type)!.add(fn);
+      },
+      removeEventListener: (type: string, fn: () => void) => {
+        listeners.get(type)?.delete(fn);
+      },
+    };
+    const total = () => [...listeners.values()].reduce((n, set) => n + set.size, 0);
+    return {win, listeners, total};
+  }
+
+  function withFakeRaf(run: (flush: () => void) => void) {
+    const original = {raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame};
+    let queue: Array<{id: number; fn: FrameRequestCallback}> = [];
+    let nextId = 1;
+    (globalThis as any).requestAnimationFrame = (fn: FrameRequestCallback) => {
+      const id = nextId++;
+      queue.push({id, fn});
+      return id;
+    };
+    (globalThis as any).cancelAnimationFrame = (id: number) => {
+      queue = queue.filter((entry) => entry.id !== id);
+    };
+    const flush = () => {
+      const pending = queue;
+      queue = [];
+      for (const entry of pending) entry.fn(0);
+    };
+    try {
+      run(flush);
+    } finally {
+      (globalThis as any).requestAnimationFrame = original.raf;
+      (globalThis as any).cancelAnimationFrame = original.caf;
+    }
+  }
+
+  it('使用者捲動（wheel）後三個 listener 全部移除', () => {
+    withFakeRaf(() => {
+      const {win, listeners, total} = fakeWindow();
+      restoreReadingAnchorStably({id: null, offset: 0, scrollY: 0}, win, null, 3000);
+      expect(total()).toBe(3);
+      expect(listeners.get('wheel')!.size).toBe(1);
+      for (const fn of listeners.get('wheel')!) fn();
+      expect(total()).toBe(0);
+    });
+  });
+
+  it('逾時收斂後三個 listener 全部移除', () => {
+    withFakeRaf((flush) => {
+      const {win, total} = fakeWindow();
+      const realNow = Date.now;
+      let now = 1_000_000;
+      Date.now = () => now;
+      try {
+        restoreReadingAnchorStably({id: null, offset: 0, scrollY: 0}, win, null, 100);
+        expect(total()).toBe(3);
+        flush();
+        expect(total()).toBe(3);
+        now += 1000;
+        flush();
+        expect(total()).toBe(0);
+      } finally {
+        Date.now = realNow;
+      }
+    });
+  });
+
+  it('重複呼叫後取消前一次，不會累積 listener', () => {
+    withFakeRaf(() => {
+      const {win, total} = fakeWindow();
+      const anchor = {id: null, offset: 0, scrollY: 0};
+      const first = restoreReadingAnchorStably(anchor, win, null, 3000);
+      expect(total()).toBe(3);
+      first();
+      expect(total()).toBe(0);
+      restoreReadingAnchorStably(anchor, win, null, 3000);
+      expect(total()).toBe(3);
+    });
   });
 });

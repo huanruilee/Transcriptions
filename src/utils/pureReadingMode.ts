@@ -173,14 +173,31 @@ export function restoreReadingAnchorStably(
     return () => {};
   }
   let stopped = false;
+  let cleaned = false;
   let handle = 0;
   const started = Date.now();
-  // 使用者主動捲動就停止校正，避免與使用者操作競爭。
-  const onUserInput = () => { stopped = true; };
   const target: unknown = win as unknown as {
     addEventListener?: (type: string, fn: () => void) => void;
     removeEventListener?: (type: string, fn: () => void) => void;
   };
+  // 逾時、使用者介入與外部取消都走同一條清理：移除 listener 並停止 rAF，
+  // 否則每次進出純閱讀都會留下三個 listener 疊加到會話結束。
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
+    stopped = true;
+    if (handle && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(handle);
+    handle = 0;
+    try {
+      target?.removeEventListener?.('wheel', onUserInput);
+      target?.removeEventListener?.('touchstart', onUserInput);
+      target?.removeEventListener?.('keydown', onUserInput);
+    } catch {
+      /* noop */
+    }
+  };
+  // 使用者主動捲動就停止校正，避免與使用者操作競爭。
+  const onUserInput = () => { cleanup(); };
   try {
     target?.addEventListener?.('wheel', onUserInput);
     target?.addEventListener?.('touchstart', onUserInput);
@@ -194,18 +211,8 @@ export function restoreReadingAnchorStably(
     const delta = restoreAnchorOnce(anchor, win, doc);
     if (onDelta) onDelta(delta);
     if (Date.now() - started < durationMs) handle = raf(step);
+    else cleanup();
   };
   handle = raf(step);
-  return () => {
-    stopped = true;
-    if (handle && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(handle);
-    try {
-      target?.removeEventListener?.('wheel', onUserInput);
-      target?.removeEventListener?.('touchstart', onUserInput);
-      target?.removeEventListener?.('keydown', onUserInput);
-    } catch {
-      /* noop */
-    }
-  };
+  return cleanup;
 }
-

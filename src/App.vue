@@ -3163,13 +3163,16 @@ function zoomFont(delta: number) {
 }
 
 // 純閱讀模式（P0-3）：進入／退出都先擷取段落錨點，版面變動後還原同一視口位置。
+let pureReadingAnchorCancel: (() => void) | null = null;
 async function togglePureReadingMode() {
   const anchor = captureReadingAnchor();
   uiStore.togglePureReadingMode();
   if (uiStore.pureReadingMode) uiStore.closeAllDrawers();
   await nextTick();
   // 版面在隱藏 chrome 後仍會逐幀微調（字體／圖片），短時間窗內持續校正錨點。
-  restoreReadingAnchorStably(anchor, undefined, undefined, 3000);
+  // 先取消前一輪校正（避免 listener 堆疊），並保留 handle 供 unmount 清理。
+  pureReadingAnchorCancel?.();
+  pureReadingAnchorCancel = restoreReadingAnchorStably(anchor, undefined, undefined, 3000);
 }
 
 function toggleAutoFollow() {
@@ -3400,7 +3403,24 @@ watch(() => uiStore.pureReadingMode, (enabled) => {
   applyPureReadingBodyFlag(Boolean(enabled));
 }, { immediate: true });
 
+// 純閱讀模式會暫停校核模式（ProofreadPanel 會把未儲存草稿 persistDraft 後才卸載，
+// 不會丟失編輯）；退出純閱讀時還原原本的校核狀態。
+const proofreadSuspendedByPureReading = ref(false);
+watch(() => uiStore.pureReadingMode, (enabled) => {
+  if (enabled) {
+    if (proofreadMode.value) {
+      proofreadMode.value = false;
+      proofreadSuspendedByPureReading.value = true;
+    }
+  } else if (proofreadSuspendedByPureReading.value) {
+    proofreadSuspendedByPureReading.value = false;
+    proofreadMode.value = true;
+  }
+}, { immediate: true });
+
 onUnmounted(() => {
+  pureReadingAnchorCancel?.();
+  pureReadingAnchorCancel = null;
   applyPureReadingBodyFlag(false);
 });
 

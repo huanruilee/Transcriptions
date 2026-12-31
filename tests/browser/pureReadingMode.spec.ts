@@ -230,3 +230,55 @@ test('純閱讀模式：320/375/390/430 進出、捲動還原、狀態保留與�
  await safeClick(page,page.locator('[data-testid="pure-reading-exit"]'));
  await expect(page.locator('body')).not.toHaveAttribute('data-pure-reading','true');
 });
+
+test('純閱讀模式：進入時暫停校核模式並在退出後還原（codex P2）',async({page})=>{
+ test.setTimeout(90000);
+ await page.route('**/*.mp3',route=>route.abort());
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('?course=san-zhu-yao-dao&proofread=1#session-01');
+ await expect(page.locator('.transcript-article')).toBeVisible();
+ await expect(page.locator('#pure-reading-toggle')).toHaveCount(1);
+ await expect(page.locator('.proofread-panel')).toBeVisible();
+ await expect(page.locator('.paragraph-block')).toHaveCount(0);
+
+ const trigger=await pureReadingTrigger(page);
+ await safeClick(page,trigger);
+ await expect(page.locator('body')).toHaveAttribute('data-pure-reading','true');
+ // 校核面板必須讓位：正文要真的出現，且 fixed 校核列不可留在畫面上
+ await expect(page.locator('.proofread-panel')).toHaveCount(0);
+ await expect(page.locator('.paragraph-block').first()).toBeVisible();
+
+ await safeClick(page,page.locator('[data-testid="pure-reading-exit"]'));
+ await expect(page.locator('body')).not.toHaveAttribute('data-pure-reading','true');
+ await expect(page.locator('.proofread-panel')).toBeVisible();
+});
+
+test('純閱讀模式：倍速與播放進度狀態保留（不因切換重置）',async({page})=>{
+ test.setTimeout(90000);
+ await page.route('**/*.mp3',route=>route.abort());
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(READER_URL);
+ await waitForReader(page);
+
+ // 先用既有倍速鈕把倍速調離 1.0x
+ const rateBtn=page.locator('#playback-rate-btn');
+ await expect(rateBtn).toBeVisible();
+ const beforeRate=await rateBtn.innerText();
+ await safeClick(page,rateBtn);
+ const rate=await rateBtn.innerText();
+ expect(rate,`倍速應已改變（原 ${beforeRate}）`).not.toBe(beforeRate);
+ const numeric=Number(rate.replace('x',''));
+
+ await safeClick(page,await pureReadingTrigger(page));
+ await expect(page.locator('body')).toHaveAttribute('data-pure-reading','true');
+ // 播放器列雖隱藏，音檔仍在且倍速未被重置
+ await expect(page.locator('.fixed-player')).toBeHidden();
+ // 音檔元素仍在（playbackrate 屬性＝store 的倍速；音源在此測試被 route 攔截，故不檢查實際播放）
+ await expect(page.locator('#audio-element')).toHaveAttribute('playbackrate',numeric.toFixed(1));
+ const prefs=await page.evaluate(()=>JSON.parse(localStorage.getItem('transcriptions-reader:v1')||'{}'));
+ expect(prefs.preferences?.playbackRate).toBe(numeric);
+
+ await safeClick(page,page.locator('[data-testid="pure-reading-exit"]'));
+ await expect(page.locator('body')).not.toHaveAttribute('data-pure-reading','true');
+ await expect(page.locator('#playback-rate-btn')).toHaveText(rate);
+});
