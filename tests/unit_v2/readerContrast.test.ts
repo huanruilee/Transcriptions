@@ -16,7 +16,7 @@ describe('純閱讀模式（P0-3）三主題對比（重用 themeTokens.calculat
  const combos:[string,string,string][]=[
   ['text-main','bg-color','正文 text-main on bg-color'],
   ['text-main','sidebar-bg','純閱讀工具列 text-main on sidebar-bg'],
-  ['text-muted','bg-color','純閱讀字級比例 text-muted on bg-color'],
+  ['text-muted','sidebar-bg','純閱讀字級比例 text-muted on sidebar-bg（工具列底色）'],
   ['text-main','card-bg','工具列按鈕 text-main on card-bg'],
  ];
  for(const theme of ['parchment','zen-dark','sepia']){

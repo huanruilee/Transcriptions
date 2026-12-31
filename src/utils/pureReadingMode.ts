@@ -156,8 +156,9 @@ function restoreAnchorOnce(
 
 /**
  * 版面在隱藏 chrome 後仍會持續位移（字體／圖片／重排），
- * 單次還原會偏移；此函式逐幀校正直到錨點回到原視口位置（連續數幀收斂）或逾時。
- * 回傳取消函式；逾時後自動停止，不會與使用者捲動長期競爭。
+ * 單次還原會偏移；此函式在 durationMs 時間窗內逐幀把錨點拉回原視口位置
+ * （窗內持續校正，因為版面可能晚於第一幀才穩定），逾時或使用者介入即清理 listener。
+ * 回傳取消函式（同時移除 listener 並 cancel 已排的 rAF）。
  */
 export function restoreReadingAnchorStably(
   anchor: ReadingAnchor | null | undefined,
@@ -176,8 +177,8 @@ export function restoreReadingAnchorStably(
   let cleaned = false;
   let handle = 0;
   const started = Date.now();
-  const target: unknown = win as unknown as {
-    addEventListener?: (type: string, fn: () => void) => void;
+  const target = win as unknown as {
+    addEventListener?: (type: string, fn: () => void, options?: { passive?: boolean }) => void;
     removeEventListener?: (type: string, fn: () => void) => void;
   };
   // 逾時、使用者介入與外部取消都走同一條清理：移除 listener 並停止 rAF，
@@ -199,8 +200,8 @@ export function restoreReadingAnchorStably(
   // 使用者主動捲動就停止校正，避免與使用者操作競爭。
   const onUserInput = () => { cleanup(); };
   try {
-    target?.addEventListener?.('wheel', onUserInput);
-    target?.addEventListener?.('touchstart', onUserInput);
+    target?.addEventListener?.('wheel', onUserInput, { passive: true });
+    target?.addEventListener?.('touchstart', onUserInput, { passive: true });
     target?.addEventListener?.('keydown', onUserInput);
   } catch {
     /* noop */

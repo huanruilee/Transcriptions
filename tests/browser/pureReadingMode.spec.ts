@@ -156,7 +156,6 @@ test('純閱讀模式：320/375/390/430 進出、捲動還原、狀態保留與�
   await expect(page.locator('.paragraph-block').first()).toBeVisible();
   await page.waitForTimeout(1200);
   const afterEnter=await viewportAnchor(page);
-  console.log('DEBUG',width,JSON.stringify({before,afterEnter}));
   const toolbarBox=await page.locator('[data-testid="pure-reading-toolbar"]').boundingBox();
   expect(toolbarBox!.x,'toolbar 不出視口左緣').toBeGreaterThanOrEqual(0);
   expect(toolbarBox!.x+toolbarBox!.width,'toolbar 不出視口右緣').toBeLessThanOrEqual(width+1);
@@ -192,23 +191,13 @@ test('純閱讀模式：320/375/390/430 進出、捲動還原、狀態保留與�
  });
  expect(early.readerKey).toBe(sentinel);
 
- // 播放保留：音檔仍在 DOM、倍速不變、深連結 URL 不變
- const media=await page.evaluate(()=>{
-  const audio=document.getElementById('audio-element') as HTMLAudioElement|null;
-  if(audio){audio.playbackRate=1.5;}
-  return {hasAudio:Boolean(audio),rate:audio?.playbackRate??null};
- });
+ // 播放保留：音檔仍在 DOM、深連結 URL 不變（倍速保留由下方獨立測試驗證）
  await expect(page.locator('#audio-element')).toHaveCount(1);
  expect(await page.evaluate(()=>document.getElementById('audio-element')?.getAttribute('src')!==undefined)).toBe(true);
  await page.reload({waitUntil:'domcontentloaded'});
  // 防白閃：DOMContentLoaded 時 body 已帶 data-pure-reading（script 在 body 開 tag 之後）
  await expect(page.locator('body')).toHaveAttribute('data-pure-reading','true');
  await expect(page.locator('[data-testid="pure-reading-toolbar"]')).toBeVisible();
- const persistedRate=await page.evaluate(()=>{
-  const audio=document.getElementById('audio-element') as HTMLAudioElement|null;
-  return {rate:audio?.playbackRate??null,rateAttr:audio?.getAttribute('playbackrate')??null};
- });
- expect(media.hasAudio).toBe(true);
  expect(await page.evaluate(()=>window.location.hash)).toBe('#session-01');
 
  // 三主題對比（實測 computed style，不看 CSS 值）
@@ -225,7 +214,7 @@ test('純閱讀模式：320/375/390/430 進出、捲動還原、狀態保留與�
   expect(button.ratio,`${theme} 工具列按鈕對比`).toBeGreaterThanOrEqual(4.5);
  }
 
- const evidence={viewportResults:results,persisted:early,persistedRate,themeResults};
+ const evidence={viewportResults:results,persisted:early,themeResults};
  fs.writeFileSync(path.join(QA_DIR,'pure-reading-evidence.json'),JSON.stringify(evidence,null,2));
  await safeClick(page,page.locator('[data-testid="pure-reading-exit"]'));
  await expect(page.locator('body')).not.toHaveAttribute('data-pure-reading','true');

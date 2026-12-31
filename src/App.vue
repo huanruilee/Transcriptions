@@ -3172,6 +3172,8 @@ async function togglePureReadingMode() {
   // 版面在隱藏 chrome 後仍會逐幀微調（字體／圖片），短時間窗內持續校正錨點。
   // 先取消前一輪校正（避免 listener 堆疊），並保留 handle 供 unmount 清理。
   pureReadingAnchorCancel?.();
+  // 還原捲動屬程式捲動：標記抑制窗口，避免被 onUserScroll 誤判成使用者手動捲離（自動跟隨被關掉）。
+  markProgrammaticScroll(3200);
   pureReadingAnchorCancel = restoreReadingAnchorStably(anchor, undefined, undefined, 3000);
 }
 
