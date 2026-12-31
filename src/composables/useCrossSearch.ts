@@ -86,7 +86,7 @@ export function useCrossSearch(measureLayout:()=>unknown=()=>{},measureFilters:(
     .then(r=>{if(!r.ok)throw new Error('隱藏索引載入失敗');return r.json();})
     .then(m=>{if(m.version!==2||m.scope!=='hidden'||!Array.isArray(m.courses))throw new Error('隱藏索引版本不符');
      if(!disposed&&secretEntry.unlocked&&generation===hiddenGeneration){hiddenManifest.value=m;hiddenError.value='';}return m;})
-    .catch(e=>{if(!disposed&&secretEntry.unlocked&&generation===hiddenGeneration)hiddenError.value=String(e.message);hiddenPromise=null;return null;});
+    .catch(e=>{if(generation===hiddenGeneration){if(!disposed&&secretEntry.unlocked)hiddenError.value=String(e.message);hiddenPromise=null;}return null;});
   }
   return hiddenPromise;
  }
@@ -116,7 +116,10 @@ export function useCrossSearch(measureLayout:()=>unknown=()=>{},measureFilters:(
  function requestBatch(continuation:boolean){
   const term=query.value.trim();
   const request=++id;loading.value=true;error.value='';
-  return Promise.all([loadManifest(),loadHiddenManifest()]).then(([manifest])=>{
+  // 續批沿用首次搜尋已定案的 targets；只在非續批時取隱藏索引，
+  // 避免隱藏索引持續失敗時每批重發請求（重試風暴）或中途翻轉 hidden 範圍。
+  const hiddenLoad=continuation?Promise.resolve(null):loadHiddenManifest();
+  return Promise.all([loadManifest(),hiddenLoad]).then(([manifest])=>{
    if(request!==id)return;
    if(!continuation){
     total.value=0;next=0;batchesDone.value=0;shardsSearched.value=0;sessionsCovered.value=0;coveredSessions=new Set();

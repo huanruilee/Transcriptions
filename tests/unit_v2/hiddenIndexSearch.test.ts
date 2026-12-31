@@ -8,8 +8,8 @@ const hidden=['cs-31a390d2b7f08ec2edb01da1b97e4b314d997111','cs-3a47579e4f8ed153
 const course=(id:string)=>({courseId:id,courseTitle:id,sessionList:[],nodeList:[],shards:[{path:`search-index/${hidden.includes(id)?'hidden/':''}${id}.json`,gzipBytes:100,sessionIds:['01'],nodeIds:[]}]});
 afterEach(()=>{vi.unstubAllGlobals();localStorage.clear();});
 async function settle(){await flushPromises();await new Promise(r=>setTimeout(r,10));await flushPromises();}
-function setup(fail=false){
- const fetcher=vi.fn(async(url:string)=>({ok:!url.includes('/hidden/')||!fail,json:async()=>({version:2,scope:url.includes('/hidden/')?'hidden':'public',courses:url.includes('/hidden/')?hidden.map(course):[course('public'),course(hidden[0])]})}));
+function setup(fail=false,preFetch?:any){
+ const fetcher=preFetch||vi.fn(async(url:string)=>({ok:!url.includes('/hidden/')||!fail,json:async()=>({version:2,scope:url.includes('/hidden/')?'hidden':'public',courses:url.includes('/hidden/')?hidden.map(course):[course('public'),course(hidden[0])]})}));
  vi.stubGlobal('fetch',fetcher);const sent:any[]=[];const workers:any[]=[];
  vi.stubGlobal('Worker',class {onmessage:any;terminate=vi.fn();constructor(){workers.push(this);}postMessage(m:any){if(m.cancel)return;sent.push(m);queueMicrotask(()=>{const b=planBatch(m.targets,m.start);this.onmessage?.({data:{id:m.id,next:b.next,complete:b.complete,total:b.targets.length,results:b.targets.map((t:any)=>({key:t.path,url:`?course=${t.courseId}`,snippet:{before:t.courseId},tier:'初稿'}))}});});}});
  const pinia=createPinia();const wrapper=mount(CrossSearchPanel,{global:{plugins:[pinia]}});const store=useSecretEntryStore(pinia);
@@ -41,6 +41,35 @@ it('隱藏 manifest 暫時失敗後，下一次搜尋會重試並恢復隱藏範
  store.unlocked=true;await settle();expect(w.get('section').attributes('data-hidden-index')).toBe('off');expect(hiddenCalls).toBe(1);
  await search();expect(hiddenCalls).toBe(2);expect(w.get('section').attributes('data-hidden-index')).toBe('on');
  expect(w.findAll('select[data-testid="cross-search-course"] option')).toHaveLength(4);w.unmount();
+});
+it('隱藏索引持續失敗時，自動續批不會每批重發 hidden 請求',async()=>{
+ const manyShards={...course('public'),shards:[0,1,2].map((n:number)=>({path:`search-index/${n}.json`,gzipBytes:100,sessionIds:['01'],nodeIds:[]}))};
+ let hiddenCalls=0;
+ const fetcher=vi.fn(async(url:string)=>{
+  if(url.includes('/hidden/')){hiddenCalls+=1;return {ok:false,json:async()=>({})};}
+  return {ok:true,json:async()=>({version:2,scope:'public',courses:[manyShards]})};});
+ const {wrapper:w,store,search}=setup(false,fetcher);
+ store.unlocked=true;await settle();expect(hiddenCalls).toBe(1);
+ await search();expect(hiddenCalls).toBe(2);
+ expect(Number(w.get('section').attributes('data-shards-total'))).toBe(3);
+ expect(Number(w.get('section').attributes('data-batches-done'))).toBeGreaterThanOrEqual(2);
+ w.unmount();
+});
+it('舊世代的 hidden manifest 失敗不清掉新世代快取',async()=>{
+ const {wrapper:w,store,search}=setup();await settle();const pending:any[]=[];
+ const fetcher=vi.fn((url:string)=>url.includes('/hidden/')
+  ?new Promise((res,rej)=>pending.push({res,rej}))
+  :Promise.resolve({ok:true,json:async()=>({version:2,scope:'public',courses:[course('public'),course(hidden[0])]})}));
+ vi.stubGlobal('fetch',fetcher);
+ store.unlocked=true;await settle();expect(pending).toHaveLength(1);
+ store.lock();await settle();store.unlocked=true;await settle();expect(pending).toHaveLength(2);
+ pending[1].res({ok:true,json:async()=>({version:2,scope:'hidden',courses:hidden.map(course)})});await settle();
+ expect(w.get('section').attributes('data-hidden-index')).toBe('on');
+ pending[0].rej(new Error('舊世代失敗'));await settle();
+ const hiddenCalls=fetcher.mock.calls.filter(([u]:any)=>u.includes('/hidden/')).length;
+ await search();
+ expect(fetcher.mock.calls.filter(([u]:any)=>u.includes('/hidden/')).length).toBe(hiddenCalls);
+ expect(w.get('section').attributes('data-hidden-index')).toBe('on');w.unmount();
 });
 it('清除解鎖後丟棄尚未回傳的 hidden manifest',async()=>{
  const {wrapper:w,store}=setup();await settle();let resolve:any;
