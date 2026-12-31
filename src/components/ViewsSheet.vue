@@ -15,10 +15,11 @@
 <script setup lang="ts">
 import {nextTick,onUnmounted,ref,watch} from 'vue';
 import {useUIStore} from '../stores/ui';
+import {markProgrammaticScroll} from '../utils/programmaticScroll';
 import type {ThemeId} from '../styles/themeTokens';
 const ui=useUIStore();const open=ref(false);const trigger=ref<HTMLButtonElement>();const panel=ref<HTMLElement>();
 let savedOverflow='';let savedScroll=0;let locked=false;
-function unlock(){if(!locked)return;document.body.style.overflow=savedOverflow;window.scrollTo(0,savedScroll);locked=false;}
+function unlock(){if(!locked)return;document.body.style.overflow=savedOverflow;markProgrammaticScroll(600);window.scrollTo(0,savedScroll);locked=false;}
 function close(){open.value=false;}
 function trapFocus(event:KeyboardEvent){
  const items=panel.value?.querySelectorAll<HTMLElement>('button,input,select');if(!items?.length)return;
