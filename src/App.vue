@@ -1,5 +1,5 @@
 <template>
-  <div class="app-root" :class="{ 'video-mini-active': videoMode === 'mini', 'reader-scroll-locked': playerStore.isUserScrolling, 'hide-review-marks': !uiStore.showReviewMarks }" :style="{ '--font-scale': uiStore.fontSizeRatio, '--sidebar-width': `${sidebarWidth}px` }">
+  <div class="app-root" :class="{ 'video-mini-active': videoMode === 'mini', 'reader-scroll-locked': playerStore.isUserScrolling, 'hide-review-marks': !uiStore.showReviewMarks, 'pure-reading': uiStore.pureReadingMode }" :style="{ '--font-scale': uiStore.fontSizeRatio, '--sidebar-width': `${sidebarWidth}px` }">
     <main v-if="isCourseChooserOpen" id="course-chooser" class="course-chooser">
       <button
         v-if="canResumeReading"
@@ -105,6 +105,14 @@
       </section>
     </main>
     <template v-else>
+    <PureReadingToolbar
+      v-if="uiStore.pureReadingMode"
+      :theme="uiStore.theme"
+      :font-size-ratio="uiStore.fontSizeRatio"
+      @set-theme="setTheme"
+      @zoom-font="zoomFont"
+      @exit="togglePureReadingMode"
+    />
     <!-- 閱讀頁右上角玻璃返回鈕（手機限定；桌機由 header 右群導航） -->
     <button
       class="glass-back-btn glass-back-reader"
@@ -190,6 +198,17 @@
           @click="handleDownloadTranscript"
         >
           逐字稿
+        </button>
+        <button
+          id="pure-reading-toggle"
+          class="header-btn"
+          data-testid="pure-reading-toggle"
+          aria-label="切換純閱讀模式"
+          :aria-pressed="uiStore.pureReadingMode"
+          title="純閱讀模式（隱藏播放器列、目錄與科判面板）"
+          @click="togglePureReadingMode"
+        >
+          純閱讀
         </button>
         <div class="theme-selector">
           <button
@@ -277,6 +296,7 @@
       @set-theme="setTheme"
       @zoom-font="zoomFont"
       @toggle-auto-follow="toggleAutoFollow"
+      @toggle-pure-reading="togglePureReadingMode"
     />
 
     <!-- 主體佈局容器 -->
@@ -1094,6 +1114,8 @@ import ViewsSheet from './components/ViewsSheet.vue';
 import CopyrightNotice from './components/CopyrightNotice.vue';
 import ReaderNotice from './components/ReaderNotice.vue';
 import MobileReaderControls from './components/MobileReaderControls.vue';
+import PureReadingToolbar from './components/PureReadingToolbar.vue';
+import { applyPureReadingBodyFlag, captureReadingAnchor, restoreReadingAnchorStably } from './utils/pureReadingMode';
 import { resolveTrustTier } from './utils/trustStatus';
 import { searchSentences, navigateMatch, type SearchMatch } from './composables/useSearchEngine';
 import { getPrevNextSessions, naturalSortSessions } from './composables/useSessionNavigation';
@@ -3140,6 +3162,23 @@ function zoomFont(delta: number) {
   saveReaderPreferences({ fontSizeRatio: uiStore.fontSizeRatio });
 }
 
+// 純閱讀模式（P0-3）：進入／退出都先擷取段落錨點，版面變動後還原同一視口位置。
+let pureReadingAnchorCancel: (() => void) | null = null;
+async function togglePureReadingMode() {
+  const anchor = captureReadingAnchor();
+  uiStore.togglePureReadingMode();
+  if (uiStore.pureReadingMode) uiStore.closeAllDrawers();
+  await nextTick();
+  // 版面在隱藏 chrome 後仍會逐幀微調（字體／圖片），短時間窗內持續校正錨點。
+  // 先取消前一輪校正（避免 listener 堆疊），並保留 handle 供 unmount 清理。
+  pureReadingAnchorCancel?.();
+  // 還原捲動屬程式捲動：標記抑制窗口，避免被 onUserScroll 誤判成使用者手動捲離（自動跟隨被關掉）。
+  markProgrammaticScroll(3200);
+  // 同時凍結自動跟隨，否則播放中的「回到當前句」自動捲動會與 3 秒錨點校正互相拉扯。
+  freezeAutoScroll(3200);
+  pureReadingAnchorCancel = restoreReadingAnchorStably(anchor, undefined, undefined, 3000);
+}
+
 function toggleAutoFollow() {
   uiStore.toggleAutoFollow();
   saveReaderPreferences({ autoFollow: uiStore.autoFollow });
@@ -3361,6 +3400,32 @@ watch(() => playerStore.playbackRate, (rate) => {
 watch(() => uiStore.theme, (theme) => {
   if (typeof document !== 'undefined') document.body.setAttribute('data-theme', theme);
   saveReaderPreferences({ theme });
+});
+
+// 純閱讀模式：body 屬性為 CSS 唯一開關（tokens.css 主題真相不動）。
+watch(() => uiStore.pureReadingMode, (enabled) => {
+  applyPureReadingBodyFlag(Boolean(enabled));
+}, { immediate: true });
+
+// 純閱讀模式會暫停校核模式（ProofreadPanel 會把未儲存草稿 persistDraft 後才卸載，
+// 不會丟失編輯）；退出純閱讀時還原原本的校核狀態。
+const proofreadSuspendedByPureReading = ref(false);
+watch(() => uiStore.pureReadingMode, (enabled) => {
+  if (enabled) {
+    if (proofreadMode.value) {
+      proofreadMode.value = false;
+      proofreadSuspendedByPureReading.value = true;
+    }
+  } else if (proofreadSuspendedByPureReading.value) {
+    proofreadSuspendedByPureReading.value = false;
+    proofreadMode.value = true;
+  }
+}, { immediate: true });
+
+onUnmounted(() => {
+  pureReadingAnchorCancel?.();
+  pureReadingAnchorCancel = null;
+  applyPureReadingBodyFlag(false);
 });
 
 watch(() => uiStore.fontSizeRatio, (fontSizeRatio) => {

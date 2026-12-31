@@ -4,6 +4,7 @@ import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import App from './App.vue';
 import './styles/tokens.css';
+import './styles/pureReading.css';
 
 async function bootstrap() {
   if ('serviceWorker' in navigator && import.meta.env.DEV) {
