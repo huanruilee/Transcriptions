@@ -3,14 +3,19 @@ import {test, expect} from '@playwright/test';
 const COURSE = 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770';
 const SESSION = '26';
 
+// 句號固定為 seg-3706：session_26 校稿後（badge 清理／新共識重跑）原 seg-0049 的
+// originalText 已與現行正文不符，建議側錄依 fail-closed 設計不再顯示該句徽章；
+// seg-3706 是現行正文仍與側錄 originalText 相符且含 2 列建議的句子。
+const SENTENCE = 'seg-3706';
+
 test('reader AI 建議：徽章、面板鍵盤裁決、localStorage 與 JSON 匯出', async ({page}) => {
   await page.addInitScript(() => {
     localStorage.removeItem('reader-adjudication:v1:cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770:26');
   });
   await page.goto(`?course=${COURSE}#session-${SESSION}`, {waitUntil: 'domcontentloaded'});
-  const badge = page.locator('[data-testid="suggestion-badge-seg-0049"]');
+  const badge = page.locator(`[data-testid="suggestion-badge-${SENTENCE}"]`);
   await expect(badge).toBeVisible();
-  const sentenceBefore = await page.locator('#seg-0049').innerText();
+  const sentenceBefore = await page.locator(`#${SENTENCE}`).innerText();
 
   await badge.click();
   const panel = page.locator('[data-testid="suggestion-panel"]');
@@ -57,8 +62,8 @@ test('reader AI 建議：徽章、面板鍵盤裁決、localStorage 與 JSON 匯
   expect(parsed.decisions.length).toBeGreaterThan(0);
 
   // 正文未被覆寫：原句文字不變，接受僅以顯示層標記（del/ins）。
-  const sentenceAfter = await page.locator('#seg-0049').innerText();
-  expect(sentenceAfter.startsWith(sentenceBefore.trim()) || sentenceAfter.includes('連同一兩張')).toBe(true);
+  const sentenceAfter = await page.locator(`#${SENTENCE}`).innerText();
+  expect(sentenceAfter.startsWith(sentenceBefore.trim()) || sentenceAfter.includes('前面詩節又講到')).toBe(true);
   await expect(panel).toContainText('版權屬原作者，此處僅自學參考用，禁止轉載。');
 
   // Escape 關閉面板；關閉後全域 j/k 恢復。
