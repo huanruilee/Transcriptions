@@ -1,4 +1,5 @@
 import {loadReaderPreferences,saveReaderPreferences} from '../utils/readerPersistence';
+import {loadPureReadingMode,savePureReadingMode} from '../utils/pureReadingMode';
 import { defineStore } from 'pinia';
 import { type ThemeId } from '../styles/themeTokens';
 
@@ -7,6 +8,7 @@ export type MobileVideoMode = 'audio-only' | 'sticky-video';
 export const useUIStore = defineStore('ui', {
   state: () => ({
     ...loadReaderPreferences(),
+    pureReadingMode: loadPureReadingMode(),
     mobileVideoMode: 'audio-only' as MobileVideoMode,
     isMobileDrawerOpen: false,
     isTOCSheetOpen: false,
@@ -29,6 +31,16 @@ export const useUIStore = defineStore('ui', {
     setTheme(newTheme: ThemeId) {
       this.theme = newTheme;
       saveReaderPreferences({theme:this.theme});
+    },
+
+    setPureReadingMode(enabled: boolean) {
+      this.pureReadingMode = Boolean(enabled);
+      savePureReadingMode(this.pureReadingMode);
+      return this.pureReadingMode;
+    },
+
+    togglePureReadingMode() {
+      return this.setPureReadingMode(!this.pureReadingMode);
     },
 
     setFontSizeRatio(ratio: number) {

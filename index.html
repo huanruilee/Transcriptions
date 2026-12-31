@@ -15,6 +15,9 @@
         if (theme === 'zen-dark' || theme === 'sepia' || theme === 'parchment') {
           document.body.setAttribute('data-theme', theme);
         }
+        if (localStorage.getItem('szyd-pure-reading-v1') === 'true') {
+          document.body.setAttribute('data-pure-reading', 'true');
+        }
       } catch (e) {}
     </script>
     <div id="app"></div>

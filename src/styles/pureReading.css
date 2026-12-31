@@ -1,0 +1,42 @@
+/*
+ * 純閱讀模式（P0-3）
+ * 以 body[data-pure-reading="true"] 為唯一開關：隱藏播放器列、TOC、科判面板等 chrome，
+ * 只留正文＋主題／字級控制（PureReadingToolbar）。全部使用 tokens.css 的 var(--*)，不硬編碼色。
+ */
+
+body[data-pure-reading="true"] .app-header,
+body[data-pure-reading="true"] .glass-back-reader,
+body[data-pure-reading="true"] .sidebar,
+body[data-pure-reading="true"] .sidebar-backdrop,
+body[data-pure-reading="true"] .sidebar-expand-btn,
+body[data-pure-reading="true"] .mobile-reader-controls,
+body[data-pure-reading="true"] .fixed-player,
+body[data-pure-reading="true"] .reader-breadcrumb,
+body[data-pure-reading="true"] .sticky-doctrinal-bar,
+body[data-pure-reading="true"] #toc-container,
+body[data-pure-reading="true"] .study-scaffolding-panel,
+body[data-pure-reading="true"] .source-outline,
+body[data-pure-reading="true"] .transcript-overview,
+body[data-pure-reading="true"] .adjudication-panel,
+body[data-pure-reading="true"] .suggestion-panel,
+body[data-pure-reading="true"] .floating-reader-actions,
+body[data-pure-reading="true"] .toc-bottom-sheet,
+body[data-pure-reading="true"] .toc-sheet-backdrop,
+body[data-pure-reading="true"] .proofread-toggle {
+  display: none !important;
+}
+
+/* 只移除底部播放器預留高度；正文欄寬／內距維持原樣，避免文字重排造成捲動位置漂移。 */
+body[data-pure-reading="true"] .app-root {
+  padding-bottom: 32px;
+}
+
+body[data-pure-reading="true"] .session-header-actions,
+body[data-pure-reading="true"] .session-article-meta {
+  display: none;
+}
+
+body[data-pure-reading="true"] .transcript-article {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+}

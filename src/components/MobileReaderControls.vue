@@ -38,6 +38,13 @@
       :aria-pressed="autoFollow"
       @click="$emit('toggle-auto-follow')"
     >跟隨 {{ autoFollow ? '開' : '關' }}</button>
+    <button
+      type="button"
+      class="mobile-follow-toggle"
+      data-testid="mobile-pure-reading-toggle"
+      aria-label="切換純閱讀模式（手機控制列）"
+      @click="$emit('toggle-pure-reading')"
+    >純閱讀</button>
   </nav>
 </template>
 
@@ -47,6 +54,7 @@ defineEmits<{
   (e: 'set-theme', theme: string): void;
   (e: 'zoom-font', delta: number): void;
   (e: 'toggle-auto-follow'): void;
+  (e: 'toggle-pure-reading'): void;
 }>();
 </script>
 
