@@ -935,10 +935,10 @@
             type="range"
             class="custom-seek-slider compact-seek-slider"
             min="0"
-            :max="mediaDuration || 100"
+            :max="compactSeekMax"
             :value="playerStore.currentTime"
             aria-label="播放進度"
-            @input="onSeekSliderChange"
+            @input="onCompactSeekInput"
           />
           <span class="compact-time-readout">{{ formatTime(playerStore.currentTime) }} / {{ mediaDuration ? formatTime(mediaDuration) : '--:--' }}</span>
         </div>
@@ -956,6 +956,7 @@
           @play="onNativePlay"
           @pause="onNativePause"
           @error="onNativeAudioError"
+          @loadedmetadata="onCompactAudioMetadata"
         ></audio>
 
         <!-- 狀態與當前句（≤430px 第二列中欄）：載入中與當前句共用同一格，不新增列 -->
@@ -1586,6 +1587,8 @@ let sessionAbort: AbortController | null = null;
 let tocSeekTimer: ReturnType<typeof setTimeout> | null = null;
 const isMediaPlaying = ref(false);
 const mediaDuration = ref(0);
+// P0-1：精簡進度條上限用的音訊實際長度（載入 metadata 後填入，換講時歸零）。
+const compactAudioDuration = ref(0);
 const currentSpeaker = ref('');
 let lastPersistedPosition = -1;
 let loadedPlaybackIdentity: { courseId: string; sessionId: string } | null = null;
@@ -1913,6 +1916,44 @@ function onSeekSliderChange(e: Event) {
   const time = parseFloat(target.value);
   seekToTime(time);
 }
+
+// P0-1：≤430px 精簡進度條。mp3 暫停中拖曳只定位、不自動播放（原生 audio chrome 的既定行為）；
+// 播放中才沿用 seekToTime 的續播路徑。YouTube 課程照舊走 seekToTime。
+function onCompactSeekInput(e: Event) {
+  const target = e.target as HTMLInputElement;
+  const time = parseFloat(target.value);
+  if (!Number.isFinite(time)) return;
+  if (activeMediaType.value !== 'audio/mp3') {
+    seekToTime(time);
+    return;
+  }
+  const audioEl = document.getElementById('audio-element') as HTMLAudioElement | null;
+  if (audioEl && !audioEl.paused) {
+    seekToTime(time);
+    return;
+  }
+  if (isReaderDisposed) return;
+  proofreadEnd = null;
+  hasMediaEnded.value = false;
+  playerStore.updateTime(time);
+  explicitZeroSeek = Number(time) === 0;
+  persistCurrentPlaybackPosition(true);
+  if (audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+    try { audioEl.currentTime = Math.min(time, audioEl.duration); } catch { /* 媒體尚未就緒時忽略 */ }
+  }
+}
+
+// 精簡進度條上限優先用音訊實際長度（載入後才知道），退回 session 時長。
+function onCompactAudioMetadata(e: Event) {
+  const el = e.target as HTMLAudioElement | null;
+  const duration = el && Number.isFinite(el.duration) ? el.duration : 0;
+  if (duration > 0) compactAudioDuration.value = duration;
+}
+
+const compactSeekMax = computed(() => {
+  const duration = compactAudioDuration.value || mediaDuration.value || 100;
+  return Math.max(1, Math.round(duration));
+});
 
 function questionFor(questionId: string | null) {
   return currentDiscussionQuestions.value.find((question) => question.id === questionId) || null;
@@ -2658,6 +2699,7 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
   const isCurrentLoad = () => !isReaderDisposed && loadToken === sessionLoadToken && targetCourseId === courseStore.currentCourseId;
   sessionLoadError.value = null;
   mediaDuration.value = 0;
+  compactAudioDuration.value = 0;
   audioLoadFailed.value = false;
   // 換講清除上一講的 t/segId 殘留（首次載入由 applyDeepLink 使用，保留）。
   if (!options.preserveTimeLink && typeof window !== 'undefined') {
