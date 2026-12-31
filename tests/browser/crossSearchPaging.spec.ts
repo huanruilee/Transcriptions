@@ -7,6 +7,11 @@ test('P0-4 跨講搜尋分頁完整跑完、覆蓋計數與 320–430px 面板�
  page.on('request',r=>{if(r.url().endsWith('.gz.bin'))requests.push(r.url());});
  // 上限設成 1 批 → 走「未搜完」路徑（續搜鈕必須存在且達觸控目標）。
  await page.goto('?crossSearchMaxBatches=1');
+ // 分片數動態取自 build 出的 manifest（課程擴增／分片邊界變動時 spec 不脆斷）。
+ const manifest=await (await page.request.get(new URL('search-index/manifest.json',page.url()).href)).json();
+ const ruZhongShards:number=manifest.courses.filter((c:any)=>c.courseId==='ru-zhong-lun').reduce((n:number,c:any)=>n+c.shards.length,0);
+ const totalShards:number=manifest.courses.reduce((n:number,c:any)=>n+c.shards.length,0);
+ expect(ruZhongShards).toBeGreaterThan(2);expect(totalShards).toBeGreaterThanOrEqual(ruZhongShards);
  await page.getByTestId('cross-search-open-chooser').click();
  const panel=page.getByRole('dialog',{name:'跨講搜尋'}),input=panel.getByTestId('cross-search-input'),submit=panel.getByTestId('cross-search-submit');
  await panel.getByTestId('cross-search-course').selectOption('ru-zhong-lun');
@@ -18,12 +23,12 @@ test('P0-4 跨講搜尋分頁完整跑完、覆蓋計數與 320–430px 面板�
  expect((await continueBtn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
  const searchedAfterFirst=Number(await panel.getAttribute('data-shards-searched'));
  expect(searchedAfterFirst).toBeGreaterThan(0);
- expect(searchedAfterFirst).toBeLessThan(7); // ru-zhong-lun 共 7 片，一批只跑 2 片
+ expect(searchedAfterFirst).toBeLessThan(ruZhongShards); // 一批只跑 2 片，尚未跑完
  // 按繼續 → 跑完剩下的分片，覆蓋計數到齊、批次數與批次總數相等。
  await continueBtn.click();await expect(submit).toBeEnabled();
- await expect(panel.getByRole('status')).toContainText('已搜完 7/7 分片');
- expect(Number(await panel.getAttribute('data-shards-searched'))).toBe(7);
- expect(Number(await panel.getAttribute('data-shards-total'))).toBe(7);
+ await expect(panel.getByRole('status')).toContainText(`已搜完 ${ruZhongShards}/${ruZhongShards} 分片`);
+ expect(Number(await panel.getAttribute('data-shards-searched'))).toBe(ruZhongShards);
+ expect(Number(await panel.getAttribute('data-shards-total'))).toBe(ruZhongShards);
  expect(Number(await panel.getAttribute('data-batches-done'))).toBe(Number(await panel.getAttribute('data-batches-total')));
  expect(Number(await panel.getAttribute('data-sessions-covered'))).toBe(Number(await panel.getAttribute('data-sessions-total')));
  expect(Number(await panel.getAttribute('data-sessions-total'))).toBeGreaterThan(0);
@@ -38,8 +43,8 @@ test('P0-4 跨講搜尋分頁完整跑完、覆蓋計數與 320–430px 面板�
  const allPanel=page.getByRole('dialog',{name:'跨講搜尋'}),allInput=allPanel.getByTestId('cross-search-input'),allSubmit=allPanel.getByTestId('cross-search-submit');
  await allPanel.getByRole('button',{name:'清除篩選'}).click();
  await allInput.fill('菩提心');await allSubmit.click();await expect(allSubmit).toBeEnabled();
- await expect(allPanel.getByRole('status')).toContainText('已搜完 18/18 分片');
- expect(Number(await allPanel.getAttribute('data-shards-searched'))).toBe(18);
+ await expect(allPanel.getByRole('status')).toContainText(`已搜完 ${totalShards}/${totalShards} 分片`);
+ expect(Number(await allPanel.getAttribute('data-shards-searched'))).toBe(totalShards);
  const hrefs=await allPanel.locator('.cross-search-result').evaluateAll(nodes=>nodes.map(n=>(n as HTMLAnchorElement).getAttribute('href')||''));
  const courses=[...new Set(hrefs.map(h=>/\?course=([^&]+)/.exec(h)?.[1]).filter(Boolean))];
  const sessions=[...new Set(hrefs.map(h=>/#session-(.+)$/.exec(h)?.[1]).filter(Boolean))];
