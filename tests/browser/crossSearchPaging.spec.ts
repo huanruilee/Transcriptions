@@ -1,0 +1,70 @@
+import {test,expect} from '@playwright/test';
+
+// P0-4 跨講搜尋：分頁完整跑完 + 覆蓋計數 + 未搜完不宣稱「沒有找到」＋窄視口可用。
+test('P0-4 跨講搜尋分頁完整跑完、覆蓋計數與 320–430px 面板可用',async({page},info)=>{
+ test.setTimeout(120000);
+ const requests:string[]=[];
+ page.on('request',r=>{if(r.url().endsWith('.gz.bin'))requests.push(r.url());});
+ // 上限設成 1 批 → 走「未搜完」路徑（續搜鈕必須存在且達觸控目標）。
+ await page.goto('?crossSearchMaxBatches=1');
+ await page.getByTestId('cross-search-open-chooser').click();
+ const panel=page.getByRole('dialog',{name:'跨講搜尋'}),input=panel.getByTestId('cross-search-input'),submit=panel.getByTestId('cross-search-submit');
+ await panel.getByTestId('cross-search-course').selectOption('ru-zhong-lun');
+ await input.fill('菩提心');await submit.click();await expect(submit).toBeEnabled();
+ await expect(panel.getByRole('status')).toContainText('尚未搜尋完整範圍');
+ await expect(panel.getByRole('status')).toContainText('未搜完，暫不判定結果');
+ await expect(panel.getByRole('status')).not.toContainText('沒有找到');
+ const continueBtn=panel.getByRole('button',{name:'繼續搜尋下一批'});
+ expect((await continueBtn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+ const searchedAfterFirst=Number(await panel.getAttribute('data-shards-searched'));
+ expect(searchedAfterFirst).toBeGreaterThan(0);
+ expect(searchedAfterFirst).toBeLessThan(7); // ru-zhong-lun 共 7 片，一批只跑 2 片
+ // 按繼續 → 跑完剩下的分片，覆蓋計數到齊、批次數與批次總數相等。
+ await continueBtn.click();await expect(submit).toBeEnabled();
+ await expect(panel.getByRole('status')).toContainText('已搜完 7/7 分片');
+ expect(Number(await panel.getAttribute('data-shards-searched'))).toBe(7);
+ expect(Number(await panel.getAttribute('data-shards-total'))).toBe(7);
+ expect(Number(await panel.getAttribute('data-batches-done'))).toBe(Number(await panel.getAttribute('data-batches-total')));
+ expect(Number(await panel.getAttribute('data-sessions-covered'))).toBe(Number(await panel.getAttribute('data-sessions-total')));
+ expect(Number(await panel.getAttribute('data-sessions-total'))).toBeGreaterThan(0);
+ expect(await panel.innerText()).not.toContain('尚未搜尋完整範圍');
+ // 結果深連結指向對應講與句（跨講命中可導航；segId 只有索引有句 ID 時才帶）。
+ const first=panel.locator('.cross-search-result').first();
+ await expect(first).toBeVisible();
+ expect(await first.getAttribute('href')).toMatch(/\?course=.+&t=\d+(?:&segId=[^&]+)?#session-.+/);
+ // 跨講：另開一頁（不帶續批上限）清除課程範圍後一次搜尋要跑完所有分片，命中跨多講。
+ await page.goto('');
+ await page.getByTestId('cross-search-open-chooser').click();
+ const allPanel=page.getByRole('dialog',{name:'跨講搜尋'}),allInput=allPanel.getByTestId('cross-search-input'),allSubmit=allPanel.getByTestId('cross-search-submit');
+ await allPanel.getByRole('button',{name:'清除篩選'}).click();
+ await allInput.fill('菩提心');await allSubmit.click();await expect(allSubmit).toBeEnabled();
+ await expect(allPanel.getByRole('status')).toContainText('已搜完 18/18 分片');
+ expect(Number(await allPanel.getAttribute('data-shards-searched'))).toBe(18);
+ const hrefs=await allPanel.locator('.cross-search-result').evaluateAll(nodes=>nodes.map(n=>(n as HTMLAnchorElement).getAttribute('href')||''));
+ const courses=[...new Set(hrefs.map(h=>/\?course=([^&]+)/.exec(h)?.[1]).filter(Boolean))];
+ const sessions=[...new Set(hrefs.map(h=>/#session-(.+)$/.exec(h)?.[1]).filter(Boolean))];
+ expect(courses.length).toBeGreaterThan(1);
+ expect(sessions.length).toBeGreaterThan(1);
+ // 命中總數不截斷：total 是所有分片命中數的累計（UI 呈現上限仍為 100 段並明示）。
+ const statusText=await allPanel.getByRole('status').textContent();
+ const totalMatch=/共 (\d+) 段/.exec(statusText||'');
+ expect(totalMatch).not.toBeNull();
+ expect(Number(totalMatch![1])).toBeGreaterThan(100);
+ expect(await allPanel.locator('.cross-search-result').count()).toBeLessThanOrEqual(100);
+ // 窄視口（320 / 375 / 390 / 430）面板可用：輸入、結果列表、導航三者都在且不溢出。
+ for(const width of [320,375,390,430]){
+  await page.setViewportSize({width,height:800});
+  const box=await allPanel.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.width).toBeLessThanOrEqual(width);
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  await expect(allInput).toBeVisible();
+  await expect(allSubmit).toBeVisible();
+  await expect(allPanel.locator('.cross-search-result').first()).toBeVisible();
+  const resultBox=await allPanel.locator('.cross-search-result').first().boundingBox();
+  expect(resultBox!.x).toBeGreaterThanOrEqual(0);
+  expect(resultBox!.x+resultBox!.width).toBeLessThanOrEqual(width+1);
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+ }
+});

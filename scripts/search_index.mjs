@@ -24,7 +24,10 @@ export function projectSearchSession(session, document) {
   return result;
 }
 
-export async function generateSearchIndex(root = process.cwd()) {
+export async function generateSearchIndex(root = process.cwd(), { scope = 'public' } = {}) {
+  // scope: 'public' 只收公開講次（unlisted 永不進公開索引）；'hidden' 只收 unlisted（P1 隱藏講獨立索引）；
+  // 'all' 全部。預設與既有契約相同＝public。manifest 會帶 scope，讀者可據此決定是否再過濾。
+  if (!['public', 'hidden', 'all'].includes(scope)) throw new Error(`Unknown search index scope: ${scope}`);
   const coursesDir = path.join(root, 'courses');
   const shards = new Map(), compressedShards = new Map();
   const manifestCourses = [];
@@ -37,7 +40,9 @@ export async function generateSearchIndex(root = process.cwd()) {
     if (!fs.existsSync(coursePath)) continue;
     const course = JSON.parse(fs.readFileSync(coursePath, 'utf8'));
     const courseId = course.courseId;
-    if (!courseId || isUnlistedCourse(courseId)) continue;
+    if (!courseId) continue;
+    const unlisted = isUnlistedCourse(courseId);
+    if ((scope === 'public' && unlisted) || (scope === 'hidden' && !unlisted)) continue;
     const tocPath = path.join(coursesDir,dir,'toc.json');
     const toc = fs.existsSync(tocPath) ? JSON.parse(fs.readFileSync(tocPath,'utf8')) : {};
     const records = [], sessionList = [], nodeList = [];
@@ -84,7 +89,7 @@ export async function generateSearchIndex(root = process.cwd()) {
     manifestCourses.push({courseId,courseTitle:sanitizeQuoteText(course.title || dir),path:parts[0].path,sessions,paragraphs:records.length,bytes:parts.reduce((n,p)=>n+p.bytes,0),gzipBytes:parts.reduce((n,p)=>n+p.gzipBytes,0),shards:parts,sessionList,nodeList});
   }
   manifestCourses.sort((a, b) => a.courseId.localeCompare(b.courseId));
-  return { manifest: { version: 2, courses: manifestCourses }, shards, compressedShards };
+  return { manifest: { version: 2, scope, courses: manifestCourses }, shards, compressedShards };
 }
 
 let cached = null;
@@ -125,8 +130,9 @@ export function searchIndexPlugin() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const output = process.argv[2];
-  if (!output) throw new Error('Usage: node scripts/search_index.mjs <scratch-directory>');
-  const { manifest, shards, compressedShards } = await generateSearchIndex(process.cwd());
+  if (!output) throw new Error('Usage: node scripts/search_index.mjs <scratch-directory> [--scope=public|hidden|all]');
+  const scopeArg = process.argv.find(a => a.startsWith('--scope='))?.slice('--scope='.length) || 'public';
+  const { manifest, shards, compressedShards } = await generateSearchIndex(process.cwd(), { scope: scopeArg });
   fs.mkdirSync(output, { recursive: true });
   fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   for (const [courseId, shard] of shards) {

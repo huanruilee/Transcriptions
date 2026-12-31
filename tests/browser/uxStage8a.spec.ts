@@ -49,8 +49,10 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
  expect(Math.max(0,...longTasks)).toBeLessThanOrEqual(50);
  const manifest=await (await context.request.get(new URL('search-index/manifest.json',page.url()).href)).json();
  const declaredBytes:Record<string,number>={};
- for(const course of manifest.courses)for(const shard of course.shards)declaredBytes[new URL(shard.path+'.gz.bin',new URL('/Transcriptions/',page.url())).href]=shard.gzipBytes;
+ const courseShards:Record<string,number>={},courseGzip:Record<string,number>={};
+ for(const course of manifest.courses){courseShards[course.courseId]=course.shards.length;courseGzip[course.courseId]=course.gzipBytes;for(const shard of course.shards)declaredBytes[new URL(shard.path+'.gz.bin',new URL('/Transcriptions/',page.url())).href]=shard.gzipBytes;}
  // Separate cold/warm stress across courses, including the two largest corpora.
+ // P0-4：一次搜尋會自動續批跑完全部 shard（每批仍至多兩片、4 MiB），所以整次搜尋的下載量上限＝該課程全部 shard 的 gzip 總和。
  const stress=[];
  for(let i=0;i<20;i++){
   const course=['ru-zhong-lun','shi-liang-lun-study-group-2025','si-fa-yin','san-zhu-yao-dao'][i%4];
@@ -60,11 +62,15 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
   await expect(panel.getByRole('alert')).toHaveCount(0);
   expect(Number(await panel.getAttribute('data-cache-size'))).toBeLessThanOrEqual(4);
   expect(Number(await panel.getAttribute('data-cache-bytes'))).toBeLessThanOrEqual(8*1024*1024);
-  const fetched=requests.slice(requestStart).filter(u=>u.endsWith('.gz.bin'));expect(fetched.length).toBeLessThanOrEqual(2);
+  const fetched=[...new Set(requests.slice(requestStart).filter(u=>u.endsWith('.gz.bin')))];
+  expect(fetched.length).toBeLessThanOrEqual(courseShards[course]);
   expect(fetched.every(u=>new URL(u).origin===new URL(page.url()).origin)).toBe(true);
-  const gzipBytes=fetched.reduce((n,u)=>n+declaredBytes[u],0);expect(gzipBytes).toBeLessThanOrEqual(4*1024*1024);expect(Number.isFinite(gzipBytes)).toBe(true);
+  const gzipBytes=fetched.reduce((n,u)=>n+declaredBytes[u],0);expect(gzipBytes).toBeLessThanOrEqual(courseGzip[course]);expect(Number.isFinite(gzipBytes)).toBe(true);
+  expect(Number(await panel.getAttribute('data-shards-searched'))).toBe(courseShards[course]);
+  expect(Number(await panel.getAttribute('data-shards-total'))).toBe(courseShards[course]);
+  expect(Number(await panel.getAttribute('data-batches-done'))).toBe(Number(await panel.getAttribute('data-batches-total')));
   if(fetched.length)expect(gzipBytes).toBeGreaterThan(0);
-  stress.push({measurement:"manifest gzipBytes per fetched asset, including revalidation/cache responses; logical compressed bytes, not wire bytes",course,requests:fetched.length,gzipBytes,cacheBytes:Number(await panel.getAttribute('data-cache-bytes')),cacheSize:Number(await panel.getAttribute('data-cache-size'))});
+  stress.push({measurement:"manifest gzipBytes per fetched asset, including revalidation/cache responses; logical compressed bytes, not wire bytes",course,requests:fetched.length,shards:courseShards[course],gzipBytes,cacheBytes:Number(await panel.getAttribute('data-cache-bytes')),cacheSize:Number(await panel.getAttribute('data-cache-size'))});
  }
  expect(allRequests.filter(u=>u.includes('/sessions/'))).toHaveLength(0);
  const stressLongTasks=await page.evaluate(()=>(window as any).__longTasks);
@@ -78,9 +84,14 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
  await panel.getByLabel('搜尋講次',{exact:true}).selectOption('01');await submit.click();await expect(submit).toBeEnabled();
  await panel.getByLabel('搜尋欄位',{exact:true}).selectOption('outline');
  await panel.getByRole('button',{name:'清除篩選'}).click();await expect(panel.getByTestId('cross-search-course')).toHaveValue('');
+ // P0-4：全部課程（18 片、9 批）一次搜完才收斂，零命中只有在覆蓋 100/100 分片後才說「沒有找到」。
+ const totalShards=manifest.courses.reduce((n:number,c:any)=>n+c.shards.length,0);
  await input.fill('絕不存在xyz');await submit.click();await expect(submit).toBeEnabled();
- await expect(panel).toContainText('尚未搜尋完整範圍');
- await expect(panel.getByRole('status')).toContainText('未搜完，暫不判定結果');
- await expect(panel.getByRole('status')).not.toContainText('沒有找到');
- expect((await panel.getByRole('button',{name:'繼續搜尋下一批'}).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+ await expect(panel.getByRole('status')).toContainText('沒有找到');
+ await expect(panel.getByRole('status')).toContainText(`已搜完 ${totalShards}/${totalShards} 分片`);
+ expect(Number(await panel.getAttribute('data-shards-searched'))).toBe(totalShards);
+ expect(Number(await panel.getAttribute('data-shards-total'))).toBe(totalShards);
+ expect(Number(await panel.getAttribute('data-sessions-covered'))).toBe(Number(await panel.getAttribute('data-sessions-total')));
+ await expect(panel).not.toContainText('尚未搜尋完整範圍');
+ expect((await panel.getByTestId('cross-search-submit').boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
