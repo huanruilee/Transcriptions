@@ -4,7 +4,7 @@
  "title": "七葉窟（2026.12.05印度朝聖法師開示）",
  "mediaType": "audio/mp3",
  "publicationState": "candidate-review-required",
- "transcriptStatus": "candidate-review-required",
+ "transcriptStatus": "published",
  "audioAvailable": true,
  "durationSec": 2927.282,
  "audioUrl": "https://gx10-2887.tail378c21.ts.net/audio/20261129-chaosheng-zhengxing/session_23.mp3",
@@ -3718,13 +3718,13 @@
    ]
   }
  ],
- "lastUpdated": "2026-12-31 03:40",
+ "lastUpdated": "2026-12-31 20:12",
  "sentencesFromSegments": 243,
  "qualityReview": {
   "reviewPage": "lecture_23_quality_review.html",
   "humanProofread": false,
   "humanListened": null,
-  "readerNotice": "待閱校版，未經人工逐句聽核；本機 faster-whisper-large-v3-turbo 轉寫，OpenCC s2twp 繁化；先合併 ASR 碎片再校字及標點。正文 243 句、29 段，待聽核 10/243 句（4.12%）。原始 771 段完整保留於 evidence/raw_asr.json；依 orchestrator 裁決移除 8 段幻覺：599.90–599.99 秒訂閱文字；1198.467–1202.027 秒重複迴圈（保留 seg-0346 一次，原交界重疊 2.014 秒；seg-0351 起點 1200.013 秒不移動）；2395.86–2398.18 秒「謝謝大家」三次。2395.86–2401.27 秒空隙待聽核，不補文。開場皈依偈／開經偈保留輸出遍數與段界。所有待核句起迄詳見品質頁。 待聽核時間窗：seg-0016 108.29–130.11 秒；seg-0077 328.78–347.97 秒；seg-0154 531.81–553.91 秒；seg-0367 1398.29–1413.90 秒；seg-0375 1427.96–1433.02 秒；seg-0413 1574.23–1587.58 秒；seg-0491 1901.23–1930.88 秒；seg-0533 2052.27–2059.98 秒；seg-0536 2059.98–2077.47 秒；seg-0721 2762.72–2769.11 秒。低密度長段的聲音性質與完整度未核定，不補文。 正文另清理口語冗詞／結巴及繁化詞彙（17 句；seg-0035、seg-0064、seg-0066、seg-0162、seg-0224、seg-0259、seg-0268、seg-0289、seg-0323、seg-0329、seg-0367、seg-0450、seg-0464、seg-0483、seg-0487、seg-0758、seg-0770），逐句 before／after 見品質頁與 _meta.editorialChanges；與上述移除 8 段幻覺分開記錄，原話全留 rawText。",
+  "readerNotice": "已發布逐字稿，未經人工逐句聽核；本機 faster-whisper-large-v3-turbo 轉寫，OpenCC s2twp 繁化；先合併 ASR 碎片再校字及標點。正文 243 句、29 段，待聽核 10/243 句（4.12%）。原始 771 段完整保留於 evidence/raw_asr.json；依 orchestrator 裁決移除 8 段幻覺：599.90–599.99 秒訂閱文字；1198.467–1202.027 秒重複迴圈（保留 seg-0346 一次，原交界重疊 2.014 秒；seg-0351 起點 1200.013 秒不移動）；2395.86–2398.18 秒「謝謝大家」三次。2395.86–2401.27 秒空隙待聽核，不補文。開場皈依偈／開經偈保留輸出遍數與段界。所有待核句起迄詳見品質頁。 待聽核時間窗：seg-0016 108.29–130.11 秒；seg-0077 328.78–347.97 秒；seg-0154 531.81–553.91 秒；seg-0367 1398.29–1413.90 秒；seg-0375 1427.96–1433.02 秒；seg-0413 1574.23–1587.58 秒；seg-0491 1901.23–1930.88 秒；seg-0533 2052.27–2059.98 秒；seg-0536 2059.98–2077.47 秒；seg-0721 2762.72–2769.11 秒。低密度長段的聲音性質與完整度未核定，不補文。 正文另清理口語冗詞／結巴及繁化詞彙（17 句；seg-0035、seg-0064、seg-0066、seg-0162、seg-0224、seg-0259、seg-0268、seg-0289、seg-0323、seg-0329、seg-0367、seg-0450、seg-0464、seg-0483、seg-0487、seg-0758、seg-0770），逐句 before／after 見品質頁與 _meta.editorialChanges；與上述移除 8 段幻覺分開記錄，原話全留 rawText。",
   "typoCorrections": {
    "ruleCount": 50,
    "ruleHits": 92,
@@ -7206,7 +7206,16 @@
     "seg-0721"
    ],
    "generatedBy": "scripts/disclosure_sync.mjs"
-  }
+  },
+  "revisions": [
+   {
+    "revision": "2026-12-31 20:12 標籤：待閱校版 → 已發布（Lee 指示）",
+    "reason": "Lee 2026-12-31 指示拿掉朝聖正行 26 講待閱校版 badge：逐句校讀已完成，標籤隨之上線。",
+    "scope": "transcriptStatus → published（publicationState 維持 candidate-review-required）；readerNotice、description 等現況揭露文字同步為已發布；lastUpdated 更新。",
+    "nonGoals": "不改正文與 rawText、不改音軌與時間軸、不改待聽核句數與清單、不改 humanProofread／humanListened、不新增 trust tier。",
+    "evidence": "branch fix/chaosheng-badge-published-20260731"
+   }
+  ]
  },
  "contentOverview": {
   "schemaVersion": 1,
