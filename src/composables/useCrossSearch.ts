@@ -76,7 +76,11 @@ export function useCrossSearch(measureLayout:()=>unknown=()=>{},measureFilters:(
   if(courseFilter.value)return;
   const wanted=defaultCourseId?.();
   if(!wanted)return;
-  try{const manifest=await loadManifest();if(disposed)return;if(courses.value.some((c:any)=>c.courseId===wanted))courseFilter.value=wanted;}
+  try{const manifest=await loadManifest();if(disposed)return;
+   // 使用者已經動手（輸了詞、已送搜、或已有結果）時不再套用預設範圍：
+   // late resolve 的 courseFilter 會 bump id，讓 requestBatch 進行中的 continuations 被丟棄、面板凍住。
+   if(query.value.trim()||searched.value||loading.value||results.value.length)return;
+   if(courses.value.some((c:any)=>c.courseId===wanted))courseFilter.value=wanted;}
   catch{/* 索引不可用時退回全部課程，不干預搜尋。 */}
  }
  function requestBatch(continuation:boolean){
