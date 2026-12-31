@@ -67,11 +67,13 @@ defineEmits<{
 </script>
 
 <style scoped>
-/* 浮在視口右上角：不佔文件流，切換純閱讀時不會造成版面位移。 */
+/* Sticky 而非 fixed：固定浮層在窄視口（實測 320px 高 82px）會蓋住捲到頂部的正文；
+   sticky 佔自己的列，切換純閱讀時由 App.vue 的錨點校正吸收版面位移。 */
 .pure-reading-toolbar {
-  position: fixed;
-  top: 8px;
-  right: 8px;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  margin: 0 8px 6px;
   z-index: 60;
   display: flex;
   flex-wrap: wrap;

@@ -40,7 +40,7 @@
     >跟隨 {{ autoFollow ? '開' : '關' }}</button>
     <button
       type="button"
-      class="mobile-follow-toggle"
+      class="mobile-control-btn"
       data-testid="mobile-pure-reading-toggle"
       aria-label="切換純閱讀模式（手機控制列）"
       @click="$emit('toggle-pure-reading')"
@@ -87,7 +87,8 @@ defineEmits<{
     color: var(--accent-color);
     font-weight: 700;
   }
-  .mobile-follow-toggle {
+  .mobile-follow-toggle,
+  .mobile-control-btn {
     min-height: 36px;
     padding: 0 9px;
     border: 1px solid var(--border-color);
@@ -98,7 +99,8 @@ defineEmits<{
     white-space: nowrap;
     font-size: 0.78rem;
   }
-  .mobile-follow-toggle[aria-pressed="true"] {
+  .mobile-follow-toggle[aria-pressed="true"],
+  .mobile-control-btn[aria-pressed="true"] {
     border-color: var(--accent-color);
     color: var(--accent-color);
     font-weight: 700;

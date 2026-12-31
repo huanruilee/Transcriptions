@@ -163,6 +163,16 @@ test('純閱讀模式：320/375/390/430 進出、捲動還原、狀態保留與�
   expect(afterEnter.id,`${width}px 進入後錨點段落`).toBe(before.id);
   expect(Math.abs(afterEnter.top!-before.top!),`${width}px 進入後視口位置`).toBeLessThanOrEqual(8);
   await page.screenshot({path:path.join(QA_DIR,`${width}-enter.png`),fullPage:false});
+  // sticky 工具列：捲動後仍停留在視口內（不遮正文、不跑出視口）
+  const scrollBeforeProbe=await page.evaluate(()=>window.scrollY);
+  await page.evaluate(()=>window.scrollBy(0,400));
+  await page.waitForTimeout(300);
+  const scrolledToolbar=await page.locator('[data-testid="pure-reading-toolbar"]').boundingBox();
+  expect(scrolledToolbar!.y,`${width}px 捲動後工具列仍在視口內`).toBeGreaterThanOrEqual(0);
+  expect(scrolledToolbar!.y+scrolledToolbar!.height,`${width}px 捲動後工具列仍在視口內`).toBeLessThanOrEqual(844);
+  // 探測後回到原捲動位置，避免影響後續退出錨點量測
+  await page.evaluate(y=>window.scrollTo(0,y),scrollBeforeProbe);
+  await page.waitForTimeout(300);
 
   const exitClick=await clickAtAnchor(page,page.locator('[data-testid="pure-reading-exit"]'));
   await expect(page.locator('body')).not.toHaveAttribute('data-pure-reading','true');

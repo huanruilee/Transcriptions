@@ -171,6 +171,8 @@ describe('純閱讀模式：DOM 契約', () => {
   it('純閱讀暫停校核模式（不丟草稿）且手機控制列可換行（codex P2）', () => {
     expect(appSource).toContain('proofreadSuspendedByPureReading');
     expect(appSource).toContain('pureReadingAnchorCancel');
+    expect(appSource).toContain('markProgrammaticScroll(3200)');
+    expect(appSource).toContain('freezeAutoScroll(3200)');
     const mobileSource = fs.readFileSync('src/components/MobileReaderControls.vue', 'utf8');
     expect(mobileSource).toMatch(/\.mobile-reader-controls\s*\{[^}]*flex-wrap:\s*wrap/);
   });

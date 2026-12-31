@@ -3174,6 +3174,8 @@ async function togglePureReadingMode() {
   pureReadingAnchorCancel?.();
   // 還原捲動屬程式捲動：標記抑制窗口，避免被 onUserScroll 誤判成使用者手動捲離（自動跟隨被關掉）。
   markProgrammaticScroll(3200);
+  // 同時凍結自動跟隨，否則播放中的「回到當前句」自動捲動會與 3 秒錨點校正互相拉扯。
+  freezeAutoScroll(3200);
   pureReadingAnchorCancel = restoreReadingAnchorStably(anchor, undefined, undefined, 3000);
 }
 
