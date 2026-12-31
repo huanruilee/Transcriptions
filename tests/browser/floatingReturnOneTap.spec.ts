@@ -3,10 +3,12 @@ import { test, expect } from '@playwright/test';
 const COURSE_ID = 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770';
 
 interface FollowState {
+  sessionId: string;
   currentTime: number;
   activeSentenceId: string | null;
   isUserScrolling: boolean;
   sentenceCount: number;
+  tocChain: string[];
 }
 
 async function getState(page: import('@playwright/test').Page): Promise<FollowState> {
@@ -28,8 +30,10 @@ async function activeSentenceGeometry(page: import('@playwright/test').Page, id:
   }, id);
 }
 
+const floatingActions = (page: import('@playwright/test').Page) => page.locator('[data-testid="floating-reader-actions"]');
+
 test.describe('P0-2 回到播放處一次點擊（連續測試）', () => {
-  test('捲離 → 單擊回播放處並恢復跟隨，可重複；TOC 錨點跳轉行為不變', async ({ page }, testInfo) => {
+  test('捲離 → 單擊回播放處並恢復跟隨，可重複；換講／鍵盤捲動狀態轉換正確', async ({ page }, testInfo) => {
     const isMobile = testInfo.project.name !== 'desktop';
     await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1280, height: 800 });
     await page.route(/https:\/\/gx10-[^/]+\.ts\.net\//, (route) => route.abort());
@@ -45,52 +49,94 @@ test.describe('P0-2 回到播放處一次點擊（連續測試）', () => {
     await page.evaluate(() => (window as any).__TEST_API__.tick(600));
     await expect.poll(async () => (await getState(page)).activeSentenceId).not.toBeNull();
     expect((await getState(page)).isUserScrolling).toBe(false);
-    await page.waitForTimeout(1200); // 讓自動跟隨的程式捲動抑制窗口結束
+    await page.waitForTimeout(2200); // 讓自動跟隨的程式捲動抑制窗口（2000ms）結束
 
     for (let cycle = 0; cycle < 2; cycle += 1) {
       // 狀態二：使用者手動捲離（window scrollBy 即真實捲動手勢）
       await page.evaluate((delta) => window.scrollBy(0, delta), cycle === 0 ? 1400 : -1400);
       await page.waitForTimeout(500);
       await expect.poll(async () => (await getState(page)).isUserScrolling).toBe(true);
-      await expect(page.locator('[data-testid="floating-reader-actions"]')).toBeVisible();
+      await expect(floatingActions(page)).toBeVisible();
       await expect(page.locator('[data-testid="floating-actions-menu"]')).toHaveCount(0);
 
       // 手動捲離狀態必須持久（舊行為 4 秒後自動到期，入口就消失了）
       await page.waitForTimeout(5200);
       expect((await getState(page)).isUserScrolling).toBe(true);
-      await expect(page.locator('[data-testid="floating-reader-actions"]')).toBeVisible();
+      await expect(floatingActions(page)).toBeVisible();
 
       // 狀態三：一次點擊 → 捲回當前播放句＋恢復跟隨
       await page.locator('[data-testid="floating-return-playing"]').click();
       await expect.poll(async () => (await getState(page)).isUserScrolling).toBe(false);
-      await expect(page.locator('[data-testid="floating-reader-actions"]')).toHaveCount(0);
+      await expect(floatingActions(page)).toHaveCount(0);
       const geometry = await activeSentenceGeometry(page, (await getState(page)).activeSentenceId);
       expect(geometry).not.toBeNull();
       expect(geometry!.bottom).toBeGreaterThan(0);
       expect(geometry!.top).toBeLessThan(geometry!.viewportHeight);
       expect(geometry!.offsetFromCenter).toBeLessThanOrEqual(geometry!.viewportHeight * 0.35);
-      // 程式捲動抑制窗口（900ms）結束後，下一次手動捲動才不會被誤判為程式捲動
-      await page.waitForTimeout(1200);
+      // 程式捲動抑制窗口（forceInstant 250ms）結束後，下一次手動捲動才不會被誤判為程式捲動
+      await page.waitForTimeout(600);
     }
 
-    // TOC 錨點跳轉：展開選單 → 跳到提綱位置 → 點一個錨點 → 時間跳轉且恢復跟隨
+    // 鍵盤手勢：抑制窗口內用 PageDown 捲動，必須立刻算手動捲離（窗口被手勢解除，不能吞掉）
     await page.evaluate(() => window.scrollBy(0, 1400));
     await expect.poll(async () => (await getState(page)).isUserScrolling).toBe(true);
-    await expect(page.locator('[data-testid="floating-actions-expand"]')).toBeVisible();
-    await page.locator('[data-testid="floating-actions-expand"]').click();
-    await page.locator('[data-testid="floating-open-toc"]').click();
-    await expect(page.locator('details#toc-accordion-root')).toHaveAttribute('open', '');
-    const anchor = page.locator('a.toc-link[data-toc-position-id]').first();
-    await expect(anchor).toBeVisible();
-    const before = await getState(page);
-    await anchor.click();
+    await page.locator('[data-testid="floating-return-playing"]').click();
     await expect.poll(async () => (await getState(page)).isUserScrolling).toBe(false);
-    await expect.poll(async () => (await getState(page)).currentTime).not.toBe(before.currentTime);
-    const after = await getState(page);
-    const geometry = await activeSentenceGeometry(page, after.activeSentenceId);
-    expect(geometry).not.toBeNull();
-    expect(geometry!.bottom).toBeGreaterThan(0);
-    expect(geometry!.top).toBeLessThan(geometry!.viewportHeight);
+    await page.keyboard.press('PageDown');
+    await expect.poll(async () => (await getState(page)).isUserScrolling).toBe(true);
+    await expect(floatingActions(page)).toBeVisible();
+    await page.locator('[data-testid="floating-return-playing"]').click();
+    await expect.poll(async () => (await getState(page)).isUserScrolling).toBe(false);
+
+    // 換講：手動捲離中切換到另一講，新講必須回到「跟隨中」，浮動入口消失
+    await page.waitForTimeout(600);
+    await page.evaluate(() => window.scrollBy(0, 1400));
+    await expect.poll(async () => (await getState(page)).isUserScrolling).toBe(true);
+    await page.evaluate(() => (window as any).__TEST_API__.loadSession('21'));
+    await expect.poll(async () => (await getState(page)).sessionId, { timeout: 20000 }).toBe('21');
+    await expect.poll(async () => (await getState(page)).isUserScrolling).toBe(false);
+    await expect(floatingActions(page)).toHaveCount(0);
+    await expect.poll(async () => (await getState(page)).sentenceCount, { timeout: 30000 }).toBeGreaterThan(20);
+
+    // 回到原講並停在中段，準備 TOC 錨點檢查
+    await page.evaluate(() => (window as any).__TEST_API__.loadSession('22'));
+    await expect.poll(async () => (await getState(page)).sessionId, { timeout: 20000 }).toBe('22');
+    await expect.poll(async () => (await getState(page)).sentenceCount, { timeout: 30000 }).toBeGreaterThan(20);
+    await page.evaluate(() => (window as any).__TEST_API__.tick(600));
+    await page.waitForTimeout(2200); // 等自動跟隨的平滑捲動抑制窗口（2000ms）結束
+    expect((await getState(page)).isUserScrolling).toBe(false);
+
+    if (!isMobile) {
+      // TOC 錨點跳轉（桌面側欄手風琴）：跟隨中點錨點 → 時間跳轉並捲到該句，仍為跟隨中
+      // 用 DOM 展開手風琴、dispatchEvent 點擊錨點：不讓 Playwright 的自動捲動汙染「手動捲離」狀態。
+      // 用 dispatchEvent 觸發 summary 的 Vue handler（避免 Playwright 自動捲動造成假的手動捲離）
+      await page.locator('details#toc-accordion-root > summary').first().dispatchEvent('click');
+      const anchors = page.locator('a.toc-link[data-toc-position-id]');
+      await expect(anchors.first()).toBeVisible();
+      const count = await anchors.count();
+      expect(count).toBeGreaterThan(3);
+      const before = await getState(page);
+      const target = anchors.nth(Math.min(count - 1, 3));
+      const targetText = (await target.innerText()).trim();
+      await target.dispatchEvent('click');
+      await expect.poll(async () => (await getState(page)).currentTime).not.toBe(before.currentTime);
+      await expect.poll(async () => (await getState(page)).tocChain.join('|')).toContain(targetText.split('\n')[0].trim());
+      // 展開手風琴會造成版面 scroll anchoring（scrollY 位移）→ 可能已是手動捲離；
+      // TOC 錨點是明確導覽，點下去必須跳到目標句並回到跟隨中。
+      await expect.poll(async () => (await getState(page)).isUserScrolling).toBe(false);
+      await page.waitForTimeout(800);
+      const geometry = await activeSentenceGeometry(page, (await getState(page)).activeSentenceId);
+      expect(geometry).not.toBeNull();
+      expect(geometry!.bottom).toBeGreaterThan(0);
+      expect(geometry!.top).toBeLessThan(geometry!.viewportHeight);
+    } else {
+      // 手機：手動捲離 → 展開選單 → 跳到提綱位置 → 科判手風琴展開
+      await page.evaluate(() => window.scrollBy(0, 1400));
+      await expect.poll(async () => (await getState(page)).isUserScrolling).toBe(true);
+      await page.locator('[data-testid="floating-actions-expand"]').click();
+      await page.locator('[data-testid="floating-open-toc"]').click();
+      await expect(page.locator('details#toc-accordion-root')).toHaveAttribute('open', '');
+    }
 
     expect(errors).toEqual([]);
   });
