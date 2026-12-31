@@ -38,6 +38,13 @@
       :aria-pressed="autoFollow"
       @click="$emit('toggle-auto-follow')"
     >跟隨 {{ autoFollow ? '開' : '關' }}</button>
+    <button
+      type="button"
+      class="mobile-control-btn"
+      data-testid="mobile-pure-reading-toggle"
+      aria-label="切換純閱讀模式（手機控制列）"
+      @click="$emit('toggle-pure-reading')"
+    >純閱讀</button>
   </nav>
 </template>
 
@@ -47,6 +54,7 @@ defineEmits<{
   (e: 'set-theme', theme: string): void;
   (e: 'zoom-font', delta: number): void;
   (e: 'toggle-auto-follow'): void;
+  (e: 'toggle-pure-reading'): void;
 }>();
 </script>
 
@@ -55,9 +63,10 @@ defineEmits<{
 @media (max-width: 768px) {
   .mobile-reader-controls {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 4px 8px;
     padding: 4px 8px;
     min-width: 0;
     background-color: var(--sidebar-bg);
@@ -80,7 +89,8 @@ defineEmits<{
     color: var(--accent-color);
     font-weight: 700;
   }
-  .mobile-follow-toggle {
+  .mobile-follow-toggle,
+  .mobile-control-btn {
     min-height: 36px;
     padding: 0 6px;
     border: 1px solid var(--border-color);
@@ -91,7 +101,8 @@ defineEmits<{
     white-space: nowrap;
     font-size: 0.74rem;
   }
-  .mobile-follow-toggle[aria-pressed="true"] {
+  .mobile-follow-toggle[aria-pressed="true"],
+  .mobile-control-btn[aria-pressed="true"] {
     border-color: var(--accent-color);
     color: var(--accent-color);
     font-weight: 700;

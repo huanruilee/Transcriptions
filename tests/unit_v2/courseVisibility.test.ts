@@ -26,7 +26,7 @@ it('filters even an old manifest before rendering filters or dispatching search 
  vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({version:2,courses:[...hidden,...RETIRED_COURSE_IDS,'si-fa-yin'].map(courseId=>({courseId,shards:[{path:courseId}],sessionList:[]}))})})));
  vi.stubGlobal('Worker',class {postMessage=postMessage;terminate(){};});
  let search:any;
- const wrapper=mount(defineComponent({setup(){search=useCrossSearch();return()=>null;}}));
+ const wrapper=mount(defineComponent({setup(){search=useCrossSearch();return()=>null;}}),{global:{plugins:[createPinia()]}});
  try{
   await flushPromises();expect(search.courses.value.map((c:any)=>c.courseId)).toEqual(['si-fa-yin']);
   search.query.value='菩提心';await flushPromises();await search.runSearch();

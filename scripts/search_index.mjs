@@ -24,7 +24,10 @@ export function projectSearchSession(session, document) {
   return result;
 }
 
-export async function generateSearchIndex(root = process.cwd()) {
+export async function generateSearchIndex(root = process.cwd(), { scope = 'public', pathPrefix = 'search-index/' } = {}) {
+  // scope: 'public' 只收公開講次（unlisted 永不進公開索引）；'hidden' 只收 unlisted（P1 隱藏講獨立索引）；
+  // 'all' 全部。預設與既有契約相同＝public。manifest 會帶 scope，讀者可據此決定是否再過濾。
+  if (!['public', 'hidden', 'all'].includes(scope)) throw new Error(`Unknown search index scope: ${scope}`);
   const coursesDir = path.join(root, 'courses');
   const shards = new Map(), compressedShards = new Map();
   const manifestCourses = [];
@@ -37,7 +40,9 @@ export async function generateSearchIndex(root = process.cwd()) {
     if (!fs.existsSync(coursePath)) continue;
     const course = JSON.parse(fs.readFileSync(coursePath, 'utf8'));
     const courseId = course.courseId;
-    if (!courseId || isUnlistedCourse(courseId)) continue;
+    if (!courseId) continue;
+    const unlisted = isUnlistedCourse(courseId);
+    if ((scope === 'public' && unlisted) || (scope === 'hidden' && !unlisted)) continue;
     const tocPath = path.join(coursesDir,dir,'toc.json');
     const toc = fs.existsSync(tocPath) ? JSON.parse(fs.readFileSync(tocPath,'utf8')) : {};
     const records = [], sessionList = [], nodeList = [];
@@ -78,19 +83,21 @@ export async function generateSearchIndex(root = process.cwd()) {
       if (gzipBytes > 2*1024*1024) throw new Error('Single paragraph exceeds shard budget');
       const id = parts.length ? `${courseId}--${parts.length}` : courseId;
       shards.set(id,shard);compressedShards.set(id,compressed);
-      parts.push({path:`search-index/${id}.json`,gzipBytes,sha256:createHash('sha256').update(body).digest('hex'),bytes:Buffer.byteLength(body),paragraphs:rows.length,sessionIds:[...new Set(rows.map(r=>r.sessionId))],nodeIds:[...new Set(rows.flatMap(r=>r.nodeIds))]});
+      parts.push({path:`${pathPrefix}${id}.json`,gzipBytes,sha256:createHash('sha256').update(body).digest('hex'),bytes:Buffer.byteLength(body),paragraphs:rows.length,sessionIds:[...new Set(rows.map(r=>r.sessionId))],nodeIds:[...new Set(rows.flatMap(r=>r.nodeIds))]});
     }
     emitPart(records);
     manifestCourses.push({courseId,courseTitle:sanitizeQuoteText(course.title || dir),path:parts[0].path,sessions,paragraphs:records.length,bytes:parts.reduce((n,p)=>n+p.bytes,0),gzipBytes:parts.reduce((n,p)=>n+p.gzipBytes,0),shards:parts,sessionList,nodeList});
   }
   manifestCourses.sort((a, b) => a.courseId.localeCompare(b.courseId));
-  return { manifest: { version: 2, courses: manifestCourses }, shards, compressedShards };
+  return { manifest: { version: 2, scope, courses: manifestCourses }, shards, compressedShards };
 }
 
-let cached = null;
-async function loadIndex() {
-  if (!cached) cached = generateSearchIndex(process.cwd());
-  return cached;
+const cached = new Map();
+async function loadIndex(hidden = false) {
+  const scope = hidden ? 'hidden' : 'public';
+  if (!cached.has(scope)) cached.set(scope, generateSearchIndex(process.cwd(), hidden
+    ? {scope, pathPrefix:'search-index/hidden/'} : {scope}));
+  return cached.get(scope);
 }
 
 export function searchIndexPlugin() {
@@ -98,15 +105,15 @@ export function searchIndexPlugin() {
     name: 'cross-search-index',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        const match = req.url?.match(/\/search-index\/([^/?]+)\.json(\.gz\.bin)?(?:\?.*)?$/);
+        const match = req.url?.match(/\/search-index\/(hidden\/)?([^/?]+)\.json(\.gz\.bin)?(?:\?.*)?$/);
         if (!match) return next();
         try {
-          const { manifest, shards, compressedShards } = await loadIndex();
-          const name = decodeURIComponent(match[1]);
-          const data = name === 'manifest' ? manifest : shards.get(name);
+          const { manifest, shards, compressedShards } = await loadIndex(Boolean(match[1]));
+          const name = decodeURIComponent(match[2]);
+          const data = name === 'manifest' && !match[3] ? manifest : shards.get(name);
           if (!data) { res.statusCode = 404; res.end('{}'); return; }
-          res.setHeader('Content-Type', match[2] ? 'application/gzip' : 'application/json; charset=utf-8');
-          res.end(match[2] ? compressedShards.get(name) : JSON.stringify(data));
+          res.setHeader('Content-Type', match[3] ? 'application/gzip' : 'application/json; charset=utf-8');
+          res.end(match[3] ? compressedShards.get(name) : JSON.stringify(data));
         } catch (error) {
           res.statusCode = 500;
           res.end(JSON.stringify({ error: String(error?.message || error) }));
@@ -114,10 +121,13 @@ export function searchIndexPlugin() {
       });
     },
     async generateBundle() {
-      const { manifest, shards, compressedShards } = await loadIndex();
-      this.emitFile({ type: 'asset', fileName: 'search-index/manifest.json', source: JSON.stringify(manifest) });
-      for (const [courseId, shard] of shards) {
-        this.emitFile({type:'asset',fileName:`search-index/${courseId}.json.gz.bin`,source:compressedShards.get(courseId)});
+      for (const hidden of [false, true]) {
+        const {manifest, compressedShards} = await loadIndex(hidden);
+        const prefix = hidden ? 'search-index/hidden/' : 'search-index/';
+        this.emitFile({type:'asset',fileName:`${prefix}manifest.json`,source:JSON.stringify(manifest)});
+        for (const [id, source] of compressedShards) {
+          this.emitFile({type:'asset',fileName:`${prefix}${id}.json.gz.bin`,source});
+        }
       }
     },
   };
@@ -125,8 +135,9 @@ export function searchIndexPlugin() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const output = process.argv[2];
-  if (!output) throw new Error('Usage: node scripts/search_index.mjs <scratch-directory>');
-  const { manifest, shards, compressedShards } = await generateSearchIndex(process.cwd());
+  if (!output) throw new Error('Usage: node scripts/search_index.mjs <scratch-directory> [--scope=public|hidden|all]');
+  const scopeArg = process.argv.find(a => a.startsWith('--scope='))?.slice('--scope='.length) || 'public';
+  const { manifest, shards, compressedShards } = await generateSearchIndex(process.cwd(), { scope: scopeArg });
   fs.mkdirSync(output, { recursive: true });
   fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   for (const [courseId, shard] of shards) {
