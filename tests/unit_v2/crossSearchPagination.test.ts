@@ -183,6 +183,22 @@ describe('P0-4 跨講搜尋：分頁完整跑完',()=>{
   wrapper.unmount();
  });
 
+ it('預設範圍：使用者未動手時仍預選目前課程（正向對照）',async()=>{
+  const courses=[course('c1',2,['01','02']),course('c2',1,['03'])];
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>manifestFor(courses)}));
+  stubWorker();
+  const wrapper=mount(CrossSearchPanel,{props:{currentCourseId:'c1'}});
+  await flushPromises();await new Promise(r=>setTimeout(r,0));await flushPromises();
+  expect(wrapper.get('select[data-testid="cross-search-course"]').element.value).toBe('c1');
+  // 已自己換範圍時不被覆寫。
+  const other=mount(CrossSearchPanel,{props:{currentCourseId:'c1'}});
+  await flushPromises();await new Promise(r=>setTimeout(r,0));await flushPromises();
+  const sel=other.get('select[data-testid="cross-search-course"]');
+  await sel.setValue('c2');await flushPromises();
+  expect(sel.element.value).toBe('c2');
+  other.unmount();wrapper.unmount();
+ });
+
  it('索引管線可切 scope：public 排除 unlisted、hidden 只收 unlisted（P1 擴充點）',async()=>{
   const fs=await import('node:fs');const os=await import('node:os');const path=await import('node:path');
   const {generateSearchIndex}=await import('../../scripts/search_index.mjs');
