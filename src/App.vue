@@ -975,13 +975,27 @@
           下一講
         </button>
 
-        <button
-          id="playback-rate-btn"
-          class="rate-btn"
-          @click="playerStore.cyclePlaybackRate"
-        >
-          {{ playerStore.playbackRate.toFixed(1) }}x
-        </button>
+        <!-- 第二列左欄：倍速＋靜音（≤430px 隱藏原生音訊控制後，音量／靜音由此接手）。
+             display:contents 讓桌面迴路不變（兩個按鈕仍是 .player-controls 的直接 flex 子項）。 -->
+        <div class="compact-aux-controls" data-testid="compact-aux-controls">
+          <button
+            id="playback-rate-btn"
+            class="rate-btn"
+            @click="playerStore.cyclePlaybackRate"
+          >
+            {{ playerStore.playbackRate.toFixed(1) }}x
+          </button>
+          <button
+            id="compact-mute-btn"
+            class="compact-mute-btn"
+            data-testid="compact-mute-btn"
+            type="button"
+            :aria-pressed="isMuted ? 'true' : 'false'"
+            :aria-label="isMuted ? '取消靜音' : '靜音'"
+            :title="isMuted ? '取消靜音' : '靜音'"
+            @click="toggleMute"
+          >{{ isMuted ? '🔇' : '🔊' }}</button>
+        </div>
 
         <button
           id="toc-drawer-trigger"
@@ -1867,14 +1881,14 @@ function playMedia() {
   if (activeMediaType.value === 'video/youtube') {
     if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
       try {
-        if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+        if (!isMuted.value && typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
         ytPlayer.playVideo();
       } catch (e) {}
     }
     const ytIframe = document.getElementById('youtube-iframe') as HTMLIFrameElement;
     if (ytIframe && ytIframe.contentWindow) {
       ytIframe.contentWindow.postMessage(
-        JSON.stringify({ event: 'command', func: 'unMute', args: [] }),
+        JSON.stringify({ event: 'command', func: isMuted.value ? 'mute' : 'unMute', args: [] }),
         '*'
       );
       ytIframe.contentWindow.postMessage(
@@ -1954,6 +1968,43 @@ const compactSeekMax = computed(() => {
   const duration = compactAudioDuration.value || mediaDuration.value || 100;
   return Math.max(1, Math.round(duration));
 });
+
+// P0-1：≤430px 隱藏原生音訊控制條後，靜音／取消靜音由第二列左欄接手。
+// 狀態存獨立 localStorage key（不動 ReaderPreferences 欄位契約），換講／reload 後保留。
+const COMPACT_MUTE_KEY = 'transcriptions-reader:v1:compact-muted';
+const isMuted = ref(false);
+
+function applyMuteState() {
+  const audioEl = document.getElementById('audio-element') as HTMLAudioElement | null;
+  if (audioEl) audioEl.muted = isMuted.value;
+  if (activeMediaType.value === 'video/youtube') {
+    if (ytPlayer) {
+      try {
+        if (isMuted.value) {
+          if (typeof ytPlayer.mute === 'function') ytPlayer.mute();
+        } else if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+      } catch (e) {}
+    }
+    const ytIframe = document.getElementById('youtube-iframe') as HTMLIFrameElement | null;
+    if (ytIframe && ytIframe.contentWindow) {
+      ytIframe.contentWindow.postMessage(
+        JSON.stringify({ event: 'command', func: isMuted.value ? 'mute' : 'unMute', args: [] }),
+        '*',
+      );
+    }
+  }
+}
+
+function toggleMute() {
+  isMuted.value = !isMuted.value;
+  try { localStorage.setItem(COMPACT_MUTE_KEY, isMuted.value ? 'true' : 'false'); } catch { /* 隱私模式：僅記憶體狀態 */ }
+  applyMuteState();
+}
+
+function restoreMuteState() {
+  try { isMuted.value = localStorage.getItem(COMPACT_MUTE_KEY) === 'true'; } catch { isMuted.value = false; }
+  applyMuteState();
+}
 
 function questionFor(questionId: string | null) {
   return currentDiscussionQuestions.value.find((question) => question.id === questionId) || null;
@@ -2098,7 +2149,7 @@ function seekToTime(time: number) {
   if (activeMediaType.value === 'video/youtube') {
     if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
       try {
-        if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+        if (!isMuted.value && typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
         ytPlayer.seekTo(time, true);
         ytPlayer.playVideo();
       } catch (e) {}
@@ -2114,7 +2165,7 @@ function seekToTime(time: number) {
       ytIframe.contentWindow.postMessage(
         JSON.stringify({
           event: 'command',
-          func: 'unMute',
+          func: isMuted.value ? 'mute' : 'unMute',
           args: [],
         }),
         '*'
@@ -2489,6 +2540,7 @@ async function initializeReader() {
   window.addEventListener('touchmove', onUserScroll, { passive: true });
   window.addEventListener('resize', syncReaderHeaderHeight);
   window.addEventListener('message', onYouTubeMessage);
+  restoreMuteState();
   window.addEventListener('pagehide', persistOnPageExit);
   window.addEventListener('beforeunload',warnProofreadLeave);
 
@@ -2539,6 +2591,7 @@ async function initializeReader() {
   if (isReaderDisposed || initialLoadToken !== sessionLoadToken || initialCourseId !== courseStore.currentCourseId) return;
   applyDeepLink();
   try { floatingActionsCollapsed.value = JSON.parse(localStorage.getItem(FLOATING_ACTIONS_KEY) || 'false') === true; } catch { floatingActionsCollapsed.value = false; }
+  restoreMuteState();
   if (!isReaderDisposed) isInitialMounted = true;
 }
 
@@ -2967,6 +3020,8 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
         audioEl.removeAttribute('src');
         audioEl.load();
       }
+      // 換講／重設 src 後重新套用靜音狀態（P0-1 第二列靜音接手原生控制）。
+      applyMuteState();
     }
 
     if (activeMediaType.value === 'video/youtube') {
@@ -5319,6 +5374,9 @@ if (typeof window !== 'undefined') {
 
 /* 精簡播放控制（P0-1）：只在 ≤430px 兩列配置出現，桌面維持原生音訊／YouTube 控制。 */
 .compact-media-controls { display: none; }
+/* 第二列左欄容器：桌面用 display:contents 讓倍速／靜音仍是 .player-controls 的直接 flex 子項。 */
+.compact-aux-controls { display: contents; }
+.compact-mute-btn { display: none; }
 .player-status-slot { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .player-current-sentence { display: none; }
 
@@ -5356,7 +5414,37 @@ if (typeof window !== 'undefined') {
     width: 100%;
   }
 
-  #playback-rate-btn { grid-column: 1; grid-row: 2; justify-self: start; }
+  /* 第二列左欄：倍速＋靜音同欄並排（≤430px 原生音訊控制隱藏後的音量接手點）。 */
+  .compact-aux-controls {
+    display: flex;
+    grid-column: 1;
+    grid-row: 2;
+    align-items: center;
+    gap: 4px;
+    justify-self: start;
+    min-width: 0;
+  }
+
+  .compact-mute-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    padding: 0;
+    font-size: 0.85rem;
+    line-height: 1;
+    background: none;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    cursor: pointer;
+  }
+
+  .compact-mute-btn[aria-pressed='true'] { border-color: var(--accent-color); }
+
+  #playback-rate-btn { justify-self: start; flex-shrink: 0; }
   .player-status-slot { grid-column: 2; grid-row: 2; min-width: 0; overflow: hidden; }
   #toc-drawer-trigger { grid-column: 3; grid-row: 2; justify-self: end; }
 

@@ -111,6 +111,39 @@ test('手機播放器 320–430px：兩列佈局、無水平溢出、控制項�
   }
 });
 
+test('手機 ≤430px：靜音接手原生音訊控制（aria-pressed、實際靜音、reload 保留）', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'P0-1 只針對 ≤430px 手機視口');
+  await prepare(page);
+  // 每次 test 都是新 context（localStorage 空白）；不可用 addInitScript 清 key，否則 reload 後也清掉、測不到保留。
+  await page.goto(`${COURSE_PATH}${SESSION_HASH}`, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.session-article-title')).toContainText(TITLE);
+
+  const mute = page.locator('#compact-mute-btn');
+  await expect(mute).toBeVisible();
+  await expect(mute).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#audio-element')).toBeHidden();
+
+  await mute.click();
+  await expect(mute).toHaveAttribute('aria-pressed', 'true');
+  await expect(mute).toHaveAttribute('aria-label', '取消靜音');
+  await expect
+    .poll(() => page.evaluate(() => (document.getElementById('audio-element') as HTMLAudioElement | null)?.muted ?? null))
+    .toBe(true);
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(mute).toBeVisible();
+  await expect(mute).toHaveAttribute('aria-pressed', 'true');
+  await expect
+    .poll(() => page.evaluate(() => (document.getElementById('audio-element') as HTMLAudioElement | null)?.muted ?? null))
+    .toBe(true);
+
+  await mute.click();
+  await expect(mute).toHaveAttribute('aria-pressed', 'false');
+  await expect
+    .poll(() => page.evaluate(() => (document.getElementById('audio-element') as HTMLAudioElement | null)?.muted ?? null))
+    .toBe(false);
+});
+
 test('手機兩列播放器：karaoke 高亮／目前句同步，倍速與進度 reload 後保留', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile', 'P0-1 只針對 ≤430px 手機視口');
   await prepare(page);
