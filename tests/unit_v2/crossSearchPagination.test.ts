@@ -158,6 +158,47 @@ describe('P0-4 跨講搜尋：分頁完整跑完',()=>{
   wrapper.unmount();
  });
 
+ it('預設範圍 late resolve 不凍住已送出的搜尋：index manifest 慢時搜尋仍跑完',async()=>{
+  // 線上實測情境：面板開關比 manifest.json 快 → applyDefaultScope 在搜尋送達後才 resolve，
+  // 若它仍套用預設課程會 bump id 讓進行中的搜尋被丟棄（loading 卡住、面板凍住）。
+  const courses=[course('c1',2,['01','02']),course('c2',1,['03'])];
+  let resolveManifest:()=>void;
+  vi.stubGlobal('fetch',vi.fn().mockImplementation(()=>new Promise(r=>{resolveManifest=()=>r({ok:true,json:async()=>manifestFor(courses)});})));
+  const w=stubWorker();
+  const wrapper=mount(CrossSearchPanel,{props:{currentCourseId:'c1'}});
+  await flushPromises();
+  await wrapper.get('input').setValue('緣起');
+  await wrapper.get('form').trigger('submit');
+  await flushPromises();
+  resolveManifest!(); // manifest 才 resolve；applyDefaultScope 此時想套預設課程
+  await flushPromises();await new Promise(r=>setTimeout(r,0));await flushPromises();
+  const panel=wrapper.get('[role="dialog"]');
+  expect(panel.attributes('data-shards-total')).toBe('3'); // 未被 late scope 吃掉（全部課程 3 片）
+  expect(panel.attributes('data-shards-searched')).toBe('3');
+  expect(panel.attributes('data-batches-done')).toBe('2'); // 3 片 → 2 批（2+1）
+  const status=wrapper.get('[role="status"]').text();
+  expect(status).toContain('已搜完 3/3 分片');
+  expect(wrapper.findAll('.cross-search-result').length).toBeGreaterThan(0);
+  expect(panel.attributes('data-sessions-covered')).toBe('3');
+  wrapper.unmount();
+ });
+
+ it('預設範圍：使用者未動手時仍預選目前課程（正向對照）',async()=>{
+  const courses=[course('c1',2,['01','02']),course('c2',1,['03'])];
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>manifestFor(courses)}));
+  stubWorker();
+  const wrapper=mount(CrossSearchPanel,{props:{currentCourseId:'c1'}});
+  await flushPromises();await new Promise(r=>setTimeout(r,0));await flushPromises();
+  expect(wrapper.get('select[data-testid="cross-search-course"]').element.value).toBe('c1');
+  // 已自己換範圍時不被覆寫。
+  const other=mount(CrossSearchPanel,{props:{currentCourseId:'c1'}});
+  await flushPromises();await new Promise(r=>setTimeout(r,0));await flushPromises();
+  const sel=other.get('select[data-testid="cross-search-course"]');
+  await sel.setValue('c2');await flushPromises();
+  expect(sel.element.value).toBe('c2');
+  other.unmount();wrapper.unmount();
+ });
+
  it('索引管線可切 scope：public 排除 unlisted、hidden 只收 unlisted（P1 擴充點）',async()=>{
   const fs=await import('node:fs');const os=await import('node:os');const path=await import('node:path');
   const {generateSearchIndex}=await import('../../scripts/search_index.mjs');
