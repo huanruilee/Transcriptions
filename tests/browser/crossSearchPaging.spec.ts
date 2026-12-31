@@ -12,9 +12,13 @@ test('P0-4 跨講搜尋分頁完整跑完、覆蓋計數與 320–430px 面板�
  const ruZhongShards:number=manifest.courses.filter((c:any)=>c.courseId==='ru-zhong-lun').reduce((n:number,c:any)=>n+c.shards.length,0);
  const totalShards:number=manifest.courses.reduce((n:number,c:any)=>n+c.shards.length,0);
  expect(ruZhongShards).toBeGreaterThan(2);expect(totalShards).toBeGreaterThanOrEqual(ruZhongShards);
+ // manifest 宣告的每片 gzip bytes（用來驗每批流量上限）。
+ const declaredBytes:Record<string,number>={};
+ for(const course of manifest.courses)for(const shard of course.shards)declaredBytes[new URL(shard.path+'.gz.bin',new URL('/Transcriptions/',page.url())).href]=shard.gzipBytes;
  await page.getByTestId('cross-search-open-chooser').click();
  const panel=page.getByRole('dialog',{name:'跨講搜尋'}),input=panel.getByTestId('cross-search-input'),submit=panel.getByTestId('cross-search-submit');
  await panel.getByTestId('cross-search-course').selectOption('ru-zhong-lun');
+ const beforeFirst=requests.length;
  await input.fill('菩提心');await submit.click();await expect(submit).toBeEnabled();
  await expect(panel.getByRole('status')).toContainText('尚未搜尋完整範圍');
  await expect(panel.getByRole('status')).toContainText('未搜完，暫不判定結果');
@@ -24,6 +28,15 @@ test('P0-4 跨講搜尋分頁完整跑完、覆蓋計數與 320–430px 面板�
  const searchedAfterFirst=Number(await panel.getAttribute('data-shards-searched'));
  expect(searchedAfterFirst).toBeGreaterThan(0);
  expect(searchedAfterFirst).toBeLessThan(ruZhongShards); // 一批只跑 2 片，尚未跑完
+ // 每批流量上限（Worker planBatch 契約，補回原本「每次搜尋 ≤2 片／≤4 MiB」的等價驗證）：
+ // 上限設 1 批時，這批的實際下載必須 ≤2 片且 gzip 總和 ≤4 MiB。
+ const firstBatch=requests.slice(beforeFirst);
+ expect(Number(await panel.getAttribute('data-batches-done'))).toBe(1);
+ expect(firstBatch.length).toBeGreaterThan(0);
+ expect(firstBatch.length).toBeLessThanOrEqual(2);
+ const firstBatchBytes=firstBatch.reduce((n,u)=>n+(declaredBytes[u]??0),0);
+ expect(firstBatchBytes).toBeGreaterThan(0);
+ expect(firstBatchBytes).toBeLessThanOrEqual(4*1024*1024);
  // 按繼續 → 跑完剩下的分片，覆蓋計數到齊、批次數與批次總數相等。
  await continueBtn.click();await expect(submit).toBeEnabled();
  await expect(panel.getByRole('status')).toContainText(`已搜完 ${ruZhongShards}/${ruZhongShards} 分片`);
