@@ -62,15 +62,20 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
   await expect(panel.getByRole('alert')).toHaveCount(0);
   expect(Number(await panel.getAttribute('data-cache-size'))).toBeLessThanOrEqual(4);
   expect(Number(await panel.getAttribute('data-cache-bytes'))).toBeLessThanOrEqual(8*1024*1024);
-  const fetched=[...new Set(requests.slice(requestStart).filter(u=>u.endsWith('.gz.bin')))];
-  expect(fetched.length).toBeLessThanOrEqual(courseShards[course]);
-  expect(fetched.every(u=>new URL(u).origin===new URL(page.url()).origin)).toBe(true);
-  const gzipBytes=fetched.reduce((n,u)=>n+declaredBytes[u],0);expect(gzipBytes).toBeLessThanOrEqual(courseGzip[course]);expect(Number.isFinite(gzipBytes)).toBe(true);
+  const rawFetched=requests.slice(requestStart).filter(u=>u.endsWith('.gz.bin'));
+  // 不得重複下載同一分片（含快取外的重複請求）；次數與流量都以原始請求為準，不去重掩蓋。
+  expect(new Set(rawFetched).size).toBe(rawFetched.length);
+  expect(rawFetched.length).toBeLessThanOrEqual(courseShards[course]);
+  expect(rawFetched.every(u=>new URL(u).origin===new URL(page.url()).origin)).toBe(true);
+  const gzipBytes=rawFetched.reduce((n,u)=>n+declaredBytes[u],0);expect(gzipBytes).toBeLessThanOrEqual(courseGzip[course]);expect(Number.isFinite(gzipBytes)).toBe(true);
+  // 每批至多 2 片（planBatch 契約）：批次數至少 ceil(分片數/2)。
+  const batchesDone=Number(await panel.getAttribute('data-batches-done'));
+  expect(batchesDone).toBeGreaterThanOrEqual(Math.ceil(rawFetched.length/2));
+  expect(batchesDone).toBe(Number(await panel.getAttribute('data-batches-total')));
   expect(Number(await panel.getAttribute('data-shards-searched'))).toBe(courseShards[course]);
   expect(Number(await panel.getAttribute('data-shards-total'))).toBe(courseShards[course]);
-  expect(Number(await panel.getAttribute('data-batches-done'))).toBe(Number(await panel.getAttribute('data-batches-total')));
-  if(fetched.length)expect(gzipBytes).toBeGreaterThan(0);
-  stress.push({measurement:"manifest gzipBytes per fetched asset, including revalidation/cache responses; logical compressed bytes, not wire bytes",course,requests:fetched.length,shards:courseShards[course],gzipBytes,cacheBytes:Number(await panel.getAttribute('data-cache-bytes')),cacheSize:Number(await panel.getAttribute('data-cache-size'))});
+  if(rawFetched.length)expect(gzipBytes).toBeGreaterThan(0);
+  stress.push({measurement:"manifest gzipBytes per fetched asset, including revalidation/cache responses; logical compressed bytes, not wire bytes",course,requests:rawFetched.length,shards:courseShards[course],gzipBytes,cacheBytes:Number(await panel.getAttribute('data-cache-bytes')),cacheSize:Number(await panel.getAttribute('data-cache-size'))});
  }
  expect(allRequests.filter(u=>u.includes('/sessions/'))).toHaveLength(0);
  const stressLongTasks=await page.evaluate(()=>(window as any).__longTasks);

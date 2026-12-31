@@ -86,10 +86,11 @@ export function useCrossSearch(measureLayout:()=>unknown=()=>{},measureFilters:(
    if(request!==id)return;
    if(!continuation){
     total.value=0;next=0;batchesDone.value=0;shardsSearched.value=0;sessionsCovered.value=0;coveredSessions=new Set();
-    targets=manifest.courses.filter((c:any)=>!courseFilter.value||c.courseId===courseFilter.value).flatMap((c:any)=>c.shards.filter((s:any)=>(!sessionFilter.value||s.sessionIds.includes(sessionFilter.value))&&(!nodeFilter.value||s.nodeIds.includes(nodeFilter.value))).map((s:any)=>({...s,courseId:c.courseId,sessionList:c.sessionList})));
+    targets=manifest.courses.filter((c:any)=>!courseFilter.value||c.courseId===courseFilter.value).flatMap((c:any)=>c.shards.filter((s:any)=>(!sessionFilter.value||s.sessionIds.includes(sessionFilter.value))&&(!nodeFilter.value||s.nodeIds.includes(nodeFilter.value))).map((s:any)=>({...s,courseId:c.courseId,sessionList:c.sessionList,scopeSessionIds:(s.sessionIds||[]).filter((sid:any)=>!sessionFilter.value||String(sid)===String(sessionFilter.value))})));
     batchesTotal.value=countBatches(targets);
     shardsTotal.value=targets.length;
-    sessionsTotal.value=new Set<string>(targets.flatMap((t:any)=>(t.sessionIds||[]).map((sid:any)=>sessionKey(t.courseId,String(sid))))).size;
+    // 覆蓋分母只用「實際會搜的講次」：講次篩選時不算同分片的其他講（Worker 也照這個範圍搜）。
+    sessionsTotal.value=new Set<string>(targets.flatMap((t:any)=>(t.scopeSessionIds||[]).map((sid:any)=>sessionKey(t.courseId,String(sid))))).size;
    }
    if(!worker){worker=new Worker(new URL('../utils/searchWorker.ts',import.meta.url),{type:'module'});worker.onmessage=async ({data})=>{
     if(data.id!==id)return;
@@ -109,7 +110,7 @@ export function useCrossSearch(measureLayout:()=>unknown=()=>{},measureFilters:(
     // 本批實際搜到的分片（依 worker 回報的 next 界定），用於覆蓋計數。
     const batchTargets=targets.slice(pendingStart,Math.max(pendingStart,Math.min(targets.length,data.next??pendingStart)));
     shardsSearched.value+=batchTargets.length;
-    for(const target of batchTargets)for(const sessionId of target.sessionIds||[])coveredSessions.add(sessionKey(target.courseId,String(sessionId)));
+    for(const target of batchTargets)for(const sessionId of target.scopeSessionIds||[])coveredSessions.add(sessionKey(target.courseId,String(sessionId)));
     sessionsCovered.value=coveredSessions.size;
     // 自動續搜：未搜完且還有分片就接著抓下一批，直到全部搜完或預算用完。
     if(!data.complete&&next<targets.length&&autoBudget>0){autoBudget-=1;requestBatch(true);}

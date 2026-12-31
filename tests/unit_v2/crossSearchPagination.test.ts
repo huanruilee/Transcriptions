@@ -123,6 +123,41 @@ describe('P0-4 跨講搜尋：分頁完整跑完',()=>{
   wrapper.unmount();
  });
 
+ it('講次篩選時覆蓋計數只算實際搜尋範圍的講次（不高估）',async()=>{
+  const courses=[course('c1',2,['01','02','03'])];
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>manifestFor(courses)}));
+  const w=stubWorker();
+  const wrapper=mount(CrossSearchPanel);await flushPromises();
+  const courseSel=wrapper.get('[data-testid="cross-search-course"]');
+  await courseSel.setValue('c1');await flushPromises();await new Promise(r=>setTimeout(r,0));await flushPromises();
+  const sessionSel=wrapper.get('[aria-label="搜尋講次"]');
+  await sessionSel.setValue('01');await flushPromises();await new Promise(r=>setTimeout(r,0));await flushPromises();
+  await wrapper.get('input').setValue('甲');await wrapper.get('form').trigger('submit');
+  await flushPromises();await new Promise(r=>setTimeout(r,0));await flushPromises();
+  const panel=wrapper.get('[role="dialog"]');
+  expect(w.sent.filter(m=>!m.cancel).flatMap(m=>m.targets.flatMap((t:any)=>t.scopeSessionIds))).toEqual(['01','01']);
+  expect(panel.attributes('data-sessions-total')).toBe('1');
+  expect(panel.attributes('data-sessions-covered')).toBe('1');
+  expect(wrapper.get('[role="status"]').text()).toContain('1/1 講');
+  wrapper.unmount();
+ });
+
+ it('達續搜上限且累計命中超過渲染上限時，狀態列顯示累計 total 不低報',async()=>{
+  const shards=MAX_AUTO_BATCHES*2+2;
+  const courses=[course('c1',shards,['01','02'])];
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>manifestFor(courses)}));
+  vi.stubGlobal('Worker',class {onmessage:any;constructor(){}postMessage(m:any){if(!m.cancel)queueMicrotask(()=>{const batch=planBatch(m.targets,m.start);this.onmessage({data:{id:m.id,results:[{key:`k${m.start}`,snippet:{before:'正文'},tier:'初稿',url:'#x'}],total:80*batch.targets.length,next:batch.next,complete:batch.complete}});});}terminate(){}});
+  const wrapper=mount(CrossSearchPanel);await flushPromises();
+  await wrapper.get('input').setValue('甲');await wrapper.get('form').trigger('submit');
+  await flushPromises();await new Promise(r=>setTimeout(r,0));await flushPromises();
+  const status=wrapper.get('[data-testid="cross-search-partial"]').text();
+  const rendered=wrapper.findAll('.cross-search-result').length;
+  expect(rendered).toBeLessThanOrEqual(100);
+  expect(status).toContain(`累計 ${MAX_AUTO_BATCHES*2*80} 段`);
+  expect(status).toContain(`先顯示前 ${rendered} 段`);
+  wrapper.unmount();
+ });
+
  it('索引管線可切 scope：public 排除 unlisted、hidden 只收 unlisted（P1 擴充點）',async()=>{
   const fs=await import('node:fs');const os=await import('node:os');const path=await import('node:path');
   const {generateSearchIndex}=await import('../../scripts/search_index.mjs');

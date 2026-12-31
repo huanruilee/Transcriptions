@@ -62,7 +62,7 @@
         沒有找到「{{ lastQuery }}」的段落（已搜完 {{ shardsSearched }}/{{ shardsTotal }} 分片、{{ sessionsCovered }}/{{ sessionsTotal }} 講）。請換個詞，或確認課程範圍。
       </p>
       <p v-else-if="searched && !complete" role="status" class="cross-search-status" data-testid="cross-search-partial">
-        尚未搜尋完整範圍：已查 {{ batchesDone }}/{{ batchesTotal }} 批、{{ results.length }} 段（覆蓋 {{ shardsSearched }}/{{ shardsTotal }} 分片、{{ sessionsCovered }}/{{ sessionsTotal }} 講；未搜完，暫不判定結果）。<button type="button" class="cross-search-continue" :disabled="loading" @click="runSearch(true)">繼續搜尋下一批</button>
+        尚未搜尋完整範圍：已查 {{ batchesDone }}/{{ batchesTotal }} 批、累計 {{ total }} 段{{ total > results.length ? `（先顯示前 ${results.length} 段）` : '' }}（覆蓋 {{ shardsSearched }}/{{ shardsTotal }} 分片、{{ sessionsCovered }}/{{ sessionsTotal }} 講；未搜完，暫不判定結果）。<button type="button" class="cross-search-continue" :disabled="loading" @click="runSearch(true)">繼續搜尋下一批</button>
       </p>
       <p v-else-if="searched" role="status" class="cross-search-status">
         共 {{ total }} 段{{ total > results.length ? `，先顯示前 ${results.length} 段` : '' }}。已達第 {{ results.length }} 個結果。已搜完 {{ shardsSearched }}/{{ shardsTotal }} 分片、覆蓋 {{ sessionsCovered }}/{{ sessionsTotal }} 講（{{ batchesDone }}/{{ batchesTotal }} 批）。點結果跳到該講對應時間。
