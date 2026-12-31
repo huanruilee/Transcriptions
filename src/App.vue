@@ -97,7 +97,7 @@
               <p class="chooser-secret-status" role="status" data-testid="secret-entry-unlocked">已顯示隱藏講次（{{ hiddenCourseCount }} 門）</p>
               <button type="button" class="chooser-secret-btn" data-testid="secret-entry-clear" @click="clearSecretEntry">清除暗語</button>
             </template>
-            <p id="secret-entry-note" class="chooser-secret-note">暗語只用來整理入口，不是密碼保護；知道連結的人仍可直接開啟。</p>
+            <p id="secret-entry-note" class="chooser-secret-note">暗語只用來整理入口，不是密碼保護；知道連結的人仍可直接開啟。解鎖後跨講搜尋也包含隱藏講次。</p>
           </div>
           <p>逐字稿由音檔轉寫產出；未經人工校稿者標示為待閱校版。</p>
           <p>版權屬原作者，此處僅自學參考用，禁止轉載。</p>

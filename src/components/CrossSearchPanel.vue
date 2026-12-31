@@ -2,6 +2,7 @@
   <div class="cross-search-backdrop" @click.self="$emit('close')">
     <section
       class="cross-search-panel"
+      :data-hidden-index="hiddenIndexActive ? 'on' : 'off'"
       role="dialog"
       aria-modal="true"
       aria-label="跨講搜尋"
@@ -19,6 +20,8 @@
         <span class="cross-search-status">搜尋範圍：跨講</span>
         <button type="button" class="cross-search-close" aria-label="關閉跨講搜尋" @click="$emit('close')">✕</button>
       </header>
+      <p v-if="hiddenIndexActive" class="cross-search-status" data-testid="cross-search-hidden-note">已包含隱藏講次索引（軟隱藏入口，不是密碼保護；本機只記住解鎖摘要）。</p>
+      <p v-if="hiddenError" class="cross-search-status" data-testid="cross-search-hidden-error">隱藏講次索引載入失敗，目前僅搜尋公開講次。</p>
       <form ref="formRef" class="cross-search-form" @submit.prevent="runSearch(false)">
         <label class="cross-search-field">
           <span>關鍵詞</span>
@@ -94,7 +97,7 @@ defineEmits<{close:[]}>();
 const inputRef=ref<HTMLInputElement|null>(null);
 const resultsRef=ref<HTMLElement|null>(null);
 const formRef=ref<HTMLElement|null>(null);
-const {diagnostics,query,courseFilter,sessionFilter,nodeFilter,fieldFilter,courses,sessions,nodes,sessionsLoading,nodesLoading,sessionsKey,nodesKey,loading,error,searched,lastQuery,results,total,complete,composing,batchesDone,batchesTotal,shardsSearched,shardsTotal,sessionsCovered,sessionsTotal,runSearch,clearFilters,COPYRIGHT_LINE}=useCrossSearch(()=>resultsRef.value?.getBoundingClientRect(),()=>formRef.value?.getBoundingClientRect(),()=>props.currentCourseId);
+const {hiddenIndexActive,hiddenError,diagnostics,query,courseFilter,sessionFilter,nodeFilter,fieldFilter,courses,sessions,nodes,sessionsLoading,nodesLoading,sessionsKey,nodesKey,loading,error,searched,lastQuery,results,total,complete,composing,batchesDone,batchesTotal,shardsSearched,shardsTotal,sessionsCovered,sessionsTotal,runSearch,clearFilters,COPYRIGHT_LINE}=useCrossSearch(()=>resultsRef.value?.getBoundingClientRect(),()=>formRef.value?.getBoundingClientRect(),()=>props.currentCourseId);
 onMounted(async()=>{await nextTick();inputRef.value?.focus();});
 </script>
 
@@ -177,7 +180,7 @@ onMounted(async()=>{await nextTick();inputRef.value?.focus();});
 }
 .cross-search-submit:disabled { opacity: 0.6; cursor: wait; }
 .cross-search-continue { min-height: 44px; padding: 10px 14px; margin: 8px; border: 1px solid currentColor; border-radius: 6px; }
-.cross-search-status { color: var(--text-muted, #64748b); margin: 12px 0 4px; }
+.cross-search-status { overflow-wrap: anywhere; color: var(--text-muted, #64748b); margin: 12px 0 4px; }
 .cross-search-error { color: #b91c1c; }
 .cross-search-results {
   list-style: none;

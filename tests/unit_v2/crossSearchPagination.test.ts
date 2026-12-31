@@ -1,3 +1,7 @@
+import {config} from '@vue/test-utils';
+import {createPinia} from 'pinia';
+import {beforeEach} from 'vitest';
+beforeEach(()=>{config.global.plugins=[createPinia()];});
 import {describe,it,expect,vi,afterEach} from 'vitest';
 import {mount,flushPromises} from '@vue/test-utils';
 import CrossSearchPanel from '../../src/components/CrossSearchPanel.vue';
