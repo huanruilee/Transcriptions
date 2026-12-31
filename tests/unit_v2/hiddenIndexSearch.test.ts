@@ -33,6 +33,15 @@ it('未解鎖只讀公開索引；解鎖合併範圍並逐批搜尋；清除後�
 it('隱藏 manifest 404 不阻斷公開搜尋',async()=>{
  const {wrapper:w,store,search}=setup(true);store.unlocked=true;await settle();expect(w.get('section').attributes('data-hidden-index')).toBe('off');expect(w.get('[data-testid="cross-search-hidden-error"]').text()).toContain('僅搜尋公開');await search();expect(w.findAll('.cross-search-result')).toHaveLength(1);w.unmount();
 });
+it('隱藏 manifest 暫時失敗後，下一次搜尋會重試並恢復隱藏範圍',async()=>{
+ const {wrapper:w,store,search}=setup();await settle();let hiddenCalls=0;
+ vi.stubGlobal('fetch',vi.fn(async(url:string)=>{
+  if(url.includes('/hidden/')){hiddenCalls+=1;return hiddenCalls===1?{ok:false,json:async()=>({})}:{ok:true,json:async()=>({version:2,scope:'hidden',courses:hidden.map(course)})};}
+  return {ok:true,json:async()=>({version:2,scope:'public',courses:[course('public'),course(hidden[0])]})};}));
+ store.unlocked=true;await settle();expect(w.get('section').attributes('data-hidden-index')).toBe('off');expect(hiddenCalls).toBe(1);
+ await search();expect(hiddenCalls).toBe(2);expect(w.get('section').attributes('data-hidden-index')).toBe('on');
+ expect(w.findAll('select[data-testid="cross-search-course"] option')).toHaveLength(4);w.unmount();
+});
 it('清除解鎖後丟棄尚未回傳的 hidden manifest',async()=>{
  const {wrapper:w,store}=setup();await settle();let resolve:any;
  vi.stubGlobal('fetch',vi.fn(()=>new Promise(r=>{resolve=r;})));store.unlocked=true;await settle();store.lock();await settle();resolve({ok:true,json:async()=>({version:2,scope:'hidden',courses:hidden.map(course)})});await settle();expect(w.get('section').attributes('data-hidden-index')).toBe('off');expect(w.findAll('select[data-testid="cross-search-course"] option')).toHaveLength(2);w.unmount();

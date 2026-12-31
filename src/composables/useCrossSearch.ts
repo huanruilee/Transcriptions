@@ -86,7 +86,7 @@ export function useCrossSearch(measureLayout:()=>unknown=()=>{},measureFilters:(
     .then(r=>{if(!r.ok)throw new Error('隱藏索引載入失敗');return r.json();})
     .then(m=>{if(m.version!==2||m.scope!=='hidden'||!Array.isArray(m.courses))throw new Error('隱藏索引版本不符');
      if(!disposed&&secretEntry.unlocked&&generation===hiddenGeneration){hiddenManifest.value=m;hiddenError.value='';}return m;})
-    .catch(e=>{if(!disposed&&secretEntry.unlocked&&generation===hiddenGeneration)hiddenError.value=String(e.message);return null;});
+    .catch(e=>{if(!disposed&&secretEntry.unlocked&&generation===hiddenGeneration)hiddenError.value=String(e.message);hiddenPromise=null;return null;});
   }
   return hiddenPromise;
  }
