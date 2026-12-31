@@ -17,7 +17,9 @@ record 包含淨化正文 originalText、正規化 text、句級 normalized offs
 
 課程決定下載範圍；選課後可選講次、既有節點。欄位預設正文，可選講次標題、段落小標、科判或全部欄位。同段跨欄位命中只計一次。清除篩選保留關鍵詞。中文 IME 組字時 Enter 與送出都不觸發查詢；範圍或詞變更取消舊請求，過期結果不回填。
 
-每次按搜尋／繼續最多查兩片。尚有分片時明示「尚未搜尋完整範圍」，使用者按繼續取得下一批；總數是已查範圍的累計，UI 最多保留一百筆結果。空結果文字需連同分批提示解讀。每筆以原句秒數與句 ID 組成 `?t=` 深連結，不自動播放。
+每次 Worker 只搜一批（至多兩片、4 MiB gzip）。面板收到 `complete=false` 且仍有分片時會自動續抓下一批，直到全部分片搜完（一次搜尋最多自動跑 12 批，超過就停下來交還使用者按「繼續搜尋下一批」）。`total` 是所有已搜分片命中數的累計（不截斷），UI 最多保留一百筆結果並明示「先顯示前 N 段」。狀態列顯示覆蓋：已搜分片／目標分片、已覆蓋講次／目標講次（`data-shards-searched`、`data-shards-total`、`data-sessions-covered`、`data-sessions-total`、`data-batches-done`、`data-batches-total`）。未搜完不得宣稱「沒有找到」。每筆以原句秒數與句 ID 組成 `?t=` 深連結，不自動播放。
+
+索引生成器可依 `scope` 切換（`public` 排除 unlisted、`hidden` 只收 unlisted、`all` 全部；manifest 帶 `scope`），供 P1 隱藏講獨立索引沿用同一管線。
 
 ## 安全邊界
 

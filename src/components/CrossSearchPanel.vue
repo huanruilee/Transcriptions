@@ -1,6 +1,19 @@
 <template>
   <div class="cross-search-backdrop" @click.self="$emit('close')">
-    <section class="cross-search-panel" role="dialog" aria-modal="true" aria-label="跨講搜尋" :data-cache-bytes="diagnostics?.cacheBytes" :data-cache-size="diagnostics?.cacheSize">
+    <section
+      class="cross-search-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-label="跨講搜尋"
+      :data-cache-bytes="diagnostics?.cacheBytes"
+      :data-cache-size="diagnostics?.cacheSize"
+      :data-batches-done="batchesDone"
+      :data-batches-total="batchesTotal"
+      :data-shards-searched="shardsSearched"
+      :data-shards-total="shardsTotal"
+      :data-sessions-covered="sessionsCovered"
+      :data-sessions-total="sessionsTotal"
+    >
       <header class="cross-search-header">
         <h2>跨講搜尋</h2>
         <span class="cross-search-status">搜尋範圍：跨講</span>
@@ -42,17 +55,17 @@
         <button type="submit" class="cross-search-submit" data-testid="cross-search-submit" :disabled="loading">搜尋</button>
       </form>
       <p v-if="loading" role="status" class="cross-search-status" data-testid="cross-search-progress">
-        搜尋中…已搜 {{ batchesDone }}/{{ batchesTotal }} 批。
+        搜尋中…已搜 {{ batchesDone }}/{{ batchesTotal }} 批、{{ shardsSearched }}/{{ shardsTotal }} 分片、{{ sessionsCovered }}/{{ sessionsTotal }} 講；目前 {{ total }} 段。未搜完，暫不判定結果。
       </p>
       <p v-else-if="error" role="alert" class="cross-search-status cross-search-error">{{ error }}</p>
       <p v-else-if="searched && !results.length && complete" role="status" class="cross-search-status">
-        沒有找到「{{ lastQuery }}」的段落。請換個詞，或確認課程範圍。
+        沒有找到「{{ lastQuery }}」的段落（已搜完 {{ shardsSearched }}/{{ shardsTotal }} 分片、{{ sessionsCovered }}/{{ sessionsTotal }} 講）。請換個詞，或確認課程範圍。
       </p>
       <p v-else-if="searched && !complete" role="status" class="cross-search-status" data-testid="cross-search-partial">
-        尚未搜尋完整範圍：已查 {{ batchesDone }}/{{ batchesTotal }} 批、{{ results.length }} 段（未搜完，暫不判定結果）。<button type="button" class="cross-search-continue" :disabled="loading" @click="runSearch(true)">繼續搜尋下一批</button>
+        尚未搜尋完整範圍：已查 {{ batchesDone }}/{{ batchesTotal }} 批、累計 {{ total }} 段{{ total > results.length ? `（先顯示前 ${results.length} 段）` : '' }}（覆蓋 {{ shardsSearched }}/{{ shardsTotal }} 分片、{{ sessionsCovered }}/{{ sessionsTotal }} 講；未搜完，暫不判定結果）。<button type="button" class="cross-search-continue" :disabled="loading" @click="runSearch(true)">繼續搜尋下一批</button>
       </p>
       <p v-else-if="searched" role="status" class="cross-search-status">
-        共 {{ total }} 段{{ total > results.length ? `，先顯示前 ${results.length} 段` : '' }}。已達第 {{ results.length }} 個結果。點結果跳到該講對應時間。
+        共 {{ total }} 段{{ total > results.length ? `，先顯示前 ${results.length} 段` : '' }}。已達第 {{ results.length }} 個結果。已搜完 {{ shardsSearched }}/{{ shardsTotal }} 分片、覆蓋 {{ sessionsCovered }}/{{ sessionsTotal }} 講（{{ batchesDone }}/{{ batchesTotal }} 批）。點結果跳到該講對應時間。
       </p>
       <p class="cross-search-copyright">{{ COPYRIGHT_LINE }}</p>
       <ul ref="resultsRef" v-if="results.length" :aria-busy="loading" class="cross-search-results">
@@ -81,7 +94,7 @@ defineEmits<{close:[]}>();
 const inputRef=ref<HTMLInputElement|null>(null);
 const resultsRef=ref<HTMLElement|null>(null);
 const formRef=ref<HTMLElement|null>(null);
-const {diagnostics,query,courseFilter,sessionFilter,nodeFilter,fieldFilter,courses,sessions,nodes,sessionsLoading,nodesLoading,sessionsKey,nodesKey,loading,error,searched,lastQuery,results,total,complete,composing,batchesDone,batchesTotal,runSearch,clearFilters,COPYRIGHT_LINE}=useCrossSearch(()=>resultsRef.value?.getBoundingClientRect(),()=>formRef.value?.getBoundingClientRect(),()=>props.currentCourseId);
+const {diagnostics,query,courseFilter,sessionFilter,nodeFilter,fieldFilter,courses,sessions,nodes,sessionsLoading,nodesLoading,sessionsKey,nodesKey,loading,error,searched,lastQuery,results,total,complete,composing,batchesDone,batchesTotal,shardsSearched,shardsTotal,sessionsCovered,sessionsTotal,runSearch,clearFilters,COPYRIGHT_LINE}=useCrossSearch(()=>resultsRef.value?.getBoundingClientRect(),()=>formRef.value?.getBoundingClientRect(),()=>props.currentCourseId);
 onMounted(async()=>{await nextTick();inputRef.value?.focus();});
 </script>
 
