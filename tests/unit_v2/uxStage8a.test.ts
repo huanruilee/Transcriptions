@@ -1,3 +1,7 @@
+import {config} from '@vue/test-utils';
+import {createPinia} from 'pinia';
+import {beforeEach} from 'vitest';
+beforeEach(()=>{config.global.plugins=[createPinia()];});
 import {describe,it,expect} from 'vitest';
 import {paragraphRecord,buildShard,queryShard} from '../../src/utils/crossSearchCore.js';
 import {SearchBudgetCache,planBatch} from '../../src/utils/searchBudget.js';

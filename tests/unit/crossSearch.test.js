@@ -117,7 +117,17 @@ test('snippet: normalized match highlights the actual span in original text', ()
 
 test('bundle emits only manifest and cached gzip; session metadata is a safe whitelist',async()=>{
  const {searchIndexPlugin}=await import('../../scripts/search_index.mjs');
- const assets=[];await searchIndexPlugin().generateBundle.call({emitFile:a=>assets.push(a)});
+ const allAssets=[];await searchIndexPlugin().generateBundle.call({emitFile:a=>allAssets.push(a)});
+ // 公開產物沿用原斷言；獨立驗證新增的隱藏產物，不混入公開 manifest。
+ const assets=allAssets.filter(a=>!a.fileName.startsWith('search-index/hidden/'));
+ const hiddenAssets=allAssets.filter(a=>a.fileName.startsWith('search-index/hidden/'));
+ assert.deepEqual(hiddenAssets.filter(a=>a.fileName.endsWith('.json')).map(a=>a.fileName),['search-index/hidden/manifest.json']);
+ const hiddenManifest=JSON.parse(hiddenAssets.find(a=>a.fileName==='search-index/hidden/manifest.json').source);
+ assert.equal(hiddenManifest.scope,'hidden');assert.equal(hiddenManifest.courses.length,2);
+ for(const c of hiddenManifest.courses)for(const part of c.shards){
+  assert.ok(part.path.startsWith('search-index/hidden/'));
+  assert.equal(hiddenAssets.find(a=>a.fileName===part.path+'.gz.bin').source.length,part.gzipBytes);
+ }
  assert.deepEqual(assets.filter(a=>a.fileName.endsWith('.json')).map(a=>a.fileName),['search-index/manifest.json']);
  const manifest=JSON.parse(assets.find(a=>a.fileName.endsWith('manifest.json')).source);
  const allowed=['sessionId','title','trustTier','qualityTier','transcriptStatus','reviewStatus','status','transcriptPublicationState','publicationState'];
