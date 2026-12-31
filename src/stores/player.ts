@@ -10,7 +10,6 @@ export const usePlayerStore = defineStore('player', {
     activeSentenceId: null as string | null,
     activeSentenceIndex: -1,
     isUserScrolling: false,
-    scrollLockTimer: null as any,
     sentences: [] as SentenceItem[],
     timelineSentences: [] as SentenceItem[],
     timelineDisplayIndices: [] as number[],
@@ -43,23 +42,21 @@ export const usePlayerStore = defineStore('player', {
       this.activeSentenceId = idx === -1 ? null : this.timelineSentences[idx].id;
     },
 
-    handleUserScroll(timeoutMs = 2500) {
+    // 三態跟隨語意（單一旗標 isUserScrolling，不另開新旗標）：
+    //   following（跟隨中）→ 使用者手動捲動 → detached（手動捲離，持久直到明確恢復）
+    //   → returnToPlaying()/resetScrollLock()（恢復跟隨）→ following。
+    // 手動捲離狀態不再自動到期：入口（回到播放處）必須一直可按，否則停下來閱讀幾秒後
+    // 入口消失、下一句又被自動跟隨拉走，「一次點擊回到播放處」就不可能成立。
+    handleUserScroll() {
       this.isUserScrolling = true;
-      if (this.scrollLockTimer) {
-        clearTimeout(this.scrollLockTimer);
-      }
-      this.scrollLockTimer = setTimeout(() => {
-        this.isUserScrolling = false;
-        this.scrollLockTimer = null;
-      }, timeoutMs);
     },
 
     resetScrollLock() {
       this.isUserScrolling = false;
-      if (this.scrollLockTimer) {
-        clearTimeout(this.scrollLockTimer);
-        this.scrollLockTimer = null;
-      }
     },
+  },
+
+  getters: {
+    followState: (state): 'following' | 'detached' => (state.isUserScrolling ? 'detached' : 'following'),
   },
 });

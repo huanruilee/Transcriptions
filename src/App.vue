@@ -821,36 +821,55 @@
       </main>
     </div>
 
-    <!-- 滾動操作統一進入單一安全區堆疊，避免手機互相遮擋正文。 -->
-    <div v-if="playerStore.isUserScrolling" class="floating-reader-actions" data-testid="floating-reader-actions" :class="{ collapsed: floatingActionsCollapsed }">
-      <button v-if="floatingActionsCollapsed" type="button" class="floating-fab" data-testid="floating-actions-expand" @click="setFloatingActionsCollapsed(false)">展開操作</button>
-      <template v-else>
-      <button
-        id="scroll-lock-indicator"
-        class="scroll-lock-indicator"
-        type="button"
-        title="點擊恢復跟隨播放進度"
-        @click="returnToPlaying"
-      >手動滾動中・恢復跟隨 <span role="button" tabindex="0" class="floating-actions-collapse-control" data-testid="floating-actions-collapse" @click.stop="setFloatingActionsCollapsed(true)" @keydown.enter.stop="setFloatingActionsCollapsed(true)">收合</span></button>
-      <button
-        id="fab-return-playing"
-        class="floating-fab"
-        data-testid="floating-return-playing"
-        type="button"
-        aria-label="回到目前播放處"
-        title="回到目前播放處"
-        @click="returnToPlaying"
-      >回到播放處</button>
-      <button
-        id="fab-open-toc-position"
-        class="floating-fab floating-fab-toc"
-        data-testid="floating-open-toc"
-        type="button"
-        aria-label="展開目錄並跳到目前提綱位置"
-        title="展開目錄並跳到目前提綱位置"
-        @click="openCurrentTOCPosition"
-      >跳到提綱位置</button>
-      </template>
+    <!-- 浮動操作單一入口：一顆主鈕（回到播放處，一次點擊即回當前播放句並恢復跟隨）＋可展開收合選單（提綱位置）。 -->
+    <div
+      v-if="playerStore.isUserScrolling"
+      class="floating-reader-actions"
+      data-testid="floating-reader-actions"
+      :class="{ collapsed: !floatingActionsExpanded }"
+      @keydown.esc="floatingActionsExpanded = false"
+    >
+      <!-- DOM 順序：入口在前、選單在後（Tab 由展開鈕往後即進入選單）；視覺靠 column-reverse 讓選單在上。 -->
+      <div class="floating-actions-entry" data-testid="floating-actions-entry">
+        <button
+          id="fab-return-playing"
+          class="floating-fab floating-fab-return"
+          data-testid="floating-return-playing"
+          type="button"
+          aria-label="回到目前播放處"
+          title="回到目前播放處"
+          @click="returnToPlaying"
+        >回到播放處</button>
+        <button
+          class="floating-fab floating-fab-toggle"
+          type="button"
+          :data-testid="floatingActionsExpanded ? 'floating-actions-collapse' : 'floating-actions-expand'"
+          :aria-expanded="floatingActionsExpanded"
+          aria-controls="floating-actions-menu"
+          :aria-label="floatingActionsExpanded ? '收合操作選單' : '展開操作選單'"
+          :title="floatingActionsExpanded ? '收合操作選單' : '展開操作選單'"
+          @click="toggleFloatingActions"
+        ><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="floatingActionsExpanded ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'" /></svg></button>
+      </div>
+      <div
+        v-if="floatingActionsExpanded"
+        id="floating-actions-menu"
+        class="floating-actions-menu"
+        data-testid="floating-actions-menu"
+        role="group"
+        aria-label="浮動操作選單"
+      >
+        <span id="scroll-lock-indicator" class="scroll-lock-indicator" role="status" aria-live="polite">手動滾動中</span>
+        <button
+          id="fab-open-toc-position"
+          class="floating-fab floating-fab-toc"
+          data-testid="floating-open-toc"
+          type="button"
+          aria-label="展開目錄並跳到目前提綱位置"
+          title="展開目錄並跳到目前提綱位置"
+          @click="openCurrentTOCPosition"
+        >跳到提綱位置</button>
+      </div>
     </div>
 
     <CopyrightNotice />
@@ -1145,6 +1164,7 @@ import {
 } from './composables/useTranscriptOverview';
 import { buildDeepLink, parseDeepLink, resolveSegmentAtTime } from './utils/deepLink';
 import {scrollToTarget} from './utils/scrollToTarget';
+import { markProgrammaticScroll, markUserGesture, isProgrammaticScrollWindow } from './utils/programmaticScroll';
 import {auditionWindow} from './utils/adjudication';
 import {hasPendingProofread} from './utils/proofreadSync';
 import ProofreadPanel from './components/ProofreadPanel.vue';
@@ -1195,7 +1215,7 @@ const currentTranscriptOverview = ref<TranscriptOverviewData | null>(null);
 const isAudioLoading = ref(false);
 // 音檔「確定失敗」才顯示不可用橫幅；載入中只显示載入中（P1-5）。
 const audioLoadFailed = ref(false);
-const floatingActionsCollapsed = ref(false);
+const floatingActionsExpanded = ref(false);
 const FLOATING_ACTIONS_KEY = 'transcriptions-reader:v1:floating-actions-collapsed';
 const isCourseChooserOpen = ref(false);
 const suggestionFetchEnabled = ref(false);
@@ -1714,7 +1734,7 @@ watch(() => playerStore.activeSentenceId, (newId) => {
   if (!newId || playerStore.isUserScrolling || isAutoScrollFrozen()) return;
   const el = document.getElementById(newId);
   if (el) {
-    scrollToTarget(el);
+    scrollToTargetProgrammatic(el);
   }
 });
 
@@ -1749,7 +1769,9 @@ function jumpToMatch(index: number) {
   setTimeout(() => {
     const el = document.getElementById(match.sentenceId);
     if (el) {
-      scrollToTarget(el);
+      // 搜尋命中不是播放位置：主動進入手動捲離，讓浮動入口出現、下一句不會把畫面拉回播放處。
+      playerStore.handleUserScroll();
+      scrollToTargetProgrammatic(el);
     }
   }, 20);
 }
@@ -2018,9 +2040,10 @@ function isQuestionStart(paragraph: any) {
 function seekToSentence(sentenceId: string) {
   const sentence = playerStore.sentences.find((item) => item.id === sentenceId);
   if (sentence) {
+    playerStore.resetScrollLock();
     playerStore.activeSentenceId = sentence.id;
     seekToTime(sentence.start ?? sentence.start_time ?? 0);
-    scrollToTarget(document.getElementById(sentence.id));
+    scrollToTargetProgrammatic(document.getElementById(sentence.id));
   }
 }
 
@@ -2072,12 +2095,16 @@ function applyDeepLink() {
   }
   const id = segment?.id || target?.id;
   if (id) playerStore.activeSentenceId = id;
-  if (id) setTimeout(() => scrollToTarget(document.getElementById(id),{forceInstant:true}), 50);
+  if (id) setTimeout(() => scrollToTargetProgrammatic(document.getElementById(id), { forceInstant: true }), 50);
 }
 
 function setFloatingActionsCollapsed(value: boolean) {
-  floatingActionsCollapsed.value = value;
+  floatingActionsExpanded.value = !value;
   localStorage.setItem(FLOATING_ACTIONS_KEY, JSON.stringify(value));
+}
+
+function toggleFloatingActions() {
+  setFloatingActionsCollapsed(floatingActionsExpanded.value);
 }
 
 let deepLinkSyncTimer: ReturnType<typeof setTimeout> | null = null;
@@ -2100,8 +2127,9 @@ function seekParagraph(paragraph: any) {
     ? paragraph.start
     : (firstSentence?.start_time ?? firstSentence?.start ?? 0);
   if (firstSentence?.id) {
+    playerStore.resetScrollLock();
     playerStore.activeSentenceId = firstSentence.id;
-    scrollToTarget(document.getElementById(firstSentence.id));
+    scrollToTargetProgrammatic(document.getElementById(firstSentence.id));
   }
   seekToTime(targetTime);
 }
@@ -2391,12 +2419,12 @@ function handleTOCSeek(targetSession: string, timestamp: number) {
       if (typeof timestamp === 'number' && timestamp >= 0) {
         if (tocSeekTimer !== null) clearTimeout(tocSeekTimer);
         tocSeekTimer = setTimeout(() => {
-          if (!isReaderDisposed && token === sessionLoadToken && courseId === courseStore.currentCourseId) seekToTime(timestamp);
+          if (!isReaderDisposed && token === sessionLoadToken && courseId === courseStore.currentCourseId) seekToTimeFromNavigation(timestamp);
         }, 200);
       }
     });
   } else if (typeof timestamp === 'number' && timestamp >= 0) {
-    seekToTime(timestamp);
+    seekToTimeFromNavigation(timestamp);
   }
 }
 
@@ -2484,6 +2512,7 @@ function setupKeyboardShortcuts() {
         isOverviewModalOpen.value = false;
         isStudyGuideOpen.value = false;
         touchMenu.value.visible = false;
+        floatingActionsExpanded.value = false;
         annotationStore.closeEditor();
         uiStore.closeAllDrawers();
       },
@@ -2503,11 +2532,36 @@ function isEventInsideSidebar(e?: Event): boolean {
   return Boolean(target && typeof target.closest === 'function' && target.closest('.sidebar'));
 }
 
+const SCROLL_GESTURE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar']);
+
+function onScrollGestureKey(e: KeyboardEvent) {
+  // 已被快捷鍵消費的事件（例如 Space 切換播放時 preventDefault）不算捲動手勢，
+  // 否則平滑捲動期間補送的 scroll 事件會繞過抑制窗口，永久解除自動跟隨。
+  if (e.defaultPrevented) return;
+  // 在文字輸入／可編輯範圍內用的方向鍵是編輯鍵，不是視窗捲動鍵。
+  const target = e.target as HTMLElement | null;
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+  if (SCROLL_GESTURE_KEYS.has(e.key)) markUserGesture();
+}
+
+const INTERACTIVE_SELECTOR = 'button, a, input, textarea, select, label, summary, [role="button"], [contenteditable="true"]';
+
+function onPointerGesture(e: PointerEvent) {
+  // 只有「非互動區域」的 pointerdown（例如拖曳捲軸、點空白處）才算手勢；
+  // 點按鈕（回到播放處、TOC 錨點、展開選單）本身會觸發程式捲動，不能解除抑制窗口。
+  const target = e.target as Element | null;
+  if (target && typeof target.closest === 'function' && target.closest(INTERACTIVE_SELECTOR)) return;
+  markUserGesture();
+}
+
 function onUserScroll(e?: Event) {
   if (isEventInsideSidebar(e)) return;
   if (!uiStore.autoFollow) return;
   if (isAutoScrollFrozen()) return;
-  playerStore.handleUserScroll(4000);
+  // 程式主動捲動（自動跟隨／TOC 錨點／深連結）也會送出 window scroll，不能誤判為手動捲離；
+  // wheel／touchmove 永遠是真實使用者手勢，不受抑制窗口影響。
+  if (e?.type === 'scroll' && isProgrammaticScrollWindow()) return;
+  playerStore.handleUserScroll();
 }
 
 function syncReaderHeaderHeight() {
@@ -2538,9 +2592,11 @@ async function initializeReader() {
   window.addEventListener('scroll', onUserScroll, { passive: true });
   window.addEventListener('wheel', onUserScroll, { passive: true });
   window.addEventListener('touchmove', onUserScroll, { passive: true });
+  // 真實手勢（鍵盤捲動鍵、捲軸拖曳）要立即解除程式捲動抑制窗口，否則 900ms 內的捲動會被吞掉。
+  window.addEventListener('keydown', onScrollGestureKey, { passive: true });
+  window.addEventListener('pointerdown', onPointerGesture, { passive: true });
   window.addEventListener('resize', syncReaderHeaderHeight);
   window.addEventListener('message', onYouTubeMessage);
-  restoreMuteState();
   window.addEventListener('pagehide', persistOnPageExit);
   window.addEventListener('beforeunload',warnProofreadLeave);
 
@@ -2590,7 +2646,7 @@ async function initializeReader() {
   await initialLoad;
   if (isReaderDisposed || initialLoadToken !== sessionLoadToken || initialCourseId !== courseStore.currentCourseId) return;
   applyDeepLink();
-  try { floatingActionsCollapsed.value = JSON.parse(localStorage.getItem(FLOATING_ACTIONS_KEY) || 'false') === true; } catch { floatingActionsCollapsed.value = false; }
+  try { floatingActionsExpanded.value = JSON.parse(localStorage.getItem(FLOATING_ACTIONS_KEY) || 'true') === false; } catch { floatingActionsExpanded.value = false; }
   restoreMuteState();
   if (!isReaderDisposed) isInitialMounted = true;
 }
@@ -2618,6 +2674,8 @@ onUnmounted(() => {
   window.removeEventListener('scroll', onUserScroll);
   window.removeEventListener('wheel', onUserScroll);
   window.removeEventListener('touchmove', onUserScroll);
+  window.removeEventListener('keydown', onScrollGestureKey);
+  window.removeEventListener('pointerdown', onPointerGesture);
   window.removeEventListener('resize', syncReaderHeaderHeight);
   window.removeEventListener('message', onYouTubeMessage);
   window.removeEventListener('pagehide', persistOnPageExit);
@@ -2637,6 +2695,9 @@ function showEmptyTranscriptState() {
   sessionLoadError.value = null;
   isLoading.value = false;
   currentSessionId.value = '';
+  playerStore.resetScrollLock();
+  // 清空段落會讓頁面高度歸零、瀏覽器 clamp scrollY 並送出 window scroll，不能當成手動捲離。
+  markProgrammaticScroll(300);
   paragraphs.value = [];
   playerStore.setSentences([]);
   currentAudioUrl.value = '';
@@ -2740,6 +2801,9 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
   if (isReaderDisposed) return;
   if(!options.skipProofreadGuard && sessionId!==currentSessionId.value && !allowProofreadLeave())return;
   proofreadHasPending.value=false;
+  // 換講／換課：手動捲離狀態改為持久後，必須在新講開始時明確回到「跟隨中」，
+  // 否則新講一載入就停在 detached（浮動入口常駐、自動跟隨失效）。
+  playerStore.resetScrollLock();
   persistCurrentPlaybackPosition(true);
   cancelPendingAudioRestore();
   const targetCourseId = courseStore.currentCourseId;
@@ -2765,6 +2829,8 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
   }
   // UX Stage 1 (Q1): never keep the previous session's text on screen
   // under a new title while loading or after a failed load.
+  // 清空段落造成高度收縮與 scrollY clamp，抑制這段 window scroll，避免誤判為手動捲離。
+  markProgrammaticScroll(300);
   paragraphs.value = [];
   currentTranscriptOverview.value = null;
   sourceOutline.value = null;
@@ -3100,7 +3166,7 @@ function seekToSuggestion(row: {start: number; sentenceId: string} | null) {
   const sentence = playerStore.sentences.find((s) => s.id === row.sentenceId);
   const target = sentence ? (sentence.start_time ?? row.start) : row.start;
   if (Number.isFinite(target)) seekToTime(target);
-  if (row.sentenceId) scrollToTarget(document.getElementById(row.sentenceId));
+  if (row.sentenceId) scrollToTargetProgrammatic(document.getElementById(row.sentenceId));
 }
 function moveSuggestion(delta: number) {
   const row = suggestions.move(delta);
@@ -3217,6 +3283,8 @@ function toggleAutoFollow() {
   uiStore.toggleAutoFollow();
   saveReaderPreferences({ autoFollow: uiStore.autoFollow });
   if (uiStore.autoFollow) returnToPlaying();
+  // 關閉自動跟隨時，殘留的「手動捲離」狀態必須清掉，否則浮動入口會永久滯留。
+  else playerStore.resetScrollLock();
 }
 
 function selectSession(id: string) {
@@ -3236,6 +3304,15 @@ function freezeAutoScroll(durationMs = 600) {
 
 function isAutoScrollFrozen(): boolean {
   return !uiStore.autoFollow || Date.now() < autoScrollFrozenUntil;
+}
+
+// 程式捲動抑制窗口見 utils/programmaticScroll：自動跟隨／深連結／TOC 錨點等程式主動捲動會標記窗口，
+// 一旦出現真實手勢（wheel／touchmove／鍵盤捲動鍵／pointerdown）窗口立即失效。
+function scrollToTargetProgrammatic(el: Element | null | undefined, options: { forceInstant?: boolean } = {}) {
+  if (!el) return;
+  // instant 捲動 1–2 frame 即到位，只需短窗口；平滑捲動才需要長窗口。
+  markProgrammaticScroll(options.forceInstant ? 250 : 2000);
+  scrollToTarget(el, options);
 }
 
 // 單擊立即跳播 (保留瀏覽器 User Activation 用戶手勢，防止被 Autoplay 策略攔截) vs 雙擊編輯
@@ -3306,7 +3383,7 @@ function handleSentenceClick(s: any) {
   seekToTime(sentenceTime);
   const el = document.getElementById(s.id);
   if (el && !isAutoScrollFrozen()) {
-    scrollToTarget(el);
+    scrollToTargetProgrammatic(el);
   }
 }
 
@@ -3357,20 +3434,35 @@ function onNativeAudioError() {
   uiStore.showToast(audioUnavailableMessage.value, 'warning', 6000);
 }
 
+// 恢復跟隨（三態語意的第三態 transition）：手動捲離後單擊即回到當前播放句並重新跟隨。
 function returnToPlaying() {
   playerStore.resetScrollLock();
   if (!uiStore.autoFollow) {
     uiStore.setAutoFollow(true);
     saveReaderPreferences({ autoFollow: true });
   }
-  if (playerStore.activeSentenceId) {
-    const el = document.getElementById(playerStore.activeSentenceId);
-    if (el) scrollToTarget(el);
-  }
+  const el = playerStore.activeSentenceId ? document.getElementById(playerStore.activeSentenceId) : null;
+  // 一次點擊要立刻到位，不走長距離平滑動畫。
+  if (el) scrollToTargetProgrammatic(el, { forceInstant: true });
 }
 
 function openCurrentTOCPosition() {
+  markProgrammaticScroll();
   void tocAccordionRef.value?.revealCurrentPosition?.();
+}
+
+// TOC 錨點跳轉：明確導覽到播放位置 → 恢復跟隨並捲到該句（即使處於手動捲離狀態也不能失效）。
+function seekToTimeFromNavigation(timestamp: number) {
+  // TOC 錨點是「明確的導覽動作」（使用者指定了要去的段落），因此一律捲到目標句並恢復跟隨；
+  // 唯一例外是使用者主動關閉自動跟隨——那時只跳時間，不搶畫面。
+  // 註：展開科判手風琴會造成版面 scroll anchoring（scrollY 位移、送出 window scroll），
+  // 若此處要求「必須仍在跟隨中才捲」，點完錨點會什麼都不動，所以不能沿用 detached 判斷。
+  const autoFollowDisabled = !uiStore.autoFollow;
+  seekToTime(timestamp);
+  if (autoFollowDisabled) return;
+  playerStore.resetScrollLock();
+  const id = playerStore.activeSentenceId;
+  if (id) scrollToTargetProgrammatic(document.getElementById(id));
 }
 
 function formatTime(secs: number): string {
@@ -4512,7 +4604,6 @@ if (typeof window !== 'undefined') {
   border-radius: 20px;
   font-size: 0.82rem;
   font-weight: 500;
-  cursor: pointer;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
   z-index: 90;
   animation: fadeIn 0.2s ease;
@@ -4541,8 +4632,6 @@ if (typeof window !== 'undefined') {
   transition: transform var(--transition-fast);
 }
 
-.floating-reader-actions.collapsed { min-width: 0; }
-.floating-actions-collapse-control { margin-left: 0.4rem; text-decoration: underline; cursor: pointer; opacity: 0.8; }
 
 .floating-fab:hover {
   transform: scale(1.05);
@@ -5206,21 +5295,44 @@ if (typeof window !== 'undefined') {
 
 .toc-anchor-icon svg { width: 1em; height: 1em; }
 
+/* 浮動操作單一入口：.floating-actions-entry（回到播放處＋收合/展開 chevron）為常駐，
+   .floating-actions-menu（狀態 chip＋跳到提綱位置）只在展開時出現。 */
 .floating-reader-actions {
   position: fixed;
   right: 24px;
   bottom: calc(var(--player-height, 80px) + 16px);
   z-index: 120;
   display: flex;
-  flex-direction: column;
+  /* DOM 為「入口 → 選單」，column-reverse 讓選單視覺上位於入口上方。 */
+  flex-direction: column-reverse;
   align-items: flex-end;
   gap: 8px;
-  max-width: min(360px, calc(100vw - 32px));
+  max-width: min(360px, calc(100vw - 24px));
   pointer-events: none;
 }
 
-.floating-reader-actions > * {
+.floating-actions-entry,
+.floating-actions-menu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.floating-actions-menu {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.floating-reader-actions .floating-fab,
+.floating-reader-actions .scroll-lock-indicator {
   position: static;
+  transform: none;
+  bottom: auto;
+  right: auto;
+  left: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -5229,25 +5341,29 @@ if (typeof window !== 'undefined') {
   min-height: 40px;
   box-sizing: border-box;
   margin: 0;
+  padding: 8px 16px;
   pointer-events: auto;
   white-space: nowrap;
+  animation: none;
 }
 
 .floating-reader-actions .scroll-lock-indicator {
   background-color: var(--primary-color);
-  padding: 8px 14px;
   border-radius: 20px;
   color: #fff;
-  /* Keep the status chip visible without blocking sentence taps underneath it. */
+  font-size: 0.78rem;
+  font-weight: 500;
+  /* 純狀態文字，不擋下方句子點擊。 */
   pointer-events: none;
 }
 
-.floating-reader-actions .floating-fab,
-.floating-reader-actions .floating-fab-toc {
-  bottom: auto;
-  right: auto;
-  padding: 8px 16px;
+.floating-reader-actions .floating-fab-toggle {
+  width: 40px;
+  min-width: 40px;
+  padding: 8px 0;
 }
+
+.floating-reader-actions .floating-fab-toggle svg { display: block; }
 
 .rate-btn,
 .toc-trigger-btn {
@@ -5306,14 +5422,20 @@ if (typeof window !== 'undefined') {
     right: max(12px, env(safe-area-inset-right, 0px));
     bottom: calc(var(--player-height, 80px) + env(safe-area-inset-bottom, 0px) + 12px);
     max-width: calc(100vw - 24px);
-    align-items: stretch;
+    align-items: flex-end;
   }
 
-  .floating-reader-actions > * {
-    width: 100%;
+  .floating-reader-actions .floating-fab,
+  .floating-reader-actions .scroll-lock-indicator {
     min-height: 42px;
     padding: 9px 12px;
     font-size: 0.78rem;
+  }
+
+  .floating-reader-actions .floating-fab-toggle {
+    width: 42px;
+    min-width: 42px;
+    padding: 9px 0;
   }
 
   .fixed-player {

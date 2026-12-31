@@ -3,6 +3,7 @@ import {computed, nextTick, onMounted, onBeforeUnmount, ref, watch} from 'vue';
 import {isAwaiting, loadCorrection, proofreadKey, type ProofreadAction, type ProofreadCorrection, type ProofreadSentence} from '../utils/proofread';
 import {READER_RATES} from '../utils/readerPersistence';
 import {scrollToTarget} from '../utils/scrollToTarget';
+import {markProgrammaticScroll} from '../utils/programmaticScroll';
 import {QUEUE_KEY,draftKey,altKey,readQueue,upsertQueue,parseCorrections,previewImport,retainVersions,validCorrection,transitionSync,syncLabel,type SyncState} from '../utils/proofreadSync';
 const props = defineProps<{course:string;session:string;sentences:ProofreadSentence[];activeId?:string|null;playbackRate?:number;currentTime?:number;playing?:boolean;audioError?:string}>();
 const emit = defineEmits<{play:[sentence:ProofreadSentence];pending:[value:boolean];pause:[];rate:[value:number];mode:[value:{loop:boolean;continuous:boolean}]}>();
@@ -53,6 +54,7 @@ function select(s:ProofreadSentence,scroll=false){
   if(scroll)nextTick(()=>{
     if(active.value?.id!==s.id || inlineEdit.value)return;
     focusActive();
+    markProgrammaticScroll();
     scrollToTarget(document.getElementById(s.id));
     flashId.value=s.id;clearTimeout(flashTimer);flashTimer=setTimeout(()=>flashId.value='',1500);
   });
@@ -347,7 +349,7 @@ watch(()=>[props.course,props.session,props.sentences],()=>{
     inlineEdit.value={id:draft.id,text:draft.text,invalid:false,composing:false,ended:-Infinity};
   }catch{message.value='⚠ 草稿讀取失敗，請先保留瀏覽器資料。';}
   emit('pending',pendingWork.value);
-  nextTick(()=>{if(resume.value?.continueRequested && resume.value.session===props.session)continueReview();else if(linkedId.value)scrollToTarget(document.getElementById(linkedId.value),{forceInstant:true});});
+  nextTick(()=>{if(resume.value?.continueRequested && resume.value.session===props.session)continueReview();else if(linkedId.value){markProgrammaticScroll(250);scrollToTarget(document.getElementById(linkedId.value),{forceInstant:true});}});
 },{immediate:true});
 const awaiting = (s:ProofreadSentence)=>corrections.value[s.id] ? corrections.value[s.id].action==='awaiting' : isAwaiting(s);
 const visible = computed(()=>props.sentences.filter(s=>!onlyAwaiting.value || awaiting(s) || s.id===inlineEdit.value?.id || s.id===linkedId.value || s.id===revealedId.value));
