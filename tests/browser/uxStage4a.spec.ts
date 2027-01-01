@@ -1,6 +1,9 @@
 import {test,expect} from '@playwright/test';
 import {installAdjudicationFixture} from './fixtures/adjudicationFixture';
 const entry='?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&adjudicate=1#session-07';
+// Only this course's course.json is intercepted; every other course passes through untouched.
+const targetCourseJson=(url:URL)=>url.pathname.endsWith('/course.json')&&decodeURI(url.pathname).includes('20261129-朝聖正行開示');
+
 test.beforeEach(async({page})=>{
  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(process.env.READER_BASE_URL || 'http://127.0.0.1:4173').origin});
 });
@@ -9,7 +12,7 @@ test('Stage 4a: actual candidate sidecar, selection copy, persistence and explic
  // Fixture body＋generator candidates：production session_07 已收斂（see fixtures/adjudicationFixture.ts）
  // 朝聖正行 26 講 badge 已發布後，reader tier 由 course.json 決定；本測試驗的是「過渡旁註（僅待閱校版）」契約，
  // 故以 route 固定回待閱校版（不修改 repo 內容）；已發布不出旁註由下方 status 迴圈測試覆蓋。
- await page.route('**/courses/*/course.json',async route=>{
+ await page.route(targetCourseJson,async route=>{
   const response=await route.fetch();const data=await response.json();
   if(data.courseId==='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')for(const s of data.sessions){s.transcriptStatus='candidate-review-required';s.status='candidate-review-required';}
   await route.fulfill({response,json:data});
@@ -44,7 +47,7 @@ test('Stage 4a: actual candidate sidecar, selection copy, persistence and explic
 });
 for(const status of ['published','confirmed','unknown']){
  test(`Stage 4a: ${status} never displays notes even with matching real sidecar`,async({page})=>{
-  await page.route('**/courses/*/course.json',async route=>{
+  await page.route(targetCourseJson,async route=>{
    const response=await route.fetch();const data=await response.json();
    if(data.courseId==='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')for(const s of data.sessions){s.transcriptStatus=status;s.status=status;s.publicationState=status;}
    await route.fulfill({response,json:data});
@@ -100,7 +103,7 @@ test('Stage 4a: YouTube adapter seeks and auto-stops (controlled player)',async(
    unMute(){}setPlaybackRate(){}
   }};
  });
- await page.route('**/courses/*/course.json',async route=>{const response=await route.fetch();const data=await response.json();if(data.courseId==='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')for(const s of data.sessions)s.mediaType='video/youtube';await route.fulfill({response,json:data});});
+ await page.route(targetCourseJson,async route=>{const response=await route.fetch();const data=await response.json();if(data.courseId==='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')for(const s of data.sessions)s.mediaType='video/youtube';await route.fulfill({response,json:data});});
  await installAdjudicationFixture(page,{youtubeVideoId:'stage4atest'});
  await page.route('https://www.youtube.com/**',route=>route.abort());
  await page.goto(entry);await expect.poll(()=>page.evaluate(()=>(window as any).__ytAuditionReady)).toBe(true);
