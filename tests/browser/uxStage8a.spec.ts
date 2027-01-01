@@ -9,8 +9,10 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
  if(info.project.name==='desktop')await page.setViewportSize({width:1280,height:800});
  const cdp=await context.newCDPSession(page);
  if(info.project.name==='mobile')await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
- const requests:string[]=[],allRequests:string[]=[],responseBytes:Record<string,number>={};let workers=0;
- context.on('response',async response=>{if(response.url().endsWith('.gz.bin')){ const length=Number(await response.headerValue('content-length'));if(Number.isSafeInteger(length)&&length>0)responseBytes[response.url()]=length; }});
+ const requests:string[]=[],downloaded:string[]=[],allRequests:string[]=[],responseBytes:Record<string,number>={};let workers=0;
+ // downloaded 只收「成功拿到回應」的分片請求：deployed phase 的網路瞬斷由 Worker 重試接回，
+ // 失敗嘗試（無 response）沒有下載到任何位元組，不該被算成「重複下載同一分片」。
+ context.on('response',async response=>{if(response.url().endsWith('.gz.bin')){ downloaded.push(response.url()); const length=Number(await response.headerValue('content-length'));if(Number.isSafeInteger(length)&&length>0)responseBytes[response.url()]=length; }});
  context.on('request',r=>{allRequests.push(r.url());if(r.url().includes('/search-index/'))requests.push(r.url());});
  page.on('worker',()=>workers++);
  await page.goto('');await page.getByTestId('cross-search-open-chooser').click();
@@ -23,7 +25,7 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
  const coldStart=Date.now();await submit.click();await expect(panel.locator('.cross-search-result').first()).toBeVisible(slowWait(FIRST_BATCH_TIMEOUT_MS));await expect(submit).toBeEnabled(slowWait(FIRST_BATCH_TIMEOUT_MS));
  const coldMs=Date.now()-coldStart;
  expect(allRequests.every(u=>new URL(u).origin===new URL(page.url()).origin)).toBe(true);
- expect(workers).toBe(1);expect(requests.filter(u=>u.endsWith('.gz.bin')).length).toBeLessThanOrEqual(2);
+ expect(workers).toBe(1);expect(downloaded.length).toBeLessThanOrEqual(2);
  await expect(panel.locator('.cross-search-meta').first()).toContainText('文字未定稿');
  await expect(panel).toContainText('版權屬原作者，此處僅自學參考用，禁止轉載。');
  expect(await panel.innerText()).not.toContain('[旁註:');
@@ -46,7 +48,7 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
  const longTasks=await page.evaluate(()=>(window as any).__longTasks),heap=await cdp.send('Runtime.getHeapUsage');
  const p95=[...times].sort((a,b)=>a-b)[Math.ceil(times.length*0.95)-1];
- const result={viewport:info.project.name,cpuRate:info.project.name==='mobile'?4:1,coldMs,times,p95,longTasks,heap,workerCount:workers,requests,allRequests,responseBytes,limitations:'Local Chromium; mobile viewport and CPU emulation, no physical device; heap is main target only; gzip assets explicitly fetched and decompressed in Worker.'};
+ const result={viewport:info.project.name,cpuRate:info.project.name==='mobile'?4:1,coldMs,times,p95,longTasks,heap,workerCount:workers,requests,downloaded,allRequests,responseBytes,limitations:'Local Chromium; mobile viewport and CPU emulation, no physical device; heap is main target only; gzip assets explicitly fetched and decompressed in Worker.'};
  if(evidence){fs.mkdirSync(evidence,{recursive:true});fs.writeFileSync(`${evidence}/metrics-${info.project.name}.json`,JSON.stringify(result,null,2));await page.screenshot({path:`${evidence}/stage8a-${info.project.name}.png`});}
  expect(p95).toBeLessThan(info.project.name==='desktop'?300:800);
  expect(Math.max(0,...longTasks)).toBeLessThanOrEqual(50);
@@ -60,13 +62,13 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
  for(let i=0;i<20;i++){
   const course=['ru-zhong-lun','shi-liang-lun-study-group-2025','si-fa-yin','san-zhu-yao-dao'][i%4];
   await panel.getByTestId('cross-search-course').selectOption(course);
-  const requestStart=requests.length;
+  const downloadStart=downloaded.length;
   await submit.click();await expect(submit).toBeEnabled(slowWait(CONVERGE_TIMEOUT_MS));
   await expect(panel.getByRole('alert')).toHaveCount(0);
   expect(Number(await panel.getAttribute('data-cache-size'))).toBeLessThanOrEqual(4);
   expect(Number(await panel.getAttribute('data-cache-bytes'))).toBeLessThanOrEqual(8*1024*1024);
-  const rawFetched=requests.slice(requestStart).filter(u=>u.endsWith('.gz.bin'));
-  // 不得重複下載同一分片（含快取外的重複請求）；次數與流量都以原始請求為準，不去重掩蓋。
+  const rawFetched=downloaded.slice(downloadStart);
+  // 不得重複下載同一分片（含快取外的重複請求）；只算成功拿到回應的請求，且不去重掩蓋。
   expect(new Set(rawFetched).size).toBe(rawFetched.length);
   expect(rawFetched.length).toBeLessThanOrEqual(courseShards[course]);
   expect(rawFetched.every(u=>new URL(u).origin===new URL(page.url()).origin)).toBe(true);

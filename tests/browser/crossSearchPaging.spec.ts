@@ -7,7 +7,9 @@ test('P0-4 跨講搜尋分頁完整跑完、覆蓋計數與 320–430px 面板�
  // 要跑三輪搜尋；只放大測試總時限，慢線等待另由 slowWait 的 inline timeout 界定。
  test.setTimeout(DEPLOYED_PHASE?420000:120000);
  const requests:string[]=[];
- page.on('request',r=>{if(r.url().endsWith('.gz.bin'))requests.push(r.url());});
+ // 只收「成功拿到回應」的分片請求：deployed phase 的網路瞬斷由 Worker 重試接回，
+ // 失敗嘗試沒有下載到位元組，不算進每批 ≤2 片／≤4 MiB 的下載量。
+ page.on('response',r=>{if(r.url().endsWith('.gz.bin'))requests.push(r.url());});
  // 上限設成 1 批 → 走「未搜完」路徑（續搜鈕必須存在且達觸控目標）。
  await page.goto('?crossSearchMaxBatches=1');
  // 分片數動態取自 build 出的 manifest（課程擴增／分片邊界變動時 spec 不脆斷）。
