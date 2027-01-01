@@ -2913,8 +2913,8 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
     mediaDuration.value = 0;
     // mediaType 可能未指定（會回退到課程設定），一律用實際生效的 activeMediaType 判定。
     audioSourceMissing.value = activeMediaType.value === 'audio/mp3' && !currentAudioUrl.value;
-    // 沒有音源時不會收到 metadata；有音源則維持 pending 直到真正收到時長。
-    mediaDurationPending.value = !audioSourceMissing.value;
+    // 待逐字稿講次不會掛載媒體（沒有音訊／影片可載），不會有人回報時長，骨架不應卡住。
+    mediaDurationPending.value = false;
     isMediaPlaying.value = false;
     const pendingPosition = loadPlaybackPosition(targetCourseId, sessionId);
     if (pendingPosition > 0) playerStore.updateTime(pendingPosition);
@@ -3104,8 +3104,8 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
       mediaDuration.value = last.end ?? last.end_time ?? 0;
     }
     // 時長只有在真的拿到（session 句尾估算、音訊 metadata 或 YouTube onReady）時才結束 skeleton；
-    // audio/mp3 且根本沒有音源時不會再有人回報時長，直接結束 pending 避免骨架卡住。
-    if (mediaDuration.value > 0 || (activeMediaType.value === 'audio/mp3' && !currentAudioUrl.value)) {
+    // audio/mp3 且根本沒有音源（audioSourceMissing）時不會再有人回報時長，直接結束 pending 避免骨架卡住。
+    if (mediaDuration.value > 0 || audioSourceMissing.value) {
       mediaDurationPending.value = false;
     }
 
