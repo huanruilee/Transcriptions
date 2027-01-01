@@ -29,7 +29,8 @@ async function measure(page: Page) {
       scrollWidth: document.documentElement.scrollWidth,
       footer: rectOf('.fixed-player'),
       row1: ['#prev-session-btn', '[data-testid="compact-media-controls"]', '#next-session-btn'].map(rectOf),
-      row2: ['#playback-rate-btn', '[data-testid="player-current-sentence"]', '#toc-drawer-trigger'].map(rectOf),
+      row2: ['#playback-rate-btn', '#compact-mute-btn', '[data-testid="player-current-sentence"]', '#toc-drawer-trigger'].map(rectOf),
+      sentence: rectOf('[data-testid="player-current-sentence"]'),
       compact: {
         play: rectOf('#compact-play-toggle-btn'),
         slider: rectOf('#compact-seek-slider'),
@@ -86,7 +87,8 @@ test('手機播放器 320–430px：兩列佈局、無水平溢出、控制項�
     expect(row1Bottom, `width=${width} 兩列重疊`).toBeLessThanOrEqual(row2Top + 0.5);
 
     // 當前句單行顯示（不換行破版）且有內容
-    const sentence = m.row2[1]!;
+    // row2 已插入 #compact-mute-btn（index 1），當前句在 index 2 → 改用 measure().sentence
+    const sentence = m.sentence!;
     expect(sentence.h, `width=${width} 當前句換行`).toBeLessThanOrEqual(24);
     expect(m.sentenceText.length, `width=${width} 當前句為空`).toBeGreaterThan(4);
 

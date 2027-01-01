@@ -2341,9 +2341,16 @@ function setupYouTubePlayer() {
           events: {
             onReady: (e: any) => {
               const dur = e.target.getDuration();
-              if (dur && dur > 0) mediaDuration.value = dur;
+              if (dur && dur > 0) {
+                mediaDuration.value = dur;
+                mediaDurationPending.value = false;
+              }
               if (typeof e.target.setPlaybackRate === 'function') {
                 try { e.target.setPlaybackRate(playerStore.playbackRate); } catch (error) {}
+              }
+              // 靜音偏好也要在 YT player ready 時接手（agy P2：否則 reload 後直接點 iframe 內建播放會漏套靜音）。
+              if (isMuted.value && typeof e.target.mute === 'function') {
+                try { e.target.mute(); } catch (error) {}
               }
               if (youtubeRestoreStart.value !== null && typeof e.target.seekTo === 'function') {
                 try { e.target.seekTo(youtubeRestoreStart.value, true); } catch (error) {}
