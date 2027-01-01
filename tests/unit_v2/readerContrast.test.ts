@@ -12,6 +12,34 @@ describe('secondary reader text contrast',()=>{
  });
 });
 
+describe('accent／placeholder token 對比（半透明底色需 alpha 合成後重算）',()=>{
+ const themes:{theme:string;sidebar:string;card:string;input:string}[]=[
+  {theme:'parchment',sidebar:'#F2ECE1',card:'#FFFFFF',input:'#FFFFFF'},
+  {theme:'zen-dark',sidebar:'#121110',card:'#22201E',input:'#1B1A19'},
+  {theme:'sepia',sidebar:'#E7DCB8',card:'#FAF5E8',input:'#FCF9F2'},
+ ];
+ const rgb=(hex:string)=>[0,2,4].map(i=>parseInt(hex.slice(1+i,3+i),16));
+ const over=(fg:string,alpha:number,bg:string)=>{const f=rgb(fg),b=rgb(bg);return '#'+f.map((v,i)=>Math.round(v*alpha+b[i]*(1-alpha)).toString(16).padStart(2,'0')).join('');};
+ for(const t of themes){
+  it(`${t.theme} accent／placeholder 皆 ≥ 4.5:1`,()=>{
+   const block=css.match(new RegExp(`body\\[data-theme='${t.theme}'\\] \\{([^}]+)`))![1];
+   const color=(name:string)=>block.match(new RegExp(`--${name}: (#[a-fA-F0-9]{6})`))![1];
+   const accent=color('accent-color'),placeholder=color('placeholder-color');
+   const combos:[string,string,string][]=[
+    [accent,over('#9A3412',.12,t.sidebar),'選中列 .session-id on rgba(154,52,18,.12)/sidebar'],
+    [accent,t.sidebar,'.session-id on sidebar-bg'],
+    [accent,over('#8B1E1E',.08,t.card),'.paragraph-ts-badge on rgba(139,30,30,.08)/card'],
+    [accent,over('#9A3412',.08,t.card),'.update-tag on rgba(154,52,18,.08)/card'],
+    [accent,t.card,'accent on card-bg'],
+    [placeholder,t.input,'placeholder on input-bg'],
+    [placeholder,t.sidebar,'placeholder on sidebar-bg'],
+    [placeholder,t.card,'placeholder on card-bg'],
+   ];
+   for(const [fg,bg,label] of combos) expect(ratio(fg,bg),`${t.theme} ${label}`).toBeGreaterThanOrEqual(4.5);
+  });
+ }
+});
+
 describe('純閱讀模式（P0-3）三主題對比（重用 themeTokens.calculateContrastRatio）',()=>{
  const combos:[string,string,string][]=[
   ['text-main','bg-color','正文 text-main on bg-color'],

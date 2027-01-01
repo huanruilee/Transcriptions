@@ -337,12 +337,20 @@
 
         <ul class="session-list">
           <li
-            v-for="s in filteredSessions"
+            v-for="(s, idx) in filteredSessions"
             :key="s.id"
             class="session-item"
             :class="{ active: s.id === currentSessionId }"
             :aria-current="s.id === currentSessionId ? 'page' : undefined"
-            tabindex="0" role="button" @keydown.enter.prevent="selectSession(s.id)" @keydown.space.prevent="selectSession(s.id)"
+            :tabindex="sessionTabIndex(idx)"
+            role="button"
+            @focus="rovingSessionId = s.id"
+            @keydown.enter.prevent="selectSession(s.id)"
+            @keydown.space.prevent="selectSession(s.id)"
+            @keydown.down.prevent="moveSessionFocus(1)"
+            @keydown.up.prevent="moveSessionFocus(-1)"
+            @keydown.home.prevent="moveSessionFocus(-9999)"
+            @keydown.end.prevent="moveSessionFocus(9999)"
             @click="selectSession(s.id)"
           >
             <div class="session-main">
@@ -410,6 +418,16 @@
           </span>
         </div>
 
+        <!-- 書籤／科判目錄／導讀／原始提綱／討論問題：預設收合，讓正文進首屏（試驗場 F1） -->
+        <details
+          v-if="currentTranscriptOverview || sourceOutline || currentDiscussionQuestions.length || currentTocTree.length > 0"
+          class="reader-prep"
+          data-testid="reader-prep"
+          :open="prepOpen"
+          @toggle="prepOpen = $event.target.open"
+        >
+          <summary class="reader-prep-summary">個人書籤、科判目錄、導讀與原始課程提綱（點擊展開）</summary>
+          <div class="reader-prep-body">
         <!-- 雙視角科判手風琴 (對齊 V1) -->
         <BookmarkPanel :loading="isLoading" :course-id="courseStore.currentCourseId" :session-id="currentSessionId" :sentences="paragraphs.flatMap(p => p.sentences || [])" @seek="seekToTime" />
         <TOCAccordion
@@ -421,8 +439,8 @@
           :active-session-id="currentSessionId"
           :current-time="playerStore.currentTime"
           @seek="handleTOCSeek"
+          @opened="prepOpen = true"
         />
-
         <TranscriptOverview
           v-if="currentTranscriptOverview"
           :overview="currentTranscriptOverview"
@@ -467,6 +485,8 @@
             </li>
           </ol>
         </section>
+          </div>
+        </details>
 
         <!-- 逐字稿本文 (文章自然排版) -->
         <AdjudicationPanel v-if="adjudication.enabled" :candidates="adjudication.candidates.value" :initial-session="currentSessionId" :error="adjudication.error.value" :audition-status="adjudication.auditionStatus.value" @audition="adjudication.playCandidate" @stop-audition="adjudication.stopAudition" />
@@ -1424,6 +1444,41 @@ const filteredSessions = computed(() => {
     session_id: s.id,
   })));
 });
+
+// 導讀／原始提綱／討論問題＋書籤＋科判目錄的收合狀態（預設收合，正文優先）
+const prepOpen = ref(false);
+
+// 側欄講次清單採 roving tabindex：219 筆只有 1 筆進 Tab 序列，其餘用 ↑↓/Home/End 移動
+// （試驗場 F4：原本 219 個 li[tabindex="0"] 讓鍵盤要按 219 次才到正文）
+const rovingSessionId = ref(null);
+
+watch(currentSessionId, (id) => { if (id) rovingSessionId.value = id; });
+
+const rovingSessionIndex = computed(() => {
+  const list = filteredSessions.value;
+  if (!list.length) return -1;
+  const remembered = list.findIndex(s => s.id === rovingSessionId.value);
+  if (remembered >= 0) return remembered;
+  const active = list.findIndex(s => s.id === currentSessionId.value);
+  return active >= 0 ? active : 0;
+});
+
+function sessionTabIndex(idx) {
+  return idx === rovingSessionIndex.value ? 0 : -1;
+}
+
+async function moveSessionFocus(delta) {
+  const list = filteredSessions.value;
+  if (!list.length) return;
+  let target;
+  if (delta <= -9999) target = 0;
+  else if (delta >= 9999) target = list.length - 1;
+  else target = rovingSessionIndex.value + delta;
+  target = Math.min(list.length - 1, Math.max(0, target));
+  rovingSessionId.value = list[target].id;
+  await nextTick();
+  document.querySelectorAll('.session-list > .session-item')[target]?.focus();
+}
 
 const sortedAllSessions = computed(() => {
   return naturalSortSessions(courseStore.sessions.map(s => ({
@@ -3766,6 +3821,10 @@ if (typeof window !== 'undefined') {
   color: var(--text-muted);
 }
 
+.search-box input::placeholder {
+  color: var(--placeholder-color);
+  opacity: 1;
+}
 .search-box input {
   min-width: 0;
   width: 100%;
@@ -3894,6 +3953,11 @@ if (typeof window !== 'undefined') {
   gap: 8px;
 }
 
+.course-dropdown::placeholder,
+.filter-input::placeholder {
+  color: var(--placeholder-color);
+  opacity: 1;
+}
 .course-dropdown, .filter-input {
   width: 100%;
   box-sizing: border-box;
@@ -3995,6 +4059,39 @@ if (typeof window !== 'undefined') {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+/* 導讀／原始提綱／討論問題：一列摺疊，正文優先（試驗場 F1） */
+.reader-prep {
+  margin-bottom: 16px;
+}
+.reader-prep-summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.reader-prep-summary::-webkit-details-marker {
+  display: none;
+}
+.reader-prep-summary::before {
+  content: '▸';
+  margin-right: 8px;
+  color: var(--accent-color);
+}
+.reader-prep[open] > .reader-prep-summary::before {
+  content: '▾';
+}
+.reader-prep-body {
+  padding-top: 16px;
 }
 .crumb-home {
   cursor: pointer;
@@ -5694,4 +5791,67 @@ if (typeof window !== 'undefined') {
   .native-audio,
   .custom-media-controls { display: none !important; }
 }
+
+/* 手機窄視口：科判祖先鏈壓成單行、閱讀提醒收成一行，讓正文第一句進首屏（試驗場 F1） */
+@media (max-width: 768px) {
+  .sticky-doctrinal-bar {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .chain-crumb {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :deep(.session-reader-notice .reader-notice-text.is-collapsed) {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+  /* 上方 chrome 收緊：讓 390 首屏能看到第一句逐字稿 */
+  .reader-prep {
+    margin-bottom: 10px;
+  }
+  .reader-prep-summary {
+    min-height: 40px;
+    padding: 6px 10px;
+  }
+  .session-article-header {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+  .session-article-meta {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    scrollbar-width: none;
+  }
+  .session-article-meta > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .session-article-meta::-webkit-scrollbar {
+    display: none;
+  }
+  :deep(.session-reader-notice) {
+    padding: 6px 8px;
+  }
+  .reader-breadcrumb {
+    margin-bottom: 8px;
+  }
+  .sticky-doctrinal-bar {
+    margin-bottom: 8px;
+  }
+  .transcript-heading {
+    margin: 12px 0 8px;
+  }
+  .toc-anchor-card {
+    margin: 4px 0 4px 0;
+  }
+  .paragraph-block {
+    margin-bottom: 12px;
+  }
+}
+
 </style>
