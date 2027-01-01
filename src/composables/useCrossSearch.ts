@@ -123,7 +123,11 @@ export function useCrossSearch(measureLayout:()=>unknown=()=>{},measureFilters:(
    if(request!==id)return;
    if(!continuation){
     total.value=0;next=0;batchesDone.value=0;shardsSearched.value=0;sessionsCovered.value=0;coveredSessions=new Set();
-    targets=[...manifest.courses,...(hiddenIndexActive.value?hiddenManifest.value.courses:[])].filter((c:any)=>!courseFilter.value||c.courseId===courseFilter.value).flatMap((c:any)=>c.shards.filter((s:any)=>(!sessionFilter.value||s.sessionIds.includes(sessionFilter.value))&&(!nodeFilter.value||s.nodeIds.includes(nodeFilter.value))).map((s:any)=>({...s,courseId:c.courseId,sessionList:c.sessionList,scopeSessionIds:(s.sessionIds||[]).filter((sid:any)=>!sessionFilter.value||String(sid)===String(sessionFilter.value))})));
+    // 科判節點 id 形如 `<sessionId>:<path>`，只屬於該講；只選節點（未選講次）時
+    // 覆蓋分母也只算該講，否則會把同分片其他講算進「已覆蓋」（Worker 只搜該節點）。
+    const nodeColon=String(nodeFilter.value||'').indexOf(':');
+    const nodeSessionId=nodeColon>0?String(nodeFilter.value).slice(0,nodeColon):'';
+    targets=[...manifest.courses,...(hiddenIndexActive.value?hiddenManifest.value.courses:[])].filter((c:any)=>!courseFilter.value||c.courseId===courseFilter.value).flatMap((c:any)=>c.shards.filter((s:any)=>(!sessionFilter.value||s.sessionIds.includes(sessionFilter.value))&&(!nodeFilter.value||s.nodeIds.includes(nodeFilter.value))).map((s:any)=>({...s,courseId:c.courseId,sessionList:c.sessionList,scopeSessionIds:(s.sessionIds||[]).filter((sid:any)=>(!sessionFilter.value||String(sid)===String(sessionFilter.value))&&(!nodeSessionId||String(sid)===nodeSessionId))})));
     batchesTotal.value=countBatches(targets);
     shardsTotal.value=targets.length;
     // 覆蓋分母只用「實際會搜的講次」：講次篩選時不算同分片的其他講（Worker 也照這個範圍搜）。

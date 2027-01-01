@@ -1,8 +1,11 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs';
+import {DEPLOYED_PHASE,slowWait,FIRST_BATCH_TIMEOUT_MS,CONVERGE_TIMEOUT_MS} from './fixtures/timingBudget';
 const evidence=process.env.STAGE8A_EVIDENCE;
 test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-query stress',async({page,context},info)=>{
- test.setTimeout(120000);
+ // deployed phase 的 stress 每輪換課 → 重抓該課全部分片（線上實測 22.3 MiB／18 片走公開網路）。
+ // 只放大測試總時限；慢線等待由 slowWait 的 inline timeout 界定，50ms longTask 與 p95 契約不動。
+ test.setTimeout(DEPLOYED_PHASE?900000:120000);
  if(info.project.name==='desktop')await page.setViewportSize({width:1280,height:800});
  const cdp=await context.newCDPSession(page);
  if(info.project.name==='mobile')await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
@@ -17,7 +20,7 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
  expect(requests.filter(u=>u.endsWith('.gz.bin'))).toHaveLength(0);
  await input.dispatchEvent('compositionend');
  await page.evaluate(()=>{(window as any).__longTasks=[];new PerformanceObserver(list=>{(window as any).__longTasks.push(...list.getEntries().map(e=>e.duration));}).observe({type:'longtask',buffered:false});});
- const coldStart=Date.now();await submit.click();await expect(panel.locator('.cross-search-result').first()).toBeVisible();await expect(submit).toBeEnabled();
+ const coldStart=Date.now();await submit.click();await expect(panel.locator('.cross-search-result').first()).toBeVisible(slowWait(FIRST_BATCH_TIMEOUT_MS));await expect(submit).toBeEnabled(slowWait(FIRST_BATCH_TIMEOUT_MS));
  const coldMs=Date.now()-coldStart;
  expect(allRequests.every(u=>new URL(u).origin===new URL(page.url()).origin)).toBe(true);
  expect(workers).toBe(1);expect(requests.filter(u=>u.endsWith('.gz.bin')).length).toBeLessThanOrEqual(2);
@@ -58,7 +61,7 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
   const course=['ru-zhong-lun','shi-liang-lun-study-group-2025','si-fa-yin','san-zhu-yao-dao'][i%4];
   await panel.getByTestId('cross-search-course').selectOption(course);
   const requestStart=requests.length;
-  await submit.click();await expect(submit).toBeEnabled();
+  await submit.click();await expect(submit).toBeEnabled(slowWait(CONVERGE_TIMEOUT_MS));
   await expect(panel.getByRole('alert')).toHaveCount(0);
   expect(Number(await panel.getAttribute('data-cache-size'))).toBeLessThanOrEqual(4);
   expect(Number(await panel.getAttribute('data-cache-bytes'))).toBeLessThanOrEqual(8*1024*1024);
@@ -84,14 +87,14 @@ test('Stage 8a bounded Worker search, filters, IME, safe context and twenty-quer
  await panel.getByTestId('cross-search-course').selectOption('shi-liang-lun-er');
  await expect(panel.getByLabel('搜尋科判節點',{exact:true})).toBeEnabled();
  const node=panel.getByLabel('搜尋科判節點',{exact:true});
- await node.selectOption({index:1});await submit.click();await expect(submit).toBeEnabled();
+ await node.selectOption({index:1});await submit.click();await expect(submit).toBeEnabled(slowWait(FIRST_BATCH_TIMEOUT_MS));
  await panel.getByTestId('cross-search-course').selectOption('san-zhu-yao-dao');
- await panel.getByLabel('搜尋講次',{exact:true}).selectOption('01');await submit.click();await expect(submit).toBeEnabled();
+ await panel.getByLabel('搜尋講次',{exact:true}).selectOption('01');await submit.click();await expect(submit).toBeEnabled(slowWait(FIRST_BATCH_TIMEOUT_MS));
  await panel.getByLabel('搜尋欄位',{exact:true}).selectOption('outline');
  await panel.getByRole('button',{name:'清除篩選'}).click();await expect(panel.getByTestId('cross-search-course')).toHaveValue('');
  // P0-4：全部課程（18 片、9 批）一次搜完才收斂，零命中只有在覆蓋 100/100 分片後才說「沒有找到」。
  const totalShards=manifest.courses.reduce((n:number,c:any)=>n+c.shards.length,0);
- await input.fill('絕不存在xyz');await submit.click();await expect(submit).toBeEnabled();
+ await input.fill('絕不存在xyz');await submit.click();await expect(submit).toBeEnabled(slowWait(CONVERGE_TIMEOUT_MS));
  await expect(panel.getByRole('status')).toContainText('沒有找到');
  await expect(panel.getByRole('status')).toContainText(`已搜完 ${totalShards}/${totalShards} 分片`);
  expect(Number(await panel.getAttribute('data-shards-searched'))).toBe(totalShards);

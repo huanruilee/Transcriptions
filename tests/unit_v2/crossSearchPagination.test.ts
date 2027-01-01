@@ -146,6 +146,26 @@ describe('P0-4 跨講搜尋：分頁完整跑完',()=>{
   wrapper.unmount();
  });
 
+ it('只選科判節點時覆蓋分母只算該節點所屬講次（不把同分片其他講算進已覆蓋）',async()=>{
+  const nodeId='01:/2/1/0/2/1/1:';
+  const shard={path:'search-index/c1--0.json',gzipBytes:1024,sha256:'sha-c1-0',bytes:2048,paragraphs:1,sessionIds:['01','02'],nodeIds:[nodeId]};
+  const courses=[{courseId:'c1',courseTitle:'c1',sessionList:[{sessionId:'01',title:'01'},{sessionId:'02',title:'02'}],nodeList:[{id:nodeId,title:'科判'}],shards:[shard]}];
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>manifestFor(courses)}));
+  const w=stubWorker();
+  const wrapper=mount(CrossSearchPanel);await flushPromises();
+  await wrapper.get('[data-testid="cross-search-course"]').setValue('c1');await flushPromises();await new Promise(r=>setTimeout(r,0));await flushPromises();
+  await wrapper.get('[aria-label="搜尋科判節點"]').setValue(nodeId);await flushPromises();
+  await wrapper.get('input').setValue('甲');await wrapper.get('form').trigger('submit');
+  await flushPromises();await new Promise(r=>setTimeout(r,0));await flushPromises();
+  const panel=wrapper.get('[role="dialog"]');
+  // Worker 只搜該節點（nodeIds 內），所以 scopeSessionIds／覆蓋分母只算節點所屬的講 01。
+  expect(w.sent.filter(m=>!m.cancel).flatMap(m=>m.targets.flatMap((t:any)=>t.scopeSessionIds))).toEqual(['01']);
+  expect(panel.attributes('data-sessions-total')).toBe('1');
+  expect(panel.attributes('data-sessions-covered')).toBe('1');
+  expect(wrapper.get('[role="status"]').text()).toContain('1/1 講');
+  wrapper.unmount();
+ });
+
  it('達續搜上限且累計命中超過渲染上限時，狀態列顯示累計 total 不低報',async()=>{
   const shards=MAX_AUTO_BATCHES*2+2;
   const courses=[course('c1',shards,['01','02'])];

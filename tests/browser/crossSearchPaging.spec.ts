@@ -1,8 +1,11 @@
 import {test,expect} from '@playwright/test';
+import {DEPLOYED_PHASE,slowWait,FIRST_BATCH_TIMEOUT_MS,CONVERGE_TIMEOUT_MS} from './fixtures/timingBudget';
 
 // P0-4 跨講搜尋：分頁完整跑完 + 覆蓋計數 + 未搜完不宣稱「沒有找到」＋窄視口可用。
 test('P0-4 跨講搜尋分頁完整跑完、覆蓋計數與 320–430px 面板可用',async({page},info)=>{
- test.setTimeout(120000);
+ // deployed phase 的 shard 走公開網路（線上實測每批 12–26s、含重試退避），整個 spec
+ // 要跑三輪搜尋；只放大測試總時限，慢線等待另由 slowWait 的 inline timeout 界定。
+ test.setTimeout(DEPLOYED_PHASE?420000:120000);
  const requests:string[]=[];
  page.on('request',r=>{if(r.url().endsWith('.gz.bin'))requests.push(r.url());});
  // 上限設成 1 批 → 走「未搜完」路徑（續搜鈕必須存在且達觸控目標）。
@@ -19,7 +22,7 @@ test('P0-4 跨講搜尋分頁完整跑完、覆蓋計數與 320–430px 面板�
  const panel=page.getByRole('dialog',{name:'跨講搜尋'}),input=panel.getByTestId('cross-search-input'),submit=panel.getByTestId('cross-search-submit');
  await panel.getByTestId('cross-search-course').selectOption('ru-zhong-lun');
  const beforeFirst=requests.length;
- await input.fill('菩提心');await submit.click();await expect(submit).toBeEnabled();
+ await input.fill('菩提心');await submit.click();await expect(submit).toBeEnabled(slowWait(FIRST_BATCH_TIMEOUT_MS));
  await expect(panel.getByRole('status')).toContainText('尚未搜尋完整範圍');
  await expect(panel.getByRole('status')).toContainText('未搜完，暫不判定結果');
  await expect(panel.getByRole('status')).not.toContainText('沒有找到');
@@ -34,11 +37,16 @@ test('P0-4 跨講搜尋分頁完整跑完、覆蓋計數與 320–430px 面板�
  expect(Number(await panel.getAttribute('data-batches-done'))).toBe(1);
  expect(firstBatch.length).toBeGreaterThan(0);
  expect(firstBatch.length).toBeLessThanOrEqual(2);
- const firstBatchBytes=firstBatch.reduce((n,u)=>n+(declaredBytes[u]??0),0);
+ // fail-fast：若請求的 shard URL 不在 manifest 宣告清單（例如路徑或 query 變了），直接指出該 URL，
+ // 不用 `?? 0` 把缺值吞成 0 位元（會讓下面「>0」才發現，錯誤訊息卻不知是哪一片）。
+ const firstBatchBytes=firstBatch.reduce((n,u)=>{
+  expect(declaredBytes[u],`manifest 未宣告此分片：${u}`).toBeDefined();
+  return n+declaredBytes[u];
+ },0);
  expect(firstBatchBytes).toBeGreaterThan(0);
  expect(firstBatchBytes).toBeLessThanOrEqual(4*1024*1024);
  // 按繼續 → 跑完剩下的分片，覆蓋計數到齊、批次數與批次總數相等。
- await continueBtn.click();await expect(submit).toBeEnabled();
+ await continueBtn.click();await expect(submit).toBeEnabled(slowWait(CONVERGE_TIMEOUT_MS));
  await expect(panel.getByRole('status')).toContainText(`已搜完 ${ruZhongShards}/${ruZhongShards} 分片`);
  expect(Number(await panel.getAttribute('data-shards-searched'))).toBe(ruZhongShards);
  expect(Number(await panel.getAttribute('data-shards-total'))).toBe(ruZhongShards);
@@ -55,7 +63,7 @@ test('P0-4 跨講搜尋分頁完整跑完、覆蓋計數與 320–430px 面板�
  await page.getByTestId('cross-search-open-chooser').click();
  const allPanel=page.getByRole('dialog',{name:'跨講搜尋'}),allInput=allPanel.getByTestId('cross-search-input'),allSubmit=allPanel.getByTestId('cross-search-submit');
  await allPanel.getByRole('button',{name:'清除篩選'}).click();
- await allInput.fill('菩提心');await allSubmit.click();await expect(allSubmit).toBeEnabled();
+ await allInput.fill('菩提心');await allSubmit.click();await expect(allSubmit).toBeEnabled(slowWait(CONVERGE_TIMEOUT_MS));
  await expect(allPanel.getByRole('status')).toContainText(`已搜完 ${totalShards}/${totalShards} 分片`);
  expect(Number(await allPanel.getAttribute('data-shards-searched'))).toBe(totalShards);
  const hrefs=await allPanel.locator('.cross-search-result').evaluateAll(nodes=>nodes.map(n=>(n as HTMLAnchorElement).getAttribute('href')||''));
