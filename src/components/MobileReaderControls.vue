@@ -67,14 +67,16 @@ defineEmits<{
     align-items: center;
     justify-content: space-between;
     gap: 4px 8px;
-    padding: 4px 10px;
+    padding: 4px 8px;
+    min-width: 0;
     background-color: var(--sidebar-bg);
     border-bottom: 1px solid var(--border-color);
   }
-  .mobile-control-group { display: flex; align-items: center; gap: 4px; }
+  .mobile-control-group { display: flex; align-items: center; gap: 4px; min-width: 0; }
   .mobile-control-group button {
-    min-width: 36px;
+    min-width: 32px;
     min-height: 36px;
+    padding: 0 2px;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-sm, 6px);
     background: var(--card-bg);
@@ -90,14 +92,14 @@ defineEmits<{
   .mobile-follow-toggle,
   .mobile-control-btn {
     min-height: 36px;
-    padding: 0 9px;
+    padding: 0 6px;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-sm, 6px);
     background: var(--card-bg);
     color: var(--text-main);
     cursor: pointer;
     white-space: nowrap;
-    font-size: 0.78rem;
+    font-size: 0.74rem;
   }
   .mobile-follow-toggle[aria-pressed="true"],
   .mobile-control-btn[aria-pressed="true"] {
@@ -105,6 +107,6 @@ defineEmits<{
     color: var(--accent-color);
     font-weight: 700;
   }
-  .mobile-font-ratio { min-width: 40px; text-align: center; font-size: 0.8rem; color: var(--text-muted); }
+  .mobile-font-ratio { min-width: 34px; text-align: center; font-size: 0.76rem; color: var(--text-muted); }
 }
 </style>

@@ -103,3 +103,11 @@ body[data-theme='sepia'] {
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
 }
+
+/* P0-1 手機兩列播放器：≤430px 時置底播放器改兩列（控件列＋輔助列），
+   高度需與 App.vue 內 .fixed-player 的實際列高一致，否則懸浮鈕與正文底部留白會錯位。 */
+@media (max-width: 430px) {
+  :root {
+    --player-height: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
