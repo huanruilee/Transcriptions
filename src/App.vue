@@ -1,5 +1,5 @@
 <template>
-  <div class="app-root" :class="{ 'video-mini-active': videoMode === 'mini', 'reader-scroll-locked': playerStore.isUserScrolling, 'hide-review-marks': !uiStore.showReviewMarks }" :style="{ '--font-scale': uiStore.fontSizeRatio, '--sidebar-width': `${sidebarWidth}px` }">
+  <div class="app-root" :class="{ 'video-mini-active': videoMode === 'mini', 'reader-scroll-locked': playerStore.isUserScrolling, 'hide-review-marks': !uiStore.showReviewMarks, 'pure-reading': uiStore.pureReadingMode }" :style="{ '--font-scale': uiStore.fontSizeRatio, '--sidebar-width': `${sidebarWidth}px` }">
     <main v-if="isCourseChooserOpen" id="course-chooser" class="course-chooser">
       <button
         v-if="canResumeReading"
@@ -97,7 +97,7 @@
               <p class="chooser-secret-status" role="status" data-testid="secret-entry-unlocked">已顯示隱藏講次（{{ hiddenCourseCount }} 門）</p>
               <button type="button" class="chooser-secret-btn" data-testid="secret-entry-clear" @click="clearSecretEntry">清除暗語</button>
             </template>
-            <p id="secret-entry-note" class="chooser-secret-note">暗語只用來整理入口，不是密碼保護；知道連結的人仍可直接開啟。</p>
+            <p id="secret-entry-note" class="chooser-secret-note">暗語只用來整理入口，不是密碼保護；知道連結的人仍可直接開啟。解鎖後跨講搜尋也包含隱藏講次。</p>
           </div>
           <p>逐字稿由音檔轉寫產出；未經人工校稿者標示為待閱校版。</p>
           <p>版權屬原作者，此處僅自學參考用，禁止轉載。</p>
@@ -105,6 +105,14 @@
       </section>
     </main>
     <template v-else>
+    <PureReadingToolbar
+      v-if="uiStore.pureReadingMode"
+      :theme="uiStore.theme"
+      :font-size-ratio="uiStore.fontSizeRatio"
+      @set-theme="setTheme"
+      @zoom-font="zoomFont"
+      @exit="togglePureReadingMode"
+    />
     <!-- 閱讀頁右上角玻璃返回鈕（手機限定；桌機由 header 右群導航） -->
     <button
       class="glass-back-btn glass-back-reader"
@@ -190,6 +198,17 @@
           @click="handleDownloadTranscript"
         >
           逐字稿
+        </button>
+        <button
+          id="pure-reading-toggle"
+          class="header-btn"
+          data-testid="pure-reading-toggle"
+          aria-label="切換純閱讀模式"
+          :aria-pressed="uiStore.pureReadingMode"
+          title="純閱讀模式（隱藏播放器列、目錄與科判面板）"
+          @click="togglePureReadingMode"
+        >
+          純閱讀
         </button>
         <div class="theme-selector">
           <button
@@ -277,6 +296,7 @@
       @set-theme="setTheme"
       @zoom-font="zoomFont"
       @toggle-auto-follow="toggleAutoFollow"
+      @toggle-pure-reading="togglePureReadingMode"
     />
 
     <!-- 主體佈局容器 -->
@@ -821,36 +841,55 @@
       </main>
     </div>
 
-    <!-- 滾動操作統一進入單一安全區堆疊，避免手機互相遮擋正文。 -->
-    <div v-if="playerStore.isUserScrolling" class="floating-reader-actions" data-testid="floating-reader-actions" :class="{ collapsed: floatingActionsCollapsed }">
-      <button v-if="floatingActionsCollapsed" type="button" class="floating-fab" data-testid="floating-actions-expand" @click="setFloatingActionsCollapsed(false)">展開操作</button>
-      <template v-else>
-      <button
-        id="scroll-lock-indicator"
-        class="scroll-lock-indicator"
-        type="button"
-        title="點擊恢復跟隨播放進度"
-        @click="returnToPlaying"
-      >手動滾動中・恢復跟隨 <span role="button" tabindex="0" class="floating-actions-collapse-control" data-testid="floating-actions-collapse" @click.stop="setFloatingActionsCollapsed(true)" @keydown.enter.stop="setFloatingActionsCollapsed(true)">收合</span></button>
-      <button
-        id="fab-return-playing"
-        class="floating-fab"
-        data-testid="floating-return-playing"
-        type="button"
-        aria-label="回到目前播放處"
-        title="回到目前播放處"
-        @click="returnToPlaying"
-      >回到播放處</button>
-      <button
-        id="fab-open-toc-position"
-        class="floating-fab floating-fab-toc"
-        data-testid="floating-open-toc"
-        type="button"
-        aria-label="展開目錄並跳到目前提綱位置"
-        title="展開目錄並跳到目前提綱位置"
-        @click="openCurrentTOCPosition"
-      >跳到提綱位置</button>
-      </template>
+    <!-- 浮動操作單一入口：一顆主鈕（回到播放處，一次點擊即回當前播放句並恢復跟隨）＋可展開收合選單（提綱位置）。 -->
+    <div
+      v-if="playerStore.isUserScrolling"
+      class="floating-reader-actions"
+      data-testid="floating-reader-actions"
+      :class="{ collapsed: !floatingActionsExpanded }"
+      @keydown.esc="floatingActionsExpanded = false"
+    >
+      <!-- DOM 順序：入口在前、選單在後（Tab 由展開鈕往後即進入選單）；視覺靠 column-reverse 讓選單在上。 -->
+      <div class="floating-actions-entry" data-testid="floating-actions-entry">
+        <button
+          id="fab-return-playing"
+          class="floating-fab floating-fab-return"
+          data-testid="floating-return-playing"
+          type="button"
+          aria-label="回到目前播放處"
+          title="回到目前播放處"
+          @click="returnToPlaying"
+        >回到播放處</button>
+        <button
+          class="floating-fab floating-fab-toggle"
+          type="button"
+          :data-testid="floatingActionsExpanded ? 'floating-actions-collapse' : 'floating-actions-expand'"
+          :aria-expanded="floatingActionsExpanded"
+          aria-controls="floating-actions-menu"
+          :aria-label="floatingActionsExpanded ? '收合操作選單' : '展開操作選單'"
+          :title="floatingActionsExpanded ? '收合操作選單' : '展開操作選單'"
+          @click="toggleFloatingActions"
+        ><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="floatingActionsExpanded ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'" /></svg></button>
+      </div>
+      <div
+        v-if="floatingActionsExpanded"
+        id="floating-actions-menu"
+        class="floating-actions-menu"
+        data-testid="floating-actions-menu"
+        role="group"
+        aria-label="浮動操作選單"
+      >
+        <span id="scroll-lock-indicator" class="scroll-lock-indicator" role="status" aria-live="polite">手動滾動中</span>
+        <button
+          id="fab-open-toc-position"
+          class="floating-fab floating-fab-toc"
+          data-testid="floating-open-toc"
+          type="button"
+          aria-label="展開目錄並跳到目前提綱位置"
+          title="展開目錄並跳到目前提綱位置"
+          @click="openCurrentTOCPosition"
+        >跳到提綱位置</button>
+      </div>
     </div>
 
     <CopyrightNotice />
@@ -920,6 +959,29 @@
           />
         </div>
 
+        <!-- 精簡播放控制（≤430px 兩列配置第一列）：沿用 toggleMediaPlay/seekToTime，桌面隱藏 -->
+        <div class="compact-media-controls" data-testid="compact-media-controls">
+          <button
+            id="compact-play-toggle-btn"
+            class="custom-play-btn compact-play-btn"
+            type="button"
+            :aria-label="isMediaPlaying ? '暫停播放' : '播放'"
+            :title="isMediaPlaying ? '暫停' : '播放'"
+            @click="toggleMediaPlay"
+          >{{ isMediaPlaying ? '❚❚' : '▶' }}</button>
+          <input
+            id="compact-seek-slider"
+            type="range"
+            class="custom-seek-slider compact-seek-slider"
+            min="0"
+            :max="compactSeekMax"
+            :value="playerStore.currentTime"
+            aria-label="播放進度"
+            @input="onCompactSeekInput"
+          />
+          <span class="compact-time-readout">{{ formatTime(playerStore.currentTime) }} / {{ mediaDuration ? formatTime(mediaDuration) : '--:--' }}</span>
+        </div>
+
         <!-- 原生音訊標籤 (保留以滿足 DOM Contract，audio/mp3 模式下正常使用) -->
         <audio
           id="audio-element"
@@ -933,8 +995,14 @@
           @play="onNativePlay"
           @pause="onNativePause"
           @error="onNativeAudioError"
+          @loadedmetadata="onCompactAudioMetadata"
         ></audio>
-        <span v-if="isAudioLoading" class="audio-loading-status" role="status" aria-live="polite">音檔載入中…</span>
+
+        <!-- 狀態與當前句（≤430px 第二列中欄）：載入中與當前句共用同一格，不新增列 -->
+        <div class="player-status-slot">
+          <span v-if="isAudioLoading" class="audio-loading-status" role="status" aria-live="polite">音檔載入中…</span>
+          <span class="player-current-sentence" data-testid="player-current-sentence" :title="currentSentenceText">{{ currentSentenceText }}</span>
+        </div>
 
         <button
           id="next-session-btn"
@@ -946,13 +1014,27 @@
           下一講
         </button>
 
-        <button
-          id="playback-rate-btn"
-          class="rate-btn"
-          @click="playerStore.cyclePlaybackRate"
-        >
-          {{ playerStore.playbackRate.toFixed(1) }}x
-        </button>
+        <!-- 第二列左欄：倍速＋靜音（≤430px 隱藏原生音訊控制後，音量／靜音由此接手）。
+             display:contents 讓桌面迴路不變（兩個按鈕仍是 .player-controls 的直接 flex 子項）。 -->
+        <div class="compact-aux-controls" data-testid="compact-aux-controls">
+          <button
+            id="playback-rate-btn"
+            class="rate-btn"
+            @click="playerStore.cyclePlaybackRate"
+          >
+            {{ playerStore.playbackRate.toFixed(1) }}x
+          </button>
+          <button
+            id="compact-mute-btn"
+            class="compact-mute-btn"
+            data-testid="compact-mute-btn"
+            type="button"
+            :aria-pressed="isMuted ? 'true' : 'false'"
+            :aria-label="isMuted ? '取消靜音' : '靜音'"
+            :title="isMuted ? '取消靜音' : '靜音'"
+            @click="toggleMute"
+          >{{ isMuted ? '🔇' : '🔊' }}</button>
+        </div>
 
         <button
           id="toc-drawer-trigger"
@@ -1075,6 +1157,8 @@ import ViewsSheet from './components/ViewsSheet.vue';
 import CopyrightNotice from './components/CopyrightNotice.vue';
 import ReaderNotice from './components/ReaderNotice.vue';
 import MobileReaderControls from './components/MobileReaderControls.vue';
+import PureReadingToolbar from './components/PureReadingToolbar.vue';
+import { applyPureReadingBodyFlag, captureReadingAnchor, restoreReadingAnchorStably } from './utils/pureReadingMode';
 import { resolveTrustTier } from './utils/trustStatus';
 import { searchSentences, navigateMatch, type SearchMatch } from './composables/useSearchEngine';
 import { getPrevNextSessions, naturalSortSessions } from './composables/useSessionNavigation';
@@ -1102,6 +1186,7 @@ import {
 } from './composables/useTranscriptOverview';
 import { buildDeepLink, parseDeepLink, resolveSegmentAtTime } from './utils/deepLink';
 import {scrollToTarget} from './utils/scrollToTarget';
+import { markProgrammaticScroll, markUserGesture, isProgrammaticScrollWindow } from './utils/programmaticScroll';
 import {auditionWindow} from './utils/adjudication';
 import {hasPendingProofread} from './utils/proofreadSync';
 import ProofreadPanel from './components/ProofreadPanel.vue';
@@ -1152,7 +1237,7 @@ const currentTranscriptOverview = ref<TranscriptOverviewData | null>(null);
 const isAudioLoading = ref(false);
 // 音檔「確定失敗」才顯示不可用橫幅；載入中只显示載入中（P1-5）。
 const audioLoadFailed = ref(false);
-const floatingActionsCollapsed = ref(false);
+const floatingActionsExpanded = ref(false);
 const FLOATING_ACTIONS_KEY = 'transcriptions-reader:v1:floating-actions-collapsed';
 const isCourseChooserOpen = ref(false);
 const suggestionFetchEnabled = ref(false);
@@ -1472,6 +1557,21 @@ const currentAudioUrl = ref('');
 const currentReaderNotice = ref('');
 const currentTocProjection = ref<SessionAnchor[]|null>(null);
 const currentTocTree = computed(()=>currentTocProjection.value || courseStore.tocTree || []);
+
+// 手機兩列播放器第二列的「當前句」：只顯示目前播放句的純文字（去標記、單行省略）。
+// 換講時 store.setSentences([]) 會把 activeSentenceIndex 歸零，因此不會殘留上一講的句子。
+const currentSentenceText = computed(() => {
+  const index = playerStore.activeSentenceIndex;
+  const sentence = index >= 0 ? playerStore.sentences[index] : null;
+  const raw = (sentence?.text || '').trim();
+  if (!raw) return '';
+  return raw
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\*\*|__|~~|`/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+});
 const currentVerbatimLabel = ref('');
 const currentQualityReviewUrl = ref('');
 const currentYoutubeVideoId = ref('');
@@ -1543,6 +1643,8 @@ let sessionAbort: AbortController | null = null;
 let tocSeekTimer: ReturnType<typeof setTimeout> | null = null;
 const isMediaPlaying = ref(false);
 const mediaDuration = ref(0);
+// P0-1：精簡進度條上限用的音訊實際長度（載入 metadata 後填入，換講時歸零）。
+const compactAudioDuration = ref(0);
 const currentSpeaker = ref('');
 let lastPersistedPosition = -1;
 let loadedPlaybackIdentity: { courseId: string; sessionId: string } | null = null;
@@ -1654,7 +1756,7 @@ watch(() => playerStore.activeSentenceId, (newId) => {
   if (!newId || playerStore.isUserScrolling || isAutoScrollFrozen()) return;
   const el = document.getElementById(newId);
   if (el) {
-    scrollToTarget(el);
+    scrollToTargetProgrammatic(el);
   }
 });
 
@@ -1689,7 +1791,9 @@ function jumpToMatch(index: number) {
   setTimeout(() => {
     const el = document.getElementById(match.sentenceId);
     if (el) {
-      scrollToTarget(el);
+      // 搜尋命中不是播放位置：主動進入手動捲離，讓浮動入口出現、下一句不會把畫面拉回播放處。
+      playerStore.handleUserScroll();
+      scrollToTargetProgrammatic(el);
     }
   }, 20);
 }
@@ -1821,14 +1925,14 @@ function playMedia() {
   if (activeMediaType.value === 'video/youtube') {
     if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
       try {
-        if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+        if (!isMuted.value && typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
         ytPlayer.playVideo();
       } catch (e) {}
     }
     const ytIframe = document.getElementById('youtube-iframe') as HTMLIFrameElement;
     if (ytIframe && ytIframe.contentWindow) {
       ytIframe.contentWindow.postMessage(
-        JSON.stringify({ event: 'command', func: 'unMute', args: [] }),
+        JSON.stringify({ event: 'command', func: isMuted.value ? 'mute' : 'unMute', args: [] }),
         '*'
       );
       ytIframe.contentWindow.postMessage(
@@ -1871,6 +1975,81 @@ function onSeekSliderChange(e: Event) {
   seekToTime(time);
 }
 
+// P0-1：≤430px 精簡進度條。mp3 暫停中拖曳只定位、不自動播放（原生 audio chrome 的既定行為）；
+// 播放中才沿用 seekToTime 的續播路徑。YouTube 課程照舊走 seekToTime。
+function onCompactSeekInput(e: Event) {
+  const target = e.target as HTMLInputElement;
+  const time = parseFloat(target.value);
+  if (!Number.isFinite(time)) return;
+  if (activeMediaType.value !== 'audio/mp3') {
+    seekToTime(time);
+    return;
+  }
+  const audioEl = document.getElementById('audio-element') as HTMLAudioElement | null;
+  if (audioEl && !audioEl.paused) {
+    seekToTime(time);
+    return;
+  }
+  if (isReaderDisposed) return;
+  proofreadEnd = null;
+  hasMediaEnded.value = false;
+  playerStore.updateTime(time);
+  explicitZeroSeek = Number(time) === 0;
+  persistCurrentPlaybackPosition(true);
+  if (audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+    try { audioEl.currentTime = Math.min(time, audioEl.duration); } catch { /* 媒體尚未就緒時忽略 */ }
+  }
+}
+
+// 精簡進度條上限優先用音訊實際長度（載入後才知道），退回 session 時長。
+function onCompactAudioMetadata(e: Event) {
+  const el = e.target as HTMLAudioElement | null;
+  const duration = el && Number.isFinite(el.duration) ? el.duration : 0;
+  if (duration > 0) compactAudioDuration.value = duration;
+}
+
+const compactSeekMax = computed(() => {
+  const duration = compactAudioDuration.value || mediaDuration.value || 100;
+  return Math.max(1, Math.round(duration));
+});
+
+// P0-1：≤430px 隱藏原生音訊控制條後，靜音／取消靜音由第二列左欄接手。
+// 狀態存獨立 localStorage key（不動 ReaderPreferences 欄位契約），換講／reload 後保留。
+const COMPACT_MUTE_KEY = 'transcriptions-reader:v1:compact-muted';
+const isMuted = ref(false);
+
+function applyMuteState() {
+  const audioEl = document.getElementById('audio-element') as HTMLAudioElement | null;
+  if (audioEl) audioEl.muted = isMuted.value;
+  if (activeMediaType.value === 'video/youtube') {
+    if (ytPlayer) {
+      try {
+        if (isMuted.value) {
+          if (typeof ytPlayer.mute === 'function') ytPlayer.mute();
+        } else if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+      } catch (e) {}
+    }
+    const ytIframe = document.getElementById('youtube-iframe') as HTMLIFrameElement | null;
+    if (ytIframe && ytIframe.contentWindow) {
+      ytIframe.contentWindow.postMessage(
+        JSON.stringify({ event: 'command', func: isMuted.value ? 'mute' : 'unMute', args: [] }),
+        '*',
+      );
+    }
+  }
+}
+
+function toggleMute() {
+  isMuted.value = !isMuted.value;
+  try { localStorage.setItem(COMPACT_MUTE_KEY, isMuted.value ? 'true' : 'false'); } catch { /* 隱私模式：僅記憶體狀態 */ }
+  applyMuteState();
+}
+
+function restoreMuteState() {
+  try { isMuted.value = localStorage.getItem(COMPACT_MUTE_KEY) === 'true'; } catch { isMuted.value = false; }
+  applyMuteState();
+}
+
 function questionFor(questionId: string | null) {
   return currentDiscussionQuestions.value.find((question) => question.id === questionId) || null;
 }
@@ -1883,9 +2062,10 @@ function isQuestionStart(paragraph: any) {
 function seekToSentence(sentenceId: string) {
   const sentence = playerStore.sentences.find((item) => item.id === sentenceId);
   if (sentence) {
+    playerStore.resetScrollLock();
     playerStore.activeSentenceId = sentence.id;
     seekToTime(sentence.start ?? sentence.start_time ?? 0);
-    scrollToTarget(document.getElementById(sentence.id));
+    scrollToTargetProgrammatic(document.getElementById(sentence.id));
   }
 }
 
@@ -1937,12 +2117,16 @@ function applyDeepLink() {
   }
   const id = segment?.id || target?.id;
   if (id) playerStore.activeSentenceId = id;
-  if (id) setTimeout(() => scrollToTarget(document.getElementById(id),{forceInstant:true}), 50);
+  if (id) setTimeout(() => scrollToTargetProgrammatic(document.getElementById(id), { forceInstant: true }), 50);
 }
 
 function setFloatingActionsCollapsed(value: boolean) {
-  floatingActionsCollapsed.value = value;
+  floatingActionsExpanded.value = !value;
   localStorage.setItem(FLOATING_ACTIONS_KEY, JSON.stringify(value));
+}
+
+function toggleFloatingActions() {
+  setFloatingActionsCollapsed(floatingActionsExpanded.value);
 }
 
 let deepLinkSyncTimer: ReturnType<typeof setTimeout> | null = null;
@@ -1965,8 +2149,9 @@ function seekParagraph(paragraph: any) {
     ? paragraph.start
     : (firstSentence?.start_time ?? firstSentence?.start ?? 0);
   if (firstSentence?.id) {
+    playerStore.resetScrollLock();
     playerStore.activeSentenceId = firstSentence.id;
-    scrollToTarget(document.getElementById(firstSentence.id));
+    scrollToTargetProgrammatic(document.getElementById(firstSentence.id));
   }
   seekToTime(targetTime);
 }
@@ -2014,7 +2199,7 @@ function seekToTime(time: number) {
   if (activeMediaType.value === 'video/youtube') {
     if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
       try {
-        if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+        if (!isMuted.value && typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
         ytPlayer.seekTo(time, true);
         ytPlayer.playVideo();
       } catch (e) {}
@@ -2030,7 +2215,7 @@ function seekToTime(time: number) {
       ytIframe.contentWindow.postMessage(
         JSON.stringify({
           event: 'command',
-          func: 'unMute',
+          func: isMuted.value ? 'mute' : 'unMute',
           args: [],
         }),
         '*'
@@ -2256,12 +2441,12 @@ function handleTOCSeek(targetSession: string, timestamp: number) {
       if (typeof timestamp === 'number' && timestamp >= 0) {
         if (tocSeekTimer !== null) clearTimeout(tocSeekTimer);
         tocSeekTimer = setTimeout(() => {
-          if (!isReaderDisposed && token === sessionLoadToken && courseId === courseStore.currentCourseId) seekToTime(timestamp);
+          if (!isReaderDisposed && token === sessionLoadToken && courseId === courseStore.currentCourseId) seekToTimeFromNavigation(timestamp);
         }, 200);
       }
     });
   } else if (typeof timestamp === 'number' && timestamp >= 0) {
-    seekToTime(timestamp);
+    seekToTimeFromNavigation(timestamp);
   }
 }
 
@@ -2349,6 +2534,7 @@ function setupKeyboardShortcuts() {
         isOverviewModalOpen.value = false;
         isStudyGuideOpen.value = false;
         touchMenu.value.visible = false;
+        floatingActionsExpanded.value = false;
         annotationStore.closeEditor();
         uiStore.closeAllDrawers();
       },
@@ -2368,11 +2554,36 @@ function isEventInsideSidebar(e?: Event): boolean {
   return Boolean(target && typeof target.closest === 'function' && target.closest('.sidebar'));
 }
 
+const SCROLL_GESTURE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar']);
+
+function onScrollGestureKey(e: KeyboardEvent) {
+  // 已被快捷鍵消費的事件（例如 Space 切換播放時 preventDefault）不算捲動手勢，
+  // 否則平滑捲動期間補送的 scroll 事件會繞過抑制窗口，永久解除自動跟隨。
+  if (e.defaultPrevented) return;
+  // 在文字輸入／可編輯範圍內用的方向鍵是編輯鍵，不是視窗捲動鍵。
+  const target = e.target as HTMLElement | null;
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+  if (SCROLL_GESTURE_KEYS.has(e.key)) markUserGesture();
+}
+
+const INTERACTIVE_SELECTOR = 'button, a, input, textarea, select, label, summary, [role="button"], [contenteditable="true"]';
+
+function onPointerGesture(e: PointerEvent) {
+  // 只有「非互動區域」的 pointerdown（例如拖曳捲軸、點空白處）才算手勢；
+  // 點按鈕（回到播放處、TOC 錨點、展開選單）本身會觸發程式捲動，不能解除抑制窗口。
+  const target = e.target as Element | null;
+  if (target && typeof target.closest === 'function' && target.closest(INTERACTIVE_SELECTOR)) return;
+  markUserGesture();
+}
+
 function onUserScroll(e?: Event) {
   if (isEventInsideSidebar(e)) return;
   if (!uiStore.autoFollow) return;
   if (isAutoScrollFrozen()) return;
-  playerStore.handleUserScroll(4000);
+  // 程式主動捲動（自動跟隨／TOC 錨點／深連結）也會送出 window scroll，不能誤判為手動捲離；
+  // wheel／touchmove 永遠是真實使用者手勢，不受抑制窗口影響。
+  if (e?.type === 'scroll' && isProgrammaticScrollWindow()) return;
+  playerStore.handleUserScroll();
 }
 
 function syncReaderHeaderHeight() {
@@ -2403,6 +2614,9 @@ async function initializeReader() {
   window.addEventListener('scroll', onUserScroll, { passive: true });
   window.addEventListener('wheel', onUserScroll, { passive: true });
   window.addEventListener('touchmove', onUserScroll, { passive: true });
+  // 真實手勢（鍵盤捲動鍵、捲軸拖曳）要立即解除程式捲動抑制窗口，否則 900ms 內的捲動會被吞掉。
+  window.addEventListener('keydown', onScrollGestureKey, { passive: true });
+  window.addEventListener('pointerdown', onPointerGesture, { passive: true });
   window.addEventListener('resize', syncReaderHeaderHeight);
   window.addEventListener('message', onYouTubeMessage);
   window.addEventListener('pagehide', persistOnPageExit);
@@ -2454,7 +2668,8 @@ async function initializeReader() {
   await initialLoad;
   if (isReaderDisposed || initialLoadToken !== sessionLoadToken || initialCourseId !== courseStore.currentCourseId) return;
   applyDeepLink();
-  try { floatingActionsCollapsed.value = JSON.parse(localStorage.getItem(FLOATING_ACTIONS_KEY) || 'false') === true; } catch { floatingActionsCollapsed.value = false; }
+  try { floatingActionsExpanded.value = JSON.parse(localStorage.getItem(FLOATING_ACTIONS_KEY) || 'true') === false; } catch { floatingActionsExpanded.value = false; }
+  restoreMuteState();
   if (!isReaderDisposed) isInitialMounted = true;
 }
 
@@ -2481,6 +2696,8 @@ onUnmounted(() => {
   window.removeEventListener('scroll', onUserScroll);
   window.removeEventListener('wheel', onUserScroll);
   window.removeEventListener('touchmove', onUserScroll);
+  window.removeEventListener('keydown', onScrollGestureKey);
+  window.removeEventListener('pointerdown', onPointerGesture);
   window.removeEventListener('resize', syncReaderHeaderHeight);
   window.removeEventListener('message', onYouTubeMessage);
   window.removeEventListener('pagehide', persistOnPageExit);
@@ -2500,6 +2717,9 @@ function showEmptyTranscriptState() {
   sessionLoadError.value = null;
   isLoading.value = false;
   currentSessionId.value = '';
+  playerStore.resetScrollLock();
+  // 清空段落會讓頁面高度歸零、瀏覽器 clamp scrollY 並送出 window scroll，不能當成手動捲離。
+  markProgrammaticScroll(300);
   paragraphs.value = [];
   playerStore.setSentences([]);
   currentAudioUrl.value = '';
@@ -2603,6 +2823,9 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
   if (isReaderDisposed) return;
   if(!options.skipProofreadGuard && sessionId!==currentSessionId.value && !allowProofreadLeave())return;
   proofreadHasPending.value=false;
+  // 換講／換課：手動捲離狀態改為持久後，必須在新講開始時明確回到「跟隨中」，
+  // 否則新講一載入就停在 detached（浮動入口常駐、自動跟隨失效）。
+  playerStore.resetScrollLock();
   persistCurrentPlaybackPosition(true);
   cancelPendingAudioRestore();
   const targetCourseId = courseStore.currentCourseId;
@@ -2615,6 +2838,7 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
   const isCurrentLoad = () => !isReaderDisposed && loadToken === sessionLoadToken && targetCourseId === courseStore.currentCourseId;
   sessionLoadError.value = null;
   mediaDuration.value = 0;
+  compactAudioDuration.value = 0;
   audioLoadFailed.value = false;
   // 換講清除上一講的 t/segId 殘留（首次載入由 applyDeepLink 使用，保留）。
   if (!options.preserveTimeLink && typeof window !== 'undefined') {
@@ -2627,6 +2851,8 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
   }
   // UX Stage 1 (Q1): never keep the previous session's text on screen
   // under a new title while loading or after a failed load.
+  // 清空段落造成高度收縮與 scrollY clamp，抑制這段 window scroll，避免誤判為手動捲離。
+  markProgrammaticScroll(300);
   paragraphs.value = [];
   currentTranscriptOverview.value = null;
   sourceOutline.value = null;
@@ -2882,6 +3108,8 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
         audioEl.removeAttribute('src');
         audioEl.load();
       }
+      // 換講／重設 src 後重新套用靜音狀態（P0-1 第二列靜音接手原生控制）。
+      applyMuteState();
     }
 
     if (activeMediaType.value === 'video/youtube') {
@@ -2960,7 +3188,7 @@ function seekToSuggestion(row: {start: number; sentenceId: string} | null) {
   const sentence = playerStore.sentences.find((s) => s.id === row.sentenceId);
   const target = sentence ? (sentence.start_time ?? row.start) : row.start;
   if (Number.isFinite(target)) seekToTime(target);
-  if (row.sentenceId) scrollToTarget(document.getElementById(row.sentenceId));
+  if (row.sentenceId) scrollToTargetProgrammatic(document.getElementById(row.sentenceId));
 }
 function moveSuggestion(delta: number) {
   const row = suggestions.move(delta);
@@ -3073,10 +3301,29 @@ function zoomFont(delta: number) {
   saveReaderPreferences({ fontSizeRatio: uiStore.fontSizeRatio });
 }
 
+// 純閱讀模式（P0-3）：進入／退出都先擷取段落錨點，版面變動後還原同一視口位置。
+let pureReadingAnchorCancel: (() => void) | null = null;
+async function togglePureReadingMode() {
+  const anchor = captureReadingAnchor();
+  uiStore.togglePureReadingMode();
+  if (uiStore.pureReadingMode) uiStore.closeAllDrawers();
+  await nextTick();
+  // 版面在隱藏 chrome 後仍會逐幀微調（字體／圖片），短時間窗內持續校正錨點。
+  // 先取消前一輪校正（避免 listener 堆疊），並保留 handle 供 unmount 清理。
+  pureReadingAnchorCancel?.();
+  // 還原捲動屬程式捲動：標記抑制窗口，避免被 onUserScroll 誤判成使用者手動捲離（自動跟隨被關掉）。
+  markProgrammaticScroll(3200);
+  // 同時凍結自動跟隨，否則播放中的「回到當前句」自動捲動會與 3 秒錨點校正互相拉扯。
+  freezeAutoScroll(3200);
+  pureReadingAnchorCancel = restoreReadingAnchorStably(anchor, undefined, undefined, 3000);
+}
+
 function toggleAutoFollow() {
   uiStore.toggleAutoFollow();
   saveReaderPreferences({ autoFollow: uiStore.autoFollow });
   if (uiStore.autoFollow) returnToPlaying();
+  // 關閉自動跟隨時，殘留的「手動捲離」狀態必須清掉，否則浮動入口會永久滯留。
+  else playerStore.resetScrollLock();
 }
 
 function selectSession(id: string) {
@@ -3096,6 +3343,15 @@ function freezeAutoScroll(durationMs = 600) {
 
 function isAutoScrollFrozen(): boolean {
   return !uiStore.autoFollow || Date.now() < autoScrollFrozenUntil;
+}
+
+// 程式捲動抑制窗口見 utils/programmaticScroll：自動跟隨／深連結／TOC 錨點等程式主動捲動會標記窗口，
+// 一旦出現真實手勢（wheel／touchmove／鍵盤捲動鍵／pointerdown）窗口立即失效。
+function scrollToTargetProgrammatic(el: Element | null | undefined, options: { forceInstant?: boolean } = {}) {
+  if (!el) return;
+  // instant 捲動 1–2 frame 即到位，只需短窗口；平滑捲動才需要長窗口。
+  markProgrammaticScroll(options.forceInstant ? 250 : 2000);
+  scrollToTarget(el, options);
 }
 
 // 單擊立即跳播 (保留瀏覽器 User Activation 用戶手勢，防止被 Autoplay 策略攔截) vs 雙擊編輯
@@ -3166,7 +3422,7 @@ function handleSentenceClick(s: any) {
   seekToTime(sentenceTime);
   const el = document.getElementById(s.id);
   if (el && !isAutoScrollFrozen()) {
-    scrollToTarget(el);
+    scrollToTargetProgrammatic(el);
   }
 }
 
@@ -3217,20 +3473,35 @@ function onNativeAudioError() {
   uiStore.showToast(audioUnavailableMessage.value, 'warning', 6000);
 }
 
+// 恢復跟隨（三態語意的第三態 transition）：手動捲離後單擊即回到當前播放句並重新跟隨。
 function returnToPlaying() {
   playerStore.resetScrollLock();
   if (!uiStore.autoFollow) {
     uiStore.setAutoFollow(true);
     saveReaderPreferences({ autoFollow: true });
   }
-  if (playerStore.activeSentenceId) {
-    const el = document.getElementById(playerStore.activeSentenceId);
-    if (el) scrollToTarget(el);
-  }
+  const el = playerStore.activeSentenceId ? document.getElementById(playerStore.activeSentenceId) : null;
+  // 一次點擊要立刻到位，不走長距離平滑動畫。
+  if (el) scrollToTargetProgrammatic(el, { forceInstant: true });
 }
 
 function openCurrentTOCPosition() {
+  markProgrammaticScroll();
   void tocAccordionRef.value?.revealCurrentPosition?.();
+}
+
+// TOC 錨點跳轉：明確導覽到播放位置 → 恢復跟隨並捲到該句（即使處於手動捲離狀態也不能失效）。
+function seekToTimeFromNavigation(timestamp: number) {
+  // TOC 錨點是「明確的導覽動作」（使用者指定了要去的段落），因此一律捲到目標句並恢復跟隨；
+  // 唯一例外是使用者主動關閉自動跟隨——那時只跳時間，不搶畫面。
+  // 註：展開科判手風琴會造成版面 scroll anchoring（scrollY 位移、送出 window scroll），
+  // 若此處要求「必須仍在跟隨中才捲」，點完錨點會什麼都不動，所以不能沿用 detached 判斷。
+  const autoFollowDisabled = !uiStore.autoFollow;
+  seekToTime(timestamp);
+  if (autoFollowDisabled) return;
+  playerStore.resetScrollLock();
+  const id = playerStore.activeSentenceId;
+  if (id) scrollToTargetProgrammatic(document.getElementById(id));
 }
 
 function formatTime(secs: number): string {
@@ -3268,6 +3539,32 @@ watch(() => playerStore.playbackRate, (rate) => {
 watch(() => uiStore.theme, (theme) => {
   if (typeof document !== 'undefined') document.body.setAttribute('data-theme', theme);
   saveReaderPreferences({ theme });
+});
+
+// 純閱讀模式：body 屬性為 CSS 唯一開關（tokens.css 主題真相不動）。
+watch(() => uiStore.pureReadingMode, (enabled) => {
+  applyPureReadingBodyFlag(Boolean(enabled));
+}, { immediate: true });
+
+// 純閱讀模式會暫停校核模式（ProofreadPanel 會把未儲存草稿 persistDraft 後才卸載，
+// 不會丟失編輯）；退出純閱讀時還原原本的校核狀態。
+const proofreadSuspendedByPureReading = ref(false);
+watch(() => uiStore.pureReadingMode, (enabled) => {
+  if (enabled) {
+    if (proofreadMode.value) {
+      proofreadMode.value = false;
+      proofreadSuspendedByPureReading.value = true;
+    }
+  } else if (proofreadSuspendedByPureReading.value) {
+    proofreadSuspendedByPureReading.value = false;
+    proofreadMode.value = true;
+  }
+}, { immediate: true });
+
+onUnmounted(() => {
+  pureReadingAnchorCancel?.();
+  pureReadingAnchorCancel = null;
+  applyPureReadingBodyFlag(false);
 });
 
 watch(() => uiStore.fontSizeRatio, (fontSizeRatio) => {
@@ -4372,7 +4669,6 @@ if (typeof window !== 'undefined') {
   border-radius: 20px;
   font-size: 0.82rem;
   font-weight: 500;
-  cursor: pointer;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
   z-index: 90;
   animation: fadeIn 0.2s ease;
@@ -4401,8 +4697,6 @@ if (typeof window !== 'undefined') {
   transition: transform var(--transition-fast);
 }
 
-.floating-reader-actions.collapsed { min-width: 0; }
-.floating-actions-collapse-control { margin-left: 0.4rem; text-decoration: underline; cursor: pointer; opacity: 0.8; }
 
 .floating-fab:hover {
   transform: scale(1.05);
@@ -5066,21 +5360,44 @@ if (typeof window !== 'undefined') {
 
 .toc-anchor-icon svg { width: 1em; height: 1em; }
 
+/* 浮動操作單一入口：.floating-actions-entry（回到播放處＋收合/展開 chevron）為常駐，
+   .floating-actions-menu（狀態 chip＋跳到提綱位置）只在展開時出現。 */
 .floating-reader-actions {
   position: fixed;
   right: 24px;
   bottom: calc(var(--player-height, 80px) + 16px);
   z-index: 120;
   display: flex;
-  flex-direction: column;
+  /* DOM 為「入口 → 選單」，column-reverse 讓選單視覺上位於入口上方。 */
+  flex-direction: column-reverse;
   align-items: flex-end;
   gap: 8px;
-  max-width: min(360px, calc(100vw - 32px));
+  max-width: min(360px, calc(100vw - 24px));
   pointer-events: none;
 }
 
-.floating-reader-actions > * {
+.floating-actions-entry,
+.floating-actions-menu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.floating-actions-menu {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.floating-reader-actions .floating-fab,
+.floating-reader-actions .scroll-lock-indicator {
   position: static;
+  transform: none;
+  bottom: auto;
+  right: auto;
+  left: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -5089,25 +5406,29 @@ if (typeof window !== 'undefined') {
   min-height: 40px;
   box-sizing: border-box;
   margin: 0;
+  padding: 8px 16px;
   pointer-events: auto;
   white-space: nowrap;
+  animation: none;
 }
 
 .floating-reader-actions .scroll-lock-indicator {
   background-color: var(--primary-color);
-  padding: 8px 14px;
   border-radius: 20px;
   color: #fff;
-  /* Keep the status chip visible without blocking sentence taps underneath it. */
+  font-size: 0.78rem;
+  font-weight: 500;
+  /* 純狀態文字，不擋下方句子點擊。 */
   pointer-events: none;
 }
 
-.floating-reader-actions .floating-fab,
-.floating-reader-actions .floating-fab-toc {
-  bottom: auto;
-  right: auto;
-  padding: 8px 16px;
+.floating-reader-actions .floating-fab-toggle {
+  width: 40px;
+  min-width: 40px;
+  padding: 8px 0;
 }
+
+.floating-reader-actions .floating-fab-toggle svg { display: block; }
 
 .rate-btn,
 .toc-trigger-btn {
@@ -5166,14 +5487,20 @@ if (typeof window !== 'undefined') {
     right: max(12px, env(safe-area-inset-right, 0px));
     bottom: calc(var(--player-height, 80px) + env(safe-area-inset-bottom, 0px) + 12px);
     max-width: calc(100vw - 24px);
-    align-items: stretch;
+    align-items: flex-end;
   }
 
-  .floating-reader-actions > * {
-    width: 100%;
+  .floating-reader-actions .floating-fab,
+  .floating-reader-actions .scroll-lock-indicator {
     min-height: 42px;
     padding: 9px 12px;
     font-size: 0.78rem;
+  }
+
+  .floating-reader-actions .floating-fab-toggle {
+    width: 42px;
+    min-width: 42px;
+    padding: 9px 0;
   }
 
   .fixed-player {
@@ -5230,5 +5557,105 @@ if (typeof window !== 'undefined') {
  .search-nav-tools{gap:2px}
  .search-box input{width:100%;min-width:0}
  .search-box{gap:2px}
+}
+
+/* 精簡播放控制（P0-1）：只在 ≤430px 兩列配置出現，桌面維持原生音訊／YouTube 控制。 */
+.compact-media-controls { display: none; }
+/* 第二列左欄容器：桌面用 display:contents 讓倍速／靜音仍是 .player-controls 的直接 flex 子項。 */
+.compact-aux-controls { display: contents; }
+.compact-mute-btn { display: none; }
+.player-status-slot { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.player-current-sentence { display: none; }
+
+/* P0-1：≤430px 手機播放器兩列配置
+   第一列：上一講 ／ 播放控制＋進度＋時間 ／ 下一講
+   第二列：倍速 ／ 當前句 ／ 科判
+   說明：第二列中欄放「當前句」（卡片原文把它列在第一列項目中），因為 320px 下第一列
+   固定控件已佔滿（上一講 48 + 下一講 48 + 播放鈕 32 + 時間 62 + 間距 18 = 208px，
+   320 視口扣掉左右 16px padding 後僅剩 304px）。 */
+@media (max-width: 430px) {
+  .fixed-player {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-content: center;
+    justify-content: stretch;
+    gap: 4px 6px;
+    height: var(--player-height);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+  }
+
+  .player-controls { display: contents; }
+
+  #prev-session-btn { grid-column: 1; grid-row: 1; }
+  #next-session-btn { grid-column: 3; grid-row: 1; }
+
+  .compact-media-controls {
+    display: flex;
+    grid-column: 2;
+    grid-row: 1;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* 第二列左欄：倍速＋靜音同欄並排（≤430px 原生音訊控制隱藏後的音量接手點）。 */
+  .compact-aux-controls {
+    display: flex;
+    grid-column: 1;
+    grid-row: 2;
+    align-items: center;
+    gap: 4px;
+    justify-self: start;
+    min-width: 0;
+  }
+
+  .compact-mute-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    padding: 0;
+    font-size: 0.85rem;
+    line-height: 1;
+    background: none;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    cursor: pointer;
+  }
+
+  .compact-mute-btn[aria-pressed='true'] { border-color: var(--accent-color); }
+
+  #playback-rate-btn { justify-self: start; flex-shrink: 0; }
+  .player-status-slot { grid-column: 2; grid-row: 2; min-width: 0; overflow: hidden; }
+  #toc-drawer-trigger { grid-column: 3; grid-row: 2; justify-self: end; }
+
+  .player-current-sentence {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .nav-session-btn,
+  .rate-btn,
+  .toc-trigger-btn { padding: 6px 8px; font-size: 0.8rem; white-space: nowrap; }
+  .compact-play-btn { width: 32px; height: 32px; flex: 0 0 auto; font-size: 0.8rem; }
+  .compact-seek-slider { flex: 1 1 auto; width: auto; min-width: 40px; height: 6px; }
+  .compact-time-readout { flex: 0 0 auto; font-size: 0.7rem; white-space: nowrap; }
+  .audio-loading-status { flex: 0 0 auto; font-size: 0.7rem; white-space: nowrap; }
+
+  /* 原生音訊與 YouTube 控制條改由精簡控制接手；DOM 保留（id／aria 不變）。 */
+  .native-audio,
+  .custom-media-controls { display: none !important; }
 }
 </style>

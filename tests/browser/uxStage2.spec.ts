@@ -43,18 +43,47 @@ test('朝聖正行 session-22：手機與桌機 Stage 2 版面、控制項與持
   expect(await page.locator('body').innerText()).not.toContain('📄');
 
   await page.evaluate(() => window.scrollTo(0, 420));
-  await expect(page.locator('[data-testid="floating-reader-actions"]')).toBeVisible();
-  const actionRects = await page.locator('[data-testid="floating-reader-actions"] > *').evaluateAll((elements) => elements.map((element) => {
+  const floatingActions = page.locator('[data-testid="floating-reader-actions"]');
+  await expect(floatingActions).toBeVisible();
+  // 單一入口（預設收合）：只有「回到播放處」主鈕＋展開 chevron，選單不出現。
+  await expect(page.locator('[data-testid="floating-actions-menu"]')).toHaveCount(0);
+  await expect(page.locator('[data-testid="floating-actions-entry"]')).toBeVisible();
+  const entryRects = await page.locator('[data-testid="floating-actions-entry"] > button').evaluateAll((elements) => elements.map((element) => {
     const rect = element.getBoundingClientRect();
     return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
   }));
-  expect(actionRects).toHaveLength(3);
-  for (let i = 0; i < actionRects.length; i += 1) {
-    for (let j = i + 1; j < actionRects.length; j += 1) expect(overlaps(actionRects[i], actionRects[j])).toBe(false);
-  }
+  expect(entryRects).toHaveLength(2);
+  expect(overlaps(entryRects[0], entryRects[1])).toBe(false);
   const playerRect = await page.locator('.fixed-player').boundingBox();
   expect(playerRect).toBeTruthy();
-  expect(actionRects.every((rect) => rect.y + rect.height <= playerRect!.y)).toBe(true);
+  expect(entryRects.every((rect) => rect.y + rect.height <= playerRect!.y)).toBe(true);
+  expect(entryRects.every((rect) => rect.x >= 0 && rect.x + rect.width <= viewport.width)).toBe(true);
+  await expect(page.locator('[data-testid="floating-return-playing"]')).toBeVisible();
+  const expandToggle = page.locator('[data-testid="floating-actions-expand"]');
+  await expect(expandToggle).toHaveAttribute('aria-expanded', 'false');
+
+  // 展開：選單（狀態 chip＋跳到提綱位置）出現，全部控制項互不重疊且在播放器上方。
+  await expandToggle.click();
+  await expect(page.locator('[data-testid="floating-actions-menu"]')).toBeVisible();
+  await expect(page.locator('[data-testid="floating-open-toc"]')).toBeVisible();
+  await expect(page.locator('[data-testid="floating-actions-collapse"]')).toHaveAttribute('aria-expanded', 'true');
+  const expandedRects = await floatingActions.locator('button, .scroll-lock-indicator').evaluateAll((elements) => elements.map((element) => {
+    const rect = element.getBoundingClientRect();
+    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+  }));
+  expect(expandedRects).toHaveLength(4);
+  for (let i = 0; i < expandedRects.length; i += 1) {
+    for (let j = i + 1; j < expandedRects.length; j += 1) expect(overlaps(expandedRects[i], expandedRects[j])).toBe(false);
+  }
+  expect(expandedRects.every((rect) => rect.y + rect.height <= playerRect!.y)).toBe(true);
+  expect(expandedRects.every((rect) => rect.x >= 0 && rect.x + rect.width <= viewport.width)).toBe(true);
+  const expandedViewport = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth }));
+  expect(expandedViewport.scrollWidth).toBeLessThanOrEqual(expandedViewport.width);
+
+  // 再點一次收合，回到單一入口。
+  await page.locator('[data-testid="floating-actions-collapse"]').click();
+  await expect(page.locator('[data-testid="floating-actions-menu"]')).toHaveCount(0);
+  await expect(page.locator('[data-testid="floating-actions-expand"]')).toHaveAttribute('aria-expanded', 'false');
 
   await page.evaluate(() => localStorage.setItem('transcriptions-reader:v1', JSON.stringify({
     version: 1,

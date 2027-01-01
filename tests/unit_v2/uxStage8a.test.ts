@@ -1,3 +1,7 @@
+import {config} from '@vue/test-utils';
+import {createPinia} from 'pinia';
+import {beforeEach} from 'vitest';
+beforeEach(()=>{config.global.plugins=[createPinia()];});
 import {describe,it,expect} from 'vitest';
 import {paragraphRecord,buildShard,queryShard} from '../../src/utils/crossSearchCore.js';
 import {SearchBudgetCache,planBatch} from '../../src/utils/searchBudget.js';
@@ -99,11 +103,11 @@ it('partial status is announced directly and stale Worker replies cannot replace
  const id=messages.filter(m=>!m.cancel).at(-1).id;
  worker.onmessage({data:{id,results:[{key:'new',snippet:{},tier:'初稿'}],total:1,next:2,complete:false}});await flushPromises();
  // P0-2：未搜完顯示批次進度，不宣稱「沒有找到」。
- expect(wrapper.get('[role="status"]').text()).toContain('已查 1/1 批、1 段');
+ expect(wrapper.get('[role="status"]').text()).toContain('已查 1/1 批、累計 1 段');
  expect(wrapper.get('[role="status"]').text()).not.toContain('沒有找到');
  expect(wrapper.get('.cross-search-continue').text()).toBe('繼續搜尋下一批');
  worker.onmessage({data:{id:old,results:[],total:900,complete:true}});await flushPromises();
- expect(wrapper.get('[role="status"]').text()).toContain('已查 1/1 批、1 段');
+ expect(wrapper.get('[role="status"]').text()).toContain('已查 1/1 批、累計 1 段');
  worker.onmessage({data:{id,results:[],total:0,complete:false}}); // New request below clears accumulated results.
  await wrapper.get('input').setValue('丙');await wrapper.get('form').trigger('submit');await flushPromises();
  worker.onmessage({data:{id:messages.filter(m=>!m.cancel).at(-1).id,results:[],total:0,complete:false}});await flushPromises();
