@@ -7,6 +7,13 @@ test.beforeEach(async({page})=>{
 test('Stage 4a: actual candidate sidecar, selection copy, persistence and explicit event export',async({page},info)=>{
  if(info.project.name==='desktop')await page.setViewportSize({width:1280,height:800});
  // Fixture body＋generator candidates：production session_07 已收斂（see fixtures/adjudicationFixture.ts）
+ // 朝聖正行 26 講 badge 已發布後，reader tier 由 course.json 決定；本測試驗的是「過渡旁註（僅待閱校版）」契約，
+ // 故以 route 固定回待閱校版（不修改 repo 內容）；已發布不出旁註由下方 status 迴圈測試覆蓋。
+ await page.route('**/courses/*/course.json',async route=>{
+  const response=await route.fetch();const data=await response.json();
+  if(data.courseId==='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')for(const s of data.sessions){s.transcriptStatus='candidate-review-required';s.status='candidate-review-required';}
+  await route.fulfill({response,json:data});
+ });
  await installAdjudicationFixture(page);
  await page.goto(entry);
  const note=page.locator('.transition-note').first();await expect(note).toBeVisible();

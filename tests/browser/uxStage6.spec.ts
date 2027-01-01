@@ -5,6 +5,13 @@ const entry='?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-07';
 test('Stage 6 views, list trust, safe clipboard and mobile scroll containment',async({page},info)=>{
  if(info.project.name==='desktop')await page.setViewportSize({width:1280,height:800});
  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(process.env.READER_BASE_URL || 'http://127.0.0.1:4173').origin});
+ // 朝聖正行 26 講 badge 已發布後，tier 由 course.json 決定；本測試驗待閱校版態的旁註／清單／複製契約，
+ // 故以 route 固定回待閱校版（不修改 repo 內容）；已發布態由下方 26 講 badge 契約測試覆蓋。
+ await page.route('**/courses/*/course.json',async route=>{
+  const response=await route.fetch();const data=await response.json();
+  if(data.courseId==='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')for(const s of data.sessions){s.transcriptStatus='candidate-review-required';s.status='candidate-review-required';}
+  await route.fulfill({response,json:data});
+ });
  // Isolated response fixture: real session body plus explicit review flag, no repo content mutation.
  await page.route('**/sessions/session_07.json',async route=>{
   const response=await route.fetch();const data=await response.json();
@@ -88,4 +95,19 @@ test('Stage 6 views, list trust, safe clipboard and mobile scroll containment',a
  // Screenshot evidence viewer shows the actual native clipboard value, not a product feature.
  await page.evaluate(text=>{const pre=document.createElement('pre');pre.id='clipboard-evidence';pre.textContent='Native clipboard evidence\n'+text;Object.assign(pre.style,{position:'fixed',inset:'20px',zIndex:'20000',background:'#fff',color:'#111',whiteSpace:'pre-wrap',overflow:'auto',padding:'20px'});document.body.append(pre);},clip);
  await shot('clipboard');await page.locator('#clipboard-evidence').evaluate(el=>el.remove());
+});
+// #836 badge 回歸：朝聖正行 26 講已發布態下 badge、無過渡旁註、句級待核標記仍存在。
+test('Stage 6: 朝聖正行 01／13／26 已發布 badge 與句級待核標記契約（#836 回歸）',async({page})=>{
+ const course='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770';
+ for(const sid of ['01','13','26']){
+  await page.goto(`?course=${course}#session-${sid}`);
+  await expect(page.locator('.session-article-title').first()).toBeVisible();
+  const badge=page.locator('.session-article-meta .trust-status-label').first();
+  await expect(badge).toContainText('●');
+  await expect(badge).toContainText('已發布');
+  await expect(badge).toContainText('文字狀態：已發布');
+  await expect(page.locator('.transition-note-toggle')).toHaveCount(0);
+  await expect(page.locator('[data-note]')).toHaveCount(0);
+  await expect(page.locator('.sentence.has-review-needed').first()).toBeVisible();
+ }
 });
