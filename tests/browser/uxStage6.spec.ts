@@ -3,18 +3,11 @@ import fs from 'node:fs';
 import {installReaderCourseFixture,installReaderSessionFixture,expectReaderTierState,expectFrozenReviewBadges,READER_COURSE_QUERY} from './fixtures/readerCourseFixture';
 const evidence=process.env.STAGE6_EVIDENCE;
 const entry='?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770#session-07';
-// Only this course's course.json is intercepted; every other course passes through untouched.
-const targetCourseJson=(url:URL)=>url.pathname.endsWith('/course.json')&&decodeURI(url.pathname).includes('20261129-朝聖正行開示');
 test('Stage 6 views, list trust, safe clipboard and mobile scroll containment',async({page},info)=>{
  if(info.project.name==='desktop')await page.setViewportSize({width:1280,height:800});
  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(process.env.READER_BASE_URL || 'http://127.0.0.1:4173').origin});
  // 朝聖正行 26 講 badge 已發布後，tier 由 course.json 決定；本測試驗待閱校版態的旁註／清單／複製契約，
  // 故以 route 固定回待閱校版（不修改 repo 內容）；已發布態由下方 26 講 badge 契約測試覆蓋。
- await page.route(targetCourseJson,async route=>{
-  const response=await route.fetch();const data=await response.json();
-  if(data.courseId==='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')for(const s of data.sessions){s.transcriptStatus='candidate-review-required';s.status='candidate-review-required';}
-  await route.fulfill({response,json:data});
- });
  // Isolated response fixture: real session body plus explicit review flag, no repo content mutation.
  // 段級 tier 凍結為候選態（course metadata 由 fixture 提供，只攔目標課程）。
  await installReaderCourseFixture(page,{state:'candidate'});
