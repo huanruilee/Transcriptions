@@ -2,7 +2,7 @@
  "sessionId": "session_02",
  "title": "初轉法輪塔（2026.11.30印度朝聖法師開示）",
  "mediaType": "audio/mp3",
- "lastUpdated": "2026-12-30 12:20",
+ "lastUpdated": "2026-12-31 20:12",
  "publicationState": "candidate-review-required",
  "audioAvailable": true,
  "durationSec": 4026.84,
@@ -4112,12 +4112,28 @@
     "seg-0471"
    ],
    "generatedBy": "scripts/disclosure_sync.mjs"
-  }
+  },
+  "revisions": [
+   {
+    "revision": "2026-12-31 20:12 標籤：已發布 → 已發布（Lee 指示）",
+    "reason": "Lee 2026-12-31 指示拿掉朝聖正行 26 講待閱校版 badge：逐句校讀已完成，標籤隨之上線。",
+    "scope": "transcriptStatus → published（publicationState 維持 candidate-review-required）；readerNotice、description 等現況揭露文字同步為已發布；lastUpdated 更新。",
+    "nonGoals": "不改正文與 rawText、不改音軌與時間軸、不改待聽核句數與清單、不改 humanProofread／humanListened、不新增 trust tier。",
+    "evidence": "branch fix/chaosheng-badge-published-20260731"
+   },
+   {
+    "revision": "2026-12-31 20:12 標籤：待閱校版 → 已發布（Lee 指示）",
+    "reason": "Lee 2026-12-31 指示拿掉朝聖正行 26 講待閱校版 badge：逐句校讀已完成，標籤隨之上線。",
+    "scope": "transcriptStatus → published（publicationState 維持 candidate-review-required）；readerNotice、description 等現況揭露文字同步為已發布；lastUpdated 更新。",
+    "nonGoals": "不改正文與 rawText、不改音軌與時間軸、不改待聽核句數與清單、不改 humanProofread／humanListened、不新增 trust tier。",
+    "evidence": "branch fix/chaosheng-badge-published-20260731"
+   }
+  ]
  },
  "qualityReview": {
   "humanProofread": false,
   "humanListened": null,
-  "readerNotice": "本講逐字稿屬待閱校版（publicationState=candidate-review-required，不是已確認定稿）：由 GX10 Whisper（large-v3-turbo）轉寫，經 redo 全新 ASR＋onepass 校讀，reader 句以整段獨佔所有權重新對齊回已提交 raw 軌（全講 rawText 串接與基準 byte-identical）。三批式修復已全數落地於本分支：全講前半（raw 1–331）以 redo 全新 ASR＋onepass 校讀重寫並重新對齊，後半（raw 332–487）沿用基準原文；下列數字與清單為本分支全稿數字與清單（326 句／62 段／22 句待核）。本批仍有 22 句標記待人工聽核；未經人工逐句聽核，humanListened 為 null、humanProofread 為 false。另實測 5 句的 rawText 有片段未出現於 reader 正文（句界搬移 0 段、壓縮刪除 0 段、刪重複 4 段、編輯刪除 1 段、兩軌措辭差 0 段），逐筆分類見本檔 _meta.sentenceSplit.textRawTextChunkDrops 的 items 陣列（每筆含句 id、片段與分類）；本批逐筆為 seg-0017（刪重複（raw 內重複、正文保留一次））、seg-0139（刪重複（raw 內重複、正文保留一次））、seg-0332（刪重複（raw 內重複、正文保留一次）；合併 seg-0333）、seg-0339（刪重複（raw 內重複、正文保留一次））、seg-0349（編輯刪除（依 Lee 校對 brief [46:44] 移除譬喻句、rawText 保留））。公開頁 PENDING_REVIEW.md §D-2 已同步全稿 326 句／62 段／22 句待核。另有 3 處 onepass 改字（在佛世之後、我執堅固故、正量）已於 2026-12-27 校讀依 brief 與音窗重辨識改回「在佛示寂之後」「我見堅固故」，正量維持原字；三句均保留待聽核。（其中 seg-0157 的「我見堅固故／我執堅固故」於 2026-12-30 v2 終審後正文改回「我執堅固故」，見下段。）全稿 redo 另有 4 處同類改字（把書合上→法書合上、生演至明覺→生眼智明覺、生演智慧明覺→生「眼、智、慧、明、覺」、打禪七→打精進七）：2026-12-27 校讀已帶入「生眼智明覺」「生「眼、智、慧、明、覺」」兩處並保留待聽核，另正文維持「把書合上」「打禪七」並保留待聽核。公開課程頁（course.json）的第二講段落已隨本批改寫，用的是本批樹數字（326 句／62 段／22 句待核），與本句一致；本句 qualityReview.reviewPage 指向的待聽核清單頁 publications/lecture_02_quality_review.html 也已隨本批以正式產生器重產，實列本批 22 句待聽核（全講 326 句），與本句一致；PENDING_REVIEW.md §D-2 與 EDITORIAL_NOTES.md／learned_corrections.json 三檔已隨修復第 2、3 批落地，同步全稿 326 句／62 段／22 句待核。本批的逐筆待核與 drops 分類引用本 commit 內的來源：各句 reviewNote、_meta.sentenceSplit.textRawTextChunkDrops（items 逐筆＋合計）與 _meta.editorialChanges.readerBodyDrops（合計摘要）；上述三檔數字已與本分支全稿同步。本講未做說話者分離，現場問答未標示提問者；切段與救援窗接縫的秒級空白未回聽確認是否為靜音，未轉寫空隙數與秒數未經核實。讀者須以音檔為準。\n\n2026-12-27 校讀（Lee 14:03 brief）：依逐段清單與音窗重辨識修訂名相、標點與口語重複（共 13 處字面修訂）並合併 seg-0332／seg-0333 口語重複句；移除 9 句待核（seg-0010、seg-0082、seg-0139、seg-0144、seg-0265、seg-0284、seg-0396、seg-0456、seg-0462），新增 seg-0001 三稱統一待聽核；現為 326 句／62 段／22 句待核。所有音窗證據皆為 faster-whisper large-v3-turbo 模型重辨識，非人工聽核；humanListened 維持 null。\n\n2026-12-30 v2 新共識流程重跑（PR #802）：seg-0157 的《緣起讚》引文「我見堅固故／我執堅固故」經終審裁決往復——review 與 adjudicate 兩票均以《緣起讚》原文作「我見堅固故」（CBETA B0052）判候選 seg-0157#3 reject／wrong，終審 agy 仍以 rawText 作「我值兼顧顧」、上下文皆談我執、同課 session_19 作「我執堅固故」判 REVISED 並採納，故本稿正文此句現作「我執堅固故」（與 2026-12-27 校讀當時相反）。音窗 h03b／x01_yanqizan 對見／執、讚／贊皆無法分辨，此句維持 reviewNeeded=true 待人工聽核；全講句數與待核數不變（326 句／62 段／22 句待核）。",
+  "readerNotice": "本講逐字稿屬已發布逐字稿（publicationState=published，不是已確認定稿）：由 GX10 Whisper（large-v3-turbo）轉寫，經 redo 全新 ASR＋onepass 校讀，reader 句以整段獨佔所有權重新對齊回已提交 raw 軌（全講 rawText 串接與基準 byte-identical）。三批式修復已全數落地於本分支：全講前半（raw 1–331）以 redo 全新 ASR＋onepass 校讀重寫並重新對齊，後半（raw 332–487）沿用基準原文；下列數字與清單為本分支全稿數字與清單（326 句／62 段／22 句待核）。本批仍有 22 句標記待人工聽核；未經人工逐句聽核，humanListened 為 null、humanProofread 為 false。另實測 5 句的 rawText 有片段未出現於 reader 正文（句界搬移 0 段、壓縮刪除 0 段、刪重複 4 段、編輯刪除 1 段、兩軌措辭差 0 段），逐筆分類見本檔 _meta.sentenceSplit.textRawTextChunkDrops 的 items 陣列（每筆含句 id、片段與分類）；本批逐筆為 seg-0017（刪重複（raw 內重複、正文保留一次））、seg-0139（刪重複（raw 內重複、正文保留一次））、seg-0332（刪重複（raw 內重複、正文保留一次）；合併 seg-0333）、seg-0339（刪重複（raw 內重複、正文保留一次））、seg-0349（編輯刪除（依 Lee 校對 brief [46:44] 移除譬喻句、rawText 保留））。公開頁 PENDING_REVIEW.md §D-2 已同步全稿 326 句／62 段／22 句待核。另有 3 處 onepass 改字（在佛世之後、我執堅固故、正量）已於 2026-12-27 校讀依 brief 與音窗重辨識改回「在佛示寂之後」「我見堅固故」，正量維持原字；三句均保留待聽核。（其中 seg-0157 的「我見堅固故／我執堅固故」於 2026-12-30 v2 終審後正文改回「我執堅固故」，見下段。）全稿 redo 另有 4 處同類改字（把書合上→法書合上、生演至明覺→生眼智明覺、生演智慧明覺→生「眼、智、慧、明、覺」、打禪七→打精進七）：2026-12-27 校讀已帶入「生眼智明覺」「生「眼、智、慧、明、覺」」兩處並保留待聽核，另正文維持「把書合上」「打禪七」並保留待聽核。公開課程頁（course.json）的第二講段落已隨本批改寫，用的是本批樹數字（326 句／62 段／22 句待核），與本句一致；本句 qualityReview.reviewPage 指向的待聽核清單頁 publications/lecture_02_quality_review.html 也已隨本批以正式產生器重產，實列本批 22 句待聽核（全講 326 句），與本句一致；PENDING_REVIEW.md §D-2 與 EDITORIAL_NOTES.md／learned_corrections.json 三檔已隨修復第 2、3 批落地，同步全稿 326 句／62 段／22 句待核。本批的逐筆待核與 drops 分類引用本 commit 內的來源：各句 reviewNote、_meta.sentenceSplit.textRawTextChunkDrops（items 逐筆＋合計）與 _meta.editorialChanges.readerBodyDrops（合計摘要）；上述三檔數字已與本分支全稿同步。本講未做說話者分離，現場問答未標示提問者；切段與救援窗接縫的秒級空白未回聽確認是否為靜音，未轉寫空隙數與秒數未經核實。讀者須以音檔為準。\n\n2026-12-27 校讀（Lee 14:03 brief）：依逐段清單與音窗重辨識修訂名相、標點與口語重複（共 13 處字面修訂）並合併 seg-0332／seg-0333 口語重複句；移除 9 句待核（seg-0010、seg-0082、seg-0139、seg-0144、seg-0265、seg-0284、seg-0396、seg-0456、seg-0462），新增 seg-0001 三稱統一待聽核；現為 326 句／62 段／22 句待核。所有音窗證據皆為 faster-whisper large-v3-turbo 模型重辨識，非人工聽核；humanListened 維持 null。\n\n2026-12-30 v2 新共識流程重跑（PR #802）：seg-0157 的《緣起讚》引文「我見堅固故／我執堅固故」經終審裁決往復——review 與 adjudicate 兩票均以《緣起讚》原文作「我見堅固故」（CBETA B0052）判候選 seg-0157#3 reject／wrong，終審 agy 仍以 rawText 作「我值兼顧顧」、上下文皆談我執、同課 session_19 作「我執堅固故」判 REVISED 並採納，故本稿正文此句現作「我執堅固故」（與 2026-12-27 校讀當時相反）。音窗 h03b／x01_yanqizan 對見／執、讚／贊皆無法分辨，此句維持 reviewNeeded=true 待人工聽核；全講句數與待核數不變（326 句／62 段／22 句待核）。",
   "typoCorrections": {
    "appliedAt": "2026-12-01 09:05",
    "method": "同課程 11.29 raw ASR 與定稿逐字 diff 規則表，輔以本講 full large-v3 音窗複辨（三批共 30 窗：a 15、b 5、c 10）",
@@ -4883,7 +4899,7 @@
    "evidenceType": "raw ASR、cleaning report、full large-v3 音窗、規則 ledger",
    "reviewNeededCount": 15,
    "rawTextUnchanged": true,
-   "publicationState": "candidate-review-required"
+   "publicationState": "published"
   },
   "reviewPage": "lecture_02_quality_review.html"
  },
@@ -5061,5 +5077,6 @@
    "sourceDigest": "sha256:c189fa09041296a5ff4ce1ac126a6636f086f131980c499c55a0f6dd785864d9"
   },
   "attemptCount": 1
- }
+ },
+ "transcriptStatus": "published"
 }

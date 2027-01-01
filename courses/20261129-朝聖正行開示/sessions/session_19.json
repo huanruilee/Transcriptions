@@ -3,7 +3,7 @@
  "courseId": "cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770",
  "title": "祇樹給孤獨園（2026.12.10印度朝聖法師開示）",
  "mediaType": "audio/mp3",
- "lastUpdated": "2026-12-30 20:05",
+ "lastUpdated": "2026-12-31 20:12",
  "publicationState": "candidate-review-required",
  "audioAvailable": true,
  "durationSec": 3173.146,
@@ -2900,12 +2900,12 @@
  ],
  "sentencesFromSegments": 287,
  "audioUrl": "https://gx10-2887.tail378c21.ts.net/audio/20261129-chaosheng-zhengxing/session_19.mp3",
- "transcriptStatus": "candidate-review-required",
+ "transcriptStatus": "published",
  "qualityReview": {
   "reviewPage": "lecture_19_quality_review.html",
   "humanProofread": false,
   "humanListened": null,
-  "readerNotice": "本講逐字稿由本機 Whisper（faster-whisper large-v3-turbo，GX10 GPU）轉寫，再以本機規則校對法相用字，並以 MiniMax-M3.1-Flash 對「已清理的讀者版文字」做單趟合句與標點（未傳送原始 ASR、音訊或私有證據）；未經人工逐句聽核，屬待閱校版，請以音檔為準。本課無同講官方講記可對校。待聽核句數 35／277 句（12.64%），清單見品質頁。原始 ASR 清理：移除 16 段連續重複輸出（432–447 段「我認為」迴圈，經本機定向重辨識確認該時間窗無此重複）；另有 5 組相鄰重複經本機重辨識仍復現，判為講者原話重複而保留（706–715s、1559–1566s、1576–1582s、2056–2061s、2183–2189s）。未轉寫空隙（≥3 秒）1 處，尾端空隙 0.74 秒。句界依原始 ASR 段邊界重建，同一 ASR 段內以標點切出的句子共用該段時間碼（已於本版合併為單一句物件，避免跳播重複）；模型回覆只用於標點與合句；字元以本機清理稿為權威，模型改字（含刪字）全部記錄於 _meta.modelEdits，經人工核對後僅保留標點用途。說話者歸屬依上下文判讀（本講未執行 diarization），未經人工聽核。",
+  "readerNotice": "本講逐字稿由本機 Whisper（faster-whisper large-v3-turbo，GX10 GPU）轉寫，再以本機規則校對法相用字，並以 MiniMax-M3.1-Flash 對「已清理的讀者版文字」做單趟合句與標點（未傳送原始 ASR、音訊或私有證據）；未經人工逐句聽核，屬已發布逐字稿，請以音檔為準。本課無同講官方講記可對校。待聽核句數 35／277 句（12.64%），清單見品質頁。原始 ASR 清理：移除 16 段連續重複輸出（432–447 段「我認為」迴圈，經本機定向重辨識確認該時間窗無此重複）；另有 5 組相鄰重複經本機重辨識仍復現，判為講者原話重複而保留（706–715s、1559–1566s、1576–1582s、2056–2061s、2183–2189s）。未轉寫空隙（≥3 秒）1 處，尾端空隙 0.74 秒。句界依原始 ASR 段邊界重建，同一 ASR 段內以標點切出的句子共用該段時間碼（已於本版合併為單一句物件，避免跳播重複）；模型回覆只用於標點與合句；字元以本機清理稿為權威，模型改字（含刪字）全部記錄於 _meta.modelEdits，經人工核對後僅保留標點用途。說話者歸屬依上下文判讀（本講未執行 diarization），未經人工聽核。",
   "typoCorrections": {
    "appliedAt": "2026-12-10",
    "method": "本機規則校字（ledger 逐項 before/after）＋ MiniMax-M3.1-Flash 單趟 reader-text 合句與標點（只送已清理讀者版文字）",
@@ -3298,7 +3298,23 @@
     "seg-0246"
    ],
    "generatedBy": "scripts/disclosure_sync.mjs"
-  }
+  },
+  "revisions": [
+   {
+    "revision": "2026-12-31 20:12 標籤：已發布 → 已發布（Lee 指示）",
+    "reason": "Lee 2026-12-31 指示拿掉朝聖正行 26 講待閱校版 badge：逐句校讀已完成，標籤隨之上線。",
+    "scope": "transcriptStatus → published（publicationState 維持 candidate-review-required）；readerNotice、description 等現況揭露文字同步為已發布；lastUpdated 更新。",
+    "nonGoals": "不改正文與 rawText、不改音軌與時間軸、不改待聽核句數與清單、不改 humanProofread／humanListened、不新增 trust tier。",
+    "evidence": "branch fix/chaosheng-badge-published-20260731"
+   },
+   {
+    "revision": "2026-12-31 20:12 標籤：待閱校版 → 已發布（Lee 指示）",
+    "reason": "Lee 2026-12-31 指示拿掉朝聖正行 26 講待閱校版 badge：逐句校讀已完成，標籤隨之上線。",
+    "scope": "transcriptStatus → published（publicationState 維持 candidate-review-required）；readerNotice、description 等現況揭露文字同步為已發布；lastUpdated 更新。",
+    "nonGoals": "不改正文與 rawText、不改音軌與時間軸、不改待聽核句數與清單、不改 humanProofread／humanListened、不新增 trust tier。",
+    "evidence": "branch fix/chaosheng-badge-published-20260731"
+   }
+  ]
  },
  "contentOverview": {
   "schemaVersion": 1,
