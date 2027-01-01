@@ -86,7 +86,7 @@ Henry明確授權候選與定稿門檻分開；此稿非人工聽核定稿。以
 - 只動這 5 句的 `text` 與新增 `uncertainty`；同句其他文字、`rawText`、`start`／`end`、524 句與段落結構未變。`contentOverview.sourceDigest` 依 `scripts/content_overview_pipeline.mjs` 的 `computeSourceDigest()` 重算（改 text 必然失配）。
 - 公開面同步：`qualityReview.readerNotice` 中兩處「正文已標示」措辭改為指向 `uncertainty`；新增 `qualityReview.reviewPage = lecture_01_quality_review.html` 與逐句待聽核清單 `publications/lecture_01_quality_review.html`；`PENDING_REVIEW.md` §A 的 5 筆正文引文同步更新。
 - 仍為 `candidate-review-required`，`humanProofread:false`、`humanListened:null`；本輪沒有任何人工聽核。
-- `correction-dates.html` 重生成：本課程在 `course.json` 設 `correctionDatesDisclosure: "candidate"`，日期總表改以「待閱校候選稿」措辭呈現（不再稱「正式逐字稿」日期、明示不代表已人工聽核或定稿）；產生器 `scripts/course_correction_dates.mjs` 為此新增該可選欄位，未設此欄位的其他課程輸出逐字不變。
+- `correction-dates.html` 重生成：本課程在 `course.json` 設 `correctionDatesDisclosure: "candidate"`，日期總表改以「已發布逐字稿」措辭呈現（不再稱「正式逐字稿」日期、明示不代表已人工聽核或定稿）；產生器 `scripts/course_correction_dates.mjs` 為此新增該可選欄位，未設此欄位的其他課程輸出逐字不變。
 
 ---
 

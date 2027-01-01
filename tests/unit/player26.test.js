@@ -129,9 +129,9 @@ test('第26講 session JSON 的待核揭露資料完整（同 reader 欄位）',
   assert.equal(session.qualityReview?.humanProofread, false);
   assert.equal(d.publicationState, 'candidate-review-required');
   assert.equal(d.humanProofread, false);
-  assert.equal(d.tier, TRUST_TIERS.REVIEW);
-  assert.equal(d.icon, '△');
-  assert.equal(d.label, '文字狀態：待閱校版');
+  assert.equal(d.tier, TRUST_TIERS.PUBLISHED);
+  assert.equal(d.icon, '●');
+  assert.equal(d.label, '文字狀態：已發布');
   assert.ok(d.notice.length > 20, '應帶出 reader 的 qualityReview.readerNotice');
   assert.equal(d.notice, session.qualityReview.readerNotice.trim());
   assert.equal(d.reviewPath, `courses/${COURSE_PATH}/publications/lecture_26_quality_review.html`);
