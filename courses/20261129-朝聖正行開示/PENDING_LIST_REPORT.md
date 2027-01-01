@@ -99,3 +99,15 @@
 - 第24講被解除的 10 句（seg-0001／0002／0008／0037／0038／0046／0047／0052／0053／0059）屬「疑義記在檔級、句級無註記」型；本 PR 已在該講 `readerNotice` 新增明列「曾列待核、2026-12-30 badge 清理列為舊標記殘留而解除」清單，並修正品質頁第三節過期敘述（原「seg-0008 已標 reviewNeeded」），揭露落點＝品質頁第三節＋readerNotice。
 - 是否把此型句子 restore 回句級 `reviewNeeded`（第24講 2→4 句、課程全量 1,809→1,811）屬裁決題，本 PR 維持 PR #829 已合併之清除結論並補強揭露；如需 restore，須同步 PENDING_REVIEW.md、course.json、品質頁與 keep_final 證據檔。
 
+
+## 補記（2026-12-31 20:40 CST）：Lee 裁示三處結案
+
+上方表格為 2026-12-31 03:40 基準（PR #830 併入時之數字，共 1,809 句），保留為歷史記錄。同日稍晚 Lee 裁示下列三處結案，句級 `reviewNeeded` 已解除並同步全部衍生揭露：
+
+| 講次 | 句 | Lee 裁決 | 正文 | 待核變化 |
+| --- | --- | --- | --- | ---: |
+| 06 | seg-1681 | 《赤藏論》定為《釋量論》 | 維持已改之《釋量論》 | 50 → 49 |
+| 26 | seg-1237 | 套用「淨罪」推定（非人工聽核） | 清淨 → 淨罪（2 處） | 108 → 107 |
+| 08 | seg-0054 | 現場學員低音量發言，聲音小、不清楚，標示即可、不猜改 | 未改字（原文保留） | 86 → 85 |
+
+結案後現行待聽核：06 **49／703（6.97%）**、08 **85／340（25.00%）**、26 **107／1357（7.89%）**，課程全量 **1,806** 句（26 講）。同步檔案：上述三講 session JSON（`reviewNeeded`／`reviewNote`／`lastUpdated`）、`qualityReview.readerNotice`、`course.json`（`pending`／`lastUpdated`／description）、`PENDING_REVIEW.md`（自動重產）、`publications/lecture_{06,08,26}_quality_review.html`、`session_26._meta.reviewFlags`、`reviews/evidence/20261129-朝聖正行開示/lecture_26/correction_ledger.json`。依裁示結案不等於人工聽核：`humanListened` 未變更。
