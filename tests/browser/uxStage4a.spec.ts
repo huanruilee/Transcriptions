@@ -57,16 +57,25 @@ test('Stage 4a: real published lecture stays annotation-free',async({page})=>{
 });
 test('Stage 4a: audio adapter seeks and auto-stops at the media window (controlled clock)',async({page})=>{
  await page.addInitScript(()=>{
-  const states=new WeakMap<HTMLMediaElement,{time:number;at:number;paused:boolean}>();
-  const state=(el:HTMLMediaElement)=>{if(!states.has(el))states.set(el,{time:0,at:performance.now(),paused:true});return states.get(el)!;};
+  const states=new WeakMap<HTMLMediaElement,{time:number;at:number;paused:boolean;ticks:number}>();
+  const state=(el:HTMLMediaElement)=>{if(!states.has(el))states.set(el,{time:0,at:performance.now(),paused:true,ticks:0});return states.get(el)!;};
   const read=(el:HTMLMediaElement)=>{const s=state(el);return s.time+(s.paused?0:(performance.now()-s.at)/1000);};
+  // 輪詢式虛擬時鐘：app 每 50ms 輪詢一次 currentTime（src/utils/adjudicationAudition.ts:28-39），
+  // 每次讀取前進 0.05s 並設上限＝試聽窗尾＋0.4s，使「試聽已自動停止」的判定不受真實排程延遲影響；
+  // 上限留在窗尾＋0.5 之下，負載下也不會先命中「已超出試聽範圍」分支。
+  const stepped=(el:HTMLMediaElement)=>{
+   const s=state(el);const cap=(window as any).__auditionWindow;
+   if(s.paused||!cap)return read(el);
+   s.ticks=Math.min(s.ticks+0.05,cap.end+0.4-cap.start);
+   return cap.start+s.ticks;
+  };
   Object.defineProperties(HTMLMediaElement.prototype,{
    readyState:{get(){return 1;}},paused:{get(){return state(this).paused;}},
-   currentTime:{get(){return read(this);},set(value){const s=state(this);s.time=value;s.at=performance.now();(window as any).__auditionSeek=value;}},
+   currentTime:{get(){return stepped(this);},set(value){const s=state(this);const cap=(window as any).__auditionWindow;s.time=value;s.at=performance.now();s.ticks=cap?value-cap.start:0;(window as any).__auditionSeek=value;}},
   });
   HTMLMediaElement.prototype.load=function(){};
-  HTMLMediaElement.prototype.play=async function(){const s=state(this);s.at=performance.now();s.paused=false;(window as any).__auditionPlaying=true;};
-  HTMLMediaElement.prototype.pause=function(){const s=state(this);s.time=read(this);s.paused=true;(window as any).__auditionPlaying=false;};
+  HTMLMediaElement.prototype.play=async function(){const s=state(this);s.at=performance.now();s.ticks=0;s.paused=false;(window as any).__auditionPlaying=true;};
+  HTMLMediaElement.prototype.pause=function(){const s=state(this);s.time=stepped(this);s.paused=true;(window as any).__auditionPlaying=false;};
  });
  await installReaderCourseFixture(page,{state:'candidate'});
  await installAdjudicationFixture(page);
@@ -75,6 +84,8 @@ test('Stage 4a: audio adapter seeks and auto-stops at the media window (controll
  // Read the sidecar through the page so route interception（fixture）applies；page.request bypasses page routes.
  const sidecar=await page.evaluate(async()=>await (await fetch('adjudication/cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770.json',{cache:'no-store'})).json());
  const c=sidecar.candidates.find((c:any)=>JSON.stringify([c.courseId,c.sessionId,c.sentenceId,c.wrong,c.correct])===candidate);
+ // 試聽窗由 src/utils/adjudication.ts:38 的 auditionWindow(start) 決定：{start:max(0,start-1),end:start+2}。
+ await page.evaluate(([start])=>{(window as any).__auditionWindow={start:Math.max(0,start-1),end:start+2};},[c.start]);
  await panel.getByRole('button',{name:'試聽 3 秒',exact:true}).first().click();
  await expect.poll(()=>page.evaluate(()=>(window as any).__auditionSeek)).toBe(Math.max(0,c.start-1));
  await expect(panel.getByText('試聽已自動停止；裁決依據請自行選擇。',{exact:true})).toBeVisible();
