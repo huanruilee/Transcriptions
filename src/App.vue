@@ -549,7 +549,7 @@
             </div>
 
             <p v-if="isPrivateAudio" class="audio-access-notice">限內部網路預覽；公開訪客仍可閱讀逐字稿。</p>
-            <p v-if="activeMediaType === 'audio/mp3' && !isLoading && (!currentAudioUrl || audioLoadFailed)" class="audio-unavailable-banner" role="status" data-testid="audio-unavailable">目前音檔不可用，仍可閱讀逐字稿。</p>
+            <p v-if="activeMediaType === 'audio/mp3' && !isLoading && (audioSourceMissing || audioLoadFailed)" class="audio-unavailable-banner" role="status" data-testid="audio-unavailable">目前音檔不可用，仍可閱讀逐字稿。</p>
 
             <!-- YouTube 影片嵌入視窗 (釋量論課程影音同步) -->
             <div
@@ -899,7 +899,7 @@
       <div class="player-info">
         <span v-if="isLoading" class="skeleton skeleton-session" data-testid="player-skeleton" aria-hidden="true">&nbsp;</span>
         <span v-else class="now-session">{{ currentSessionId }} 講</span>
-        <span v-if="isLoading || !mediaDuration" class="skeleton skeleton-time" data-testid="player-time-skeleton" aria-hidden="true">&nbsp;</span>
+        <span v-if="isLoading || mediaDurationPending" class="skeleton skeleton-time" data-testid="player-time-skeleton" aria-hidden="true">&nbsp;</span>
         <span v-else class="time-readout">{{ formatTime(playerStore.currentTime) }}</span>
       </div>
 
@@ -1643,6 +1643,12 @@ let sessionAbort: AbortController | null = null;
 let tocSeekTimer: ReturnType<typeof setTimeout> | null = null;
 const isMediaPlaying = ref(false);
 const mediaDuration = ref(0);
+// 明確旗標：本講時長尚未確定（換講後等 session 資料／音訊 metadata），
+// 不用 !mediaDuration 推斷「載入中」，避免 reload／換講閃假骨架。
+const mediaDurationPending = ref(false);
+// 明確旗標：本講（audio/mp3）已載入完成，但 session 資料本身沒有可用音檔 URL。
+// 這不是載入中、也不是載入失敗，不用 !currentAudioUrl 推斷「失敗」。
+const audioSourceMissing = ref(false);
 // P0-1：精簡進度條上限用的音訊實際長度（載入 metadata 後填入，換講時歸零）。
 const compactAudioDuration = ref(0);
 const currentSpeaker = ref('');
@@ -2004,8 +2010,13 @@ function onCompactSeekInput(e: Event) {
 // 精簡進度條上限優先用音訊實際長度（載入後才知道），退回 session 時長。
 function onCompactAudioMetadata(e: Event) {
   const el = e.target as HTMLAudioElement | null;
+  // 換講後上一講殘留的 loadedmetadata 不能拿來當本講時長（會提前清掉新講的 skeleton）。
+  if (el && currentAudioUrl.value && !isSameAudioSrc(el, currentAudioUrl.value)) return;
   const duration = el && Number.isFinite(el.duration) ? el.duration : 0;
-  if (duration > 0) compactAudioDuration.value = duration;
+  if (duration > 0) {
+    compactAudioDuration.value = duration;
+    mediaDurationPending.value = false;
+  }
 }
 
 const compactSeekMax = computed(() => {
@@ -2330,9 +2341,16 @@ function setupYouTubePlayer() {
           events: {
             onReady: (e: any) => {
               const dur = e.target.getDuration();
-              if (dur && dur > 0) mediaDuration.value = dur;
+              if (dur && dur > 0) {
+                mediaDuration.value = dur;
+                mediaDurationPending.value = false;
+              }
               if (typeof e.target.setPlaybackRate === 'function') {
                 try { e.target.setPlaybackRate(playerStore.playbackRate); } catch (error) {}
+              }
+              // 靜音偏好也要在 YT player ready 時接手（agy P2：否則 reload 後直接點 iframe 內建播放會漏套靜音）。
+              if (isMuted.value && typeof e.target.mute === 'function') {
+                try { e.target.mute(); } catch (error) {}
               }
               if (youtubeRestoreStart.value !== null && typeof e.target.seekTo === 'function') {
                 try { e.target.seekTo(youtubeRestoreStart.value, true); } catch (error) {}
@@ -2414,6 +2432,7 @@ function onYouTubeMessage(event: MessageEvent) {
       }
       if (typeof data.info.duration === 'number' && data.info.duration > 0) {
         mediaDuration.value = data.info.duration;
+        mediaDurationPending.value = false;
       }
       if (typeof data.info.playerState === 'number') {
         hasMediaEnded.value = data.info.playerState === 0;
@@ -2716,6 +2735,8 @@ function showEmptyTranscriptState() {
   hasEmptyTranscript.value = true;
   sessionLoadError.value = null;
   isLoading.value = false;
+  mediaDurationPending.value = false;
+  audioSourceMissing.value = false;
   currentSessionId.value = '';
   playerStore.resetScrollLock();
   // 清空段落會讓頁面高度歸零、瀏覽器 clamp scrollY 並送出 window scroll，不能當成手動捲離。
@@ -2840,6 +2861,8 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
   mediaDuration.value = 0;
   compactAudioDuration.value = 0;
   audioLoadFailed.value = false;
+  mediaDurationPending.value = true;
+  audioSourceMissing.value = false;
   // 換講清除上一講的 t/segId 殘留（首次載入由 applyDeepLink 使用，保留）。
   if (!options.preserveTimeLink && typeof window !== 'undefined') {
     const url = new URL(window.location.href);
@@ -2897,6 +2920,10 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
     currentTranscriptOverview.value = null;
     paragraphs.value = [];
     mediaDuration.value = 0;
+    // mediaType 可能未指定（會回退到課程設定），一律用實際生效的 activeMediaType 判定。
+    audioSourceMissing.value = activeMediaType.value === 'audio/mp3' && !currentAudioUrl.value;
+    // 待逐字稿講次不會掛載媒體（沒有音訊／影片可載），不會有人回報時長，骨架不應卡住。
+    mediaDurationPending.value = false;
     isMediaPlaying.value = false;
     const pendingPosition = loadPlaybackPosition(targetCourseId, sessionId);
     if (pendingPosition > 0) playerStore.updateTime(pendingPosition);
@@ -2982,6 +3009,7 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
       }
     }
     currentAudioUrl.value = data.audioUrl || '';
+    audioSourceMissing.value = activeMediaType.value === 'audio/mp3' && !currentAudioUrl.value;
     currentYoutubeVideoId.value = data.youtubeVideoId || '';
     currentSpeaker.value = data.paragraphs?.find((p: any) => p.speaker)?.speaker || currentCourseMaster.value;
     currentLastUpdated.value = data.lastUpdated || '';
@@ -3084,6 +3112,11 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
       const last = allSentences[allSentences.length - 1];
       mediaDuration.value = last.end ?? last.end_time ?? 0;
     }
+    // 時長只有在真的拿到（session 句尾估算、音訊 metadata 或 YouTube onReady）時才結束 skeleton；
+    // audio/mp3 且根本沒有音源（audioSourceMissing）時不會再有人回報時長，直接結束 pending 避免骨架卡住。
+    if (mediaDuration.value > 0 || audioSourceMissing.value) {
+      mediaDurationPending.value = false;
+    }
 
     isMediaPlaying.value = false;
     stopYTTracker();
@@ -3117,6 +3150,8 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
     }
   } catch (err) {
     if (!isCurrentLoad()) return;
+    mediaDurationPending.value = false;
+    audioSourceMissing.value = false;
     paragraphs.value = [];
     playerStore.setSentences([]);
     currentAudioUrl.value = '';
@@ -3470,6 +3505,7 @@ function onNativeAudioError() {
   isAudioLoading.value = false;
   isMediaPlaying.value = false;
   audioLoadFailed.value = true;
+  mediaDurationPending.value = false;
   uiStore.showToast(audioUnavailableMessage.value, 'warning', 6000);
 }
 
