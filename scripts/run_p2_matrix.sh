@@ -12,5 +12,6 @@ pid=$!
 export READER_BASE_URL=http://127.0.0.1:4173/Transcriptions/
 export READER_SMOKE_PHASE=artifact
 export P2_MATRIX_EVIDENCE="${P2_MATRIX_EVIDENCE:-$HOME/.gx10/evidence/reader-ui-p2-closeout/matrix}"
+rm -rf "${P2_MATRIX_EVIDENCE:?}/cells"
 node --input-type=module -e 'const u=process.env.READER_BASE_URL; for(let i=0;i<30;i++){try{if((await fetch(u)).ok)process.exit(0)}catch{} await new Promise(r=>setTimeout(r,1000))}process.exit(1)'
 npm run test:reader-smoke -- --workers=1 "${@:-p2AcceptanceMatrix}"

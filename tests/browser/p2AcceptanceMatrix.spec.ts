@@ -22,7 +22,21 @@ type Cell = {
   screenshots: string[];
 };
 
-const matrix: Cell[] = [];
+// 證據落檔策略：每格立即寫成 cells/<width>-<item>.json，彙總檔由磁盤上的格子重組。
+// 原因：Playwright 在任一 cell 失敗時會換 worker，module-local 的 matrix 歸零、
+// afterAll 又覆蓋同一份 JSON → 失敗那格永遠不會被記錄，前面的格子也被洗掉。
+// 寫成一格一檔後，worker 重啟只影響自己那一格，彙總永遠讀得到全部。
+function cellsDir() {
+  const dir = process.env.P2_MATRIX_EVIDENCE;
+  return dir ? path.join(dir, 'cells') : null;
+}
+
+function persistCell(cell: Cell) {
+  const dir = cellsDir();
+  if (!dir) return;
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, `${cell.width}-${cell.item}.json`), JSON.stringify(cell, null, 2));
+}
 
 // 校勘期望值直接從 repo 的 session JSON 算，不寫死數字：
 // badge 條件與 App.vue 的 v-if 一致（reviewNeeded / uncertainty / 【存疑】 / 【待定】）。
@@ -63,18 +77,27 @@ async function shot(page: Page, info: TestInfo, width: number, item: string) {
 }
 
 function record(width: number, item: string, counts: Record<string, number | string | boolean>, screenshots: string[]) {
-  matrix.push({ width, item, status: 'pass', counts, screenshots });
+  persistCell({ width, item, status: 'pass', counts, screenshots });
 }
 
 test.describe('P2 acceptance matrix (mobile 320-430px)', () => {
+  test.afterEach(async ({ page }, info) => {
+    if (info.project.name !== 'mobile' || info.status === 'passed') return;
+    const width = WIDTHS.find((w) => info.titlePath.includes(`${w}px`));
+    const item = RETAINED.find((name) => info.title.includes(`保留項：${name}`));
+    if (!width || !item) return;
+    const screenshots: string[] = [];
+    try { screenshots.push(await shot(page, info, width, `${item}-failed`)); } catch { /* page may already be closed */ }
+    persistCell({ width, item, status: 'fail', counts: { error: info.error?.message?.slice(0, 300) || 'unknown' }, screenshots });
+  });
+
   test.afterAll(() => {
     const dir = process.env.P2_MATRIX_EVIDENCE;
-    if (!dir) return;
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(
-      path.join(dir, 'p2-acceptance-matrix.json'),
-      JSON.stringify({ course: COURSE_ID, session: 'session-22', widths: WIDTHS, retained: RETAINED, cells: matrix }, null, 2),
-    );
+    const cells = cellsDir();
+    if (!dir || !cells || !fs.existsSync(cells)) return;
+    const allCells: Cell[] = fs.readdirSync(cells).filter((name) => name.endsWith('.json')).map((name) => JSON.parse(fs.readFileSync(path.join(cells, name), 'utf8')));
+    allCells.sort((a, b) => a.width - b.width || RETAINED.indexOf(a.item as typeof RETAINED[number]) - RETAINED.indexOf(b.item as typeof RETAINED[number]));
+    fs.writeFileSync(path.join(dir, 'p2-acceptance-matrix.json'), JSON.stringify({ course: COURSE_ID, session: 'session-22', widths: WIDTHS, retained: RETAINED, cells: allCells }, null, 2));
   });
 
   for (const width of WIDTHS) {
