@@ -68,3 +68,12 @@ exit code 0；log 全文：`/tmp/run3-fix836.log`。
 - `page.route` 只改瀏覽器端回應，repo 內 course.json 仍為 published（刻意，不修改資料）。
 - 本輪未重跑 #836 與 main 的完整對照（依 Lee 核准建議 A，範圍縮小為既有 worktree 上的最小修正＋三組驗收）。
 - 共識：待獨立 reviewer（不同 agent）覆核本 commit 與測試輸出。
+
+## 第二輪共識（agy + Codex require_provider=codex，2027-01-01）
+
+證據目錄：`~/.gx10/evidence/pr836-badge-tests-20270101/`（brief.md、agy.txt、codex.txt）。
+
+- **Q1 測試失敗性質（兩方一致）**：測試 fixture 假設過時，非產品回歸。`resolveTrustTier` 先讀 `transcriptStatus`（#836 已改 `published`），reader 隱藏 candidate-only 過渡旁註符合設計；4 個失敗都來自兩 spec 借用真實課程 session_07 當待閱校樣本。已發布態不應出旁註。
+- **Q2 最小修正（兩方一致 APPROVED）**：保留 `page.route` 固定回 `candidate-review-required` ＋不攔截的 published artifact 測試；不改弱原斷言。唯一要收的殘餘風險：route glob `**/courses/*/course.json` 太寬 → 已改為 URL predicate，只命中目標課程 `20261129-朝聖正行開示/course.json`，其餘課程原樣透傳（commit `6c4d481f`）。重跑三組 spec：**26 passed (1.4m)**。
+- **Q3 流程過重（兩方一致）**：原派工把「main/PR artifact 對照＋衝突清理＋測試修正＋三組驗收」綁成一張卡撞 900 秒時間盒，是兩次 gave_up 的主因。切法：① 衝突盤點 10 分 ② 根因＋測試最小修正 20 分 ③ 定向三組驗收 20 分 ④ main/PR 完整對照獨立成卡；每段超時只回報阻塞與已產出物。4 個瀏覽器失敗併入 PR #836 同一分支（同一 PR 造成、拆卡會讓 PR 卡紅燈），DIRTY 未解前不得宣稱 PR 綠。
+- 待核：`run_three.sh` 為驗收 helper（非 CI、未改門檻），目前留在修復分支；若要求 PR #836 diff 最乾淨，可於合併前移除。本地 26 passed 不等於 PR #836 已綠。
