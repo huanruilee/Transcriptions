@@ -185,7 +185,10 @@ describe('P0-2 三態跟隨狀態機（跟隨中／手動捲離／恢復跟隨�
     expect(loadBody).toContain('playerStore.resetScrollLock();');
     expect(loadBody).toContain('markProgrammaticScroll(300);');
     expect(loadBody.indexOf('playerStore.resetScrollLock();')).toBeLessThan(loadBody.indexOf('paragraphs.value = [];'));
-    expect(loadBody.indexOf('markProgrammaticScroll(1200);')).toBeLessThan(loadBody.indexOf('paragraphs.value = [];'));
+    const suppressIdx = loadBody.indexOf('markProgrammaticScroll(300);');
+    // 先斷言存在，再斷言順序：indexOf 回 -1 時「小於」恆真，舊寫法是空洞斷言。
+    expect(suppressIdx).toBeGreaterThanOrEqual(0);
+    expect(suppressIdx).toBeLessThan(loadBody.indexOf('paragraphs.value = [];'));
     const emptyBody = sliceBetween(appSource, 'function showEmptyTranscriptState()', 'function ');
     expect(emptyBody).toContain('playerStore.resetScrollLock();');
     expect(emptyBody).toContain('markProgrammaticScroll(300);');
