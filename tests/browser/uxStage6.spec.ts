@@ -99,9 +99,15 @@ test('Stage 6 views, list trust, safe clipboard and mobile scroll containment',a
 // #836 badge 回歸：朝聖正行 26 講已發布態下 badge、無過渡旁註、句級待核標記仍存在。
 test('Stage 6: 朝聖正行 01／13／26 已發布 badge 與句級待核標記契約（#836 回歸）',async({page})=>{
  const course='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770';
- for(const sid of ['01','13','26']){
+ // 每講各自標題：hash 切換不重載整頁，必須等目標講次真的載入並渲染後才驗，避免對前一講殘留 DOM 假綠。
+ const expected:[string,string][]=[['01','五比丘迎佛塔'],['13','重閣講堂'],['26','八大聖地朝聖結行']];
+ for(const [sid,title] of expected){
+  const loaded=page.waitForResponse(r=>r.url().includes(`/sessions/session_${sid}.json`)&&r.status()===200);
   await page.goto(`?course=${course}#session-${sid}`);
-  await expect(page.locator('.session-article-title').first()).toBeVisible();
+  await loaded;
+  const heading=page.locator('.session-article-title').first();
+  await expect(heading).toBeVisible();
+  await expect(heading).toContainText(title);
   const badge=page.locator('.session-article-meta .trust-status-label').first();
   await expect(badge).toContainText('●');
   await expect(badge).toContainText('已發布');

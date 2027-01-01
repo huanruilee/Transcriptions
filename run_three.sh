@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # usage: run_three.sh <label> <root> <port>
-set -uo pipefail
+set -euo pipefail
+export TMPDIR="${TMPDIR:-$HOME/.hermes/cache/scratch}"
 label="$1"; root="$2"; port="$3"
 cd "$root" || exit 1
 site_root=$(mktemp -d)
