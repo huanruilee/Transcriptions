@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {installAdjudicationFixture} from './fixtures/adjudicationFixture';
 import {installReaderCourseFixture,installReaderSessionFixture,expectReaderTierState,expectFrozenReviewBadges,READER_COURSE_QUERY,type ReaderCourseState} from './fixtures/readerCourseFixture';
 const entry='?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&adjudicate=1#session-07';
+
 test.beforeEach(async({page})=>{
  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(process.env.READER_BASE_URL || 'http://127.0.0.1:4173').origin});
 });
