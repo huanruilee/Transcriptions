@@ -1,4 +1,5 @@
 import {test, expect} from '@playwright/test';
+import {installReaderCourseFixture,installReaderSessionFixture,expectReaderTierState,expectFrozenReviewBadges,READER_COURSE_QUERY} from './fixtures/readerCourseFixture';
 
 const COURSE = 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770';
 const SESSION = '26';
@@ -9,10 +10,14 @@ const SESSION = '26';
 const SENTENCE = 'seg-3706';
 
 test('reader AI 建議：徽章、面板鍵盤裁決、localStorage 與 JSON 匯出', async ({page}) => {
+  // 段級 tier 凍結為候選態：AI 建議面板與段級 tier 无关，repo 翻 tier 也不该让这支红。
+  await installReaderCourseFixture(page, {state: 'candidate'});
+  await installReaderSessionFixture(page, {sessionId: '26'});
   await page.addInitScript(() => {
     localStorage.removeItem('reader-adjudication:v1:cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770:26');
   });
   await page.goto(`?course=${COURSE}#session-${SESSION}`, {waitUntil: 'domcontentloaded'});
+  await expectReaderTierState(page, 'candidate');
   const badge = page.locator(`[data-testid="suggestion-badge-${SENTENCE}"]`);
   await expect(badge).toBeVisible();
   const sentenceBefore = await page.locator(`#${SENTENCE}`).innerText();
@@ -67,6 +72,28 @@ test('reader AI 建議：徽章、面板鍵盤裁決、localStorage 與 JSON 匯
   await expect(panel).toContainText('版權屬原作者，此處僅自學參考用，禁止轉載。');
 
   // Escape 關閉面板；關閉後全域 j/k 恢復。
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+});
+
+// 雙態斷言（S2）：已發布態沒有過渡旁註與切換鈕，但 AI 建議徽章／面板與句級待核徽章照樣可用。
+test('reader AI 建議：已發布態仍顯示建議徽章與句級待核徽章，且無過渡旁註', async ({page}) => {
+  await installReaderCourseFixture(page, {state: 'published'});
+  await installReaderSessionFixture(page, {sessionId: '26'});
+  await page.addInitScript(() => {
+    localStorage.removeItem('reader-adjudication:v1:cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770:26');
+  });
+  await page.goto(`${READER_COURSE_QUERY}#session-${SESSION}`, {waitUntil: 'domcontentloaded'});
+  await expectReaderTierState(page, 'published');
+  await expect(page.locator('.transition-note-toggle')).toHaveCount(0);
+  await expect(page.locator('[data-note]')).toHaveCount(0);
+  await expectFrozenReviewBadges(page, '26');
+  const badge = page.locator(`[data-testid="suggestion-badge-${SENTENCE}"]`);
+  await expect(badge).toBeVisible();
+  await badge.click();
+  const panel = page.locator('[data-testid="suggestion-panel"]');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('[data-suggestion-id]').first()).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
 });
