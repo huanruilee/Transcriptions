@@ -2010,6 +2010,8 @@ function onCompactSeekInput(e: Event) {
 // 精簡進度條上限優先用音訊實際長度（載入後才知道），退回 session 時長。
 function onCompactAudioMetadata(e: Event) {
   const el = e.target as HTMLAudioElement | null;
+  // 換講後上一講殘留的 loadedmetadata 不能拿來當本講時長（會提前清掉新講的 skeleton）。
+  if (el && currentAudioUrl.value && !isSameAudioSrc(el, currentAudioUrl.value)) return;
   const duration = el && Number.isFinite(el.duration) ? el.duration : 0;
   if (duration > 0) {
     compactAudioDuration.value = duration;
