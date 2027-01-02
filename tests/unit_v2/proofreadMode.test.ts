@@ -1,4 +1,5 @@
 import {loadReaderPreferences,saveReaderPreferences} from "../../src/utils/readerPersistence";
+import {isProgrammaticScrollWindow,resetProgrammaticScrollState} from "../../src/utils/programmaticScroll";
 import {describe,it,expect,beforeEach,vi} from 'vitest';
 import {mount} from '@vue/test-utils';
 import ProofreadPanel from '../../src/components/ProofreadPanel.vue';
@@ -570,4 +571,25 @@ it('preserves the last valid durable draft when a failed editor is cleared and r
   w.unmount();
   expect(localStorage.getItem(draftKey)).toBe(draft);
  }finally{write.mockRestore();if(w.exists())w.unmount();}
+});
+
+describe('P2 remediation: proofread panel scroll markers',()=>{
+ it('continueReview and showJson mark the programmatic scroll window so the reader does not treat them as manual scrolls',async()=>{
+  resetProgrammaticScrollState();
+  localStorage.setItem('reader-proofread-position:v1',JSON.stringify({course:'course-a',session:'01',segId:'seg-1',onlyAwaiting:false,scrollY:120,speed:1,exportedAt:''}));
+  const w=mount(ProofreadPanel,{props});
+  await w.get('[data-testid="proofread-resume"]').trigger('click');
+  await new Promise(r=>setTimeout(r,0));
+  expect(isProgrammaticScrollWindow()).toBe(true);
+  // accept 走 select() 自己也會標記；先清乾淨再單獨驗 showJson。
+  await w.get('#seg-1 [data-action=accept]').trigger('click');
+  await new Promise(r=>setTimeout(r,0));
+  resetProgrammaticScrollState();
+  expect(isProgrammaticScrollWindow()).toBe(false);
+  await w.get('[data-testid="proofread-json"]').trigger('click');
+  await new Promise(r=>setTimeout(r,0));
+  expect(isProgrammaticScrollWindow()).toBe(true);
+  w.unmount();
+  resetProgrammaticScrollState();
+ });
 });
