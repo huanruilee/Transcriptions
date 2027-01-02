@@ -13,7 +13,10 @@ test('long doctrinal paths wrap whole crumbs instead of shrinking CJK into verti
 });
 
 test('visibleTOCChain skips empty timestamps and marks pre-anchor chain as preview',()=>{
- assert.ok(app.includes("raw === null || raw === undefined || raw === '' ? NaN : Number(raw)"),'空時間戳不得轉成 0');
+ const util=fs.readFileSync('src/utils/tocAnchors.ts','utf8');
+ assert.ok(util.includes("raw === null || raw === undefined || raw === '' ? NaN : Number(raw)"),'空時間戳不得轉成 0');
+ assert.ok(app.includes('firstTocAnchorTime'),'App 使用抽出的錨點解析');
  assert.ok(app.includes('tocChainIsPreview'),'未命中錨點的祖先鏈要有預覽標記');
  assert.ok(app.includes("data-toc-preview"),'預覽狀態要反映在 DOM');
+ assert.ok(app.includes('toc-preview-badge'),'預覽要有可見文字（非僅 data 屬性）');
 });

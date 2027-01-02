@@ -61,3 +61,34 @@ test('F4 側欄講次列只有一個 Tab 站位，方向鍵可移動焦點',asyn
  const stillInList=await page.evaluate(()=>Boolean(document.activeElement?.closest('.session-list')));
  expect(stillInList,'Tab 後離開講次清單').toBe(false);
 });
+
+test('F1 1440×900 首屏也看得到第一句逐字稿',async({browser},testInfo)=>{
+ test.skip(testInfo.project.name==='mobile','1440 寬度只在桌機專案跑一次');
+ const ctx=await browser.newContext({viewport:{width:1440,height:900}});
+ const page=await ctx.newPage();
+ await page.route('**/*.mp3',route=>route.abort());
+ await page.goto(READER_URL);
+ await waitForArticle(page);
+ await page.evaluate(()=>document.fonts?.ready);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ const box=await page.locator('.paragraph-block > .sentence').first().boundingBox();
+ expect(box,'第一句有版面').not.toBeNull();
+ expect(box!.y,'1440 第一句頂端在首屏內').toBeGreaterThanOrEqual(0);
+ expect(box!.y+box!.height,'1440 第一句底端在首屏內').toBeLessThanOrEqual(900);
+ await ctx.close();
+});
+
+test('科判祖先鏈預覽狀態有可見文字且與狀態一致',async({page})=>{
+ await page.route('**/*.mp3',route=>route.abort());
+ await page.goto(READER_URL);
+ await waitForArticle(page);
+ const bar=page.locator('.sticky-doctrinal-bar');
+ await expect(bar).toBeVisible();
+ const preview=await bar.getAttribute('data-toc-preview');
+ if(preview==='true'){
+  await expect(bar.locator('.toc-preview-badge')).toBeVisible();
+  await expect(bar.locator('.toc-preview-badge')).toHaveText('預覽');
+ }else{
+  await expect(bar.locator('.toc-preview-badge')).toHaveCount(0);
+ }
+});

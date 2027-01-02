@@ -413,6 +413,7 @@
           :data-toc-preview="tocChainIsPreview ? 'true' : undefined"
           :title="tocChainIsPreview ? '尚未到第一個科判錨點，先預覽本講起始科判' : undefined"
         >
+          <span v-if="tocChainIsPreview" class="toc-preview-badge" role="note" aria-label="預覽：尚未到達第一個科判錨點">預覽</span>
           <span class="breadcrumb-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z" /><path d="M15 3v4h4M9 12h6M9 16h6" /></svg></span>
           <span
             v-for="(node, idx) in visibleTOCChain"
@@ -1155,6 +1156,7 @@
 
 <script setup lang="ts">
 import { projectApprovedRebuild } from './utils/approvedRebuildReader.js';
+import { firstTocAnchorTime, isTocChainPreview } from './utils/tocAnchors';
 import { applyTimingOverlay } from './utils/audioCalibrationOverlay.js';
 import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue';
 import AdjudicationPanel from './components/AdjudicationPanel.vue';
@@ -1637,24 +1639,14 @@ const activeTOCChain = computed(() => {
 // 可避免第一次點擊使科判列突然插入、把正文推走，破壞雙擊編輯。
 const visibleTOCChain = computed(() => {
   if (activeTOCChain.value.length) return activeTOCChain.value;
-  const candidates: number[] = [];
-  const visit = (nodes: any[]) => {
-    for (const node of nodes) {
-      const raw = node.timestamp ?? node.start_time;
-      const stamp = raw === null || raw === undefined || raw === '' ? NaN : Number(raw);
-      if (Number.isFinite(stamp) && stamp >= 0 && (!node.sessionId || node.sessionId === currentSessionId.value)) candidates.push(stamp);
-      if (Array.isArray(node.children)) visit(node.children);
-    }
-  };
-  visit(currentTocProjection.value || courseStore.tocTree || []);
-  if (!candidates.length) return [];
-  const firstTime = Math.min(...candidates);
+  const firstTime = firstTocAnchorTime(currentTocProjection.value || courseStore.tocTree || [], currentSessionId.value);
+  if (firstTime === null) return [];
   return currentTocProjection.value
     ? projectionChain(currentTocProjection.value, firstTime)
     : courseStore.computeActiveTOCChain(firstTime, currentSessionId.value);
 });
 // 尚未命中錨點而預先顯示的祖先鏈，明確標示為預覽（非即時位置）。
-const tocChainIsPreview = computed(() => activeTOCChain.value.length === 0 && visibleTOCChain.value.length > 0);
+const tocChainIsPreview = computed(() => isTocChainPreview(activeTOCChain.value.length, visibleTOCChain.value.length));
 
 const currentAudioUrl = ref('');
 const currentReaderNotice = ref('');
@@ -4184,6 +4176,15 @@ if (typeof window !== 'undefined') {
   font-weight: 500;
 }
 
+.toc-preview-badge {
+  flex: 0 0 auto;
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  opacity: 0.85;
+}
 .sticky-doctrinal-bar {
   position: sticky;
   top: var(--reader-header-height, var(--header-height));
