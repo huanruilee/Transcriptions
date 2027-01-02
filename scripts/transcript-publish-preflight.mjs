@@ -2,7 +2,7 @@
 // Changed-lecture presentation gate. It measures visible text, not ASR truth or semantic coherence.
 import { execFileSync } from 'node:child_process';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
-import { computeSessionMetrics, evaluateLastUpdatedBump, evaluateStrictSession } from './check_session.mjs';
+import { computeSessionMetrics, evaluateLastUpdatedBump, evaluateStrictSession, legacyStrictQualityKeys } from './check_session.mjs';
 import {generate,DEFAULT_COURSE} from './disclosure_sync.mjs';
 import {isCourseIdOnlyMigration} from './lib/course_id_migration.mjs';
 import { projectApprovedRebuild } from '../src/utils/approvedRebuildReader.js';
@@ -175,8 +175,14 @@ async function main() {
       let idOnly=false;
       try{idOnly=isCourseIdOnlyMigration(baseline,source,a.read(coursePath+'/course.json'),b.read(coursePath+'/course.json'),a.read('courses/catalog.json'),b.read('courses/catalog.json'),coursePath);}catch{/* No complete mapping: require the normal date gate. */}
       const dateViolations=date.violations.filter(message=>!(idOnly&&message.startsWith('lastUpdated unchanged from base')));
+      // Baseline/no-regression: a strict-quality violation already present in the base
+      // snapshot and not worsened in the head is legacy debt, not a regression.
+      const legacyKeys = legacyStrictQualityKeys(source, baseline);
+      for (const message of quality.violations) {
+        const key = message.match(/^([A-Za-z][A-Za-z0-9]*)=/u)?.[1];
+        (key && legacyKeys.has(key) ? legacy : blocking).push({code:'STRICT_SESSION_QUALITY',message});
+      }
       blocking.push(
-        ...quality.violations.map(message => ({code:'STRICT_SESSION_QUALITY',message})),
         ...(disclosureOnly(row.path)?[]:dateViolations).map(message => ({code:'LAST_UPDATED',message})),
       );
     }

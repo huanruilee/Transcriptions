@@ -200,3 +200,132 @@ test('generated disclosures keep original edit date; body and arbitrary metadata
  assert.equal(run(base,head,'--strict-sessions').status,0);
  for(const mutate of [d=>{d.paragraphs[0].sentences[0].text+='新正文。';},d=>{d._meta.arbitrary=true;}]){const d=JSON.parse(expected.get(file));mutate(d);put(file,JSON.stringify(d,null,2)+'\n');const changed=commit();assert.ok(run(base,changed,'--strict-sessions').body.sessions[0].blocking.some(b=>b.code==='LAST_UPDATED'));}
 });
+
+const strictSession = (paragraphs, lastUpdated) => ({
+  sessionId: '06',
+  lastUpdated,
+  paragraphs: paragraphs.map(p => ({
+    id: p.id,
+    sentences: p.sentences.map((text, i) => ({ id: `${p.id}-s${String(i + 1).padStart(2, '0')}`, text, rawText: text, reviewNeeded: false })),
+  })),
+});
+const longLegacy = Array.from({ length: 40 }, (_, i) => (i % 10 === 0 ? '這句沒有句末標點' : '這是一句有標點的話。'));
+
+test('strict session gate keeps unchanged baseline quality debt as legacy and blocks every regression', t => {
+  const { put, commit, run } = fixture(t);
+  put(input, strictSession([{ id: 'p-1', sentences: longLegacy }], '2026-12-06 18:00'));
+  const base = commit();
+
+  put(input, strictSession([{ id: 'p-1', sentences: longLegacy }], '2026-12-07 18:00'));
+  const unchanged = commit();
+  const ok = run(base, unchanged, '--strict-sessions');
+  assert.equal(ok.status, 0);
+  const legacyMessages = ok.body.sessions[0].legacy.filter(x => x.code === 'STRICT_SESSION_QUALITY').map(x => x.message);
+  assert.ok(legacyMessages.some(m => m.startsWith('noEndPunctPct=')));
+  assert.ok(legacyMessages.some(m => m.startsWith('maxParaOver35=')));
+
+  // A new sentence without end punctuation worsens noEndPunctPct and must block.
+  put(input, strictSession([{ id: 'p-1', sentences: [...longLegacy, '又多一句沒有標點'] }], '2026-12-07 18:00'));
+  const worsePunct = commit();
+  const r1 = run(base, worsePunct, '--strict-sessions');
+  assert.equal(r1.status, 1);
+  assert.ok(r1.body.sessions[0].blocking.some(b => b.code === 'STRICT_SESSION_QUALITY' && b.message.startsWith('noEndPunctPct=')));
+
+  // A second over-35 paragraph is new debt, not the legacy paragraph, and must block.
+  put(input, strictSession([{ id: 'p-1', sentences: longLegacy }, { id: 'p-2', sentences: longLegacy }], '2026-12-07 18:00'));
+  const newLong = commit();
+  const r2 = run(base, newLong, '--strict-sessions');
+  assert.equal(r2.status, 1);
+  assert.ok(r2.body.sessions[0].blocking.some(b => b.code === 'STRICT_SESSION_QUALITY' && b.message.startsWith('maxParaOver35=')));
+
+  // Growing the legacy paragraph is a regression and must block.
+  put(input, strictSession([{ id: 'p-1', sentences: [...longLegacy, '再加一句有標點的話。'] }], '2026-12-07 18:00'));
+  const grown = commit();
+  const r3 = run(base, grown, '--strict-sessions');
+  assert.equal(r3.status, 1);
+  assert.ok(r3.body.sessions[0].blocking.some(b => b.code === 'STRICT_SESSION_QUALITY' && b.message.startsWith('maxParaOver35=')));
+});
+
+test('strict session gate has no legacy exemption for a new session without a base snapshot', t => {
+  const { put, commit, run } = fixture(t);
+  const base = commit();
+  put(input, strictSession([{ id: 'p-1', sentences: longLegacy }], '2026-12-07 18:00'));
+  const head = commit();
+  const r = run(base, head, '--strict-sessions');
+  assert.equal(r.status, 1);
+  const messages = r.body.sessions[0].blocking.filter(b => b.code === 'STRICT_SESSION_QUALITY').map(b => b.message);
+  assert.ok(messages.some(m => m.startsWith('maxParaOver35=')));
+  assert.ok(messages.some(m => m.startsWith('noEndPunctPct=')));
+  assert.equal(r.body.sessions[0].legacy.filter(x => x.code === 'STRICT_SESSION_QUALITY').length, 0);
+});
+
+test('strict gate never exempts a base-PASS session that crosses the threshold by shrinking the denominator', t => {
+  const { put, commit, run } = fixture(t);
+  // base: 1 no-end-punct sentence out of 100 = 1.0% (PASS)
+  const baseSentences = [...Array.from({ length: 99 }, () => '這是一句有標點的話。'), '這句沒有句末標點'];
+  put(input, strictSession([{ id: 'p-1', sentences: baseSentences }], '2026-12-06 18:00'));
+  const base = commit();
+  // head: same single unpunct sentence, but 80 sentences total = 1.2% still PASS; use 19 total = 5.3% (FAIL)
+  const shrunk = [...Array.from({ length: 18 }, () => '這是一句有標點的話。'), '這句沒有句末標點'];
+  put(input, strictSession([{ id: 'p-1', sentences: shrunk }], '2026-12-07 18:00'));
+  const head = commit();
+  const r = run(base, head, '--strict-sessions');
+  assert.equal(r.status, 1);
+  assert.ok(r.body.sessions[0].blocking.some(b => b.code === 'STRICT_SESSION_QUALITY' && b.message.startsWith('noEndPunctPct=')));
+  assert.equal(r.body.sessions[0].legacy.filter(x => x.code === 'STRICT_SESSION_QUALITY').length, 0);
+});
+
+test('strict gate treats base shortFragment debt as legacy but blocks a worse rate', t => {
+  const { put, commit, run } = fixture(t);
+  const frag = ['那，', '傳，']; // both short fragments without strong end punctuation
+  const padded = Array.from({ length: 80 }, () => '這是一句完整的話。');
+  put(input, strictSession([{ id: 'p-1', sentences: [...frag, ...padded] }], '2026-12-06 18:00'));
+  const base = commit();
+  put(input, strictSession([{ id: 'p-1', sentences: [...frag, ...padded] }], '2026-12-07 18:00'));
+  const same = commit();
+  const ok = run(base, same, '--strict-sessions');
+  assert.equal(ok.status, 0);
+  assert.ok(ok.body.sessions[0].legacy.some(x => x.code === 'STRICT_SESSION_QUALITY' && x.message.startsWith('shortFragmentPct=')));
+
+  put(input, strictSession([{ id: 'p-1', sentences: [...frag, '再，', ...padded] }], '2026-12-07 18:00'));
+  const worse = commit();
+  const r = run(base, worse, '--strict-sessions');
+  assert.equal(r.status, 1);
+  assert.ok(r.body.sessions[0].blocking.some(b => b.code === 'STRICT_SESSION_QUALITY' && b.message.startsWith('shortFragmentPct=')));
+});
+
+test('strict gate treats unchanged qualityFlags counters as legacy but blocks increases', t => {
+  const { put, commit, run } = fixture(t);
+  const baseDoc = strictSession([{ id: 'p-1', sentences: ['“這是測試。”這是一句完整的話。'] }], '2026-12-06 18:00');
+  put(input, baseDoc);
+  const base = commit();
+  const same = structuredClone(baseDoc);
+  same.lastUpdated = '2026-12-07 18:00';
+  put(input, same);
+  const head = commit();
+  const ok = run(base, head, '--strict-sessions');
+  assert.equal(ok.status, 0);
+  assert.ok(ok.body.sessions[0].legacy.some(x => x.code === 'STRICT_SESSION_QUALITY' && x.message.startsWith('curlyQuotes=')));
+
+  const worse = structuredClone(same);
+  worse.paragraphs[0].sentences.push({ id: 'p-1-s02', text: '“又一個。”完整句。', rawText: '“又一個。”完整句。', reviewNeeded: false });
+  put(input, worse);
+  const bad = commit();
+  const r = run(base, bad, '--strict-sessions');
+  assert.equal(r.status, 1);
+  assert.ok(r.body.sessions[0].blocking.some(b => b.code === 'STRICT_SESSION_QUALITY' && b.message.startsWith('curlyQuotes=')));
+});
+
+test('strict gate never exempts rawText integrity violations even when baseline carries legacy debt', t => {
+  const { put, commit, run } = fixture(t);
+  put(input, strictSession([{ id: 'p-1', sentences: longLegacy }], '2026-12-06 18:00'));
+  const base = commit();
+  const tampered = strictSession([{ id: 'p-1', sentences: longLegacy }], '2026-12-07 18:00');
+  tampered.paragraphs[0].sentences[1].rawText = '被改寫的原始軌。';
+  put(input, tampered);
+  const head = commit();
+  const r = run(base, head, '--strict-sessions');
+  assert.equal(r.status, 1);
+  assert.ok(r.body.sessions[0].blocking.some(b => b.code === 'STRICT_SESSION_QUALITY' && b.message.includes('RAW_TEXT')));
+  assert.equal(r.body.sessions[0].legacy.filter(x => x.code === 'STRICT_SESSION_QUALITY' && x.message.includes('RAW_TEXT')).length, 0);
+});
