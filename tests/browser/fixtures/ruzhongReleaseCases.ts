@@ -58,9 +58,27 @@ interface RuzhongReleaseManifest {
 
 export const ruzhongReleaseManifest: RuzhongReleaseManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
+// process 內快取：同一輪測試中 dist/ 與 dist/index.html 不會變，asset 清單與本地
+// sha256 只需算一次（46 講 × 2 viewport 原本每支 test 都重讀 dist/index.html 並重算
+// 兩個 asset 的 sha256）。遠端 response body 的 sha256 仍然每支 test 現算後比對。
+let cachedReleaseAssets: string[] | null = null;
 function releaseAssets(): string[] {
-  const html = fs.readFileSync(path.join(repoRoot, 'dist/index.html'), 'utf8');
-  return [...html.matchAll(/(?:src|href)="(\/Transcriptions\/assets\/[^"]+)"/g)].map(m => m[1]);
+  if (cachedReleaseAssets === null) {
+    const html = fs.readFileSync(path.join(repoRoot, 'dist/index.html'), 'utf8');
+    cachedReleaseAssets = [...html.matchAll(/(?:src|href)="(\/Transcriptions\/assets\/[^"]+)"/g)].map(m => m[1]);
+  }
+  return cachedReleaseAssets;
+}
+
+const localAssetDigests = new Map<string, string>();
+function localAssetSha256(asset: string): string {
+  const cached = localAssetDigests.get(asset);
+  if (cached !== undefined) return cached;
+  const digest = createHash('sha256')
+    .update(fs.readFileSync(path.join(repoRoot, 'dist', asset.slice('/Transcriptions/'.length))))
+    .digest('hex');
+  localAssetDigests.set(asset, digest);
+  return digest;
 }
 
 export function defineRuzhongReleaseCases(lectures: RuzhongReleaseLecture[]) {
@@ -134,7 +152,7 @@ export function defineRuzhongReleaseCases(lectures: RuzhongReleaseLecture[]) {
         for (const a of assets) {
           const r = responses.get(a)!;
           expect(r.ok()).toBe(true);
-          expect(createHash('sha256').update(await r.body()).digest('hex')).toBe(createHash('sha256').update(fs.readFileSync(path.join(repoRoot, 'dist', a.slice('/Transcriptions/'.length)))).digest('hex'));
+          expect(createHash('sha256').update(await r.body()).digest('hex')).toBe(localAssetSha256(a));
         }
 
         if (info.project.name === 'mobile') expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
