@@ -223,3 +223,17 @@ const report={ok:!errors.length && sourceTexts.every(s=>s.ok),courseDir:dir,erro
         result = self.tools['reading_quality'](self.repo, 'courses/c', self.base)
         self.assertFalse(result['ok'])
         self.assertIn('source text must PASS: reference.txt', result['blocking'])
+
+    def test_parallel_jobs_2_produces_identical_valid_manifest(self):
+        calls = []
+
+        def execute(argv, cwd, env, stdout, stderr):
+            calls.append(argv)
+            stdout.write(b"ok\n")
+            return type("R", (), {"returncode": 0})()
+
+        self.tools["run_checks"](self.repo, self.contract, self.base, self.out, False, execute, jobs=2)
+        manifest = json.loads((self.out / "tests.json").read_text(encoding="utf-8"))
+        names = [t["name"] for t in manifest["tests"]]
+        self.assertEqual(len(calls), 9)
+        self.assertEqual(names, ["reading-quality", "strict", "summaries", "npm-test", "v2", "golden", "build", "human-review-package"])
