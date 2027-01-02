@@ -25,6 +25,13 @@ test('F1 閱讀模式首屏看得到第一句逐字稿',async({page})=>{
  const label=`${viewport.width}x${viewport.height}`;
  expect(box!.y,`${label} 第一句頂端在首屏內`).toBeGreaterThanOrEqual(0);
  expect(box!.y + box!.height,`${label} 第一句底端在首屏內`).toBeLessThanOrEqual(viewport.height);
+ if(viewport.width<=768){
+  // 手機版：麵包屑與文章標題重複，預設不佔首屏；科判祖先鏈維持單行不截成直排
+  await expect(page.locator('.reader-breadcrumb')).toBeHidden();
+  const bar=await page.locator('.sticky-doctrinal-bar').boundingBox();
+  expect(bar,'科判列有版面').not.toBeNull();
+  expect(bar!.height,'科判列單行高度').toBeLessThanOrEqual(44);
+ }
 });
 
 test('F4 側欄講次列只有一個 Tab 站位，方向鍵可移動焦點',async({page},testInfo)=>{

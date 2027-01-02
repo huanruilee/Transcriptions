@@ -406,7 +406,13 @@
         </section>
 
         <!-- 動態即時科判祖先鏈 (Sticky Doctrinal Bar) -->
-        <div v-if="!hasEmptyTranscript && visibleTOCChain.length > 0" class="sticky-doctrinal-bar">
+        <div
+          v-if="!hasEmptyTranscript && visibleTOCChain.length > 0"
+          class="sticky-doctrinal-bar"
+          :class="{ 'is-preview': tocChainIsPreview }"
+          :data-toc-preview="tocChainIsPreview ? 'true' : undefined"
+          :title="tocChainIsPreview ? '尚未到第一個科判錨點，先預覽本講起始科判' : undefined"
+        >
           <span class="breadcrumb-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z" /><path d="M15 3v4h4M9 12h6M9 16h6" /></svg></span>
           <span
             v-for="(node, idx) in visibleTOCChain"
@@ -1647,6 +1653,8 @@ const visibleTOCChain = computed(() => {
     ? projectionChain(currentTocProjection.value, firstTime)
     : courseStore.computeActiveTOCChain(firstTime, currentSessionId.value);
 });
+// 尚未命中錨點而預先顯示的祖先鏈，明確標示為預覽（非即時位置）。
+const tocChainIsPreview = computed(() => activeTOCChain.value.length === 0 && visibleTOCChain.value.length > 0);
 
 const currentAudioUrl = ref('');
 const currentReaderNotice = ref('');
@@ -5887,7 +5895,7 @@ if (typeof window !== 'undefined') {
     padding-top: 8px;
   }
   .reader-breadcrumb {
-    margin-bottom: 4px;
+    display: none; /* 手機版與下方文章標題重複，首屏留給正文（F1） */
   }
   .reader-prep {
     margin-bottom: 8px;
