@@ -65,17 +65,20 @@ test('F4 側欄講次列只有一個 Tab 站位，方向鍵可移動焦點',asyn
 test('F1 1440×900 首屏也看得到第一句逐字稿',async({browser},testInfo)=>{
  test.skip(testInfo.project.name==='mobile','1440 寬度只在桌機專案跑一次');
  const ctx=await browser.newContext({viewport:{width:1440,height:900}});
- const page=await ctx.newPage();
- await page.route('**/*.mp3',route=>route.abort());
- await page.goto(READER_URL);
- await waitForArticle(page);
- await page.evaluate(()=>document.fonts?.ready);
- await page.evaluate(()=>window.scrollTo(0,0));
- const box=await page.locator('.paragraph-block > .sentence').first().boundingBox();
- expect(box,'第一句有版面').not.toBeNull();
- expect(box!.y,'1440 第一句頂端在首屏內').toBeGreaterThanOrEqual(0);
- expect(box!.y+box!.height,'1440 第一句底端在首屏內').toBeLessThanOrEqual(900);
- await ctx.close();
+ try{
+  const page=await ctx.newPage();
+  await page.route('**/*.mp3',route=>route.abort());
+  await page.goto(READER_URL);
+  await waitForArticle(page);
+  await page.evaluate(()=>document.fonts?.ready);
+  await page.evaluate(()=>window.scrollTo(0,0));
+  const box=await page.locator('.paragraph-block > .sentence').first().boundingBox();
+  expect(box,'第一句有版面').not.toBeNull();
+  expect(box!.y,'1440 第一句頂端在首屏內').toBeGreaterThanOrEqual(0);
+  expect(box!.y+box!.height,'1440 第一句底端在首屏內').toBeLessThanOrEqual(900);
+ }finally{
+  await ctx.close();
+ }
 });
 
 test('科判祖先鏈預覽狀態有可見文字且與狀態一致',async({page})=>{
@@ -91,4 +94,18 @@ test('科判祖先鏈預覽狀態有可見文字且與狀態一致',async({page}
  }else{
   await expect(bar.locator('.toc-preview-badge')).toHaveCount(0);
  }
+});
+
+test('科判祖先鏈：錨點前顯示預覽，跳到錨點後即時更新為非預覽',async({page})=>{
+ // 釋量論第二品第一講 toc 首錨點 18.62s：t=0 未命中任何節點 → 應顯示預覽徽章
+ await page.route('**/*.mp3',route=>route.abort());
+ await page.goto('?course=shi-liang-lun-er#session-01');
+ await waitForArticle(page);
+ const bar=page.locator('.sticky-doctrinal-bar');
+ await expect(bar).toHaveAttribute('data-toc-preview','true');
+ await expect(bar.locator('.toc-preview-badge')).toBeVisible();
+ // 跳到 0:45 段落後已命中錨點 → 預覽徽章消失
+ await page.locator('.paragraph-ts-badge').nth(1).click();
+ await expect(bar).not.toHaveAttribute('data-toc-preview','true');
+ await expect(bar.locator('.toc-preview-badge')).toHaveCount(0);
 });
