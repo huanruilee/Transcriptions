@@ -88,5 +88,22 @@ class TestOnepassRetry(unittest.TestCase):
         self.assertEqual(sleeps, [1.0, 2.0])
 
 
+    def test_429_honors_retry_after_longer_than_60s(self):
+        sleeps = []
+        calls = [0]
+
+        def fake_urlopen(req, timeout=600):
+            calls[0] += 1
+            if calls[0] == 1:
+                raise urllib.error.HTTPError(req.full_url, 429, "Too Many", {"Retry-After": "180"}, io.BytesIO(b"cooldown"))
+            return _FakeResp("ok", 200)
+
+        req = urllib.request.Request("http://127.0.0.1:18770/v1/chat/completions", data=b"{}", method="POST")
+        with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            _, status, retries = op._urlopen_with_retry(req, max_attempts=3, base_backoff_s=5.0, sleep_fn=sleeps.append)
+        self.assertEqual(status, 200)
+        self.assertEqual(retries, 1)
+        self.assertEqual(sleeps, [180.0])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

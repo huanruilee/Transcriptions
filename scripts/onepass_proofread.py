@@ -503,7 +503,7 @@ def _urlopen_with_retry(
                 ra = e.headers.get("Retry-After")
                 if ra and str(ra).strip().isdigit():
                     retry_after = float(str(ra).strip())
-            delay = min(60.0, retry_after if retry_after is not None else base_backoff_s * (2 ** (attempt - 1)))
+            delay = retry_after if retry_after is not None else min(60.0, base_backoff_s * (2 ** (attempt - 1)))
             print(f"[retry] {label} HTTP {e.code} (attempt {attempt}/{max_attempts}); sleeping {delay:.1f}s", file=sys.stderr, flush=True)
             sleep_fn(delay)
             last_err = e

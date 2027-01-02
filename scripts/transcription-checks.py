@@ -236,13 +236,18 @@ def run_checks(repo, contract, base, out, resume=False, execute=subprocess.run, 
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 futures = [pool.submit(_run_one, n) for n in parallel_batch]
                 results = [f.result() for f in futures]
+            failures = []
             for name, path, entry, rc in results:
                 release['save'](path.with_suffix('.json'), entry)
                 if rc or not path.read_bytes().strip():
-                    raise ValueError(f'{name} failed or produced no output: {path}')
-                done[name] = entry
-            verify()
-            save()
+                    failures.append(f'{name} failed or produced no output: {path}')
+                else:
+                    done[name] = entry
+            if done:
+                verify()
+                save()
+            if failures:
+                raise ValueError(failures[0])
         for name in order:
             if name in done:
                 continue
