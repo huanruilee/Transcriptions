@@ -9,6 +9,7 @@ import re
 import runpy
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 import tempfile
 
 release = runpy.run_path(str(Path(__file__).with_name('transcription-release-workflow.py')))
@@ -145,7 +146,12 @@ def reading_quality(repo, course, base, execute=subprocess.run):
                     course=course, **policy, audits=reports)
 
 
-def run_checks(repo, contract, base, out, resume=False, execute=subprocess.run):
+PARALLEL_READONLY_GATES = frozenset({
+    "preflight", "strict", "reading-quality", "summaries", "human-review-package", "golden"
+})
+
+
+def run_checks(repo, contract, base, out, resume=False, execute=subprocess.run, jobs=1):
     repo = release['repository'](repo)
     out = release['outside'](out, repo)
     if not re.fullmatch('[0-9a-f]{40}', base) or gate.git(repo, 'cat-file', '-t', base).strip() != b'commit':
@@ -202,10 +208,7 @@ def run_checks(repo, contract, base, out, resume=False, execute=subprocess.run):
             verify()
         else:
             save()
-        for name in order:
-            if name in done:
-                print('reused', name, flush=True)
-                continue
+        def _run_one(name):
             print('running', name, flush=True)
             with tempfile.NamedTemporaryFile(dir=out, prefix=name+'-', suffix='.log', delete=False) as log:
                 err = subprocess.STDOUT
@@ -222,8 +225,35 @@ def run_checks(repo, contract, base, out, resume=False, execute=subprocess.run):
             path = Path(log.name)
             entry = dict(name=name, command=commands[name], exit_code=result.returncode,
                          log=path.name, sha256=gate.digest(path.read_bytes()))
+            return name, path, entry, result.returncode
+
+        workers = max(1, min(int(jobs or 1), 4))
+        parallel_batch = [n for n in order if n in PARALLEL_READONLY_GATES and n not in done]
+        for n in order:
+            if n in done:
+                print('reused', n, flush=True)
+        if workers > 1 and len(parallel_batch) > 1:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                futures = [pool.submit(_run_one, n) for n in parallel_batch]
+                results = [f.result() for f in futures]
+            failures = []
+            for name, path, entry, rc in results:
+                release['save'](path.with_suffix('.json'), entry)
+                if rc or not path.read_bytes().strip():
+                    failures.append(f'{name} failed or produced no output: {path}')
+                else:
+                    done[name] = entry
+            if done:
+                verify()
+                save()
+            if failures:
+                raise ValueError(failures[0])
+        for name in order:
+            if name in done:
+                continue
+            name, path, entry, rc = _run_one(name)
             release['save'](path.with_suffix('.json'), entry)
-            if result.returncode or not path.read_bytes().strip():
+            if rc or not path.read_bytes().strip():
                 raise ValueError(f'{name} failed or produced no output: {path}')
             done[name] = entry
             verify()
@@ -246,6 +276,8 @@ if __name__ == '__main__':
     parser.add_argument('--base', required=True)
     parser.add_argument('--out-dir', type=Path)
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--jobs', type=int, default=1,
+                        help='Concurrency for independent read-only gates (1=sequential, 2=2-way parallel)')
     args = parser.parse_args()
     try:
         if args.reading_quality_course:
@@ -254,6 +286,6 @@ if __name__ == '__main__':
             sys.exit(0 if report['ok'] else 1)
         if args.contract is None or args.out_dir is None:
             parser.error('--contract and --out-dir are required for local checks')
-        run_checks(Path.cwd(), args.contract, args.base, args.out_dir, args.resume)
+        run_checks(Path.cwd(), args.contract, args.base, args.out_dir, args.resume, jobs=args.jobs)
     except (ValueError, OSError, subprocess.CalledProcessError, KeyError) as exc:
         sys.exit(f'BLOCKED: {exc}')

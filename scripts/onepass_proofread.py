@@ -476,6 +476,47 @@ def assemble_corrected_chunks(
     return out, stats
 
 
+RETRYABLE_HTTP_CODES = frozenset({429, 500, 502, 503, 504})
+
+
+def _urlopen_with_retry(
+    req: urllib.request.Request,
+    *,
+    timeout: int = 600,
+    max_attempts: int = 4,
+    base_backoff_s: float = 5.0,
+    label: str = "chunk",
+    sleep_fn=time.sleep,
+) -> tuple[str, int, int]:
+    """Execute urlopen with bounded exponential backoff on 429/5xx/transient errors."""
+    last_err: Exception | None = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read().decode("utf-8"), resp.status, attempt - 1
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="replace")
+            if e.code not in RETRYABLE_HTTP_CODES or attempt >= max_attempts:
+                raise RuntimeError(f"{label} HTTP {e.code}: {err_body[:400]}") from e
+            retry_after = None
+            if getattr(e, "headers", None):
+                ra = e.headers.get("Retry-After")
+                if ra and str(ra).strip().isdigit():
+                    retry_after = float(str(ra).strip())
+            delay = retry_after if retry_after is not None else min(60.0, base_backoff_s * (2 ** (attempt - 1)))
+            print(f"[retry] {label} HTTP {e.code} (attempt {attempt}/{max_attempts}); sleeping {delay:.1f}s", file=sys.stderr, flush=True)
+            sleep_fn(delay)
+            last_err = e
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            if attempt >= max_attempts:
+                raise RuntimeError(f"{label} network error after {max_attempts} attempts: {e}") from e
+            delay = min(60.0, base_backoff_s * (2 ** (attempt - 1)))
+            print(f"[retry] {label} transient error ({type(e).__name__}, attempt {attempt}/{max_attempts}); sleeping {delay:.1f}s", file=sys.stderr, flush=True)
+            sleep_fn(delay)
+            last_err = e
+    raise RuntimeError(f"{label} failed after {max_attempts} attempts: {last_err}")
+
+
 def call_minimax_chunk(k: int, system_prompt: str, chunk_text: str, router_url: str, out_dir: Path) -> tuple[str, dict]:
     payload = {
         "model": "auto-cloud",
@@ -495,13 +536,7 @@ def call_minimax_chunk(k: int, system_prompt: str, chunk_text: str, router_url: 
         method="POST",
     )
     t0 = time.time()
-    try:
-        with urllib.request.urlopen(req, timeout=600) as resp:
-            raw_body = resp.read().decode("utf-8")
-            status = resp.status
-    except urllib.error.HTTPError as e:
-        err_body = e.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"MiniMax chunk_{k} HTTP {e.code}: {err_body[:400]}") from e
+    raw_body, status, retries = _urlopen_with_retry(req, timeout=600, label=f"MiniMax chunk_{k}")
 
     elapsed = round(time.time() - t0, 2)
     resp_json = json.loads(raw_body)
@@ -511,6 +546,7 @@ def call_minimax_chunk(k: int, system_prompt: str, chunk_text: str, router_url: 
     meta = {
         "chunk": k,
         "status": status,
+        "retries": retries,
         "elapsed_s": elapsed,
         "model": resp_json.get("model", ""),
         "finish_reason": choice.get("finish_reason"),
@@ -567,13 +603,13 @@ def call_gemini_chunk(k: int, system_prompt: str, chunk_text: str, out_dir: Path
         method="POST",
     )
     t0 = time.time()
-    with urllib.request.urlopen(req, timeout=600) as resp:
-        resp_json = json.loads(resp.read().decode("utf-8"))
+    raw_gem, _g_status, g_retries = _urlopen_with_retry(req, timeout=600, label=f"Gemini chunk_{k}")
+    resp_json = json.loads(raw_gem)
     elapsed = round(time.time() - t0, 2)
     parts = (((resp_json.get("candidates") or [{}])[0]).get("content") or {}).get("parts") or []
     content = strip_fences_and_think("".join(p.get("text", "") for p in parts))
     (out_dir / f"corrected_{k}.txt").write_text(content + "\n", encoding="utf-8")
-    return content, {"chunk": k, "elapsed_s": elapsed, "model": model, "usage": resp_json.get("usageMetadata") or {}}
+    return content, {"chunk": k, "retries": g_retries, "elapsed_s": elapsed, "model": model, "usage": resp_json.get("usageMetadata") or {}}
 
 
 def render_prompt(template_path: Path, course_dir: Path, session_data: dict) -> str:
