@@ -132,7 +132,15 @@
    "reviewedAt": "2027-01-02T14:49:37+08:00",
    "authorization": "docs/TRANSCRIPTION_WORKFLOW.md §6「待閱校版可以先上線…人工逐句回聽不是待閱校發布的先決條件」＋ §8 紅線表「_meta.correctionsPending 與 hallucinationSuspects：0（或附人工裁決紀錄）」；派工依據：Kanban t_b0b7f2b5（Lee 2027-01-02 交辦本講以 candidate 狀態首次上線）；本紀錄為文本層（未聽音）逐句裁決，非人工聽核；聽核待進行並列於 qualityReview.readerNotice。",
    "ledger": "reviews/evidence/三主要道/lecture_27/adjudication_ledger.json（逐句明細；另見同目錄 adjudication_ledger.md）",
-   "ownerDelegation": "owner Lee 2027-01-02 Kanban t_b0b7f2b5 派工（授權依 docs/TRANSCRIPTION_WORKFLOW.md §6 常設 candidate 授權與 docs/RELEASE_ACCEPTANCE.md）＋ 2026-07-27 常設授權『只要不違反 GGF，照我的建議做』；本裁決為 agent 代理之文本層裁決，owner 若不予承認，本講應回退（candidate-hidden）或補人工裁決後再上線。"
+   "ownerDelegation": "owner Lee 2027-01-02 Kanban t_b0b7f2b5 派工（授權依 docs/TRANSCRIPTION_WORKFLOW.md §6 常設 candidate 授權與 docs/RELEASE_ACCEPTANCE.md）＋ 2026-07-27 常設授權『只要不違反 GGF，照我的建議做』；本裁決為 agent 代理之文本層裁決，owner 若不予承認，本講應回退（candidate-hidden）或補人工裁決後再上線；owner Lee 已於 2027-01-02 在 issue #845 留言核定本代理文本層裁決符合 §8（見 ownerRatification）。",
+   "ownerRatification": {
+    "status": "ratified-owner",
+    "ratifiedBy": "Lee（owner，huanruilee）",
+    "ratifiedAt": "2027-01-02T17:08:00+08:00",
+    "comment": "https://github.com/huanruilee/Transcriptions/issues/845#issuecomment-8303387691",
+    "scope": "head 26e4aa41 之 _meta.adjudicationRecord 與 reviews/evidence/三主要道/lecture_27/adjudication_ledger.json 所列 10 句 reviewNeeded（seg-0002、0004、0005、0025、0030、0038、0043、0048、0054、0067）文本層裁決，及影片開頭 0–20.7 秒未覆蓋段疑幻覺輸出「字幕志願者 楊茜茜」不寫入正文之處置。",
+    "statement": "本人 Lee（owner）核定本講 §8 文本層裁決紀錄符合 docs/TRANSCRIPTION_WORKFLOW.md §8 紅線表「correctionsPending 與 hallucinationSuspects：0（或附人工裁決紀錄）」；比照同課程第 25、26 講以 agent 文本層裁決紀錄上線之先例，承認代理文本層裁決有效；核准維持 candidate-review-required、humanProofread=false，未經人工逐句聽核。"
+   }
   },
   "outlineAssignment": {
    "method": "依 raw ASR 時間 + timeAlignment.offsetSec 對應官方提綱 startSec（YouTube 時間軸）逐句歸章；跨章句（seg-0053 原合併第4章末句與第5章首句）依官方章界 1735s 拆為 seg-0053（第4章）與 seg-0053-2（第5章）；另有 3 句因字元比例內插使起始時間略早於官方章界 0.81–2.16 秒（seg-0046 早 1.24s、seg-0058 早 0.81s、seg-0067 早 2.16s），依講者章首語與官方章題歸入所屬章節並記於 overrides，未改任何句子時間；段落在章界切分，不跨章",

@@ -4,7 +4,7 @@
 - 裁決者：default-orchestrator（agent；依 owner Lee 2027-01-02 Kanban `t_b0b7f2b5` 派工與 2026-07-27 常設授權執行）
 - 裁決時間：2027-01-02T14:49:37+08:00
 - 授權：docs/TRANSCRIPTION_WORKFLOW.md §6（待閱校版可先上線）＋ §8 紅線表（計數非零需附裁決紀錄）
-- owner 逐字核定：未取得；若 owner 不承認此代理裁決符合 §8，本講應回退或補人工裁決後再上線。
+- owner 核定（2027-01-02T17:08:00+08:00，issue #845 comment https://github.com/huanruilee/Transcriptions/issues/845#issuecomment-8303387691）：Lee（owner）核定本講 §8 文本層裁決紀錄（上列 10 句及開頭 0–20.7 秒疑幻覺不寫入正文之處置）符合 §8 紅線表；比照同課程第 25、26 講先例，代理文本層裁決有效；核准維持 candidate-review-required、humanProofread=false（未經人工逐句聽核）。
 - 計數：correctionsPending 10、hallucinationSuspects 1（開頭 0–20.7s 未過濾 ASR「字幕志願者 楊茜茜」，疑幻覺，未寫入正文）
 
 | 句 | 起秒 | 裁決 | 說明 |

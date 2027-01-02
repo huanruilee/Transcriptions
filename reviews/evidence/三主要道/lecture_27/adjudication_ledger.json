@@ -8,7 +8,14 @@
  "adjudicator": "default-orchestrator（agent；依 owner Lee 2027-01-02 Kanban t_b0b7f2b5 派工與 2026-07-27 常設授權『只要不違反 GGF，照我的建議做』執行）",
  "reviewedAt": "2027-01-02T14:49:37+08:00",
  "authorization": "docs/TRANSCRIPTION_WORKFLOW.md §6「待閱校版可以先上線…人工逐句回聽不是待閱校發布的先決條件」＋ §8 紅線表「_meta.correctionsPending 與 hallucinationSuspects：0（或附人工裁決紀錄）」；派工依據：Kanban t_b0b7f2b5（Lee 2027-01-02 交辦本講以 candidate 狀態首次上線）；本紀錄為文本層（未聽音）逐句裁決，非人工聽核；聽核待進行並列於 qualityReview.readerNotice。",
- "ownerRatification": "未取得逐字書面核定；若 owner 不承認此代理裁決符合 §8，本講應回退（candidate-hidden）或補人工裁決後再上線。",
+ "ownerRatification": {
+  "status": "ratified-owner",
+  "ratifiedBy": "Lee（owner，huanruilee）",
+  "ratifiedAt": "2027-01-02T17:08:00+08:00",
+  "comment": "https://github.com/huanruilee/Transcriptions/issues/845#issuecomment-8303387691",
+  "scope": "head 26e4aa41 之 _meta.adjudicationRecord 與 reviews/evidence/三主要道/lecture_27/adjudication_ledger.json 所列 10 句 reviewNeeded（seg-0002、0004、0005、0025、0030、0038、0043、0048、0054、0067）文本層裁決，及影片開頭 0–20.7 秒未覆蓋段疑幻覺輸出「字幕志願者 楊茜茜」不寫入正文之處置。",
+  "statement": "本人 Lee（owner）核定本講 §8 文本層裁決紀錄符合 docs/TRANSCRIPTION_WORKFLOW.md §8 紅線表「correctionsPending 與 hallucinationSuspects：0（或附人工裁決紀錄）」；比照同課程第 25、26 講以 agent 文本層裁決紀錄上線之先例，承認代理文本層裁決有效；核准維持 candidate-review-required、humanProofread=false，未經人工逐句聽核。"
+ },
  "counts": {
   "correctionsPending": 10,
   "hallucinationSuspects": 1,
