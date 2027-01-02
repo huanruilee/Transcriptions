@@ -88,12 +88,10 @@ test.describe('P0-2 回到播放處一次點擊（連續測試）', () => {
       await expect(floatingActions(page)).toBeVisible();
       await expect(page.locator('[data-testid="floating-actions-menu"]')).toBeHidden();
 
-      // 手動捲離狀態必須持久（舊行為 4 秒後自動到期，入口就消失了）；首輪跨過 4 秒門檻驗一次。
-      if (cycle === 0) {
-        await page.waitForTimeout(4200);
-        expect((await getState(page)).isUserScrolling).toBe(true);
-        await expect(floatingActions(page)).toBeVisible();
-      }
+      // 手動捲離狀態必須持久（舊行為 4 秒後自動到期，入口就消失了）；兩輪都跨過 4 秒門檻驗一次。
+      await page.waitForTimeout(5200);
+      expect((await getState(page)).isUserScrolling).toBe(true);
+      await expect(floatingActions(page)).toBeVisible();
 
       // 狀態三：一次點擊 → 捲回當前播放句＋恢復跟隨
       await page.locator('[data-testid="floating-return-playing"]').click();
