@@ -8,7 +8,7 @@
  "durationSec": 4296.307,
  "publicationState": "candidate-review-required",
  "transcriptStatus": "published",
- "lastUpdated": "2026-12-31 20:12",
+ "lastUpdated": "2027-01-02 23:14",
  "sentencesFromSegments": 397,
  "paragraphs": [
   {
@@ -1679,8 +1679,14 @@
      "start": 2191.26,
      "end": 2204.24,
      "id": "seg-0165",
-     "reviewNeeded": true,
-     "reviewNote": "2026-12-30 新共識流程校稿未達共識，保留原文（請馬上停下來你正在做的這個動作→請馬上停下來，你正在做的這個動作；「停下來」後應加逗號分隔）"
+     "reviewNeeded": false,
+     "reviewNote": "2027-01-02 共識核定清旗（sweep:reproof-rejected-final-20270102）；reproof v1/v2 候選已由獨立 review/裁決/agy 終審否決（rejected_final），原句於 12-29 前無待核標記且無 uncertainty，依 R3 解除誤升待核",
+     "reviewNoteHistory": [
+      "2026-12-30 新共識流程校稿未達共識，保留原文（請馬上停下來你正在做的這個動作→請馬上停下來，你正在做的這個動作；「停下來」後應加逗號分隔）"
+     ],
+     "reviewDecision": "cleared",
+     "reviewDecidedAt": "2027-01-02",
+     "reviewDecisionRef": "sweep:reproof-rejected-final-20270102"
     },
     {
      "text": "某方面，這是在打妄語。某方面這是在打妄語。明明就不想要利益，明明就不想要利益一切有情。",
@@ -4217,7 +4223,7 @@
  "qualityReview": {
   "humanProofread": false,
   "humanListened": false,
-  "readerNotice": "本講為已發布逐字稿（published），正文 397 句／59 段／78 句待核（19.40%）。本機 Whisper ASR 轉寫，未經人工逐句聽核；rawText 保留原樣。無同講官方講記可對校，各批依文字錨點裁決校字，數字、專名與缺文未以聲學證據確認者仍待核，不猜補。導讀為 AI 整理，不是講者原話或歷史事實核證。段界按文字語意整理，小標為 AI 閱讀提綱，非官方科判；未做說話者分離，後半問答的逐句角色仍未核定。現行句間未驗證空隙（≥3秒）共2處：599.45–602.63 秒（3.18 秒）、2451.40–2484.47 秒（33.07 秒）；聲音性質與可辨識性未核定。另有 seg-0181 尾至 seg-0182 首的1.99秒短空白。歷史段起始時間夾回1800.02→1800.95、3000.01→3000.69、4200.11→4200.57秒，seg-0150／0243／0396段首及數字未聽核；4196.75–4200.57秒同文及歷史4200.57–4201.57秒同文移除，與1200.01／1200.03秒的0.02秒重疊均未聽核。歷史60條名相規則188次及9句15個純發語詞清除，不是本次新增；逐批before／after及理由留於qualityReview.batchRepairs。待核句：seg-0003、seg-0004、seg-0005、seg-0006、seg-0008、seg-0011、seg-0015、seg-0016、seg-0026、seg-0031、seg-0035、seg-0039、seg-0048、seg-0051、seg-0069、seg-0074、seg-0077、seg-0089、seg-0090、seg-0091、seg-0092、seg-0094、seg-0123、seg-0124、seg-0130、seg-0131、seg-0138、seg-0148、seg-0150、seg-0151、seg-0161、seg-0164、seg-0182、seg-0183、seg-0184、seg-0187、seg-0192、seg-0227、seg-0230、seg-0233、seg-0234、seg-0236、seg-0239、seg-0243、seg-0244、seg-0246、seg-0247、seg-0248、seg-0258、seg-0264、seg-0269、seg-0288、seg-0289、seg-0303、seg-0313、seg-0315、seg-0316、seg-0317、seg-0320、seg-0321、seg-0322、seg-0323、seg-0324、seg-0325、seg-0326、seg-0336、seg-0341、seg-0348、seg-0362、seg-0370、seg-0372、seg-0376、seg-0378、seg-0382、seg-0394、seg-0395、seg-0396。請以原音為準。版權屬原作者，此處僅自學參考用，禁止轉載。",
+  "readerNotice": "本講為已發布逐字稿（published），正文 397 句／59 段／77 句待核（19.40%）。本機 Whisper ASR 轉寫，未經人工逐句聽核；rawText 保留原樣。無同講官方講記可對校，各批依文字錨點裁決校字，數字、專名與缺文未以聲學證據確認者仍待核，不猜補。導讀為 AI 整理，不是講者原話或歷史事實核證。段界按文字語意整理，小標為 AI 閱讀提綱，非官方科判；未做說話者分離，後半問答的逐句角色仍未核定。現行句間未驗證空隙（≥3秒）共2處：599.45–602.63 秒（3.18 秒）、2451.40–2484.47 秒（33.07 秒）；聲音性質與可辨識性未核定。另有 seg-0181 尾至 seg-0182 首的1.99秒短空白。歷史段起始時間夾回1800.02→1800.95、3000.01→3000.69、4200.11→4200.57秒，seg-0150／0243／0396段首及數字未聽核；4196.75–4200.57秒同文及歷史4200.57–4201.57秒同文移除，與1200.01／1200.03秒的0.02秒重疊均未聽核。歷史60條名相規則188次及9句15個純發語詞清除，不是本次新增；逐批before／after及理由留於qualityReview.batchRepairs。待核句：seg-0003、seg-0004、seg-0005、seg-0006、seg-0008、seg-0011、seg-0015、seg-0016、seg-0026、seg-0031、seg-0035、seg-0039、seg-0048、seg-0051、seg-0069、seg-0074、seg-0077、seg-0089、seg-0090、seg-0091、seg-0092、seg-0094、seg-0123、seg-0124、seg-0130、seg-0131、seg-0138、seg-0148、seg-0150、seg-0151、seg-0161、seg-0164、seg-0182、seg-0183、seg-0184、seg-0187、seg-0192、seg-0227、seg-0230、seg-0233、seg-0234、seg-0236、seg-0239、seg-0243、seg-0244、seg-0246、seg-0247、seg-0248、seg-0258、seg-0264、seg-0269、seg-0288、seg-0289、seg-0303、seg-0313、seg-0315、seg-0316、seg-0317、seg-0320、seg-0321、seg-0322、seg-0323、seg-0324、seg-0325、seg-0326、seg-0336、seg-0341、seg-0348、seg-0362、seg-0370、seg-0372、seg-0376、seg-0378、seg-0382、seg-0394、seg-0395、seg-0396。請以原音為準。版權屬原作者，此處僅自學參考用，禁止轉載。",
   "typoCorrections": {
    "appliedAt": "2026-12-05T16:00:00+08:00",
    "method": "只對課程已確立、具上下文錨定且無歧義的固定名相套用規則；rawText 保留 ASR 原樣。其餘辨識疑義不改字，保留 reviewNeeded 待聽核。",
@@ -12769,7 +12775,7 @@
   "disclosure": {
    "sentences": 397,
    "paragraphs": 59,
-   "pending": 78,
+   "pending": 77,
    "pendingIds": [
     "seg-0003",
     "seg-0004",
@@ -12803,7 +12809,6 @@
     "seg-0151",
     "seg-0161",
     "seg-0164",
-    "seg-0165",
     "seg-0182",
     "seg-0183",
     "seg-0184",
