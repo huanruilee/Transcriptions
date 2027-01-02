@@ -2,9 +2,9 @@
   "_schema": "tests/browser/spec-manifest.json v1",
   "_generated_by": "S1 (card t_805eb23e) 手工登錄；一致性由 tests/unit/browserSpecManifest.test.js 把關",
   "_source_of_truth": {
-    "full": "playwright.reader.config.ts FULL_MATCH + inline extras (floatingReturnOneTap, readerNotice, uxStage3, uxStage4a, uxStage4b, uxStage5a)",
-    "core": "playwright.reader.config.ts CORE_MATCH (READER_SMOKE_SCOPE=core)",
-    "note": "playwright.reader.config.ts 未修改；本 manifest 是登記表：full 補入 config 未選到的孤兒 ruzhong59bRelease.spec.ts，後續子卡改選測時以此為準"
+    "full": "本檔 full[]（playwright.reader.config.ts 的 FULL_MATCH 直接讀取；原 inline extras 六支已併入本清單）",
+    "core": "本檔 core[]（playwright.reader.config.ts 的 CORE_MATCH 直接讀取）",
+    "note": "Lee 2027-01-02 核准（需 Lee 核准項 #2）後，playwright.reader.config.ts 改讀本 manifest；本檔 full 為選測白名單單一真相，含先前 config 未選到的孤兒 ruzhong59bRelease.spec.ts"
   },
   "_orphan_specs": [
     "ruzhong59bRelease.spec.ts"
