@@ -420,7 +420,6 @@
 
         <!-- 書籤／科判目錄／導讀／原始提綱／討論問題：預設收合，讓正文進首屏（試驗場 F1） -->
         <details
-          v-if="currentTranscriptOverview || sourceOutline || currentDiscussionQuestions.length || currentTocTree.length > 0"
           ref="prepDetailsRef"
           class="reader-prep"
           data-testid="reader-prep"
@@ -1457,9 +1456,19 @@ function openPrepDetails() {
 
 // 側欄講次清單採 roving tabindex：219 筆只有 1 筆進 Tab 序列，其餘用 ↑↓/Home/End 移動
 // （試驗場 F4：原本 219 個 li[tabindex="0"] 讓鍵盤要按 219 次才到正文）
-const rovingSessionId = ref(null);
+const rovingSessionId = ref<string | null>(null);
 
-watch(currentSessionId, (id) => { if (id) rovingSessionId.value = id; });
+watch(currentSessionId, async (id) => {
+  if (id) rovingSessionId.value = id;
+  // 換講時重設摺疊狀態，避免 <details> 重新掛載後與 prepOpen 失步。
+  prepOpen.value = false;
+  if (prepDetailsRef.value) prepDetailsRef.value.open = false;
+  // 書籤深連結（?bookmarkId=）要 BookmarkPanel 掛載才會定位，冷啟動先展開。
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('bookmarkId')) {
+    await nextTick();
+    openPrepDetails();
+  }
+});
 
 const rovingSessionIndex = computed(() => {
   const list = filteredSessions.value;
@@ -1470,21 +1479,21 @@ const rovingSessionIndex = computed(() => {
   return active >= 0 ? active : 0;
 });
 
-function sessionTabIndex(idx) {
+function sessionTabIndex(idx: number) {
   return idx === rovingSessionIndex.value ? 0 : -1;
 }
 
-async function moveSessionFocus(delta) {
+async function moveSessionFocus(delta: number) {
   const list = filteredSessions.value;
   if (!list.length) return;
-  let target;
+  let target: number;
   if (delta <= -9999) target = 0;
   else if (delta >= 9999) target = list.length - 1;
   else target = rovingSessionIndex.value + delta;
   target = Math.min(list.length - 1, Math.max(0, target));
   rovingSessionId.value = list[target].id;
   await nextTick();
-  document.querySelectorAll('.session-list > .session-item')[target]?.focus();
+  (document.querySelectorAll<HTMLElement>('.session-list > .session-item')[target])?.focus();
 }
 
 const sortedAllSessions = computed(() => {
@@ -1622,7 +1631,8 @@ const visibleTOCChain = computed(() => {
   const candidates: number[] = [];
   const visit = (nodes: any[]) => {
     for (const node of nodes) {
-      const stamp = Number(node.timestamp ?? node.start_time);
+      const raw = node.timestamp ?? node.start_time;
+      const stamp = raw === null || raw === undefined || raw === '' ? NaN : Number(raw);
       if (Number.isFinite(stamp) && stamp >= 0 && (!node.sessionId || node.sessionId === currentSessionId.value)) candidates.push(stamp);
       if (Array.isArray(node.children)) visit(node.children);
     }
@@ -3507,7 +3517,18 @@ onUnmounted(()=>{
 // 會落到捲動後的別句（雙擊進編輯失效）。可讀視窗下緣取固定播放列上緣。
 function isElementFullyReadable(el: Element) {
   const rect = el.getBoundingClientRect();
-  if (rect.top < 0 || rect.height === 0) return false;
+  if (rect.height === 0) return false;
+  // 上方固定／吸頂列（header、科判祖先鏈）會蓋住句子頂部，一樣不算完整可讀。
+  let topLimit = 0;
+  for (const selector of ['.app-header', '.sticky-doctrinal-bar']) {
+    const bar = document.querySelector(selector);
+    if (!bar) continue;
+    const style = getComputedStyle(bar);
+    if (style.position === 'fixed' || style.position === 'sticky') {
+      topLimit = Math.max(topLimit, bar.getBoundingClientRect().bottom);
+    }
+  }
+  if (rect.top < topLimit) return false;
   let bottomLimit = window.innerHeight;
   const player = document.querySelector('.fixed-player');
   if (player) {

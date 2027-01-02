@@ -1,0 +1,55 @@
+import {test,expect,type Page} from '@playwright/test';
+
+const READER_URL='?course=ru-zhong-lun#session-01';
+
+async function waitForArticle(page:Page){
+ await expect(page.locator('.transcript-article')).toBeVisible();
+ await expect(page.locator('.paragraph-block > .sentence').first()).toBeVisible();
+}
+
+test('F1 閱讀模式首屏看得到第一句逐字稿',async({page})=>{
+ await page.route('**/*.mp3',route=>route.abort());
+ await page.goto(READER_URL);
+ await waitForArticle(page);
+ await page.evaluate(()=>document.fonts?.ready);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ // 書籤／科判目錄／導讀／原始提綱預設收合，內容不掛載
+ const prep=page.locator('details.reader-prep');
+ await expect(prep).toHaveCount(1);
+ expect(await prep.evaluate((el:HTMLDetailsElement)=>el.open),'reader-prep 預設收合').toBe(false);
+ expect(await prep.locator('.reader-prep-body').count(),'收合時內容不掛載').toBe(0);
+ const viewport=page.viewportSize()!;
+ const box=await page.locator('.paragraph-block > .sentence').first().boundingBox();
+ expect(box,'第一句有版面').not.toBeNull();
+ const label=`${viewport.width}x${viewport.height}`;
+ expect(box!.y,`${label} 第一句頂端在首屏內`).toBeGreaterThanOrEqual(0);
+ expect(box!.y + box!.height,`${label} 第一句底端在首屏內`).toBeLessThanOrEqual(viewport.height);
+});
+
+test('F4 側欄講次列只有一個 Tab 站位，方向鍵可移動焦點',async({page},testInfo)=>{
+ test.skip(testInfo.project.name==='mobile','側欄講次列只在桌機版顯示');
+ await page.route('**/*.mp3',route=>route.abort());
+ await page.goto(READER_URL);
+ await waitForArticle(page);
+ const items=page.locator('.session-list > .session-item');
+ const total=await items.count();
+ expect(total,'ru-zhong-lun 講次清單夠長（原 219 筆全進 Tab 序列）').toBeGreaterThan(50);
+ const tabbable=page.locator('.session-list > .session-item[tabindex="0"]');
+ await expect(tabbable).toHaveCount(1);
+ const first=tabbable.first();
+ await first.focus();
+ const activeId=()=>page.evaluate(()=>document.activeElement?.querySelector('.session-id')?.textContent?.trim()??null);
+ const focusedBefore=await activeId();
+ await page.keyboard.press('ArrowDown');
+ await expect.poll(activeId).not.toBe(focusedBefore);
+ await expect(tabbable).toHaveCount(1);
+ await page.keyboard.press('End');
+ const lastId=(await items.last().locator('.session-id').textContent())?.trim();
+ await expect.poll(activeId).toBe(lastId);
+ await page.keyboard.press('Home');
+ await expect(tabbable).toHaveCount(1);
+ // Tab 一次就離開講次清單，鍵盤可繼續到正文／主要控制
+ await page.keyboard.press('Tab');
+ const stillInList=await page.evaluate(()=>Boolean(document.activeElement?.closest('.session-list')));
+ expect(stillInList,'Tab 後離開講次清單').toBe(false);
+});

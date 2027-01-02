@@ -149,7 +149,7 @@ test('純閱讀模式：320/375/390/430 進出、捲動還原、狀態保留與�
   const before=await clickAtAnchor(page,trigger);
   await expect(page.locator('body')).toHaveAttribute('data-pure-reading','true');
   await expect(page.locator('[data-testid="pure-reading-toolbar"]')).toBeVisible();
-  for(const hidden of ['.app-header','.fixed-player','#toc-container','.study-scaffolding-panel','.sidebar','.mobile-reader-controls']){
+  for(const hidden of ['.app-header','.fixed-player','#toc-container','.study-scaffolding-panel','.sidebar','.mobile-reader-controls','.views-entry','.bookmark-panel','#toc-accordion-root','.reader-prep','.session-reader-notice']){
    await expect(page.locator(hidden).first()).toBeHidden();
   }
   await expect(page.locator('.transcript-article')).toBeVisible();
