@@ -17,7 +17,8 @@ test('F1 閱讀模式首屏看得到第一句逐字稿',async({page})=>{
  const prep=page.locator('details.reader-prep');
  await expect(prep).toHaveCount(1);
  expect(await prep.evaluate((el:HTMLDetailsElement)=>el.open),'reader-prep 預設收合').toBe(false);
- expect(await prep.locator('.reader-prep-body').count(),'收合時內容不掛載').toBe(0);
+ expect(await prep.locator('.bookmark-panel').count(),'書籤面板常駐掛載（深連結與既有書籤可用）').toBe(1);
+ expect(await prep.locator('#toc-accordion-root').count(),'較重內容收合時不掛載').toBe(0);
  const viewport=page.viewportSize()!;
  const box=await page.locator('.paragraph-block > .sentence').first().boundingBox();
  expect(box,'第一句有版面').not.toBeNull();
