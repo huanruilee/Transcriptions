@@ -121,6 +121,7 @@ function continueReview(){
   revealedId.value=saved.onlyAwaiting?saved.segId:'';activeId.value=saved.segId;
   changeSpeed(READER_RATES.includes(saved.speed)?saved.speed:1);
   nextTick(focusActive);
+  markProgrammaticScroll(250);
   nextTick(()=>window.scrollTo?.(0,Math.max(0,Number(saved.scrollY)||0)));
   resume.value=null;
 }
@@ -378,6 +379,7 @@ function showJson(){
   json();
   nextTick(()=>{
     exportField.value?.focus();
+    markProgrammaticScroll(250);
     exportField.value?.scrollIntoView?.({block:'center'});
   });
 }
