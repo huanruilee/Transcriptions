@@ -1458,7 +1458,7 @@ const filteredSessions = computed(() => {
 // 導讀／原始提綱／討論問題＋書籤＋科判目錄的收合狀態（預設收合，正文優先）
 const prepDetailsRef = ref<HTMLDetailsElement | null>(null);
 const prepOpen = ref(false);
-// 展開時才掛載內容（v-if）：關閉的 <details> 仍會留著整棵子樹，Chromium 首次捲動會多出一段長工作。
+// 關閉的 <details> 若僅靠原生 content-visibility: hidden，Chromium 首次捲動仍可能觸發長工作；改由 CSS .reader-prep:not([open]) > .reader-prep-body { display: none } 跳過排版同時保留 DOM 與 textContent。
 // 不綁 :open，避免 toggle 事件非同步回寫把剛展開的區塊又關掉。
 function openPrepDetails() {
   prepOpen.value = true;
@@ -4179,6 +4179,9 @@ if (typeof window !== 'undefined') {
 }
 .reader-prep-body {
   padding-top: 16px;
+}
+.reader-prep:not([open]) > .reader-prep-body {
+  display: none;
 }
 .crumb-home {
   cursor: pointer;
