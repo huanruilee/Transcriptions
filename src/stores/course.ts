@@ -131,10 +131,10 @@ export const useCourseStore = defineStore('course', {
         master: '如性法師',
         path: 'courses/三主要道',
         mediaType: 'video/youtube',
-        sessionCount: 24,
-        updatedAt: '2026-11-20',
+        sessionCount: 27,
+        updatedAt: '2027-01-02',
         description:
-          '如性法師 2022 年起之研討課程，共 24 講。依《三主要道》偈頌講述出離心、菩提心與空性正見的修道次第。',
+          '如性法師 2022 年起之研討課程，共 27 講。依《三主要道》偈頌講述出離心、菩提心與空性正見的修道次第。',
       },
       {
         id: 'pusa-jiu-shi-zhe-yang-cheng-fo',
