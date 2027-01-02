@@ -294,6 +294,7 @@ class TestBatchWrite(FlagCloseoutBase):
     def test_replace_failure_names_committed_files(self):
         p1 = os.path.join(self.tmp, "a.json")
         p2 = os.path.join(self.tmp, "b.json")
+        p3 = os.path.join(self.tmp, "c.json")
         real_replace = os.replace
         calls = {"n": 0}
 
@@ -306,12 +307,16 @@ class TestBatchWrite(FlagCloseoutBase):
         os.replace = flaky
         try:
             with self.assertRaises(self.fc.InputError) as ctx:
-                self.fc.write_json_batch([(p1, {"x": 1}), (p2, {"x": 2})])
+                self.fc.write_json_batch([(p1, {"x": 1}), (p2, {"x": 2}), (p3, {"x": 3})])
         finally:
             os.replace = real_replace
         self.assertIn("committed", str(ctx.exception))
         self.assertTrue(os.path.exists(p1))
         self.assertFalse(os.path.exists(p2))
+        self.assertFalse(os.path.exists(p3))
+        # remaining staged .tmp files are cleaned up
+        self.assertFalse(os.path.exists(p2 + ".tmp"))
+        self.assertFalse(os.path.exists(p3 + ".tmp"))
 
 
 class TestInvariantNodeTest(FlagCloseoutBase):

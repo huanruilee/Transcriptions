@@ -57,14 +57,6 @@ def read_json(path):
         return json.load(fh)
 
 
-def write_json(path, value):
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(value, fh, ensure_ascii=False, indent=1)
-        fh.write("\n")
-    os.replace(tmp, path)
-
-
 def write_json_batch(pairs):
     """Two-phase batch write: stage every .tmp first, then os.replace all.
 
@@ -91,10 +83,15 @@ def write_json_batch(pairs):
             pass
         raise InputError("staging write failed, nothing replaced: %s" % exc)
     committed = []
-    for tmp, path in staged:
+    for idx, (tmp, path) in enumerate(staged):
         try:
             os.replace(tmp, path)
         except OSError as exc:
+            for leftover_tmp, _ in staged[idx:]:
+                try:
+                    os.remove(leftover_tmp)
+                except OSError:
+                    pass
             raise InputError("replace failed; already committed: %s (%s)" % (committed or "none", exc))
         committed.append(path)
     return committed
