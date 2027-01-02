@@ -26,7 +26,7 @@
     {
       "path": "courses/2025釋量論第二品大組共學/sessions/session_01.json",
       "hashScope": "transcript-evidence/v1",
-      "sha256": "b420888a54b2fb00bfcfe471d6568cbee97880d9583b1730f33e56d7f951150c",
+      "sha256": "d666e9eaa59782e5ceb08b68d6699e324bafadaa8cd4b6568c90df03e20b7c31",
       "purpose": "Pins the published transcript evidence while allowing separately reviewed derived metadata such as contentOverview and processing timestamps."
     }
   ],
@@ -42,5 +42,20 @@
     "operationalChecks": "The listed evidence may support source identity, CUDA ASR execution, timestamp structure, and temporary-media cleanup claims.",
     "notEstablished": "The listed evidence does not establish sentence-level editorial correctness, semantic fidelity, or production publication approval.",
     "publicationState": "BLOCKED_REVIEW_REQUIRED"
-  }
+  },
+  "reviewedArtifactDigests": {
+    "reviews/evidence/study-group-2025/playlist-01/review.md": "fd614df0ba8bffd1d3345fb13a7e482b07c85627ce44421052012f5d7a51d061",
+    "reviews/evidence/study-group-2025/playlist-01/run_manifest.json": "77578d24b3f4e716096cbaf59fe0b7f63828d7a87daf12b1459bf0f3b63ef5de",
+    "reviews/evidence/study-group-2025/playlist-01/content_review_manifest.json": "a7bb3107b109cd741666bade2b08042451d1e974c4df51223b72d002067f5834",
+    "courses/2025釋量論第二品大組共學/sessions/session_01.json": "fc5a899915e2720a7f8616af5e4b67e1e0e6427af0394ba0e9f882ccb71c4d4f"
+  },
+  "transcriptEvidenceUpdates": [
+    {
+      "path": "courses/2025釋量論第二品大組共學/sessions/session_01.json",
+      "reviewedSha256": "b420888a54b2fb00bfcfe471d6568cbee97880d9583b1730f33e56d7f951150c",
+      "currentSha256": "d666e9eaa59782e5ceb08b68d6699e324bafadaa8cd4b6568c90df03e20b7c31",
+      "reviewedByThisBundle": false,
+      "reason": "session_01 transcript text de-identified (段二 去識別化); reviewedCommit evidence digest retained separately."
+    }
+  ]
 }
