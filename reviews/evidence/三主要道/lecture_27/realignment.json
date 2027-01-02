@@ -1,7 +1,7 @@
 {
  "schema": "session-realignment/v1",
  "sessionId": "session_27",
- "generatedAt": "2027-01-02T10:55:23+08:00",
+ "generatedAt": "2027-01-02T14:29:28+08:00",
  "reason": "新講次 intake：以 raw ASR 時間 + offset 20.7s 確定性對齊；rawText 逐字切分自 raw ASR，未手改時間。",
  "sourceOfTruth": "reviews/evidence/三主要道/lecture_27/raw_asr.json",
  "method": {
@@ -9,10 +9,10 @@
   "rawText": "raw_full[錨點j : 錨點j+1]，逐字原樣切分，覆蓋全部 raw 字元且無重疊",
   "time": "依字元位置在所屬 raw segment 內線性內插後加 timeAlignment.offsetSec = 20.7（official-gdrive-mp3 + envelope cross-correlation vs YouTube audio）",
   "offsetSec": 20.7,
-  "similarityRatio": 0.8895
+  "similarityRatio": 0.889
  },
  "invariants": {
-  "sentences": 68,
+  "sentences": 69,
   "rawSegmentCount": 287,
   "rawCharCount": 7230,
   "rawTextCharSum": 7230,

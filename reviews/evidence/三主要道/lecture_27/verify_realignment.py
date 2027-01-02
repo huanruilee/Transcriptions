@@ -26,7 +26,7 @@ from pathlib import Path
 import opencc
 
 HERE = Path(__file__).resolve()
-ROOT = HERE.parents[4]  # <repo>/reviews/evidence/三主要道/lecture_26 -> <repo>
+ROOT = HERE.parents[4]  # <repo>/reviews/evidence/三主要道/lecture_27 -> <repo>
 RAW = str(HERE.parent / 'raw_asr.json')
 SESS = str(ROOT / 'courses' / '三主要道' / 'sessions' / 'session_27.json')
 TOLERANCE = 0.011  # seconds; interpolation is rounded to 2 decimals
