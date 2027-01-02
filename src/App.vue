@@ -1,5 +1,5 @@
 <template>
-  <div class="app-root" :class="{ 'video-mini-active': videoMode === 'mini', 'reader-scroll-locked': playerStore.isUserScrolling, 'hide-review-marks': !uiStore.showReviewMarks, 'pure-reading': uiStore.pureReadingMode }" :style="{ '--font-scale': uiStore.fontSizeRatio, '--sidebar-width': `${sidebarWidth}px` }">
+  <div ref="appRootRef" class="app-root" :class="{ 'video-mini-active': videoMode === 'mini', 'hide-review-marks': !uiStore.showReviewMarks, 'pure-reading': uiStore.pureReadingMode }" :style="{ '--font-scale': uiStore.fontSizeRatio, '--sidebar-width': `${sidebarWidth}px` }">
     <main v-if="isCourseChooserOpen" id="course-chooser" class="course-chooser">
       <button
         v-if="canResumeReading"
@@ -435,7 +435,7 @@
           <summary class="reader-prep-summary">個人書籤、科判目錄、導讀與原始課程提綱</summary>
           <div class="reader-prep-body">
         <!-- 內容全部留在 DOM（<details> 收合時原生隱藏），書籤深連結、release 文字比對與導讀證據都不受收合影響 -->
-        <BookmarkPanel :loading="isLoading" :course-id="courseStore.currentCourseId" :session-id="currentSessionId" :sentences="paragraphs.flatMap(p => p.sentences || [])" @seek="seekToTime" />
+        <BookmarkPanel :loading="isLoading" :course-id="courseStore.currentCourseId" :session-id="currentSessionId" :sentences="allParagraphSentences" @seek="seekToTime" />
         <!-- 雙視角科判手風琴 (對齊 V1) -->
         <TOCAccordion
           v-if="!hasEmptyTranscript && currentTocTree.length > 0"
@@ -868,57 +868,14 @@
       </main>
     </div>
 
-    <!-- 浮動操作單一入口：一顆主鈕（回到播放處，一次點擊即回當前播放句並恢復跟隨）＋可展開收合選單（提綱位置）。 -->
-    <div
-      v-if="playerStore.isUserScrolling"
-      class="floating-reader-actions"
-      data-testid="floating-reader-actions"
-      :class="{ collapsed: !floatingActionsExpanded }"
-      @keydown.esc="floatingActionsExpanded = false"
-    >
-      <!-- DOM 順序：入口在前、選單在後（Tab 由展開鈕往後即進入選單）；視覺靠 column-reverse 讓選單在上。 -->
-      <div class="floating-actions-entry" data-testid="floating-actions-entry">
-        <button
-          id="fab-return-playing"
-          class="floating-fab floating-fab-return"
-          data-testid="floating-return-playing"
-          type="button"
-          aria-label="回到目前播放處"
-          title="回到目前播放處"
-          @click="returnToPlaying"
-        >回到播放處</button>
-        <button
-          ref="floatingActionsToggleRef"
-          class="floating-fab floating-fab-toggle"
-          type="button"
-          :data-testid="floatingActionsExpanded ? 'floating-actions-collapse' : 'floating-actions-expand'"
-          :aria-expanded="floatingActionsExpanded"
-          aria-controls="floating-actions-menu"
-          :aria-label="floatingActionsExpanded ? '收合操作選單' : '展開操作選單'"
-          :title="floatingActionsExpanded ? '收合操作選單' : '展開操作選單'"
-          @click="toggleFloatingActions"
-        ><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="floatingActionsExpanded ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'" /></svg></button>
-      </div>
-      <div
-        :hidden="!floatingActionsExpanded"
-        id="floating-actions-menu"
-        class="floating-actions-menu"
-        data-testid="floating-actions-menu"
-        role="group"
-        aria-label="浮動操作選單"
-      >
-        <span id="scroll-lock-indicator" class="scroll-lock-indicator" role="status" aria-live="polite">手動滾動中</span>
-        <button
-          id="fab-open-toc-position"
-          class="floating-fab floating-fab-toc"
-          data-testid="floating-open-toc"
-          type="button"
-          aria-label="展開目錄並跳到目前提綱位置"
-          title="展開目錄並跳到目前提綱位置"
-          @click="openCurrentTOCPosition"
-        >跳到提綱位置</button>
-      </div>
-    </div>
+    <FloatingReaderActions
+      ref="floatingActionsRef"
+      :expanded="floatingActionsExpanded"
+      @return-to-playing="returnToPlaying"
+      @toggle="toggleFloatingActions"
+      @collapse="floatingActionsExpanded = false"
+      @open-toc="openCurrentTOCPosition"
+    />
 
     <CopyrightNotice />
 
@@ -1183,6 +1140,7 @@ import StudyGuideDrawer from './components/StudyGuideDrawer.vue';
 import SessionLoadError from './components/SessionLoadError.vue';
 import TrustStatusLabel from './components/TrustStatusLabel.vue';
 import ViewsSheet from './components/ViewsSheet.vue';
+import FloatingReaderActions from './components/FloatingReaderActions.vue';
 import CopyrightNotice from './components/CopyrightNotice.vue';
 import ReaderNotice from './components/ReaderNotice.vue';
 import MobileReaderControls from './components/MobileReaderControls.vue';
@@ -1267,7 +1225,16 @@ const isAudioLoading = ref(false);
 // 音檔「確定失敗」才顯示不可用橫幅；載入中只显示載入中（P1-5）。
 const audioLoadFailed = ref(false);
 const floatingActionsExpanded = ref(false);
-const floatingActionsToggleRef = ref<HTMLButtonElement | null>(null);
+const floatingActionsRef = ref<{ focusToggle: () => void } | null>(null);
+const appRootRef = ref<HTMLElement | null>(null);
+const allParagraphSentences = computed(() => paragraphs.value.flatMap((p) => p.sentences || []));
+watch(
+  () => playerStore.isUserScrolling,
+  (locked) => {
+    appRootRef.value?.classList.toggle('reader-scroll-locked', locked);
+  },
+  { immediate: true, flush: 'post' },
+);
 const FLOATING_ACTIONS_KEY = 'transcriptions-reader:v1:floating-actions-collapsed';
 const isCourseChooserOpen = ref(false);
 const suggestionFetchEnabled = ref(false);
@@ -2242,7 +2209,7 @@ watch(floatingActionsExpanded, (expanded) => {
   if (expanded) return;
   const active = document.activeElement as HTMLElement | null;
   const focusLost = !active || active === document.body || Boolean(active.closest?.('#floating-actions-menu'));
-  if (focusLost) floatingActionsToggleRef.value?.focus();
+  if (focusLost) floatingActionsRef.value?.focusToggle();
 });
 
 let deepLinkSyncTimer: ReturnType<typeof setTimeout> | null = null;
@@ -4414,14 +4381,6 @@ if (typeof window !== 'undefined') {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
-/* mini 時 FAB 上移避開小窗 */
-.video-mini-active .floating-fab {
-  bottom: calc(var(--player-height, 80px) + 120px);
-}
-.video-mini-active .floating-fab-toc {
-  bottom: calc(var(--player-height, 80px) + 166px);
-}
-
 .youtube-iframe {
   position: absolute;
   top: 0;
@@ -4887,55 +4846,6 @@ if (typeof window !== 'undefined') {
 .sentence-citation-btn { margin-left: 0.35rem; padding: 0 0.28rem; border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-muted); background: transparent; font-size: 0.72rem; cursor: pointer; opacity: 0.55; }
 .sentence-citation-btn:hover, .sentence-citation-btn:focus-visible { opacity: 1; color: var(--primary-color); }
 .audio-unavailable-banner { margin: 0.75rem 0; padding: 0.65rem 0.8rem; border: 1px solid #f2c078; border-radius: 8px; color: #7c4a03; background: #fff7e6; }
-
-/* 手動滾動狀態條 (對齊 V1) */
-.scroll-lock-indicator {
-  position: fixed;
-  bottom: calc(var(--player-height) + 16px);
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: var(--primary-color);
-  color: white;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 0.82rem;
-  font-weight: 500;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-  z-index: 90;
-  animation: fadeIn 0.2s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translate(-50%, 8px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
-}
-
-/* 浮動 FAB */
-.floating-fab {
-  position: fixed;
-  bottom: calc(var(--player-height) + 16px);
-  right: 24px;
-  background-color: var(--accent-color);
-  color: white;
-  border: none;
-  border-radius: 999px;
-  padding: 8px 16px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  cursor: pointer;
-  z-index: 80;
-  transition: transform var(--transition-fast);
-}
-
-
-.floating-fab:hover {
-  transform: scale(1.05);
-}
-
-.floating-fab-toc {
-  bottom: calc(var(--player-height) + 62px);
-}
 
 /* 置底固定播放器 */
 .fixed-player {
@@ -5591,79 +5501,6 @@ if (typeof window !== 'undefined') {
 
 .toc-anchor-icon svg { width: 1em; height: 1em; }
 
-/* 浮動操作單一入口：.floating-actions-entry（回到播放處＋收合/展開 chevron）為常駐，
-   .floating-actions-menu（狀態 chip＋跳到提綱位置）展開時顯示、收合時以 hidden 保留節點。 */
-.floating-reader-actions {
-  position: fixed;
-  right: 24px;
-  bottom: calc(var(--player-height, 80px) + 16px);
-  z-index: 120;
-  display: flex;
-  /* DOM 為「入口 → 選單」，column-reverse 讓選單視覺上位於入口上方。 */
-  flex-direction: column-reverse;
-  align-items: flex-end;
-  gap: 8px;
-  max-width: min(360px, calc(100vw - 24px));
-  pointer-events: none;
-}
-
-.floating-actions-entry,
-.floating-actions-menu {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  pointer-events: none;
-}
-
-.floating-actions-menu {
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-/* 收合時保留節點（aria-controls 指向的目標必須存在）但隱藏；hidden 屬性優先於 display:flex。 */
-.floating-actions-menu[hidden] { display: none; }
-
-.floating-reader-actions .floating-fab,
-.floating-reader-actions .scroll-lock-indicator {
-  position: static;
-  transform: none;
-  bottom: auto;
-  right: auto;
-  left: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: max-content;
-  max-width: 100%;
-  min-height: 40px;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 8px 16px;
-  pointer-events: auto;
-  white-space: nowrap;
-  animation: none;
-}
-
-.floating-reader-actions .scroll-lock-indicator {
-  background-color: var(--primary-color);
-  border-radius: 20px;
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 500;
-  /* 純狀態文字，不擋下方句子點擊。 */
-  pointer-events: none;
-}
-
-.floating-reader-actions .floating-fab-toggle {
-  width: 40px;
-  min-width: 40px;
-  padding: 8px 0;
-}
-
-.floating-reader-actions .floating-fab-toggle svg { display: block; }
-
 .rate-btn,
 .toc-trigger-btn {
   white-space: nowrap;
@@ -5715,26 +5552,6 @@ if (typeof window !== 'undefined') {
     max-width: none;
     min-height: 42px;
     box-sizing: border-box;
-  }
-
-  .floating-reader-actions {
-    right: max(12px, env(safe-area-inset-right, 0px));
-    bottom: calc(var(--player-height, 80px) + env(safe-area-inset-bottom, 0px) + 12px);
-    max-width: calc(100vw - 24px);
-    align-items: flex-end;
-  }
-
-  .floating-reader-actions .floating-fab,
-  .floating-reader-actions .scroll-lock-indicator {
-    min-height: 42px;
-    padding: 9px 12px;
-    font-size: 0.78rem;
-  }
-
-  .floating-reader-actions .floating-fab-toggle {
-    width: 42px;
-    min-width: 42px;
-    padding: 9px 0;
   }
 
   .fixed-player {
@@ -5975,4 +5792,157 @@ if (typeof window !== 'undefined') {
   }
 }
 
+</style>
+
+<style>
+/* mini 時 FAB 上移避開小窗 */
+.video-mini-active .floating-fab {
+  bottom: calc(var(--player-height, 80px) + 120px);
+}
+.video-mini-active .floating-fab-toc {
+  bottom: calc(var(--player-height, 80px) + 166px);
+}
+
+/* 手動滾動狀態條 (對齊 V1) */
+.scroll-lock-indicator {
+  position: fixed;
+  bottom: calc(var(--player-height) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--primary-color);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  z-index: 90;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* 浮動 FAB */
+.floating-fab {
+  position: fixed;
+  bottom: calc(var(--player-height) + 16px);
+  right: 24px;
+  background-color: var(--accent-color);
+  color: white;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  z-index: 80;
+  transition: transform var(--transition-fast);
+}
+
+.floating-fab:hover {
+  transform: scale(1.05);
+}
+
+.floating-fab-toc {
+  bottom: calc(var(--player-height) + 62px);
+}
+
+/* 浮動操作單一入口：.floating-actions-entry（回到播放處＋收合/展開 chevron）為常駐，
+   .floating-actions-menu（狀態 chip＋跳到提綱位置）展開時顯示、收合時以 hidden 保留節點。 */
+.floating-reader-actions {
+  position: fixed;
+  right: 24px;
+  bottom: calc(var(--player-height, 80px) + 16px);
+  z-index: 120;
+  display: flex;
+  /* DOM 為「入口 → 選單」，column-reverse 讓選單視覺上位於入口上方。 */
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: min(360px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.floating-actions-entry,
+.floating-actions-menu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.floating-actions-menu {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* 收合時保留節點（aria-controls 指向的目標必須存在）但隱藏；hidden 屬性優先於 display:flex。 */
+.floating-actions-menu[hidden] { display: none; }
+
+.floating-reader-actions .floating-fab,
+.floating-reader-actions .scroll-lock-indicator {
+  position: static;
+  transform: none;
+  bottom: auto;
+  right: auto;
+  left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 16px;
+  pointer-events: auto;
+  white-space: nowrap;
+  animation: none;
+}
+
+.floating-reader-actions .scroll-lock-indicator {
+  background-color: var(--primary-color);
+  border-radius: 20px;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 500;
+  /* 純狀態文字，不擋下方句子點擊。 */
+  pointer-events: none;
+}
+
+.floating-reader-actions .floating-fab-toggle {
+  width: 40px;
+  min-width: 40px;
+  padding: 8px 0;
+}
+
+.floating-reader-actions .floating-fab-toggle svg { display: block; }
+
+@media (max-width: 768px) {
+  .floating-reader-actions {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(var(--player-height, 80px) + env(safe-area-inset-bottom, 0px) + 12px);
+    max-width: calc(100vw - 24px);
+    align-items: flex-end;
+  }
+
+  .floating-reader-actions .floating-fab,
+  .floating-reader-actions .scroll-lock-indicator {
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: 0.78rem;
+  }
+
+  .floating-reader-actions .floating-fab-toggle {
+    width: 42px;
+    min-width: 42px;
+    padding: 9px 0;
+  }
+}
 </style>

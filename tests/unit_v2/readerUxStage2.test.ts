@@ -12,13 +12,15 @@ import { createMediaSessionController } from '../../src/utils/mediaSession';
 import { createJsonResourceCache } from '../../src/utils/jsonResourceCache';
 
 const appSource = fs.readFileSync(path.resolve(__dirname, '../../src/App.vue'), 'utf8');
+const floatingSource = fs.readFileSync(path.resolve(__dirname, '../../src/components/FloatingReaderActions.vue'), 'utf8');
+const readerUiSource = `${appSource}\n${floatingSource}`;
 
 describe('Reader UX Stage 2 contracts', () => {
   it('手機浮動操作應由單一堆疊容器管理，且控制項不依賴文件 emoji', () => {
-    expect(appSource).toContain('floating-reader-actions');
-    expect(appSource).toContain('data-testid="floating-return-playing"');
-    expect(appSource).toContain('data-testid="floating-open-toc"');
-    expect(appSource).toContain('<svg');
+    expect(readerUiSource).toContain('floating-reader-actions');
+    expect(readerUiSource).toContain('data-testid="floating-return-playing"');
+    expect(readerUiSource).toContain('data-testid="floating-open-toc"');
+    expect(readerUiSource).toContain('<svg');
     expect(appSource).not.toContain('📄 下載逐字稿');
     expect(appSource).not.toContain('📑 科判');
   });
