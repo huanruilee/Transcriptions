@@ -434,9 +434,8 @@
         >
           <summary class="reader-prep-summary">個人書籤、科判目錄、導讀與原始課程提綱</summary>
           <div class="reader-prep-body">
-        <!-- 書籤面板常駐掛載（書籤深連結 ?bookmarkId= 與既有書籤定位都靠它），其餘較重內容展開才掛載 -->
+        <!-- 內容全部留在 DOM（<details> 收合時原生隱藏），書籤深連結、release 文字比對與導讀證據都不受收合影響 -->
         <BookmarkPanel :loading="isLoading" :course-id="courseStore.currentCourseId" :session-id="currentSessionId" :sentences="paragraphs.flatMap(p => p.sentences || [])" @seek="seekToTime" />
-        <template v-if="prepOpen">
         <!-- 雙視角科判手風琴 (對齊 V1) -->
         <TOCAccordion
           v-if="!hasEmptyTranscript && currentTocTree.length > 0"
@@ -493,7 +492,6 @@
             </li>
           </ol>
         </section>
-        </template>
           </div>
         </details>
 
