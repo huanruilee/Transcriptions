@@ -32,6 +32,35 @@ async function activeSentenceGeometry(page: import('@playwright/test').Page, id:
 
 const floatingActions = (page: import('@playwright/test').Page) => page.locator('[data-testid="floating-reader-actions"]');
 
+/** 等待視窗捲動完全靜止（連續 250ms scrollY 不變），取代固定 sleep。 */
+async function waitScrollSettled(page: import('@playwright/test').Page) {
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    let lastY = window.scrollY;
+    let lastChangeAt = performance.now();
+    const deadline = performance.now() + 10000;
+    const tick = () => {
+      if (window.scrollY !== lastY) { lastY = window.scrollY; lastChangeAt = performance.now(); }
+      if (performance.now() - lastChangeAt >= 250 || performance.now() > deadline) { resolve(); return; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }));
+}
+
+/** 等待程式捲動抑制窗口結束（scrollend 後短尾收斂），取代固定 2200/600ms 等待。 */
+async function waitProgrammaticWindowClosed(page: import('@playwright/test').Page) {
+  await expect.poll(
+    async () => page.evaluate(() => (window as any).__TEST_API__.isProgrammaticScrollWindow()),
+    { timeout: 10000 },
+  ).toBe(false);
+}
+
+/** 自動跟隨捲到當前播放句：等捲動落地且抑制窗口結束，下一步的手動捲動才不會被吞掉。 */
+async function waitFollowSettled(page: import('@playwright/test').Page) {
+  await waitScrollSettled(page);
+  await waitProgrammaticWindowClosed(page);
+}
+
 test.describe('P0-2 回到播放處一次點擊（連續測試）', () => {
   test('捲離 → 單擊回播放處並恢復跟隨，可重複；換講／鍵盤捲動狀態轉換正確', async ({ page }, testInfo) => {
     const isMobile = testInfo.project.name !== 'desktop';
@@ -49,20 +78,22 @@ test.describe('P0-2 回到播放處一次點擊（連續測試）', () => {
     await page.evaluate(() => (window as any).__TEST_API__.tick(600));
     await expect.poll(async () => (await getState(page)).activeSentenceId).not.toBeNull();
     expect((await getState(page)).isUserScrolling).toBe(false);
-    await page.waitForTimeout(2200); // 讓自動跟隨的程式捲動抑制窗口（2000ms）結束
+    // 等自動跟隨的程式捲動落地＋抑制窗口結束（poll，不固定睡 2200ms）
+    await waitFollowSettled(page);
 
     for (let cycle = 0; cycle < 2; cycle += 1) {
       // 狀態二：使用者手動捲離（window scrollBy 即真實捲動手勢）
       await page.evaluate((delta) => window.scrollBy(0, delta), cycle === 0 ? 1400 : -1400);
-      await page.waitForTimeout(500);
       await expect.poll(async () => (await getState(page)).isUserScrolling).toBe(true);
       await expect(floatingActions(page)).toBeVisible();
-      await expect(page.locator('[data-testid="floating-actions-menu"]')).toHaveCount(0);
+      await expect(page.locator('[data-testid="floating-actions-menu"]')).toBeHidden();
 
-      // 手動捲離狀態必須持久（舊行為 4 秒後自動到期，入口就消失了）
-      await page.waitForTimeout(5200);
-      expect((await getState(page)).isUserScrolling).toBe(true);
-      await expect(floatingActions(page)).toBeVisible();
+      // 手動捲離狀態必須持久（舊行為 4 秒後自動到期，入口就消失了）；首輪跨過 4 秒門檻驗一次。
+      if (cycle === 0) {
+        await page.waitForTimeout(4200);
+        expect((await getState(page)).isUserScrolling).toBe(true);
+        await expect(floatingActions(page)).toBeVisible();
+      }
 
       // 狀態三：一次點擊 → 捲回當前播放句＋恢復跟隨
       await page.locator('[data-testid="floating-return-playing"]').click();
@@ -74,7 +105,7 @@ test.describe('P0-2 回到播放處一次點擊（連續測試）', () => {
       expect(geometry!.top).toBeLessThan(geometry!.viewportHeight);
       expect(geometry!.offsetFromCenter).toBeLessThanOrEqual(geometry!.viewportHeight * 0.35);
       // 程式捲動抑制窗口（forceInstant 250ms）結束後，下一次手動捲動才不會被誤判為程式捲動
-      await page.waitForTimeout(600);
+      await waitProgrammaticWindowClosed(page);
     }
 
     // 鍵盤手勢：抑制窗口內用 PageDown 捲動，必須立刻算手動捲離（窗口被手勢解除，不能吞掉）
@@ -89,7 +120,7 @@ test.describe('P0-2 回到播放處一次點擊（連續測試）', () => {
     await expect.poll(async () => (await getState(page)).isUserScrolling).toBe(false);
 
     // 換講：手動捲離中切換到另一講，新講必須回到「跟隨中」，浮動入口消失
-    await page.waitForTimeout(600);
+    await waitProgrammaticWindowClosed(page);
     await page.evaluate(() => window.scrollBy(0, 1400));
     await expect.poll(async () => (await getState(page)).isUserScrolling).toBe(true);
     await page.evaluate(() => (window as any).__TEST_API__.loadSession('21'));
@@ -103,7 +134,7 @@ test.describe('P0-2 回到播放處一次點擊（連續測試）', () => {
     await expect.poll(async () => (await getState(page)).sessionId, { timeout: 20000 }).toBe('22');
     await expect.poll(async () => (await getState(page)).sentenceCount, { timeout: 30000 }).toBeGreaterThan(20);
     await page.evaluate(() => (window as any).__TEST_API__.tick(600));
-    await page.waitForTimeout(2200); // 等自動跟隨的平滑捲動抑制窗口（2000ms）結束
+    await waitFollowSettled(page);
     expect((await getState(page)).isUserScrolling).toBe(false);
 
     if (!isMobile) {
@@ -124,7 +155,7 @@ test.describe('P0-2 回到播放處一次點擊（連續測試）', () => {
       // 展開手風琴會造成版面 scroll anchoring（scrollY 位移）→ 可能已是手動捲離；
       // TOC 錨點是明確導覽，點下去必須跳到目標句並回到跟隨中。
       await expect.poll(async () => (await getState(page)).isUserScrolling).toBe(false);
-      await page.waitForTimeout(800);
+      await waitScrollSettled(page);
       const geometry = await activeSentenceGeometry(page, (await getState(page)).activeSentenceId);
       expect(geometry).not.toBeNull();
       expect(geometry!.bottom).toBeGreaterThan(0);

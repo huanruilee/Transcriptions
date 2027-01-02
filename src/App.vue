@@ -861,6 +861,7 @@
           @click="returnToPlaying"
         >回到播放處</button>
         <button
+          ref="floatingActionsToggleRef"
           class="floating-fab floating-fab-toggle"
           type="button"
           :data-testid="floatingActionsExpanded ? 'floating-actions-collapse' : 'floating-actions-expand'"
@@ -872,7 +873,7 @@
         ><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="floatingActionsExpanded ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'" /></svg></button>
       </div>
       <div
-        v-if="floatingActionsExpanded"
+        :hidden="!floatingActionsExpanded"
         id="floating-actions-menu"
         class="floating-actions-menu"
         data-testid="floating-actions-menu"
@@ -1238,6 +1239,7 @@ const isAudioLoading = ref(false);
 // 音檔「確定失敗」才顯示不可用橫幅；載入中只显示載入中（P1-5）。
 const audioLoadFailed = ref(false);
 const floatingActionsExpanded = ref(false);
+const floatingActionsToggleRef = ref<HTMLButtonElement | null>(null);
 const FLOATING_ACTIONS_KEY = 'transcriptions-reader:v1:floating-actions-collapsed';
 const isCourseChooserOpen = ref(false);
 const suggestionFetchEnabled = ref(false);
@@ -1798,7 +1800,8 @@ function jumpToMatch(index: number) {
     const el = document.getElementById(match.sentenceId);
     if (el) {
       // 搜尋命中不是播放位置：主動進入手動捲離，讓浮動入口出現、下一句不會把畫面拉回播放處。
-      playerStore.handleUserScroll();
+      // 關閉自動跟隨時本來就不跟隨，不該因此掛上「回到播放處」浮動入口。
+      if (uiStore.autoFollow) playerStore.handleUserScroll();
       scrollToTargetProgrammatic(el);
     }
   }, 20);
@@ -2139,6 +2142,15 @@ function setFloatingActionsCollapsed(value: boolean) {
 function toggleFloatingActions() {
   setFloatingActionsCollapsed(floatingActionsExpanded.value);
 }
+
+// Escape（或任何收合）把選單隱藏後，若焦點還在選單內／已被丟回 body，退回展開鈕（focus restore）。
+// 註：menu 節點以 hidden 保留，焦點留在被 hidden 的按鈕上瀏覽器會把它丟回 body，故兩者都要接。
+watch(floatingActionsExpanded, (expanded) => {
+  if (expanded) return;
+  const active = document.activeElement as HTMLElement | null;
+  const focusLost = !active || active === document.body || Boolean(active.closest?.('#floating-actions-menu'));
+  if (focusLost) floatingActionsToggleRef.value?.focus();
+});
 
 let deepLinkSyncTimer: ReturnType<typeof setTimeout> | null = null;
 watch(() => [playerStore.currentTime, playerStore.activeSentenceId], ([time, sentenceId]) => {
@@ -2588,6 +2600,9 @@ function onScrollGestureKey(e: KeyboardEvent) {
 const INTERACTIVE_SELECTOR = 'button, a, input, textarea, select, label, summary, [role="button"], [contenteditable="true"]';
 
 function onPointerGesture(e: PointerEvent) {
+  // 側欄內點擊（目錄樹、側欄捲動條）與主視窗捲動無關，不得提前解除主視窗的程式捲動抑制窗口；
+  // 與 onUserScroll 的 isEventInsideSidebar(e) 排除對齊。
+  if (isEventInsideSidebar(e)) return;
   // 只有「非互動區域」的 pointerdown（例如拖曳捲軸、點空白處）才算手勢；
   // 點按鈕（回到播放處、TOC 錨點、展開選單）本身會觸發程式捲動，不能解除抑制窗口。
   const target = e.target as Element | null;
@@ -3102,6 +3117,10 @@ async function loadSession(sessionId: string,options:{skipProofreadGuard?:boolea
     });
 
     if (!isCurrentLoad()) return;
+    // 段落落地（整頁高度由 0 變成完整內容）也會送出 window scroll；
+    // 慢網路下 fetch 可能超過 loadSession 開頭那次 300ms 抑制窗口，故落地前再標一次，
+    // 否則會被 onUserScroll 誤判成手動捲離、浮動「回到播放處」入口常駐。
+    markProgrammaticScroll(600);
     paragraphs.value = parsedParagraphs;
 
     const allSentences = parsedParagraphs.flatMap((p: any) => p.sentences);
@@ -3638,6 +3657,7 @@ if (typeof window !== 'undefined') {
     },
     loadSession: (sid: string) => loadSession(sid),
     waitForInitialLoad: () => initialReaderLoad,
+    isProgrammaticScrollWindow: () => isProgrammaticScrollWindow(),
   };
 }
 </script>
@@ -5397,7 +5417,7 @@ if (typeof window !== 'undefined') {
 .toc-anchor-icon svg { width: 1em; height: 1em; }
 
 /* 浮動操作單一入口：.floating-actions-entry（回到播放處＋收合/展開 chevron）為常駐，
-   .floating-actions-menu（狀態 chip＋跳到提綱位置）只在展開時出現。 */
+   .floating-actions-menu（狀態 chip＋跳到提綱位置）展開時顯示、收合時以 hidden 保留節點。 */
 .floating-reader-actions {
   position: fixed;
   right: 24px;
@@ -5426,6 +5446,9 @@ if (typeof window !== 'undefined') {
   align-items: flex-end;
   gap: 8px;
 }
+
+/* 收合時保留節點（aria-controls 指向的目標必須存在）但隱藏；hidden 屬性優先於 display:flex。 */
+.floating-actions-menu[hidden] { display: none; }
 
 .floating-reader-actions .floating-fab,
 .floating-reader-actions .scroll-lock-indicator {
