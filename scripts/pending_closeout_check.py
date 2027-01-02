@@ -30,10 +30,12 @@ def main():
     ap.add_argument("--root", default=".")
     ap.add_argument("--course", default="courses/20261129-朝聖正行開示")
     ap.add_argument("--default-clear", action="store_true")
+    ap.add_argument("--ref", default=None, help="default reviewDecisionRef for verdicts lacking ref")
     args = ap.parse_args()
 
     try:
-        verdicts = load_verdicts(args.verdicts, default_clear=args.default_clear)
+        verdicts = load_verdicts(args.verdicts, default_clear=args.default_clear,
+                                 default_ref=args.ref)
     except InputError as exc:
         print(json.dumps({"pass": False, "errors": [str(exc)], "error_count": 1},
                          ensure_ascii=False, indent=1))

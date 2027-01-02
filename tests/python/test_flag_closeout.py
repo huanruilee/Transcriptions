@@ -186,6 +186,19 @@ class TestFailClosedInputs(FlagCloseoutBase):
         self.write_verdicts([{"lecture": "../01", "id": "s1", "verdict": "clear"}])
         self.assertEqual(self.run_cli(FLAG)[0], 2)
 
+    def test_non_utf8_verdict_file_is_exit_2(self):
+        with open(self.vfile, "wb") as fh:
+            fh.write(b"\xff")
+        self.assertEqual(self.run_cli(FLAG)[0], 2)
+        self.assertEqual(self.run_cli(CHECK)[0], 2)
+        self.assertEqual(self.run_cli(FLAG, "--check")[0], 2)
+
+    def test_pending_check_accepts_ref(self):
+        self.write_verdicts([{"lecture": "01", "id": "s1", "verdict": "clear"}])
+        self.assertEqual(self.run_cli(FLAG, "--ref", "sweep:a")[0], 0)
+        self.assertEqual(self.run_cli(CHECK, "--ref", "sweep:a")[0], 0)
+        self.assertEqual(self.run_cli(CHECK)[0], 1)
+
 
 class TestApplySemantics(FlagCloseoutBase):
     def test_apply_clear_and_keep_then_idempotent(self):
@@ -261,6 +274,44 @@ class TestApplySemantics(FlagCloseoutBase):
                               "ref": "sweep:b"}])
         self.assertEqual(self.run_cli(FLAG, "--check")[0], 1)
         self.assertEqual(self.run_cli(CHECK)[0], 1)
+
+
+class TestBatchWrite(FlagCloseoutBase):
+    def setUp(self):
+        super().setUp()
+        sys.path.insert(0, os.path.join(REPO, "scripts"))
+        import flag_closeout as fc
+        self.fc = fc
+
+    def test_staging_failure_replaces_nothing(self):
+        p1 = os.path.join(self.tmp, "a.json")
+        p2 = os.path.join(self.tmp, "no-such-dir", "b.json")
+        with self.assertRaises(self.fc.InputError):
+            self.fc.write_json_batch([(p1, {"x": 1}), (p2, {"x": 2})])
+        self.assertFalse(os.path.exists(p1))
+        self.assertFalse(os.path.exists(p1 + ".tmp"))
+
+    def test_replace_failure_names_committed_files(self):
+        p1 = os.path.join(self.tmp, "a.json")
+        p2 = os.path.join(self.tmp, "b.json")
+        real_replace = os.replace
+        calls = {"n": 0}
+
+        def flaky(src, dst):
+            calls["n"] += 1
+            if calls["n"] == 2:
+                raise OSError("boom")
+            return real_replace(src, dst)
+
+        os.replace = flaky
+        try:
+            with self.assertRaises(self.fc.InputError) as ctx:
+                self.fc.write_json_batch([(p1, {"x": 1}), (p2, {"x": 2})])
+        finally:
+            os.replace = real_replace
+        self.assertIn("committed", str(ctx.exception))
+        self.assertTrue(os.path.exists(p1))
+        self.assertFalse(os.path.exists(p2))
 
 
 class TestInvariantNodeTest(FlagCloseoutBase):

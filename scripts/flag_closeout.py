@@ -38,7 +38,6 @@ VERDICT_TO_DECISION = {"clear": "cleared", "fixed": "fixed", "keep": "keep_pendi
 ITEM_KEYS = frozenset(("lecture", "id", "verdict", "ref", "why"))
 LECTURE_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-DATE_STAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$")
 
 
 class InputError(ValueError):
@@ -66,6 +65,41 @@ def write_json(path, value):
     os.replace(tmp, path)
 
 
+def write_json_batch(pairs):
+    """Two-phase batch write: stage every .tmp first, then os.replace all.
+
+    If staging fails nothing is replaced (temp files removed). If a replace
+    fails midway the error names the files already committed.
+    """
+    staged = []
+    try:
+        for path, value in pairs:
+            tmp = path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(value, fh, ensure_ascii=False, indent=1)
+                fh.write("\n")
+            staged.append((tmp, path))
+    except OSError as exc:
+        for tmp, _ in staged:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+        try:
+            os.remove(path + ".tmp")
+        except OSError:
+            pass
+        raise InputError("staging write failed, nothing replaced: %s" % exc)
+    committed = []
+    for tmp, path in staged:
+        try:
+            os.replace(tmp, path)
+        except OSError as exc:
+            raise InputError("replace failed; already committed: %s (%s)" % (committed or "none", exc))
+        committed.append(path)
+    return committed
+
+
 def portable_ref_ok(ref):
     """repo-portable identifier: no absolute/home paths, no backslashes, no .gx10/."""
     if not isinstance(ref, str) or not ref.strip():
@@ -83,8 +117,9 @@ def portable_ref_ok(ref):
 
 def load_verdicts(path, default_clear=False, default_ref=None):
     try:
-        raw = open(path, encoding="utf-8").read().strip()
-    except OSError as exc:
+        with open(path, encoding="utf-8") as fh:
+            raw = fh.read().strip()
+    except (OSError, UnicodeDecodeError) as exc:
         raise InputError("cannot read verdict file %s: %s" % (path, exc))
     if not raw:
         raise InputError("verdict file is empty: %s" % path)
@@ -300,10 +335,11 @@ def run(root, course, verdicts, check=False, today=None):
         if not check:
             report["aborted"] = True
         return report
+    committed = write_json_batch([(path, session) for path, session, _, _ in pending_writes])
     for path, session, lecture, changed in pending_writes:
-        write_json(path, session)
         report["changed_sentences"] += changed
         report["changed_lectures"].append({"lecture": lecture, "changed": changed})
+    report["written_files"] = len(committed)
     return report
 
 
