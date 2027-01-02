@@ -45,8 +45,9 @@ test('朝聖正行 session-22：手機與桌機 Stage 2 版面、控制項與持
   await page.evaluate(() => window.scrollTo(0, 420));
   const floatingActions = page.locator('[data-testid="floating-reader-actions"]');
   await expect(floatingActions).toBeVisible();
-  // 單一入口（預設收合）：只有「回到播放處」主鈕＋展開 chevron，選單不出現。
-  await expect(page.locator('[data-testid="floating-actions-menu"]')).toHaveCount(0);
+  // 單一入口（預設收合）：只有「回到播放處」主鈕＋展開 chevron，選單不出現（節點保留但 hidden，aria-controls 目標存在）。
+  await expect(page.locator('[data-testid="floating-actions-menu"]')).toBeHidden();
+  await expect(page.locator('#floating-actions-menu')).toHaveCount(1);
   await expect(page.locator('[data-testid="floating-actions-entry"]')).toBeVisible();
   const entryRects = await page.locator('[data-testid="floating-actions-entry"] > button').evaluateAll((elements) => elements.map((element) => {
     const rect = element.getBoundingClientRect();
@@ -80,9 +81,17 @@ test('朝聖正行 session-22：手機與桌機 Stage 2 版面、控制項與持
   const expandedViewport = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth }));
   expect(expandedViewport.scrollWidth).toBeLessThanOrEqual(expandedViewport.width);
 
+  // Escape 收合：焦點必須退回展開鈕（不能掉回 body），選單節點保留但隱藏。
+  await page.locator('[data-testid="floating-open-toc"]').focus();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-testid="floating-actions-menu"]')).toBeHidden();
+  await expect(page.locator('[data-testid="floating-actions-expand"]')).toBeFocused();
+  await expandToggle.click();
+  await expect(page.locator('[data-testid="floating-actions-menu"]')).toBeVisible();
+
   // 再點一次收合，回到單一入口。
   await page.locator('[data-testid="floating-actions-collapse"]').click();
-  await expect(page.locator('[data-testid="floating-actions-menu"]')).toHaveCount(0);
+  await expect(page.locator('[data-testid="floating-actions-menu"]')).toBeHidden();
   await expect(page.locator('[data-testid="floating-actions-expand"]')).toHaveAttribute('aria-expanded', 'false');
 
   await page.evaluate(() => localStorage.setItem('transcriptions-reader:v1', JSON.stringify({

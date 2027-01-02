@@ -143,6 +143,9 @@ describe('P0-2 三態跟隨狀態機（跟隨中／手動捲離／恢復跟隨�
     // 點按鈕（回到播放處、TOC 錨點）本身會觸發程式捲動，不得算成解除窗口的手勢
     expect(appSource).toContain('INTERACTIVE_SELECTOR');
     expect(appSource).toContain('target.closest(INTERACTIVE_SELECTOR)');
+    // 側欄內點擊與主視窗無關，必須排除（與 onUserScroll 的 isEventInsideSidebar 對齊）
+    const pointerBody = sliceBetween(appSource, 'function onPointerGesture(e: PointerEvent)', 'function onUserScroll(e?: Event)');
+    expect(pointerBody).toContain('if (isEventInsideSidebar(e)) return;');
     expect(appSource).toContain('markProgrammaticScroll(options.forceInstant ? 250 : 2000)');
     // onUserScroll：scroll 事件落在抑制窗口內直接忽略，且不再傳 timeout 給 store
     const onUserScrollBody = sliceBetween(appSource, 'function onUserScroll(e?: Event)', 'function syncReaderHeaderHeight()');
@@ -189,6 +192,10 @@ describe('P0-2 三態跟隨狀態機（跟隨中／手動捲離／恢復跟隨�
     // 先斷言存在，再斷言順序：indexOf 回 -1 時「小於」恆真，舊寫法是空洞斷言。
     expect(suppressIdx).toBeGreaterThanOrEqual(0);
     expect(suppressIdx).toBeLessThan(loadBody.indexOf('paragraphs.value = [];'));
+    // 段落落地（fetch 可能已超過開頭那次 300ms 窗口）前必須再標一次，慢網路下才不會被誤判成手動捲離。
+    const landingIdx = loadBody.indexOf('paragraphs.value = parsedParagraphs;');
+    expect(landingIdx).toBeGreaterThan(suppressIdx);
+    expect(loadBody.slice(0, landingIdx)).toContain('markProgrammaticScroll(600);');
     const emptyBody = sliceBetween(appSource, 'function showEmptyTranscriptState()', 'function ');
     expect(emptyBody).toContain('playerStore.resetScrollLock();');
     expect(emptyBody).toContain('markProgrammaticScroll(300);');
@@ -203,9 +210,9 @@ describe('P0-2 三態跟隨狀態機（跟隨中／手動捲離／恢復跟隨�
     expect(paragraphBody).toContain('playerStore.resetScrollLock();');
   });
 
-  it('搜尋跳轉（非播放位置）進入手動捲離，浮動入口才會出現', () => {
+  it('搜尋跳轉（非播放位置）進入手動捲離，浮動入口才會出現；關閉自動跟隨時不掛入口', () => {
     const jumpBody = sliceBetween(appSource, 'function jumpToMatch(index: number)', 'function handleNextMatch(');
-    expect(jumpBody).toContain('playerStore.handleUserScroll();');
+    expect(jumpBody).toContain('if (uiStore.autoFollow) playerStore.handleUserScroll();');
     expect(jumpBody).toContain('scrollToTargetProgrammatic(el)');
   });
 
@@ -222,6 +229,13 @@ describe('P0-2 三態跟隨狀態機（跟隨中／手動捲離／恢復跟隨�
     expect(appSource).not.toContain('role="menuitem"');
     expect(appSource).toContain('role="group"');
     expect(appSource).toContain('aria-controls="floating-actions-menu"');
+    // aria-controls 指向的節點收合時仍存在（保留節點＋hidden），不是 v-if 移除
+    expect(appSource).toContain(':hidden="!floatingActionsExpanded"');
+    expect(appSource).not.toContain('v-if="floatingActionsExpanded"');
+    expect(appSource).toContain('.floating-actions-menu[hidden] { display: none; }');
+    // Escape 收合後焦點退回展開鈕
+    expect(appSource).toContain('ref="floatingActionsToggleRef"');
+    expect(appSource).toContain('floatingActionsToggleRef.value?.focus()');
     expect(appSource).toContain('flex-direction: column-reverse;');
     // onCloseModal 也會收合
     expect(appSource).toContain('floatingActionsExpanded.value = false;\n        annotationStore.closeEditor();');
