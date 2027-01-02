@@ -27,6 +27,7 @@ describe('🎨 UI V2 Revamp: Desktop & Mobile UX Specifications', () => {
   let drawerCssContent = '';
   let playerCssContent = '';
   let appVueContent = '';
+  let floatingActionsContent = '';
   let tocAccordionContent = '';
 
   before(() => {
@@ -35,6 +36,7 @@ describe('🎨 UI V2 Revamp: Desktop & Mobile UX Specifications', () => {
     drawerCssContent = fs.readFileSync(path.join(ROOT, 'src/css/drawer.css'), 'utf-8');
     playerCssContent = fs.readFileSync(path.join(ROOT, 'src/css/playerV2.css'), 'utf-8');
     appVueContent = fs.readFileSync(path.join(ROOT, 'src/App.vue'), 'utf-8');
+    floatingActionsContent = fs.readFileSync(path.join(ROOT, 'src/components/FloatingReaderActions.vue'), 'utf-8');
     tocAccordionContent = fs.readFileSync(path.join(ROOT, 'src/components/TOCAccordion.vue'), 'utf-8');
   });
 
@@ -126,9 +128,10 @@ describe('🎨 UI V2 Revamp: Desktop & Mobile UX Specifications', () => {
   });
 
   test('7. Separate TOC-position button contract', () => {
-    assert.match(appVueContent, /id="fab-open-toc-position"/, 'App must provide a separate TOC-position button');
+    assert.match(floatingActionsContent, /id="fab-open-toc-position"/, 'App must provide a separate TOC-position button');
     assert.match(appVueContent, /function openCurrentTOCPosition/, 'TOC-position button must have its own action');
-    assert.match(appVueContent, /@click="returnToPlaying"/, 'Original return-to-playing action must remain independent');
+    assert.match(appVueContent, /@return-to-playing="returnToPlaying"/, 'Original return-to-playing action must remain independent');
+    assert.match(floatingActionsContent, /@click="emit\('return-to-playing'\)"/, 'Original return-to-playing button must remain independent');
     assert.match(appVueContent, /ref="tocAccordionRef"/, 'App must keep a ref to the TOC accordion');
     assert.match(appVueContent, /openCurrentTOCPosition/, 'TOC-position button must reveal the current TOC position');
     assert.match(tocAccordionContent, /defineExpose\(\{ revealCurrentPosition \}\)/, 'TOC must expose its reveal action');
