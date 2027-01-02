@@ -110,6 +110,11 @@ test.describe('P0-2 回到播放處一次點擊（連續測試）', () => {
       // TOC 錨點跳轉（桌面側欄手風琴）：跟隨中點錨點 → 時間跳轉並捲到該句，仍為跟隨中
       // 用 DOM 展開手風琴、dispatchEvent 點擊錨點：不讓 Playwright 的自動捲動汙染「手動捲離」狀態。
       // 用 dispatchEvent 觸發 summary 的 Vue handler（避免 Playwright 自動捲動造成假的手動捲離）
+      const prep = page.locator('details.reader-prep');
+      if (await prep.count() && !(await prep.evaluate((el: HTMLDetailsElement) => el.open))) {
+        await prep.locator('summary').first().click();
+        await expect.poll(() => prep.evaluate((el: HTMLDetailsElement) => el.open)).toBe(true);
+      }
       await page.locator('details#toc-accordion-root > summary').first().dispatchEvent('click');
       const anchors = page.locator('a.toc-link[data-toc-position-id]');
       await expect(anchors.first()).toBeVisible();

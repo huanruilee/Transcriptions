@@ -21,7 +21,13 @@ let observer: ResizeObserver | undefined;
 function measure() {
   const element = content.value;
   if (!element) return;
-  overflows.value = element.scrollHeight > parseFloat(getComputedStyle(element).lineHeight) * 2 + 1;
+  const styles = getComputedStyle(element);
+  const lineHeight = parseFloat(styles.lineHeight) || 0;
+  // 收合行數由 CSS 變數 --notice-lines 決定（桌機 2 行、≤768px 1 行），
+  // 量測用同一行數，否則兩行提醒在手機被截掉第 2 行卻不出現展開鈕。
+  const clampLines = parseFloat(styles.getPropertyValue('--notice-lines'));
+  const lines = Number.isFinite(clampLines) && clampLines > 0 ? clampLines : 2;
+  overflows.value = lineHeight > 0 && element.scrollHeight > lineHeight * lines + 1;
   if (!overflows.value) expanded.value = false;
 }
 
@@ -47,7 +53,8 @@ onBeforeUnmount(() => observer?.disconnect());
 .reader-notice-text.is-collapsed {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: var(--notice-lines, 2);
+  line-clamp: var(--notice-lines, 2);
   overflow: hidden;
 }
 button {

@@ -13,10 +13,10 @@ describe('secondary reader text contrast',()=>{
 });
 
 describe('accent／placeholder token 對比（半透明底色需 alpha 合成後重算）',()=>{
- const themes:{theme:string;sidebar:string;card:string;input:string}[]=[
-  {theme:'parchment',sidebar:'#F2ECE1',card:'#FFFFFF',input:'#FFFFFF'},
-  {theme:'zen-dark',sidebar:'#121110',card:'#22201E',input:'#1B1A19'},
-  {theme:'sepia',sidebar:'#E7DCB8',card:'#FAF5E8',input:'#FCF9F2'},
+ const themes:{theme:string;bg:string;sidebar:string;card:string;input:string}[]=[
+  {theme:'parchment',bg:'#FAF8F5',sidebar:'#F2ECE1',card:'#FFFFFF',input:'#FFFFFF'},
+  {theme:'zen-dark',bg:'#191817',sidebar:'#121110',card:'#22201E',input:'#1B1A19'},
+  {theme:'sepia',bg:'#F3EBD9',sidebar:'#E7DCB8',card:'#FAF5E8',input:'#FCF9F2'},
  ];
  const rgb=(hex:string)=>[0,2,4].map(i=>parseInt(hex.slice(1+i,3+i),16));
  const over=(fg:string,alpha:number,bg:string)=>{const f=rgb(fg),b=rgb(bg);return '#'+f.map((v,i)=>Math.round(v*alpha+b[i]*(1-alpha)).toString(16).padStart(2,'0')).join('');};
@@ -36,6 +36,18 @@ describe('accent／placeholder token 對比（半透明底色需 alpha 合成後
     [placeholder,t.card,'placeholder on card-bg'],
    ];
    for(const [fg,bg,label] of combos) expect(ratio(fg,bg),`${t.theme} ${label}`).toBeGreaterThanOrEqual(4.5);
+  });
+  it(`${t.theme} 段落地標卡（toc-anchor）token 對比 ≥ 4.5:1`,()=>{
+   const block=css.match(new RegExp(`body\\[data-theme='${t.theme}'\\] \\{([^}]+)`))![1];
+   const color=(name:string)=>block.match(new RegExp(`--${name}: (#[a-fA-F0-9]{6})`))![1];
+   const boxAlpha:Record<string,number>={parchment:.03,'zen-dark':.05,sepia:.04}[t.theme]!;
+   const boxOver=(base:string)=>t.theme==='zen-dark'?over('#FFFFFF',boxAlpha,base):over('#000000',boxAlpha,base);
+   const tocCombos:[string,string,string][]=[
+    [color('primary-color'),boxOver(t.bg),'.toc-anchor-title on --box-bg/bg-color'],
+    [color('primary-color'),boxOver(t.card),'.toc-anchor-page on --box-bg/card-bg'],
+    [color('accent-color'),boxOver(t.card),'.toc-anchor-ts on --box-bg/card-bg'],
+   ];
+   for(const [fg,bg,label] of tocCombos) expect(ratio(fg,bg),`${t.theme} ${label}`).toBeGreaterThanOrEqual(4.5);
   });
  }
 });
