@@ -4,9 +4,11 @@
 讀一份句級 verdict 檔，核對 session SSOT：
   - clear / fixed 的句子：reviewNeeded 必須 false 且 reviewDecision 相符
   - keep 的句子：reviewDecision 必須是 keep_pending 且 reviewNeeded 仍 true
-再輸出分佈報告（total_pending / cleared / fixed / keep_pending / open /
-legacy_flagged / mismatch），任何 mismatch → exit 1（擋 merge）。
---check 模式等同唯讀；本腳本永遠不寫檔。
+  - 所有裁決句：reviewDecidedAt 為 YYYY-MM-DD、reviewDecisionRef 與 verdict ref 相符
+再輸出分佈報告（total_pending / cleared / fixed / keep_pending /
+legacy_flagged / unflagged / mismatch）。
+exit code：0 pass / 1 mismatch（擋 merge）/ 2 error（輸入或結構錯誤，含缺 session 檔、缺 id）。
+本腳本永遠不寫檔。
 
 用法：
   python3 scripts/pending_closeout_check.py --verdicts <path> [--root .]
@@ -18,7 +20,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from flag_closeout import (VERDICT_TO_DECISION, check_state, flatten,  # noqa: E402
+from flag_closeout import (InputError, check_state, flatten,  # noqa: E402
                            load_verdicts, read_json, session_path)
 
 
@@ -30,14 +32,19 @@ def main():
     ap.add_argument("--default-clear", action="store_true")
     args = ap.parse_args()
 
-    verdicts = load_verdicts(args.verdicts, default_clear=args.default_clear)
+    try:
+        verdicts = load_verdicts(args.verdicts, default_clear=args.default_clear)
+    except InputError as exc:
+        print(json.dumps({"pass": False, "errors": [str(exc)], "error_count": 1},
+                         ensure_ascii=False, indent=1))
+        sys.exit(2)
     by_lecture = {}
     for v in verdicts:
         by_lecture.setdefault(v["lecture"], []).append(v)
 
     mismatches = []
     errors = []
-    dist = {"cleared": 0, "fixed": 0, "keep_pending": 0, "open": 0,
+    dist = {"cleared": 0, "fixed": 0, "keep_pending": 0,
             "legacy_flagged": 0, "unflagged": 0}
     total_pending = 0
     for lecture in sorted(by_lecture):
@@ -45,7 +52,11 @@ def main():
         if not os.path.exists(path):
             errors.append("missing session file: %s" % path)
             continue
-        session = read_json(path)
+        try:
+            session = read_json(path)
+        except (OSError, ValueError) as exc:
+            errors.append("cannot read session file %s: %s" % (path, exc))
+            continue
         smap = {s["id"]: s for s in flatten(session)}
         for v in by_lecture[lecture]:
             s = smap.get(v["id"])
@@ -82,7 +93,9 @@ def main():
         "pass": not mismatches and not errors,
     }
     print(json.dumps(report, ensure_ascii=False, indent=1))
-    sys.exit(0 if report["pass"] else 1)
+    if errors:
+        sys.exit(2)
+    sys.exit(0 if not mismatches else 1)
 
 
 if __name__ == "__main__":

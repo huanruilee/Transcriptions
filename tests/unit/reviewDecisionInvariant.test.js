@@ -37,13 +37,18 @@ test('reviewDecision fields are consistent with reviewNeeded across all sessions
     const session = JSON.parse(fs.readFileSync(file, 'utf8'));
     for (const s of sentencesOf(session)) {
       const dec = s.reviewDecision;
-      if (dec === undefined) continue;
+      if (dec === undefined) {
+        for (const orphan of ['reviewDecidedAt', 'reviewDecisionRef', 'reviewNoteHistory'])
+          if (s[orphan] !== undefined)
+            problems.push(`${rel} ${s.id}: orphan ${orphan} without reviewDecision`);
+        continue;
+      }
       if (!DECISIONS.has(dec)) { problems.push(`${rel} ${s.id}: bad reviewDecision=${dec}`); continue; }
       if (typeof s.reviewDecidedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.reviewDecidedAt))
         problems.push(`${rel} ${s.id}: reviewDecidedAt missing/bad`);
       if (typeof s.reviewDecisionRef !== 'string' || !s.reviewDecisionRef.trim())
         problems.push(`${rel} ${s.id}: reviewDecisionRef missing`);
-      else if (/(^\/|^~\/|\/home\/|\/Users\/|:\\\\|\.gx10\/)/.test(s.reviewDecisionRef))
+      else if (/(^\/|^~\/|\/home\/|\/Users\/|:\\|\.gx10\/)/.test(s.reviewDecisionRef))
         problems.push(`${rel} ${s.id}: reviewDecisionRef must be a portable id, got ${s.reviewDecisionRef}`);
       const flag = Boolean(s.reviewNeeded);
       if ((dec === 'cleared' || dec === 'fixed') && flag)
