@@ -4,7 +4,7 @@
  "mediaType": "video/youtube",
  "youtubeVideoId": "pEIbMZrLJ2o",
  "youtubeUrl": "https://www.youtube.com/watch?v=pEIbMZrLJ2o",
- "lastUpdated": "2027-01-02 14:38:44",
+ "lastUpdated": "2027-01-02 14:49:37",
  "publicationState": "candidate-review-required",
  "audioAvailable": true,
  "_meta": {
@@ -101,13 +101,13 @@
      "sentence": "seg-0015",
      "from": "升起了空正見",
      "to": "生起了空正見",
-     "basis": "全講慣用「生起」（raw「升起了空正劍」為同音誤辨）"
+     "basis": "全講慣用「生起」（raw（轉繁）「升起了空正劍」為同音誤辨）"
     },
     {
      "sentence": "seg-0067",
      "from": "情緒升起的當下",
      "to": "情緒生起的當下",
-     "basis": "全講慣用「生起」（raw「情緒升起」為同音誤辨）"
+     "basis": "全講慣用「生起」（raw（轉繁）「情緒升起」為同音誤辨）"
     }
    ]
   },
@@ -129,7 +129,8 @@
    "note": "文字層校正由 onepass 完成；rawText 全部原樣保留。校對階段（onepass 之後）文字層修正 6 處見 textFixesFromProofreader（seg-0048 補特伽羅我、seg-0038 境由自方成立、seg-0043 這是有法、seg-0064 自性、seg-0015／seg-0067 生起）。引文／同音誤辨共 10 句標 reviewNeeded=true（seg-0002、0004、0005、0025、0030、0038、0043、0048、0054、0067，見 reviewNeededNote 與 qualityReview.readerNotice）：已逐句以文本判讀裁決去留——無法由文字確證者一律保留原樣並標記待人工聽核，未以推測覆寫。correctionsPending=10 即上述已裁決保留待聽核之 10 句；hallucinationSuspects=1 指影片開頭 0–20.7 秒未覆蓋段未過濾 ASR 輸出「字幕志願者 楊茜茜」（疑幻覺，未寫入正文，已於 readerNotice 揭露）。兩項計數均為已裁決結果，非未決機器輸出；candidate 上線依 docs/TRANSCRIPTION_WORKFLOW.md §6 常設 candidate 授權，人工逐句聽核仍待進行。",
    "providerTrace": "本講 7 個 onepass chunks 實際由 eneural／eneural05（DeepSeek-V4.1-Flash-1214，GBX-01／GBX-05）回應（~/.hermes/logs/router_requests.jsonl 2027-01-02 10:40–10:44 紀錄），非本地 qwen；該 lane 為 Lee 2026-12-30 核定的逐字稿內容通道。",
    "adjudicatedBy": "default-orchestrator（文本判讀，未聽音）",
-   "reviewedAt": "2027-01-02T14:50:00+08:00"
+   "reviewedAt": "2027-01-02T14:49:37+08:00",
+   "authorization": "docs/TRANSCRIPTION_WORKFLOW.md §6「待閱校版可以先上線…人工逐句回聽不是待閱校發布的先決條件」＋ §8 紅線表「_meta.correctionsPending 與 hallucinationSuspects：0（或附人工裁決紀錄）」；派工依據：Kanban t_b0b7f2b5（Lee 2027-01-02 交辦本講以 candidate 狀態首次上線）；本紀錄為文本層（未聽音）逐句裁決，非人工聽核；聽核待進行並列於 qualityReview.readerNotice。"
   },
   "outlineAssignment": {
    "method": "依 raw ASR 時間 + timeAlignment.offsetSec 對應官方提綱 startSec（YouTube 時間軸）逐句歸章；跨章句（seg-0053 原合併第4章末句與第5章首句）依官方章界 1735s 拆為 seg-0053（第4章）與 seg-0053-2（第5章）；另有 3 句因字元比例內插使起始時間略早於官方章界 0.81–2.16 秒（seg-0046 早 1.24s、seg-0058 早 0.81s、seg-0067 早 2.16s），依講者章首語與官方章題歸入所屬章節並記於 overrides，未改任何句子時間；段落在章界切分，不跨章",
