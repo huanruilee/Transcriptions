@@ -75,7 +75,8 @@ test('paragraph headings come from the official playlist outline', () => {
 
 test('paragraph timestamps increase monotonically and stay within the recording', () => {
   const session = readJson(sessionPath);
-  const duration = 3710.4;
+  // 時間碼對齊 reader 內嵌的 YouTube 影片（3740 s），不是官方 MP3（3710.4 s）。
+  const duration = 3740;
   let previousStart = -1;
 
   for (const paragraph of session.paragraphs) {
@@ -91,6 +92,7 @@ test('sentence boundaries are individual ASR segments, never merged-unit ranges'
   const raw = readJson(path.join(evidenceDir, 'raw_asr.json'));
   const rawById = new Map(raw.segments.map((segment) => [segment.id, segment]));
   const sentences = session.paragraphs.flatMap((paragraph) => paragraph.sentences);
+  const offset = session._meta.timeAlignment.offsetSec ?? 0;
 
   // 每句都必須回溯到一個個別的 ASR 片段邊界。
   // 少數被切成單字／數字的碎片（「第」「123」「頁」等）會共用同一片段，
@@ -102,11 +104,11 @@ test('sentence boundaries are individual ASR segments, never merged-unit ranges'
     assert.ok(sentence.rawAsrSegmentId, `${sentence.id} lost its raw ASR segment link`);
     const segment = rawById.get(sentence.rawAsrSegmentId);
     assert.ok(segment, `${sentence.id} points at unknown raw segment ${sentence.rawAsrSegmentId}`);
-    assert.ok(sentence.start >= segment.start - 0.05,
+    assert.ok(sentence.start >= segment.start + offset - 0.05,
       `${sentence.id} starts before its ASR segment`);
-    assert.ok(sentence.end <= segment.end + 0.05,
+    assert.ok(sentence.end <= segment.end + offset + 0.05,
       `${sentence.id} ends after its ASR segment`);
-    if (sentence.start === segment.start && sentence.end === segment.end) exact += 1;
+    if (Math.abs(sentence.start - (segment.start + offset)) <= 0.011 && Math.abs(sentence.end - (segment.end + offset)) <= 0.011) exact += 1;
     else subdivided += 1;
   }
 

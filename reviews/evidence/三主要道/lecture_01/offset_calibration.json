@@ -1,0 +1,144 @@
+{
+ "schema": "offset-calibration/v1",
+ "session": "三主要道 session_01",
+ "method": "以本地 whisper-large-v3-turbo 轉寫 YouTube 影片（eergIaUzRQg）三段音訊（yt-dlp --download-sections --force-keyframes-at-cuts），用句文字對齊 session_01.json 既有時間碼（官方 MP3 時間軸），取每段句對差值中位數。",
+ "inputs": {
+  "officialMp3": {
+   "durationSec": 3710.4,
+   "source": "reviews/evidence/sanzhuyaodao/playlist-01/run_manifest.json (S1-fetch gdrive source.mp3)"
+  },
+  "youtube": {
+   "videoId": "eergIaUzRQg",
+   "durationSec": 3740,
+   "source": "https://www.youtube.com/watch?v=eergIaUzRQg"
+  }
+ },
+ "windows": [
+  {
+   "youtubeWindowSec": [
+    0,
+    90
+   ],
+   "asr": "whisper-large-v3-turbo @127.0.0.1:8010 (yt-dlp --force-keyframes-at-cuts 切片)",
+   "matchedSentences": 5,
+   "medianDeltaSec": 20.51,
+   "minDeltaSec": 20.5,
+   "maxDeltaSec": 20.67,
+   "samples": [
+    {
+     "sentenceId": "seg-0001",
+     "sentenceStart": 1.21,
+     "asrStart": 21.88,
+     "delta": 20.67,
+     "ratio": 0.86
+    },
+    {
+     "sentenceId": "seg-0004",
+     "sentenceStart": 17.61,
+     "asrStart": 38.12,
+     "delta": 20.51,
+     "ratio": 0.82
+    },
+    {
+     "sentenceId": "seg-0005",
+     "sentenceStart": 22.74,
+     "asrStart": 43.24,
+     "delta": 20.5,
+     "ratio": 0.75
+    },
+    {
+     "sentenceId": "seg-0008",
+     "sentenceStart": 45.07,
+     "asrStart": 65.58,
+     "delta": 20.51,
+     "ratio": 1.0
+    }
+   ]
+  },
+  {
+   "youtubeWindowSec": [
+    1800,
+    1900
+   ],
+   "asr": "whisper-large-v3-turbo @127.0.0.1:8010 (yt-dlp --force-keyframes-at-cuts 切片)",
+   "matchedSentences": 4,
+   "medianDeltaSec": 20.505,
+   "minDeltaSec": 20.49,
+   "maxDeltaSec": 20.53,
+   "samples": [
+    {
+     "sentenceId": "seg-0599",
+     "sentenceStart": 1826.94,
+     "asrStart": 1847.43,
+     "delta": 20.49,
+     "ratio": 0.75
+    },
+    {
+     "sentenceId": "seg-0606",
+     "sentenceStart": 1850.08,
+     "asrStart": 1870.6,
+     "delta": 20.52,
+     "ratio": 0.88
+    },
+    {
+     "sentenceId": "seg-0611",
+     "sentenceStart": 1862.13,
+     "asrStart": 1882.62,
+     "delta": 20.49,
+     "ratio": 0.91
+    },
+    {
+     "sentenceId": "seg-0612",
+     "sentenceStart": 1865.97,
+     "asrStart": 1886.5,
+     "delta": 20.53,
+     "ratio": 0.78
+    }
+   ]
+  },
+  {
+   "youtubeWindowSec": [
+    3400,
+    3740
+   ],
+   "asr": "whisper-large-v3-turbo @127.0.0.1:8010 (yt-dlp --force-keyframes-at-cuts 切片)",
+   "matchedSentences": 26,
+   "medianDeltaSec": 20.52,
+   "minDeltaSec": 19.19,
+   "maxDeltaSec": 23.28,
+   "samples": [
+    {
+     "sentenceId": "seg-1139",
+     "sentenceStart": 3410.12,
+     "asrStart": 3432.56,
+     "delta": 22.44,
+     "ratio": 0.82
+    },
+    {
+     "sentenceId": "seg-1143",
+     "sentenceStart": 3420.25,
+     "asrStart": 3442.43,
+     "delta": 22.18,
+     "ratio": 1.0
+    },
+    {
+     "sentenceId": "seg-1155",
+     "sentenceStart": 3445.75,
+     "asrStart": 3469.03,
+     "delta": 23.28,
+     "ratio": 0.96
+    },
+    {
+     "sentenceId": "seg-1168",
+     "sentenceStart": 3475.45,
+     "asrStart": 3496.05,
+     "delta": 20.6,
+     "ratio": 0.75
+    }
+   ]
+  }
+ ],
+ "adoptedOffsetSec": 20.5,
+ "conclusion": "三段窗格（開頭/中段/結尾）句對差值中位數為 20.51 / 20.52 / 20.52 秒，穩定一致；採 offsetSec=20.5 將 session_01.json 全數段落與句子時間平移，對齊 reader 內嵌 YouTube 影片時間軸。平移後第一句 21.71–22.79 對上影片語音「各位同學大家好」（ASR 21.88），影片 0–21.7 秒為頻道片頭音樂（非講述內容）。",
+ "note": "原始時間碼 1.21 s 落在 YouTube 影片片頭音樂段，點擊第一句會播到片頭音樂而非「各位同學大家好」。"
+}
