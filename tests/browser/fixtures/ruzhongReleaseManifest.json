@@ -1,0 +1,1474 @@
+{
+  "_schema": "tests/browser/fixtures/ruzhongReleaseManifest.json v1",
+  "_generated_by": "S3 (card t_03964117) 由 46 支 ruzhong*Release.spec.ts 逐檔抽取；交叉驗證每講 session JSON（verbatim 總數／待核數／badge 句 id）",
+  "_note": "每筆 lecture 的預期值都是獨立來源：原始 spec 的凍結常數（title／sourceOutlineText／verbatimSentenceCount／verbatimReviewBadgeCount／tocAnchors）＋該講 session JSON 衍生值（rows、verbatimSentences、reviewNeeded∪uncertainty）。新 spec 以 session JSON 衍生值當預期值，並把凍結常數當 drift 守衛（不符即紅）。",
+  "courseId": "ru-zhong-lun",
+  "courseRoot": "courses/入中論善顯密意疏/",
+  "count": 46,
+  "lectures": [
+    {
+      "id": "ruzhong01",
+      "lecture": "01",
+      "fragment": "session-01",
+      "sessionFile": "session_01.json",
+      "title": null,
+      "sourceOutlineText": "下棋",
+      "sentenceBadgeMode": "pendingItems",
+      "verbatimSentenceCount": 346,
+      "verbatimReviewBadgeCount": 146,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "原話校字對照",
+      "originalAudioLink": true,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong01-reader.png"
+    },
+    {
+      "id": "ruzhong38a",
+      "lecture": "38A",
+      "fragment": "session-38A",
+      "sessionFile": "session_38A.json",
+      "title": null,
+      "sourceOutlineText": "唯我",
+      "sentenceBadgeMode": "pendingItems",
+      "verbatimSentenceCount": 657,
+      "verbatimReviewBadgeCount": 241,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": true,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong38a-reader.png"
+    },
+    {
+      "id": "ruzhong38b",
+      "lecture": "38B",
+      "fragment": "session-38B",
+      "sessionFile": "session_38B.json",
+      "title": null,
+      "sourceOutlineText": "現行",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 256,
+      "verbatimReviewBadgeCount": 0,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong38b-reader.png"
+    },
+    {
+      "id": "ruzhong39a",
+      "lecture": "39A",
+      "fragment": "session-39A",
+      "sessionFile": "session_39A.json",
+      "title": null,
+      "sourceOutlineText": "遮無",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 583,
+      "verbatimReviewBadgeCount": 0,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong39a-reader.png"
+    },
+    {
+      "id": "ruzhong39b",
+      "lecture": "39B",
+      "fragment": "session-39B",
+      "sessionFile": "session_39B.json",
+      "title": null,
+      "sourceOutlineText": "具量施設處",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 263,
+      "verbatimReviewBadgeCount": 2,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong39b-reader.png"
+    },
+    {
+      "id": "ruzhong40a",
+      "lecture": "40A",
+      "fragment": "session-40A",
+      "sessionFile": "session_40A.json",
+      "title": null,
+      "sourceOutlineText": "趣生體",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 459,
+      "verbatimReviewBadgeCount": 1,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong40a-reader.png"
+    },
+    {
+      "id": "ruzhong40b",
+      "lecture": "40B",
+      "fragment": "session-40B",
+      "sessionFile": "session_40B.json",
+      "title": null,
+      "sourceOutlineText": "密意",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 455,
+      "verbatimReviewBadgeCount": 0,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong40b-reader.png"
+    },
+    {
+      "id": "ruzhong41a",
+      "lecture": "41A",
+      "fragment": "session-41A",
+      "sessionFile": "session_41A.json",
+      "title": null,
+      "sourceOutlineText": "安立處",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 573,
+      "verbatimReviewBadgeCount": 0,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong41a-reader.png"
+    },
+    {
+      "id": "ruzhong41b",
+      "lecture": "41B",
+      "fragment": "session-41B",
+      "sessionFile": "session_41B.json",
+      "title": null,
+      "sourceOutlineText": "教化",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 216,
+      "verbatimReviewBadgeCount": null,
+      "verbatimBadgeDerivedFromSession": true,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong41b-reader.png"
+    },
+    {
+      "id": "ruzhong42a",
+      "lecture": "42A",
+      "fragment": "session-42A",
+      "sessionFile": "session_42A.json",
+      "title": null,
+      "sourceOutlineText": "教化",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 549,
+      "verbatimReviewBadgeCount": 0,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong42a-reader.png"
+    },
+    {
+      "id": "ruzhong42b",
+      "lecture": "42B",
+      "fragment": "session-42B",
+      "sessionFile": "session_42B.json",
+      "title": null,
+      "sourceOutlineText": "密意",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 396,
+      "verbatimReviewBadgeCount": 1,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong42b-reader.png"
+    },
+    {
+      "id": "ruzhong43a",
+      "lecture": "43A",
+      "fragment": "session-43A",
+      "sessionFile": "session_43A.json",
+      "title": null,
+      "sourceOutlineText": "唯識",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 584,
+      "verbatimReviewBadgeCount": 0,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong43a-reader.png"
+    },
+    {
+      "id": "ruzhong43b",
+      "lecture": "43B",
+      "fragment": "session-43B",
+      "sessionFile": "session_43B.json",
+      "title": null,
+      "sourceOutlineText": "夢",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 342,
+      "verbatimReviewBadgeCount": 1,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong43b-reader.png"
+    },
+    {
+      "id": "ruzhong44a",
+      "lecture": "44A",
+      "fragment": "session-44A",
+      "sessionFile": "session_44A.json",
+      "title": null,
+      "sourceOutlineText": "夢",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 492,
+      "verbatimReviewBadgeCount": 0,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong44a-reader.png"
+    },
+    {
+      "id": "ruzhong44b",
+      "lecture": "44B",
+      "fragment": "session-44B",
+      "sessionFile": "session_44B.json",
+      "title": null,
+      "sourceOutlineText": "夢",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 379,
+      "verbatimReviewBadgeCount": 1,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong44b-reader.png"
+    },
+    {
+      "id": "ruzhong45a",
+      "lecture": "45A",
+      "fragment": "session-45A",
+      "sessionFile": "session_45A.json",
+      "title": null,
+      "sourceOutlineText": "夢",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 386,
+      "verbatimReviewBadgeCount": 0,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong45a-reader.png"
+    },
+    {
+      "id": "ruzhong45b",
+      "lecture": "45B",
+      "fragment": "session-45B",
+      "sessionFile": "session_45B.json",
+      "title": null,
+      "sourceOutlineText": "功能",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 444,
+      "verbatimReviewBadgeCount": 0,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong45b-reader.png"
+    },
+    {
+      "id": "ruzhong46a",
+      "lecture": "46A",
+      "fragment": "session-46A",
+      "sessionFile": "session_46A.json",
+      "title": null,
+      "sourceOutlineText": "眼根",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 550,
+      "verbatimReviewBadgeCount": 0,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong46a-reader.png"
+    },
+    {
+      "id": "ruzhong46b",
+      "lecture": "46B",
+      "fragment": "session-46B",
+      "sessionFile": "session_46B.json",
+      "title": null,
+      "sourceOutlineText": "比量",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 320,
+      "verbatimReviewBadgeCount": 0,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [],
+      "requireAssets": false,
+      "screenshot": "ruzhong46b-reader.png"
+    },
+    {
+      "id": "ruzhong47a",
+      "lecture": "47A",
+      "fragment": "session-47A",
+      "sessionFile": "session_47A.json",
+      "title": null,
+      "sourceOutlineText": "不淨觀",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 483,
+      "verbatimReviewBadgeCount": 0,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.146"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": true,
+          "matcher": "toContainText",
+          "value": "不淨觀"
+        }
+      ],
+      "requireAssets": false,
+      "screenshot": "ruzhong47a-reader.png"
+    },
+    {
+      "id": "ruzhong47b",
+      "lecture": "47B",
+      "fragment": "session-47B",
+      "sessionFile": "session_47B.json",
+      "title": null,
+      "sourceOutlineText": "等事",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 431,
+      "verbatimReviewBadgeCount": 1,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.148"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "有翳"
+        },
+        {
+          "paragraph": 18,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.149"
+        },
+        {
+          "paragraph": 27,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.150"
+        }
+      ],
+      "requireAssets": false,
+      "screenshot": "ruzhong47b-reader.png"
+    },
+    {
+      "id": "ruzhong48a",
+      "lecture": "48A",
+      "fragment": "session-48A",
+      "sessionFile": "session_48A.json",
+      "title": null,
+      "sourceOutlineText": "能所",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 617,
+      "verbatimReviewBadgeCount": 0,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.147"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "回看"
+        },
+        {
+          "paragraph": 14,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.148"
+        },
+        {
+          "paragraph": 30,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.153"
+        }
+      ],
+      "requireAssets": false,
+      "screenshot": "ruzhong48a-reader.png"
+    },
+    {
+      "id": "ruzhong48b",
+      "lecture": "48B",
+      "fragment": "session-48B",
+      "sessionFile": "session_48B.json",
+      "title": null,
+      "sourceOutlineText": "能所",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 223,
+      "verbatimReviewBadgeCount": 0,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.155"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "回憶"
+        },
+        {
+          "paragraph": 12,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.156"
+        },
+        {
+          "paragraph": 21,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.156"
+        }
+      ],
+      "requireAssets": false,
+      "screenshot": "ruzhong48b-reader.png"
+    },
+    {
+      "id": "ruzhong49a",
+      "lecture": "49A",
+      "fragment": "session-49A",
+      "sessionFile": "session_49A.json",
+      "title": null,
+      "sourceOutlineText": "所現境",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 502,
+      "verbatimReviewBadgeCount": 2,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.150"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "依他起"
+        },
+        {
+          "paragraph": 15,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.151"
+        },
+        {
+          "paragraph": 27,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.155"
+        }
+      ],
+      "requireAssets": false,
+      "screenshot": "ruzhong49a-reader.png"
+    },
+    {
+      "id": "ruzhong49b",
+      "lecture": "49B",
+      "fragment": "session-49B",
+      "sessionFile": "session_49B.json",
+      "title": "第 49B 堂 (下節) | 2017-07-08 | p.150",
+      "sourceOutlineText": "依他起",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 312,
+      "verbatimReviewBadgeCount": 2,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": null,
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.150"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "依他起"
+        },
+        {
+          "paragraph": 11,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.152"
+        },
+        {
+          "paragraph": 22,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.153"
+        }
+      ],
+      "requireAssets": false,
+      "screenshot": "ruzhong49b-reader.png"
+    },
+    {
+      "id": "ruzhong50a",
+      "lecture": "50A",
+      "fragment": "session-50A",
+      "sessionFile": "session_50A.json",
+      "title": "第 50A 堂 (上節) | 2017-07-15 | p.152",
+      "sourceOutlineText": "自證",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 462,
+      "verbatimReviewBadgeCount": 1,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-461",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.151"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "二諦論釋"
+        },
+        {
+          "paragraph": 10,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.153"
+        },
+        {
+          "paragraph": 16,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.154"
+        }
+      ],
+      "requireAssets": false,
+      "screenshot": "ruzhong50a-reader.png"
+    },
+    {
+      "id": "ruzhong50b",
+      "lecture": "50B",
+      "fragment": "session-50B",
+      "sessionFile": "session_50B.json",
+      "title": "第 50B 堂 (下節) | 2017-07-15 | p.154",
+      "sourceOutlineText": "自證",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 397,
+      "verbatimReviewBadgeCount": 1,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-396",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.154"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "縱許自證之難"
+        },
+        {
+          "paragraph": 6,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.155"
+        },
+        {
+          "paragraph": 11,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.156"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong50b-reader.png"
+    },
+    {
+      "id": "ruzhong51a",
+      "lecture": "51A",
+      "fragment": "session-51A",
+      "sessionFile": "session_51A.json",
+      "title": "第 51A 堂 (上節) | 2017-07-22 | p.155",
+      "sourceOutlineText": "自證",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 495,
+      "verbatimReviewBadgeCount": 3,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-398",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.155"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "同境相續與回憶的提問"
+        },
+        {
+          "paragraph": 17,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.156"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong51a-reader.png"
+    },
+    {
+      "id": "ruzhong51b",
+      "lecture": "51B",
+      "fragment": "session-51B",
+      "sessionFile": "session_51B.json",
+      "title": "第 51B 堂 (下節) | 2017-07-22 | p.157",
+      "sourceOutlineText": "自證",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 430,
+      "verbatimReviewBadgeCount": 6,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-419",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.157"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "回憶直接間接問題暫放"
+        },
+        {
+          "paragraph": 13,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.158"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong51b-reader.png"
+    },
+    {
+      "id": "ruzhong52a",
+      "lecture": "52A",
+      "fragment": "session-52A",
+      "sessionFile": "session_52A.json",
+      "title": "第 52A 堂 (上節) | 2017-07-29 | p.158",
+      "sourceOutlineText": "自證",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 523,
+      "verbatimReviewBadgeCount": 8,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-522",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.151"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "找書與回看偈頌"
+        },
+        {
+          "paragraph": 16,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.158"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong52a-reader.png"
+    },
+    {
+      "id": "ruzhong52b",
+      "lecture": "52B",
+      "fragment": "session-52B",
+      "sessionFile": "session_52B.json",
+      "title": "第 52B 堂 (下節) | 2017-07-29 | p.159",
+      "sourceOutlineText": "自證",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 392,
+      "verbatimReviewBadgeCount": 8,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-386",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.159"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "兩種現前與量"
+        },
+        {
+          "paragraph": 6,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.157"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong52b-reader.png"
+    },
+    {
+      "id": "ruzhong53a",
+      "lecture": "53A",
+      "fragment": "session-53A",
+      "sessionFile": "session_53A.json",
+      "title": "第 53A 堂 (上節) | 2017-08-05 | p.159",
+      "sourceOutlineText": "自證",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 487,
+      "verbatimReviewBadgeCount": 9,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-486",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.159"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "反難與精細建立"
+        },
+        {
+          "paragraph": 2,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.160"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong53a-reader.png"
+    },
+    {
+      "id": "ruzhong53b",
+      "lecture": "53B",
+      "fragment": "session-53B",
+      "sessionFile": "session_53B.json",
+      "title": "第 53B 堂 (下節) | 2017-08-05 | p.162",
+      "sourceOutlineText": "增益",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 426,
+      "verbatimReviewBadgeCount": 13,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-425",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.162"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "四倒及聞法"
+        },
+        {
+          "paragraph": 1,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.163"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong53b-reader.png"
+    },
+    {
+      "id": "ruzhong54a",
+      "lecture": "54A",
+      "fragment": "session-54A",
+      "sessionFile": "session_54A.json",
+      "title": "第 54A 堂 (上節) | 2017-08-12 | p.165",
+      "sourceOutlineText": "外境",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 473,
+      "verbatimReviewBadgeCount": 19,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-472",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.165"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "回顧依他起與外境所破"
+        },
+        {
+          "paragraph": 9,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.165"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong54a-reader.png"
+    },
+    {
+      "id": "ruzhong54b",
+      "lecture": "54B",
+      "fragment": "session-54B",
+      "sessionFile": "session_54B.json",
+      "title": "第 54B 堂 (下節) | 2017-08-12 | p.166",
+      "sourceOutlineText": "外境",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 402,
+      "verbatimReviewBadgeCount": 21,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-400",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.166"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "現前地菩薩與三有唯識"
+        },
+        {
+          "paragraph": 11,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.167"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong54b-reader.png"
+    },
+    {
+      "id": "ruzhong55a",
+      "lecture": "55A",
+      "fragment": "session-55A",
+      "sessionFile": "session_55A.json",
+      "title": "第 55A 堂 (上節) | 2017-08-19 | p.168",
+      "sourceOutlineText": "外境",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 377,
+      "verbatimReviewBadgeCount": 25,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-376",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.168"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "心從癡業生與緣起"
+        },
+        {
+          "paragraph": 14,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.170"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong55a-reader.png"
+    },
+    {
+      "id": "ruzhong55b",
+      "lecture": "55B",
+      "fragment": "session-55B",
+      "sessionFile": "session_55B.json",
+      "title": "第 55B 堂 (下節) | 2017-08-19 | p.171",
+      "sourceOutlineText": "外境",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 470,
+      "verbatimReviewBadgeCount": 25,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-469",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.171"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "三圈與四五類分法"
+        },
+        {
+          "paragraph": 14,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.172"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong55b-reader.png"
+    },
+    {
+      "id": "ruzhong56a",
+      "lecture": "56A",
+      "fragment": "session-56A",
+      "sessionFile": "session_56A.json",
+      "title": "第 56A 堂 (上節) | 2017-09-16 | p.170",
+      "sourceOutlineText": "唯名安立",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 368,
+      "verbatimReviewBadgeCount": 29,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-367",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.170"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "熟悉與軟體更新"
+        },
+        {
+          "paragraph": 16,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.170"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong56a-reader.png"
+    },
+    {
+      "id": "ruzhong56b",
+      "lecture": "56B",
+      "fragment": "session-56B",
+      "sessionFile": "session_56B.json",
+      "title": "第 56B 堂 (下節) | 2017-09-16 | p.171",
+      "sourceOutlineText": "如來藏",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 557,
+      "verbatimReviewBadgeCount": 32,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-556",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.170"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "續上節未解問答"
+        },
+        {
+          "paragraph": 9,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.173"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong56b-reader.png"
+    },
+    {
+      "id": "ruzhong57a",
+      "lecture": "57A",
+      "fragment": "session-57A",
+      "sessionFile": "session_57A.json",
+      "title": "第 57A 堂 (上節) | 2017-09-23 | p.175",
+      "sourceOutlineText": "密意",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 519,
+      "verbatimReviewBadgeCount": 32,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-518",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.175"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "開場3D譬喻與信心"
+        },
+        {
+          "paragraph": 6,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.170"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong57a-reader.png"
+    },
+    {
+      "id": "ruzhong57b",
+      "lecture": "57B",
+      "fragment": "session-57B",
+      "sessionFile": "session_57B.json",
+      "title": "第 57B 堂 (下節) | 2017-09-23 | p.176",
+      "sourceOutlineText": "不了義",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 478,
+      "verbatimReviewBadgeCount": 36,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-477",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.175"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "學員追問破與立"
+        },
+        {
+          "paragraph": 6,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.175"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong57b-reader.png"
+    },
+    {
+      "id": "ruzhong58a",
+      "lecture": "58A",
+      "fragment": "session-58A",
+      "sessionFile": "session_58A.json",
+      "title": "第 58A 堂 (上節) | 2017-09-30 | p.177",
+      "sourceOutlineText": "共生",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 541,
+      "verbatimReviewBadgeCount": 44,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-540",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.177"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "自然與自性先辨"
+        },
+        {
+          "paragraph": 2,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.177"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong58a-reader.png"
+    },
+    {
+      "id": "ruzhong58b",
+      "lecture": "58B",
+      "fragment": "session-58B",
+      "sessionFile": "session_58B.json",
+      "title": "第 58B 堂 (下節) | 2017-09-30 | p.179",
+      "sourceOutlineText": "正因",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 356,
+      "verbatimReviewBadgeCount": 39,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-355",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.179"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "中秋前供養提醒"
+        },
+        {
+          "paragraph": 1,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.179"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong58b-reader.png"
+    },
+    {
+      "id": "ruzhong59a",
+      "lecture": "59A",
+      "fragment": "session-59A",
+      "sessionFile": "session_59A.json",
+      "title": "第 59A 堂 (上節) | 2017-10-14 | p.182",
+      "sourceOutlineText": "稠雲",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 441,
+      "verbatimReviewBadgeCount": 45,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-440",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.182"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "藏漢難度與釋妨難"
+        },
+        {
+          "paragraph": 1,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.182"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong59a-reader.png"
+    },
+    {
+      "id": "ruzhong59b",
+      "lecture": "59B",
+      "fragment": "session-59B",
+      "sessionFile": "session_59B.json",
+      "title": "第 59B 堂 (下節) | 2017-10-14 | p.183",
+      "sourceOutlineText": "俱舍",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 414,
+      "verbatimReviewBadgeCount": 49,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-411",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.183"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "答方與共許例"
+        },
+        {
+          "paragraph": 1,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.183"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong59b-reader.png"
+    },
+    {
+      "id": "ruzhong60a",
+      "lecture": "60A",
+      "fragment": "session-60A",
+      "sessionFile": "session_60A.json",
+      "title": "第 60A 堂 (上節) | 2017-10-21 | p.186",
+      "sourceOutlineText": "緣起",
+      "sentenceBadgeMode": "suspicionText",
+      "verbatimSentenceCount": 459,
+      "verbatimReviewBadgeCount": 64,
+      "verbatimBadgeDerivedFromSession": false,
+      "verbatimBadgeSentenceId": "sent-458",
+      "verbatimDrawerTitle": "機校原話",
+      "originalAudioLink": false,
+      "tocAnchors": [
+        {
+          "paragraph": "first",
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.186"
+        },
+        {
+          "paragraph": "first",
+          "target": "title",
+          "negate": false,
+          "matcher": "toContainText",
+          "value": "子三標題與找經"
+        },
+        {
+          "paragraph": 3,
+          "target": "page",
+          "negate": false,
+          "matcher": "toHaveText",
+          "value": "p.166"
+        }
+      ],
+      "requireAssets": true,
+      "screenshot": "ruzhong60a-reader.png"
+    }
+  ]
+}

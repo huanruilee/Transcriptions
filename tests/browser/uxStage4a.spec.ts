@@ -1,8 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {installAdjudicationFixture} from './fixtures/adjudicationFixture';
+import {installReaderCourseFixture,installReaderSessionFixture,expectReaderTierState,expectFrozenReviewBadges,READER_COURSE_QUERY,type ReaderCourseState} from './fixtures/readerCourseFixture';
 const entry='?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&adjudicate=1#session-07';
-// Only this course's course.json is intercepted; every other course passes through untouched.
-const targetCourseJson=(url:URL)=>url.pathname.endsWith('/course.json')&&decodeURI(url.pathname).includes('20261129-朝聖正行開示');
 
 test.beforeEach(async({page})=>{
  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(process.env.READER_BASE_URL || 'http://127.0.0.1:4173').origin});
@@ -10,15 +9,12 @@ test.beforeEach(async({page})=>{
 test('Stage 4a: actual candidate sidecar, selection copy, persistence and explicit event export',async({page},info)=>{
  if(info.project.name==='desktop')await page.setViewportSize({width:1280,height:800});
  // Fixture body＋generator candidates：production session_07 已收斂（see fixtures/adjudicationFixture.ts）
- // 朝聖正行 26 講 badge 已發布後，reader tier 由 course.json 決定；本測試驗的是「過渡旁註（僅待閱校版）」契約，
- // 故以 route 固定回待閱校版（不修改 repo 內容）；已發布不出旁註由下方 status 迴圈測試覆蓋。
- await page.route(targetCourseJson,async route=>{
-  const response=await route.fetch();const data=await response.json();
-  if(data.courseId==='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')for(const s of data.sessions){s.transcriptStatus='candidate-review-required';s.status='candidate-review-required';}
-  await route.fulfill({response,json:data});
- });
+ // 段級 tier 凍結為候選態：repo 哪天把朝聖正行翻成已發布，這支驗的仍是「候選態才有過渡旁註」契約。
+ await installReaderCourseFixture(page,{state:'candidate'});
  await installAdjudicationFixture(page);
  await page.goto(entry);
+ await expectReaderTierState(page,'candidate');
+ await expect(page.locator('.transition-note-toggle')).toBeVisible();
  const note=page.locator('.transition-note').first();await expect(note).toBeVisible();
  expect(await note.evaluate(el=>getComputedStyle(el,'::after').content)).toContain('[疑:樂受]');
  await note.scrollIntoViewIfNeeded();
@@ -45,15 +41,13 @@ test('Stage 4a: actual candidate sidecar, selection copy, persistence and explic
  await panel.getByRole('button',{name:'複製 JSON',exact:true}).click();expect(JSON.parse(await page.evaluate(()=>navigator.clipboard.readText()))).toEqual(events);
  await page.screenshot({path:info.outputPath('adjudication-panel.png')});
 });
-for(const status of ['published','confirmed','unknown']){
+for(const status of ['published','confirmed','unknown'] as ReaderCourseState[]){
  test(`Stage 4a: ${status} never displays notes even with matching real sidecar`,async({page})=>{
-  await page.route(targetCourseJson,async route=>{
-   const response=await route.fetch();const data=await response.json();
-   if(data.courseId==='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')for(const s of data.sessions){s.transcriptStatus=status;s.status=status;s.publicationState=status;}
-   await route.fulfill({response,json:data});
-  });
+  // 收窄到目標課程的凍結狀態（不再用 `**/courses/*/course.json` 全域 glob）。
+  await installReaderCourseFixture(page,{state:status});
   await installAdjudicationFixture(page);
   await page.goto(entry);await expect(page.locator('.session-article-title')).toBeVisible();
+  await expectReaderTierState(page,status);
   await expect(page.locator('.sentence').first()).toBeVisible();await expect(page.locator('[data-note]')).toHaveCount(0);
   await expect(page.locator('.transition-note-toggle')).toHaveCount(0);
  });
@@ -63,29 +57,42 @@ test('Stage 4a: real published lecture stays annotation-free',async({page})=>{
 });
 test('Stage 4a: audio adapter seeks and auto-stops at the media window (controlled clock)',async({page})=>{
  await page.addInitScript(()=>{
-  const states=new WeakMap<HTMLMediaElement,{time:number;at:number;paused:boolean}>();
-  const state=(el:HTMLMediaElement)=>{if(!states.has(el))states.set(el,{time:0,at:performance.now(),paused:true});return states.get(el)!;};
+  const states=new WeakMap<HTMLMediaElement,{time:number;at:number;paused:boolean;ticks:number}>();
+  const state=(el:HTMLMediaElement)=>{if(!states.has(el))states.set(el,{time:0,at:performance.now(),paused:true,ticks:0});return states.get(el)!;};
   const read=(el:HTMLMediaElement)=>{const s=state(el);return s.time+(s.paused?0:(performance.now()-s.at)/1000);};
+  // 輪詢式虛擬時鐘：app 每 50ms 輪詢一次 currentTime（src/utils/adjudicationAudition.ts:28-39），
+  // 每次讀取前進 0.05s 並設上限＝試聽窗尾＋0.4s，使「試聽已自動停止」的判定不受真實排程延遲影響；
+  // 上限留在窗尾＋0.5 之下，負載下也不會先命中「已超出試聽範圍」分支。
+  const stepped=(el:HTMLMediaElement)=>{
+   const s=state(el);const cap=(window as any).__auditionWindow;
+   if(s.paused||!cap)return read(el);
+   s.ticks=Math.min(s.ticks+0.05,cap.end+0.4-cap.start);
+   return cap.start+s.ticks;
+  };
   Object.defineProperties(HTMLMediaElement.prototype,{
    readyState:{get(){return 1;}},paused:{get(){return state(this).paused;}},
-   currentTime:{get(){return read(this);},set(value){const s=state(this);s.time=value;s.at=performance.now();(window as any).__auditionSeek=value;}},
+   currentTime:{get(){return stepped(this);},set(value){const s=state(this);const cap=(window as any).__auditionWindow;s.time=value;s.at=performance.now();s.ticks=cap?value-cap.start:0;(window as any).__auditionSeek=value;}},
   });
   HTMLMediaElement.prototype.load=function(){};
-  HTMLMediaElement.prototype.play=async function(){const s=state(this);s.at=performance.now();s.paused=false;(window as any).__auditionPlaying=true;};
-  HTMLMediaElement.prototype.pause=function(){const s=state(this);s.time=read(this);s.paused=true;(window as any).__auditionPlaying=false;};
+  HTMLMediaElement.prototype.play=async function(){const s=state(this);s.at=performance.now();s.ticks=0;s.paused=false;(window as any).__auditionPlaying=true;};
+  HTMLMediaElement.prototype.pause=function(){const s=state(this);s.time=stepped(this);s.paused=true;(window as any).__auditionPlaying=false;};
  });
+ await installReaderCourseFixture(page,{state:'candidate'});
  await installAdjudicationFixture(page);
  await page.goto(entry);const panel=page.getByRole('region',{name:'批次裁決面板'});await expect(panel.locator('.adjudication-row').first()).toBeVisible();
  const candidate=await panel.locator('.adjudication-row').first().getAttribute('data-candidate');
  // Read the sidecar through the page so route interception（fixture）applies；page.request bypasses page routes.
  const sidecar=await page.evaluate(async()=>await (await fetch('adjudication/cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770.json',{cache:'no-store'})).json());
  const c=sidecar.candidates.find((c:any)=>JSON.stringify([c.courseId,c.sessionId,c.sentenceId,c.wrong,c.correct])===candidate);
+ // 試聽窗由 src/utils/adjudication.ts:38 的 auditionWindow(start) 決定：{start:max(0,start-1),end:start+2}。
+ await page.evaluate(([start])=>{(window as any).__auditionWindow={start:Math.max(0,start-1),end:start+2};},[c.start]);
  await panel.getByRole('button',{name:'試聽 3 秒',exact:true}).first().click();
  await expect.poll(()=>page.evaluate(()=>(window as any).__auditionSeek)).toBe(Math.max(0,c.start-1));
  await expect(panel.getByText('試聽已自動停止；裁決依據請自行選擇。',{exact:true})).toBeVisible();
  expect(await page.evaluate(()=>(window as any).__auditionPlaying)).toBe(false);
 });
 test('Stage 4a: unavailable audio reports failure without a listened claim',async({page})=>{
+ await installReaderCourseFixture(page,{state:'candidate'});
  await installAdjudicationFixture(page,{blankAudio:true});
  await page.goto(entry);const panel=page.getByRole('region',{name:'批次裁決面板'});await panel.getByRole('button',{name:'試聽 3 秒',exact:true}).first().click();
  await expect(panel.getByText('音檔不可用或 YouTube 尚未就緒，無法試聽。',{exact:true})).toBeVisible();
@@ -103,9 +110,9 @@ test('Stage 4a: YouTube adapter seeks and auto-stops (controlled player)',async(
    unMute(){}setPlaybackRate(){}
   }};
  });
- await page.route(targetCourseJson,async route=>{const response=await route.fetch();const data=await response.json();if(data.courseId==='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770')for(const s of data.sessions)s.mediaType='video/youtube';await route.fulfill({response,json:data});});
- await installAdjudicationFixture(page,{youtubeVideoId:'stage4atest'});
  await page.route('https://www.youtube.com/**',route=>route.abort());
+ await installReaderCourseFixture(page,{state:'candidate',mutate:course=>{for(const s of course.sessions)s.mediaType='video/youtube';}});
+ await installAdjudicationFixture(page,{youtubeVideoId:'stage4atest'});
  await page.goto(entry);await expect.poll(()=>page.evaluate(()=>(window as any).__ytAuditionReady)).toBe(true);
  const panel=page.getByRole('region',{name:'批次裁決面板'});await panel.getByRole('button',{name:'試聽 3 秒',exact:true}).first().click();
  await expect.poll(()=>page.evaluate(()=>(window as any).__ytAuditionSeek)).toBeGreaterThan(0);
@@ -113,6 +120,7 @@ test('Stage 4a: YouTube adapter seeks and auto-stops (controlled player)',async(
  expect(await page.evaluate(()=>(window as any).__ytAuditionPaused)).toBe(true);
 });
 test('Stage 4a: all-course filter and cross-session audition retain existing verdicts',async({page})=>{
+ await installReaderCourseFixture(page,{state:'candidate'});
  await installAdjudicationFixture(page,{blankAudioForAllSessions:true});
  await page.goto(entry);
  const panel=page.getByRole('region',{name:'批次裁決面板'});await expect(panel.locator('.adjudication-row').first()).toBeVisible();
@@ -128,9 +136,23 @@ test('Stage 4a: all-course filter and cross-session audition retain existing ver
 });
 test('Stage 4a: production session_07 has converged（no residual candidates, notes stay off）',async({page})=>{
  // Regression for the repair outcome itself：shipped sidecar／body leave nothing for Lee to adjudicate here.
+ await installReaderCourseFixture(page,{state:'candidate'});
  await page.goto(entry);
  await expect(page.locator('.session-article-title')).toBeVisible();
  await expect(page.locator('.sentence').first()).toBeVisible();
  await expect(page.locator('[data-note]')).toHaveCount(0);
  await expect(page.getByRole('region',{name:'批次裁決面板'})).toContainText('目前範圍沒有符合詞庫守衛的候選。');
 });
+// 雙態斷言（S2）：段級 tier 由 fixture 凍結，候選態與已發布態各驗一次
+// 「句級待核徽章與 tier 無關」＋「非候選態沒有過渡旁註」。
+for(const state of ['candidate','published'] as ReaderCourseState[]){
+ test(`Stage 4a: ${state} tier keeps the frozen sentence review badges`,async({page})=>{
+  await installReaderCourseFixture(page,{state});
+  await installReaderSessionFixture(page,{sessionId:'09'});
+  await page.goto(`${READER_COURSE_QUERY}#session-09`);
+  await expect(page.locator('.session-article-title')).toBeVisible();
+  await expectReaderTierState(page,state);
+  await expectFrozenReviewBadges(page,'09');
+  if(state==='published')await expect(page.locator('.transition-note-toggle')).toHaveCount(0);
+ });
+}

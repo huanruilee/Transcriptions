@@ -30,4 +30,17 @@ describe('resolveTrustTier (UX Stage 1 single status vocabulary)', () => {
     expect(resolveTrustTier({ status: 'published' })).toBe('已發布');
     expect(resolveTrustTier({ transcriptStatus: 'mystery', status: 'published' })).toBe('初稿');
   });
+
+  it('published and candidate fields may coexist: field priority decides, never the flattering one', () => {
+    // 真實資料上 transcriptStatus=published 與 publicationState=candidate-review-required 可以並存。
+    // 優先序 trustTier → qualityTier → transcriptStatus → reviewStatus → status →
+    // transcriptPublicationState → publicationState：先命中的欄位勝，後面的欄位不得拉高也不得拉低。
+    expect(resolveTrustTier({ transcriptStatus: 'published', publicationState: 'candidate-review-required' })).toBe('已發布');
+    expect(resolveTrustTier({ transcriptStatus: 'candidate-review-required', publicationState: 'published' })).toBe('待閱校版');
+    expect(resolveTrustTier({ transcriptPublicationState: 'published', publicationState: 'candidate-review-required' })).toBe('已發布');
+    expect(resolveTrustTier({ publicationState: 'published' })).toBe('已發布');
+    expect(resolveTrustTier({ publicationState: 'candidate-review-required' })).toBe('待閱校版');
+    // 只有 publicationState 的候選態，不會因為其他欄位缺席而變成已發布
+    expect(resolveTrustTier({ status: 'candidate-review-required' })).toBe('待閱校版');
+  });
 });
