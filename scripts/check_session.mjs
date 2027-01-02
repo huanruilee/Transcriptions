@@ -280,6 +280,81 @@ export function evaluateStrictSession(summary) {
   return { pass: violations.length === 0, violations };
 }
 
+// Strict-quality metrics that may be reported as pre-existing legacy debt on a
+// baseline-aware PR gate: the same violation already exists in the base snapshot
+// and the head value is not worse. Raw-text integrity is never legacy debt.
+export function legacyStrictQualityKeys(head, base) {
+  const keys = new Set();
+  if (!head || !base) return keys;
+  const count = doc => {
+    const paras = Array.isArray(doc.paragraphs) ? doc.paragraphs : [];
+    let total = 0, noEnd = 0, shortFrag = 0;
+    for (const p of paras) {
+      for (const st of (Array.isArray(p?.sentences) ? p.sentences : [])) {
+        const t = String(st?.text || '').trim();
+        if (!t) continue;
+        total += 1;
+        if (!END_PUNCT_RE.test(t)) noEnd += 1;
+        if (isShortFragment(t)) shortFrag += 1;
+      }
+    }
+    return { total, noEnd, shortFrag };
+  };
+  const pct = (n, total) => (total ? Number(((100 * n) / total).toFixed(1)) : 0);
+  const h = count(head), b = count(base);
+  // Require the base snapshot to already emit the same violation (same rounded
+  // threshold as evaluateStrictSession) and the head not to worsen it in either
+  // raw count or rate: a base-PASS session must never become legacy-exempt.
+  if (h.total && b.total) {
+    if (pct(h.noEnd, h.total) >= 5 && pct(b.noEnd, b.total) >= 5
+      && h.noEnd <= b.noEnd && h.noEnd * b.total <= b.noEnd * h.total) keys.add('noEndPunctPct');
+    if (pct(h.shortFrag, h.total) >= 2 && pct(b.shortFrag, b.total) >= 2
+      && h.shortFrag <= b.shortFrag && h.shortFrag * b.total <= b.shortFrag * h.total) keys.add('shortFragmentPct');
+  }
+  const longParas = doc => {
+    const out = [];
+    for (const p of (Array.isArray(doc.paragraphs) ? doc.paragraphs : [])) {
+      const s = Array.isArray(p?.sentences) ? p.sentences : [];
+      if (s.length <= 35) continue;
+      const id = typeof p.id === 'string' && p.id ? `id:${p.id}`
+        : (typeof s[0]?.id === 'string' && s[0].id ? `sent:${s[0].id}` : null);
+      out.push({
+        id, length: s.length,
+        ids: s.map(x => (typeof x?.id === 'string' && x.id ? x.id : null)),
+        signature: s.map(x => x?.text ?? '').join('\u0000'),
+      });
+    }
+    return out;
+  };
+  const headLong = longParas(head), baseLong = longParas(base);
+  if (headLong.length) {
+    const used = new Set();
+    const unchanged = headLong.every(p => {
+      let idx = p.id ? baseLong.findIndex(q => q.id === p.id) : -1;
+      if (idx < 0) idx = baseLong.findIndex((q, i) => !used.has(i) && q.signature === p.signature);
+      if (idx < 0 || used.has(idx)) return false;
+      const q = baseLong[idx];
+      const idsComparable = p.ids.every(Boolean) && q.ids.every(Boolean);
+      const continuous = idsComparable
+        ? p.ids.length <= q.ids.length && p.ids.every((id, i) => q.ids[i] === id)
+        : p.signature === q.signature;
+      if (!continuous || p.length > q.length) return false;
+      used.add(idx);
+      return true;
+    });
+    if (unchanged) keys.add('maxParaOver35');
+  }
+  // Aggregate quality counters: accepted tradeoff documented in RELEASE_ACCEPTANCE —
+  // base must already carry debt and head must not increase the count; swapping one
+  // legacy occurrence for another inside the same session is not tracked per sentence.
+  const hq = computeSessionMetrics(head).qualityFlags || {};
+  const bq = computeSessionMetrics(base).qualityFlags || {};
+  for (const k of ['emptyParas', 'missingParaIds', 'missingReviewNeeded', 'simplifiedChars', 'curlyQuotes', 'possibleNameLeaks']) {
+    if ((hq[k] || 0) > 0 && (hq[k] || 0) <= (bq[k] || 0)) keys.add(k);
+  }
+  return keys;
+}
+
 export function inspectSessionByFile(filePath, rootDir = process.cwd()) {
   const relPath = path.isAbsolute(filePath) ? path.relative(rootDir, filePath) : filePath;
   const norm = relPath.replace(/\\/g, "/");
