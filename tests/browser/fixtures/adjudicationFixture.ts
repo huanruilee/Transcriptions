@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {type Page} from '@playwright/test';
+import {READER_COURSE_SLUG} from './readerCourseFixture';
 
 const repoRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 export const ADJUDICATION_COURSE_ID='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770';
@@ -69,17 +70,24 @@ export async function fixtureSidecar(){
 
 export async function installAdjudicationFixture(page:Page,options:{blankAudio?:boolean;blankAudioForAllSessions?:boolean;youtubeVideoId?:string}={}){
  const sidecar=await fixtureSidecar();
+ // 路由收窄到本課程（#836 教訓）：`**/sessions/session_07.json` 這類全域 glob 會攔到別門課的同號講次。
+ const coursePath=(url:URL)=>{try{return decodeURIComponent(url.pathname);}catch{return url.pathname;}};
+ const sessionRoute=(id?:string)=>(url:URL)=>{
+  const pathname=coursePath(url);
+  if(!pathname.includes(READER_COURSE_SLUG)||!pathname.endsWith('.json'))return false;
+  return id?pathname.endsWith(`/sessions/session_${id}.json`):/\/sessions\/session_\d+\.json$/.test(pathname);
+ };
  await page.route(SIDECAR_URL,route=>route.fulfill({json:sidecar}));
  const overrides:{audioUrl?:string;youtubeVideoId?:string}={};
  if(options.blankAudio)overrides.audioUrl='';
  if(options.youtubeVideoId)overrides.youtubeVideoId=options.youtubeVideoId;
  if(options.blankAudioForAllSessions){
-  await page.route('**/sessions/session_*.json',async route=>{
+  await page.route(sessionRoute(),async route=>{
    const id=path.basename(new URL(route.request().url()).pathname,'.json').replace(/^session_/,'');
    if(id==='07'){await route.fulfill({json:baselineSession07Body({audioUrl:''})});return;}
    const response=await route.fetch();const data=await response.json();data.audioUrl='';await route.fulfill({response,json:data});
   });
   return;
  }
- await page.route('**/sessions/session_07.json',route=>route.fulfill({json:baselineSession07Body(overrides)}));
+ await page.route(sessionRoute('07'),route=>route.fulfill({json:baselineSession07Body(overrides)}));
 }

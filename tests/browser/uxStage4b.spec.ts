@@ -1,9 +1,11 @@
 import {test,expect} from '@playwright/test';
 import {installAdjudicationFixture} from './fixtures/adjudicationFixture';
+import {installReaderCourseFixture,installReaderSessionFixture,expectReaderTierState,expectFrozenReviewBadges,READER_COURSE_QUERY} from './fixtures/readerCourseFixture';
 const entry='?course=cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770&adjudicate=1#session-07';
 test('Stage 4b: identical export snapshot, local submission, duplicate and offline fallback',async({page},info)=>{
  if(info.project.name==='desktop')await page.setViewportSize({width:1280,height:800});
  // Fixture body＋generator candidates：production session_07 已收斂（see fixtures/adjudicationFixture.ts）
+ await installReaderCourseFixture(page,{state:'candidate'});
  await installAdjudicationFixture(page);
  let online=true;let submitted:any[]=[];
  await page.route('http://127.0.0.1:9091/**',async route=>{
@@ -16,6 +18,7 @@ test('Stage 4b: identical export snapshot, local submission, duplicate and offli
   await route.fulfill({headers,json:{success:true,results:events.map((e:any)=>({eventId:e.eventId,status:submitted.length===1?'applied':'skipped-duplicate'})),recomputeRequired:['Review contentOverview before publication']}});
  });
  await page.goto(entry);const panel=page.getByRole('region',{name:'批次裁決面板'});
+ await expectReaderTierState(page,'candidate');
  await expect(panel.locator('.adjudication-row').first()).toBeVisible();
  await panel.getByPlaceholder('請填姓名').fill('Lee');await panel.getByRole('button',{name:'勾選項不改',exact:true}).click();
  await panel.getByRole('button',{name:'產生事件 JSON'}).click();const snapshot=JSON.parse(await panel.locator('textarea').inputValue());
@@ -30,4 +33,22 @@ test('Stage 4b: identical export snapshot, local submission, duplicate and offli
  expect(JSON.parse(await panel.locator('textarea').inputValue())).toEqual(snapshot);
  await panel.getByText(/本機事件後端不在線/).scrollIntoViewIfNeeded();
  await page.screenshot({path:folder?`${folder}/stage4b-${info.project.name}-offline.png`:info.outputPath('offline.png'),fullPage:false});
+});
+// 雙態斷言（S2）：候選態才有過渡旁註／切換鈕；已發布態沒有旁註但句級待核徽章照樣在。
+test('Stage 4b: candidate and published tier boundary on frozen session 09',async({page})=>{
+ await installReaderCourseFixture(page,{state:'published'});
+ await installReaderSessionFixture(page,{sessionId:'09'});
+ await page.goto(`${READER_COURSE_QUERY}#session-09`);
+ await expect(page.locator('.session-article-title')).toBeVisible();
+ await expectReaderTierState(page,'published');
+ await expect(page.locator('.transition-note-toggle')).toHaveCount(0);
+ await expectFrozenReviewBadges(page,'09');
+});
+test('Stage 4b: candidate tier still shows 待閱校版 and keeps the frozen sentence review badges',async({page})=>{
+ await installReaderCourseFixture(page,{state:'candidate'});
+ await installReaderSessionFixture(page,{sessionId:'09'});
+ await page.goto(`${READER_COURSE_QUERY}#session-09`);
+ await expect(page.locator('.session-article-title')).toBeVisible();
+ await expectReaderTierState(page,'candidate');
+ await expectFrozenReviewBadges(page,'09');
 });

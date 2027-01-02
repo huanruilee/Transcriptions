@@ -1,15 +1,16 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import {installReaderCourseFixture,installReaderSessionFixture,frozenBadgeCount,frozenSentenceCount,expectReaderTierState,expectFrozenReviewBadges,READER_COURSE_ID,READER_COURSE_QUERY} from './fixtures/readerCourseFixture';
 
 // P2 收斂卡：320/375/390/430px × 五個保留項的驗收矩陣。
 // 保留項＝播放進度、倍速、偏好（主題／字級）、深連結（?t=/segId）、校勘（reviewNeeded badge）。
 // 只在 mobile project 執行（≤430px 是手機兩列佈局的範圍；桌機维持单列，不在本卡矩阵）。
 // 每格都產出「截圖＋計數」：計數寫進 p2-acceptance-matrix.json，截圖路徑同步收進該檔。
-const COURSE_ID = 'cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770';
-const COURSE_PATH = `?course=${COURSE_ID}`;
+const COURSE_ID = READER_COURSE_ID;
+const COURSE_PATH = READER_COURSE_QUERY;
 const SESSION_HASH = '#session-22';
-const SESSION_FILE = 'courses/20261129-朝聖正行開示/sessions/session_22.json';
+const SESSION_ID = '22';
 const WIDTHS = [320, 375, 390, 430];
 
 const RETAINED = ['播放進度', '倍速', '偏好', '深連結', '校勘'] as const;
@@ -38,25 +39,20 @@ function persistCell(cell: Cell) {
   fs.writeFileSync(path.join(dir, `${cell.width}-${cell.item}.json`), JSON.stringify(cell, null, 2));
 }
 
-// 校勘期望值直接從 repo 的 session JSON 算，不寫死數字：
+// 校勘期望值來自凍結快照（readerCourseSnapshot.json），不再讀 repo 的 session JSON：
 // badge 條件與 App.vue 的 v-if 一致（reviewNeeded / uncertainty / 【存疑】 / 【待定】）。
+// 凍結 fixture 已在服務回應時清掉旗標並驗過徽章數，所以期望值不隨 repo 重算漂移。
 function expectedReviewCounts() {
-  const source = JSON.parse(fs.readFileSync(SESSION_FILE, 'utf8'));
-  const sentences = (source.paragraphs || []).flatMap((p: any) => p.sentences || []);
-  const flagged = sentences.filter(
-    (s: any) =>
-      s.reviewNeeded ||
-      s.uncertainty ||
-      (s.text || '').includes('【存疑】') ||
-      (s.text || '').includes('【待定】'),
-  );
-  return { total: sentences.length, reviewNeeded: flagged.length };
+  return { total: frozenSentenceCount(SESSION_ID), reviewNeeded: frozenBadgeCount(SESSION_ID) };
 }
 
 async function prepare(page: Page) {
   // 遠端音檔與google字體在矩陣裡是噪聲：阻斷後量測保持純幾何／狀態斷言。
   await page.route(/https:\/\/gx10-[^/]+\.ts\.net\//, (route) => route.abort());
   await page.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
+  // 段級 tier 與句級旗標／時間戳凍結在候選態（只攔目標課程，其他課程原樣透傳）。
+  await installReaderCourseFixture(page, { state: 'candidate' });
+  await installReaderSessionFixture(page, { sessionId: SESSION_ID });
 }
 
 async function openSession(page: Page, width: number, search = '') {
@@ -234,6 +230,7 @@ test.describe('P2 acceptance matrix (mobile 320-430px)', () => {
       test('保留項：校勘（reviewNeeded badge 與計數）', async ({ page }, info) => {
         test.skip(info.project.name !== 'mobile', 'matrix covers mobile widths only');
         await openSession(page, width);
+        await expectReaderTierState(page, 'candidate');
         const expected = expectedReviewCounts();
         const badges = page.locator('.sentence-review-badge');
         const flagged = page.locator('.sentence.has-review-needed');
@@ -258,4 +255,22 @@ test.describe('P2 acceptance matrix (mobile 320-430px)', () => {
       });
     });
   }
+
+  // 雙態斷言（S2）：已發布態 — 段級 badge 翻成「已發布」、過渡旁註與切換鈕消失，
+  // 但句級待核徽章與句數仍等於凍結值（句級待核與段級 tier 無關）。
+  test('已發布態：段級 badge 翻已發布、無過渡旁註，句級待核徽章維持凍結值', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'matrix covers mobile widths only');
+    await prepare(page);
+    // 後註冊的 route 優先：把段級狀態覆寫成已發布，session 仍用凍結 fixture。
+    await installReaderCourseFixture(page, { state: 'published' });
+    await page.setViewportSize({ width: 390, height: 780 });
+    await page.goto(`${COURSE_PATH}${SESSION_HASH}`);
+    await expect(page.locator('.sentence').first()).toBeVisible();
+    await expectReaderTierState(page, 'published');
+    await expect(page.locator('.transition-note-toggle')).toHaveCount(0);
+    await expect(page.locator('[data-note]')).toHaveCount(0);
+    const expected = expectedReviewCounts();
+    await expectFrozenReviewBadges(page, SESSION_ID);
+    await expect(page.locator('.sentence')).toHaveCount(expected.total);
+  });
 });

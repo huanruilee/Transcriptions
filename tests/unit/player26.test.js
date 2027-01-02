@@ -122,6 +122,24 @@ test('閱讀狀態 fail closed：未知或缺失一律初稿', () => {
   assert.equal(trustStatusLabel({ transcriptStatus: 'not-transcribed' }), '🎬 逐字稿待製作');
 });
 
+test('閱讀狀態雙態邊界：published 與 candidate 欄位並存時依欄位優先序，候選不會被洗成已發布', () => {
+  // 真實資料上 transcriptStatus=published 與 publicationState=candidate-review-required 可以並存，
+  // 讀 publicationState 的分支不聽 tier；標籤一律走 resolveTrustTier 的欄位優先序。
+  const published = { transcriptStatus: 'published', publicationState: 'candidate-review-required' };
+  assert.equal(resolveTrustTier(published), TRUST_TIERS.PUBLISHED);
+  assert.equal(trustStatusLabel(published), '文字狀態：已發布');
+  const candidate = { transcriptStatus: 'candidate-review-required', publicationState: 'published' };
+  assert.equal(resolveTrustTier(candidate), TRUST_TIERS.REVIEW);
+  assert.equal(trustStatusLabel(candidate), '文字狀態：待閱校版');
+  // 已發布講次沒有品質審查頁時不得亂生連結；tier／icon／label 仍要正確
+  const d = resolveSessionDisclosure({ publicationState: 'published', qualityReview: { readerNotice: '已發布講次' } });
+  assert.equal(d.tier, TRUST_TIERS.PUBLISHED);
+  assert.equal(d.icon, '●');
+  assert.equal(d.label, '文字狀態：已發布');
+  assert.equal(d.reviewPath, '');
+  assert.equal(d.notice, '已發布講次');
+});
+
 test('第26講 session JSON 的待核揭露資料完整（同 reader 欄位）', () => {
   const session = JSON.parse(fs.readFileSync(SESSION_FILE, 'utf8'));
   const d = resolveSessionDisclosure(session);

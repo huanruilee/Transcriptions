@@ -1,4 +1,12 @@
 import {test,expect} from '@playwright/test';
+import {installReaderCourseFixture,installReaderSessionFixture,expectReaderTierState,expectFrozenReviewBadges} from './fixtures/readerCourseFixture';
+const COURSE='cs-3a47579e4f8ed153dbcf462cc702d0a9d0d74770';
+// S2 凍結層：段級 tier 固定在候選態、session_09 的句級旗標與 seg-0033 時間戳釘住，
+// 讓校核模式的 spec 不隨 repo 的 tier 翻轉或句級重算而紅（page.route 只改瀏覽器端回應）。
+test.beforeEach(async({page})=>{
+ await installReaderCourseFixture(page,{state:'candidate'});
+ await installReaderSessionFixture(page,{sessionId:'09'});
+});
 test('proofread real session: local persistence, export, deep link and mobile controls',async({page})=>{
  // Native transport is stubbed below; remote metadata must not restore t=557
  // between the controlled playback click and the relative seek assertion.
@@ -492,3 +500,30 @@ test('ordinary reader ignores dragged selection and opens the editor on native d
  await page.mouse.dblclick(box.x+10,box.y+box.height/2);
  await expect(page.locator('.modal-dialog[aria-labelledby="editor-title"]')).toBeVisible();
 });
+
+// 雙態斷言（S2）：候選態／已發布態各驗一次 — 段級 tier 標籤、退出校核後的句級待核徽章，
+// 以及複製契約（候選態標「待閱校版，文字未定稿」，已發布態不標）。
+for(const state of ['candidate','published'] as const){
+ test(`tier 凍結（${state}）：校核模式段級標籤、句級待核徽章與複製契約`,async({page})=>{
+  await page.route('**/*.mp3',route=>route.abort());
+  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(process.env.READER_BASE_URL || 'http://127.0.0.1:4173').origin});
+  await installReaderCourseFixture(page,{state});
+  await installReaderSessionFixture(page,{sessionId:'09'});
+  await page.goto(`?course=${COURSE}&proofread=1#session-09`);
+  await expect(page.locator('.proofread-panel')).toBeVisible();
+  await expectReaderTierState(page,state);
+  if(state==='published')await expect(page.locator('.transition-note-toggle')).toHaveCount(0);
+  await page.getByRole('button',{name:'結束校核模式'}).click();
+  await expect(page.locator('.proofread-panel')).toHaveCount(0);
+  await expect(page.locator('.session-article-title')).toBeVisible();
+  await expectFrozenReviewBadges(page,'09');
+  const sentence=page.locator('.sentence').filter({has:page.locator('.sentence-review-badge')}).first();
+  await sentence.scrollIntoViewIfNeeded();
+  await sentence.locator('.sentence-citation-btn').dispatchEvent('click');
+  await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toContain('版權屬原作者，此處僅自學參考用，禁止轉載。');
+  const clip=await page.evaluate(()=>navigator.clipboard.readText());
+  expect(clip).toContain('?t=');
+  if(state==='candidate')expect(clip).toContain('待閱校版，文字未定稿');
+  else expect(clip).not.toContain('文字未定稿');
+ });
+}
