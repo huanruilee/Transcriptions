@@ -25,6 +25,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'seek', targetSession: string, timestamp: number): void;
+  (e: 'opened'): void;
 }>();
 
 const isOpen = ref(false);
@@ -72,10 +73,12 @@ const popoverState = ref<{
 
 function toggleOpen() {
   isOpen.value = !isOpen.value;
+  if (isOpen.value) emit('opened');
 }
 
 async function revealCurrentPosition() {
   isOpen.value = true;
+  emit('opened');
   currentScope.value = 'course';
   await nextTick();
   const target = currentPositionNodeId.value

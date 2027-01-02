@@ -12,7 +12,8 @@ test('Stage 7 local bookmark, seek, native JSON restore and fragment Markdown',a
   data.audioUrl=new URL('stage7-audio.wav',new URL(process.env.READER_BASE_URL||'http://127.0.0.1:4173/Transcriptions/')).href;sentences[0].text+='[旁註:書籤秘密]';await route.fulfill({response,json:data});
  });
  const requests:string[]=[];page.on('request',request=>requests.push(request.url()));
- await page.goto(entry);const save=page.locator('.bookmark-save').first();await expect(save).toBeVisible();await save.click();
+ const openPrep=async()=>{const prep=page.locator('details.reader-prep');await prep.waitFor({state:'attached'});if(!(await prep.evaluate((el:HTMLDetailsElement)=>el.open))){await prep.locator('summary').first().click();await expect.poll(()=>prep.evaluate((el:HTMLDetailsElement)=>el.open)).toBe(true);}};
+ await page.goto(entry);await openPrep();const save=page.locator('.bookmark-save').first();await expect(save).toBeVisible();await save.click();
  const panel=page.getByRole('region',{name:'個人書籤'});await panel.getByRole('button',{name:'個人書籤（1）'}).click();
  await expect(panel.locator('li')).toHaveCount(1);await expect(panel).not.toContainText('書籤秘密');
  const folder=process.env.STAGE7_EVIDENCE||info.outputDir;
@@ -33,17 +34,17 @@ test('Stage 7 local bookmark, seek, native JSON restore and fragment Markdown',a
  await panel.locator('input[type=file]').setInputFiles(backup.path);await expect(panel).toContainText('書籤已還原');await expect(panel.locator('li')).toHaveCount(1);
  const roundtrip=await nativeDownload('匯出 JSON 備份');expect(JSON.parse(roundtrip.text).bookmarks).toEqual(JSON.parse(backup.text).bookmarks);
  await panel.locator('input[type=file]').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{')});await expect(panel).toContainText('格式無效');await expect(panel.locator('li')).toHaveCount(1);
- await page.reload();await panel.getByRole('button',{name:'個人書籤（1）'}).click();await expect(panel.locator('li')).toHaveCount(1);await capture('restored');
+ await page.reload();await openPrep();await panel.getByRole('button',{name:'個人書籤（1）'}).click();await expect(panel.locator('li')).toHaveCount(1);await capture('restored');
  // Version drift fixture changes only browser responses, never course files.
  await page.unroute('**/sessions/session_07.json');
  await page.route('**/sessions/session_07.json',async route=>{const response=await route.fetch(),data=await response.json();const sentences=data.sentences||data.paragraphs?.flatMap((p:any)=>p.sentences||[]);data.audioUrl=new URL('stage7-audio.wav',process.env.READER_BASE_URL||'http://127.0.0.1:4173/Transcriptions/').href;sentences[0].text='修訂後正文。';await route.fulfill({response,json:data});});
- await page.reload();await panel.getByRole('button',{name:'個人書籤（1）'}).click();await expect(panel).toContainText('原文已修訂');await capture('drift');
+ await page.reload();await openPrep();await panel.getByRole('button',{name:'個人書籤（1）'}).click();await expect(panel).toContainText('原文已修訂');await capture('drift');
  // Cross-session handoff waits for real loading and exposes a missing-ID fallback.
  await page.route('**/sessions/session_08.json',async route=>{const response=await route.fetch(),data=await response.json();data.audioUrl=new URL('stage7-audio.wav',process.env.READER_BASE_URL||'http://127.0.0.1:4173/Transcriptions/').href;await route.fulfill({response,json:data});});
  const foreign={...b,id:'12345678-1234-4234-8234-123456789abc',sessionId:'08',sentenceId:'sent-removed',tStart:61,tEnd:64};
  await panel.locator('input[type=file]').setInputFiles({name:'cross-session.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({schemaVersion:1,bookmarks:[foreign]}))});
  await panel.getByRole('button',{name:'跳至 61 秒並播放',exact:true}).click();
- await expect(page).toHaveURL(/#session-08/);await expect(panel).toContainText('時間錨點');await expect(page).not.toHaveURL(/bookmarkId/);
+ await expect(page).toHaveURL(/#session-08/);await openPrep();await expect(panel).toContainText('時間錨點');await expect(page).not.toHaveURL(/bookmarkId/);
  await expect.poll(()=>page.locator('#audio-element').evaluate((el:HTMLAudioElement)=>el.paused)).toBe(false);
  expect(await page.locator('#audio-element').evaluate((el:HTMLAudioElement)=>el.currentTime)).toBeGreaterThanOrEqual(61);
  await page.locator('#audio-element').evaluate((el:HTMLAudioElement)=>el.pause());await panel.scrollIntoViewIfNeeded();await capture('cross-session');

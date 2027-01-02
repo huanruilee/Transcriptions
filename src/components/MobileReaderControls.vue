@@ -67,7 +67,7 @@ defineEmits<{
     align-items: center;
     justify-content: space-between;
     gap: 4px 8px;
-    padding: 4px 8px;
+    padding: 2px 8px;
     min-width: 0;
     background-color: var(--sidebar-bg);
     border-bottom: 1px solid var(--border-color);

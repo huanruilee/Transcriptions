@@ -22,7 +22,12 @@ body[data-pure-reading="true"] .suggestion-panel,
 body[data-pure-reading="true"] .floating-reader-actions,
 body[data-pure-reading="true"] .toc-bottom-sheet,
 body[data-pure-reading="true"] .toc-sheet-backdrop,
-body[data-pure-reading="true"] .proofread-toggle {
+body[data-pure-reading="true"] .proofread-toggle,
+body[data-pure-reading="true"] .views-entry,
+body[data-pure-reading="true"] .bookmark-panel,
+body[data-pure-reading="true"] #toc-accordion-root,
+body[data-pure-reading="true"] .reader-prep,
+body[data-pure-reading="true"] .session-reader-notice {
   display: none !important;
 }
 

@@ -1,5 +1,5 @@
 <template>
-  <div class="app-root" :class="{ 'video-mini-active': videoMode === 'mini', 'reader-scroll-locked': playerStore.isUserScrolling, 'hide-review-marks': !uiStore.showReviewMarks, 'pure-reading': uiStore.pureReadingMode }" :style="{ '--font-scale': uiStore.fontSizeRatio, '--sidebar-width': `${sidebarWidth}px` }">
+  <div ref="appRootRef" class="app-root" :class="{ 'video-mini-active': videoMode === 'mini', 'hide-review-marks': !uiStore.showReviewMarks, 'pure-reading': uiStore.pureReadingMode }" :style="{ '--font-scale': uiStore.fontSizeRatio, '--sidebar-width': `${sidebarWidth}px` }">
     <main v-if="isCourseChooserOpen" id="course-chooser" class="course-chooser">
       <button
         v-if="canResumeReading"
@@ -337,12 +337,20 @@
 
         <ul class="session-list">
           <li
-            v-for="s in filteredSessions"
+            v-for="(s, idx) in filteredSessions"
             :key="s.id"
             class="session-item"
             :class="{ active: s.id === currentSessionId }"
             :aria-current="s.id === currentSessionId ? 'page' : undefined"
-            tabindex="0" role="button" @keydown.enter.prevent="selectSession(s.id)" @keydown.space.prevent="selectSession(s.id)"
+            :tabindex="sessionTabIndex(idx)"
+            role="button"
+            @focus="rovingSessionId = s.id"
+            @keydown.enter.prevent="selectSession(s.id)"
+            @keydown.space.prevent="selectSession(s.id)"
+            @keydown.down.prevent="moveSessionFocus(1)"
+            @keydown.up.prevent="moveSessionFocus(-1)"
+            @keydown.home.prevent="moveSessionFocus(-9999)"
+            @keydown.end.prevent="moveSessionFocus(9999)"
             @click="selectSession(s.id)"
           >
             <div class="session-main">
@@ -398,20 +406,37 @@
         </section>
 
         <!-- 動態即時科判祖先鏈 (Sticky Doctrinal Bar) -->
-        <div v-if="!hasEmptyTranscript && activeTOCChain.length > 0" class="sticky-doctrinal-bar">
+        <div
+          v-if="!hasEmptyTranscript && visibleTOCChain.length > 0"
+          class="sticky-doctrinal-bar"
+          :class="{ 'is-preview': tocChainIsPreview }"
+          :data-toc-preview="tocChainIsPreview ? 'true' : undefined"
+          :title="tocChainIsPreview ? '尚未到第一個科判錨點，先預覽本講起始科判' : undefined"
+        >
+          <span v-if="tocChainIsPreview" class="toc-preview-badge" role="note" aria-label="預覽：尚未到達第一個科判錨點">預覽</span>
           <span class="breadcrumb-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z" /><path d="M15 3v4h4M9 12h6M9 16h6" /></svg></span>
           <span
-            v-for="(node, idx) in activeTOCChain"
+            v-for="(node, idx) in visibleTOCChain"
             :key="node.id"
             class="chain-crumb"
           >
             {{ node.title }}
-            <span v-if="idx < activeTOCChain.length - 1" class="crumb-sep">></span>
+            <span v-if="idx < visibleTOCChain.length - 1" class="crumb-sep">></span>
           </span>
         </div>
 
+        <!-- 書籤／科判目錄／導讀／原始提綱／討論問題：預設收合，讓正文進首屏（試驗場 F1） -->
+        <details
+          ref="prepDetailsRef"
+          class="reader-prep"
+          data-testid="reader-prep"
+          @toggle="prepOpen = $event.target.open"
+        >
+          <summary class="reader-prep-summary">個人書籤、科判目錄、導讀與原始課程提綱</summary>
+          <div class="reader-prep-body">
+        <!-- 內容全部留在 DOM（<details> 收合時原生隱藏），書籤深連結、release 文字比對與導讀證據都不受收合影響 -->
+        <BookmarkPanel :loading="isLoading" :course-id="courseStore.currentCourseId" :session-id="currentSessionId" :sentences="allParagraphSentences" @seek="seekToTime" />
         <!-- 雙視角科判手風琴 (對齊 V1) -->
-        <BookmarkPanel :loading="isLoading" :course-id="courseStore.currentCourseId" :session-id="currentSessionId" :sentences="paragraphs.flatMap(p => p.sentences || [])" @seek="seekToTime" />
         <TOCAccordion
           v-if="!hasEmptyTranscript && currentTocTree.length > 0"
           ref="tocAccordionRef"
@@ -421,8 +446,8 @@
           :active-session-id="currentSessionId"
           :current-time="playerStore.currentTime"
           @seek="handleTOCSeek"
+          @opened="openPrepDetails"
         />
-
         <TranscriptOverview
           v-if="currentTranscriptOverview"
           :overview="currentTranscriptOverview"
@@ -467,6 +492,8 @@
             </li>
           </ol>
         </section>
+          </div>
+        </details>
 
         <!-- 逐字稿本文 (文章自然排版) -->
         <AdjudicationPanel v-if="adjudication.enabled" :candidates="adjudication.candidates.value" :initial-session="currentSessionId" :error="adjudication.error.value" :audition-status="adjudication.auditionStatus.value" @audition="adjudication.playCandidate" @stop-audition="adjudication.stopAudition" />
@@ -841,57 +868,14 @@
       </main>
     </div>
 
-    <!-- 浮動操作單一入口：一顆主鈕（回到播放處，一次點擊即回當前播放句並恢復跟隨）＋可展開收合選單（提綱位置）。 -->
-    <div
-      v-if="playerStore.isUserScrolling"
-      class="floating-reader-actions"
-      data-testid="floating-reader-actions"
-      :class="{ collapsed: !floatingActionsExpanded }"
-      @keydown.esc="floatingActionsExpanded = false"
-    >
-      <!-- DOM 順序：入口在前、選單在後（Tab 由展開鈕往後即進入選單）；視覺靠 column-reverse 讓選單在上。 -->
-      <div class="floating-actions-entry" data-testid="floating-actions-entry">
-        <button
-          id="fab-return-playing"
-          class="floating-fab floating-fab-return"
-          data-testid="floating-return-playing"
-          type="button"
-          aria-label="回到目前播放處"
-          title="回到目前播放處"
-          @click="returnToPlaying"
-        >回到播放處</button>
-        <button
-          ref="floatingActionsToggleRef"
-          class="floating-fab floating-fab-toggle"
-          type="button"
-          :data-testid="floatingActionsExpanded ? 'floating-actions-collapse' : 'floating-actions-expand'"
-          :aria-expanded="floatingActionsExpanded"
-          aria-controls="floating-actions-menu"
-          :aria-label="floatingActionsExpanded ? '收合操作選單' : '展開操作選單'"
-          :title="floatingActionsExpanded ? '收合操作選單' : '展開操作選單'"
-          @click="toggleFloatingActions"
-        ><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="floatingActionsExpanded ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'" /></svg></button>
-      </div>
-      <div
-        :hidden="!floatingActionsExpanded"
-        id="floating-actions-menu"
-        class="floating-actions-menu"
-        data-testid="floating-actions-menu"
-        role="group"
-        aria-label="浮動操作選單"
-      >
-        <span id="scroll-lock-indicator" class="scroll-lock-indicator" role="status" aria-live="polite">手動滾動中</span>
-        <button
-          id="fab-open-toc-position"
-          class="floating-fab floating-fab-toc"
-          data-testid="floating-open-toc"
-          type="button"
-          aria-label="展開目錄並跳到目前提綱位置"
-          title="展開目錄並跳到目前提綱位置"
-          @click="openCurrentTOCPosition"
-        >跳到提綱位置</button>
-      </div>
-    </div>
+    <FloatingReaderActions
+      ref="floatingActionsRef"
+      :expanded="floatingActionsExpanded"
+      @return-to-playing="returnToPlaying"
+      @toggle="toggleFloatingActions"
+      @collapse="floatingActionsExpanded = false"
+      @open-toc="openCurrentTOCPosition"
+    />
 
     <CopyrightNotice />
 
@@ -1128,6 +1112,7 @@
 
 <script setup lang="ts">
 import { projectApprovedRebuild } from './utils/approvedRebuildReader.js';
+import { firstTocAnchorTime, isTocChainPreview } from './utils/tocAnchors';
 import { applyTimingOverlay } from './utils/audioCalibrationOverlay.js';
 import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue';
 import AdjudicationPanel from './components/AdjudicationPanel.vue';
@@ -1155,6 +1140,7 @@ import StudyGuideDrawer from './components/StudyGuideDrawer.vue';
 import SessionLoadError from './components/SessionLoadError.vue';
 import TrustStatusLabel from './components/TrustStatusLabel.vue';
 import ViewsSheet from './components/ViewsSheet.vue';
+import FloatingReaderActions from './components/FloatingReaderActions.vue';
 import CopyrightNotice from './components/CopyrightNotice.vue';
 import ReaderNotice from './components/ReaderNotice.vue';
 import MobileReaderControls from './components/MobileReaderControls.vue';
@@ -1239,7 +1225,16 @@ const isAudioLoading = ref(false);
 // 音檔「確定失敗」才顯示不可用橫幅；載入中只显示載入中（P1-5）。
 const audioLoadFailed = ref(false);
 const floatingActionsExpanded = ref(false);
-const floatingActionsToggleRef = ref<HTMLButtonElement | null>(null);
+const floatingActionsRef = ref<{ focusToggle: () => void } | null>(null);
+const appRootRef = ref<HTMLElement | null>(null);
+const allParagraphSentences = computed(() => paragraphs.value.flatMap((p) => p.sentences || []));
+watch(
+  () => playerStore.isUserScrolling,
+  (locked) => {
+    appRootRef.value?.classList.toggle('reader-scroll-locked', locked);
+  },
+  { immediate: true, flush: 'post' },
+);
 const FLOATING_ACTIONS_KEY = 'transcriptions-reader:v1:floating-actions-collapsed';
 const isCourseChooserOpen = ref(false);
 const suggestionFetchEnabled = ref(false);
@@ -1427,6 +1422,58 @@ const filteredSessions = computed(() => {
   })));
 });
 
+// 導讀／原始提綱／討論問題＋書籤＋科判目錄的收合狀態（預設收合，正文優先）
+const prepDetailsRef = ref<HTMLDetailsElement | null>(null);
+const prepOpen = ref(false);
+// 關閉的 <details> 若僅靠原生 content-visibility: hidden，Chromium 首次捲動仍可能觸發長工作；改由 CSS .reader-prep:not([open]) > .reader-prep-body { display: none } 跳過排版同時保留 DOM 與 textContent。
+// 不綁 :open，避免 toggle 事件非同步回寫把剛展開的區塊又關掉。
+function openPrepDetails() {
+  prepOpen.value = true;
+  if (prepDetailsRef.value) prepDetailsRef.value.open = true;
+}
+
+// 側欄講次清單採 roving tabindex：219 筆只有 1 筆進 Tab 序列，其餘用 ↑↓/Home/End 移動
+// （試驗場 F4：原本 219 個 li[tabindex="0"] 讓鍵盤要按 219 次才到正文）
+const rovingSessionId = ref<string | null>(null);
+
+watch(currentSessionId, async (id) => {
+  if (id) rovingSessionId.value = id;
+  // 換講時重設摺疊狀態，避免 <details> 重新掛載後與 prepOpen 失步。
+  prepOpen.value = false;
+  if (prepDetailsRef.value) prepDetailsRef.value.open = false;
+  // 書籤深連結（?bookmarkId=）要 BookmarkPanel 掛載才會定位，冷啟動先展開。
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('bookmarkId')) {
+    await nextTick();
+    openPrepDetails();
+  }
+});
+
+const rovingSessionIndex = computed(() => {
+  const list = filteredSessions.value;
+  if (!list.length) return -1;
+  const remembered = list.findIndex(s => s.id === rovingSessionId.value);
+  if (remembered >= 0) return remembered;
+  const active = list.findIndex(s => s.id === currentSessionId.value);
+  return active >= 0 ? active : 0;
+});
+
+function sessionTabIndex(idx: number) {
+  return idx === rovingSessionIndex.value ? 0 : -1;
+}
+
+async function moveSessionFocus(delta: number) {
+  const list = filteredSessions.value;
+  if (!list.length) return;
+  let target: number;
+  if (delta <= -9999) target = 0;
+  else if (delta >= 9999) target = list.length - 1;
+  else target = rovingSessionIndex.value + delta;
+  target = Math.min(list.length - 1, Math.max(0, target));
+  rovingSessionId.value = list[target].id;
+  await nextTick();
+  (document.querySelectorAll<HTMLElement>('.session-list > .session-item')[target])?.focus();
+}
+
 const sortedAllSessions = computed(() => {
   return naturalSortSessions(courseStore.sessions.map(s => ({
     ...s,
@@ -1554,6 +1601,19 @@ const activeTOCChain = computed(() => {
   if (currentTocProjection.value) return projectionChain(currentTocProjection.value,playerStore.currentTime);
   return courseStore.computeActiveTOCChain(playerStore.currentTime, currentSessionId.value);
 });
+// 尚未命中任何節點時，以本講第一個真實科判時間錨點預先顯示祖先鏈。
+// 這不是把空 TOC 偽造為有效科判：仍由現有 projectionChain / computeActiveTOCChain 解析真實資料。
+// 可避免第一次點擊使科判列突然插入、把正文推走，破壞雙擊編輯。
+const visibleTOCChain = computed(() => {
+  if (activeTOCChain.value.length) return activeTOCChain.value;
+  const firstTime = firstTocAnchorTime(currentTocProjection.value || courseStore.tocTree || [], currentSessionId.value);
+  if (firstTime === null) return [];
+  return currentTocProjection.value
+    ? projectionChain(currentTocProjection.value, firstTime)
+    : courseStore.computeActiveTOCChain(firstTime, currentSessionId.value);
+});
+// 尚未命中錨點而預先顯示的祖先鏈，明確標示為預覽（非即時位置）。
+const tocChainIsPreview = computed(() => isTocChainPreview(activeTOCChain.value.length, visibleTOCChain.value.length));
 
 const currentAudioUrl = ref('');
 const currentReaderNotice = ref('');
@@ -2149,7 +2209,7 @@ watch(floatingActionsExpanded, (expanded) => {
   if (expanded) return;
   const active = document.activeElement as HTMLElement | null;
   const focusLost = !active || active === document.body || Boolean(active.closest?.('#floating-actions-menu'));
-  if (focusLost) floatingActionsToggleRef.value?.focus();
+  if (focusLost) floatingActionsRef.value?.focusToggle();
 });
 
 let deepLinkSyncTimer: ReturnType<typeof setTimeout> | null = null;
@@ -3437,6 +3497,32 @@ onUnmounted(()=>{
   window.removeEventListener('pointerup',endSentenceSelection);
   window.removeEventListener('pointercancel',cancelSentenceSelection);
 });
+// 單擊捲動的守衛：元素已完整落在「可讀視窗」內就不捲，否則雙擊的第二次點擊
+// 會落到捲動後的別句（雙擊進編輯失效）。可讀視窗下緣取固定播放列上緣。
+function isElementFullyReadable(el: Element) {
+  const rect = el.getBoundingClientRect();
+  if (rect.height === 0) return false;
+  // 上方固定／吸頂列（header、科判祖先鏈）會蓋住句子頂部，一樣不算完整可讀。
+  let topLimit = 0;
+  for (const selector of ['.app-header', '.sticky-doctrinal-bar']) {
+    const bar = document.querySelector(selector);
+    if (!bar) continue;
+    const style = getComputedStyle(bar);
+    if (style.position === 'fixed' || style.position === 'sticky') {
+      topLimit = Math.max(topLimit, bar.getBoundingClientRect().bottom);
+    }
+  }
+  if (rect.top < topLimit) return false;
+  let bottomLimit = window.innerHeight;
+  const player = document.querySelector('.fixed-player');
+  if (player) {
+    const playerStyle = getComputedStyle(player);
+    if (playerStyle.position === 'fixed' || playerStyle.position === 'sticky') {
+      bottomLimit = Math.min(bottomLimit, player.getBoundingClientRect().top);
+    }
+  }
+  return rect.bottom <= bottomLimit;
+}
 function handleSentenceClick(s: any) {
   // Native double-click selects a word; suppress only selection from a pointer drag.
   if(performance.now()<sentenceDragUntil && window.getSelection()?.isCollapsed===false){
@@ -3475,7 +3561,7 @@ function handleSentenceClick(s: any) {
   }
   seekToTime(sentenceTime);
   const el = document.getElementById(s.id);
-  if (el && !isAutoScrollFrozen()) {
+  if (el && !isAutoScrollFrozen() && !isElementFullyReadable(el)) {
     scrollToTargetProgrammatic(el);
   }
 }
@@ -3540,8 +3626,11 @@ function returnToPlaying() {
   if (el) scrollToTargetProgrammatic(el, { forceInstant: true });
 }
 
-function openCurrentTOCPosition() {
+async function openCurrentTOCPosition() {
   markProgrammaticScroll();
+  // 科判目錄收在摺疊區裡、內容只在展開時掛載：先展開並等 DOM 出現再請手風琴定位。
+  openPrepDetails();
+  await nextTick();
   void tocAccordionRef.value?.revealCurrentPosition?.();
 }
 
@@ -3786,6 +3875,10 @@ if (typeof window !== 'undefined') {
   color: var(--text-muted);
 }
 
+.search-box input::placeholder {
+  color: var(--placeholder-color);
+  opacity: 1;
+}
 .search-box input {
   min-width: 0;
   width: 100%;
@@ -3914,6 +4007,11 @@ if (typeof window !== 'undefined') {
   gap: 8px;
 }
 
+.course-dropdown::placeholder,
+.filter-input::placeholder {
+  color: var(--placeholder-color);
+  opacity: 1;
+}
 .course-dropdown, .filter-input {
   width: 100%;
   box-sizing: border-box;
@@ -3997,7 +4095,7 @@ if (typeof window !== 'undefined') {
   flex: 1;
   max-width: var(--max-reader-width);
   margin: 0 auto;
-  padding: 24px 32px 64px;
+  padding: 16px 32px 64px;
   width: 100%;
   box-sizing: border-box;
 }
@@ -4011,10 +4109,46 @@ if (typeof window !== 'undefined') {
 .reader-breadcrumb {
   font-size: 0.85rem;
   color: var(--text-muted);
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+/* 導讀／原始提綱／討論問題：一列摺疊，正文優先（試驗場 F1） */
+.reader-prep {
+  margin-bottom: 10px;
+}
+.reader-prep-summary {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.reader-prep-summary::-webkit-details-marker {
+  display: none;
+}
+.reader-prep-summary::before {
+  content: '▸';
+  margin-right: 8px;
+  color: var(--accent-color);
+}
+.reader-prep[open] > .reader-prep-summary::before {
+  content: '▾';
+}
+.reader-prep-body {
+  padding-top: 16px;
+}
+.reader-prep:not([open]) > .reader-prep-body {
+  display: none;
 }
 .crumb-home {
   cursor: pointer;
@@ -4027,6 +4161,15 @@ if (typeof window !== 'undefined') {
   font-weight: 500;
 }
 
+.toc-preview-badge {
+  flex: 0 0 auto;
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  opacity: 0.85;
+}
 .sticky-doctrinal-bar {
   position: sticky;
   top: var(--reader-header-height, var(--header-height));
@@ -4040,8 +4183,7 @@ if (typeof window !== 'undefined') {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin-bottom: 16px;
-  backdrop-filter: blur(4px);
+  margin-bottom: 10px;
 }
 
 .chain-crumb {
@@ -4051,8 +4193,8 @@ if (typeof window !== 'undefined') {
 }
 
 .session-article-header {
-  margin-bottom: 24px;
-  padding-bottom: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -4060,7 +4202,7 @@ if (typeof window !== 'undefined') {
   font-size: 1.55rem;
   font-weight: 700;
   color: var(--primary-color);
-  margin: 0 0 10px 0;
+  margin: 0 0 8px 0;
   line-height: 1.35;
 }
 
@@ -4239,14 +4381,6 @@ if (typeof window !== 'undefined') {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
-/* mini 時 FAB 上移避開小窗 */
-.video-mini-active .floating-fab {
-  bottom: calc(var(--player-height, 80px) + 120px);
-}
-.video-mini-active .floating-fab-toc {
-  bottom: calc(var(--player-height, 80px) + 166px);
-}
-
 .youtube-iframe {
   position: absolute;
   top: 0;
@@ -4269,20 +4403,20 @@ if (typeof window !== 'undefined') {
 .transcript-heading {
   font-size: 1.15rem;
   color: var(--accent-color);
-  margin: 20px 0 10px;
+  margin: 14px 0 8px;
   font-weight: 700;
 }
 
 .source-outline {
   margin: 16px 0 24px;
   padding: 12px 16px;
-  border-left: 3px solid #356859;
-  background: rgba(53, 104, 89, 0.07);
+  border-left: 3px solid var(--accent-color);
+  background: var(--box-bg);
 }
 
 .source-outline-heading {
   margin: 0 0 8px;
-  color: #285344;
+  color: var(--primary-color);
   font-size: 1rem;
 }
 
@@ -4301,7 +4435,7 @@ if (typeof window !== 'undefined') {
 
 .source-outline-questions-heading {
   margin: 14px 0 8px;
-  color: #285344;
+  color: var(--primary-color);
   font-size: 0.95rem;
 }
 
@@ -4320,7 +4454,7 @@ if (typeof window !== 'undefined') {
 
 .source-outline-summary {
   cursor: pointer;
-  color: #285344;
+  color: var(--primary-color);
   font-size: 0.88rem;
   font-weight: 600;
   user-select: none;
@@ -4331,10 +4465,10 @@ if (typeof window !== 'undefined') {
   align-items: center;
   gap: 7px;
   padding: 4px 12px 4px 8px;
-  margin: 10px 0 4px 0;
+  margin: 6px 0 4px 0;
   background: linear-gradient(90deg, rgba(139, 30, 30, 0.07) 0%, rgba(197, 155, 39, 0.05) 100%);
   border: 1px solid rgba(139, 30, 30, 0.2);
-  border-left: 3px solid #8b1e1e;
+  border-left: 3px solid var(--accent-color);
   border-radius: 0 20px 20px 0;
   font-size: 0.78rem;
   line-height: 1.3;
@@ -4342,11 +4476,11 @@ if (typeof window !== 'undefined') {
 }
 
 .toc-anchor-icon { font-size: 0.85rem; flex-shrink: 0; }
-.toc-anchor-title { color: #7a1c1c; font-weight: 600; letter-spacing: 0.01em; }
+.toc-anchor-title { color: var(--primary-color); font-weight: 600; letter-spacing: 0.01em; }
 .toc-anchor-page {
-  background: rgba(52, 152, 219, 0.1);
-  color: #1a6ea3;
-  border: 1px solid rgba(52, 152, 219, 0.25);
+  background: var(--box-bg);
+  color: var(--primary-color);
+  border: 1px solid var(--box-border);
   border-radius: 4px;
   padding: 0 5px;
   font-size: 0.72rem;
@@ -4354,8 +4488,8 @@ if (typeof window !== 'undefined') {
   font-family: monospace;
 }
 .toc-anchor-ts {
-  background: rgba(139, 30, 30, 0.08);
-  color: #8b1e1e;
+  background: var(--box-bg);
+  color: var(--accent-color);
   border-radius: 4px;
   padding: 0 5px;
   font-size: 0.72rem;
@@ -4404,9 +4538,9 @@ if (typeof window !== 'undefined') {
   gap: 4px;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #1e40af;
-  background: rgba(37, 99, 235, 0.08);
-  border: 1px solid rgba(37, 99, 235, 0.25);
+  color: var(--primary-color);
+  background: var(--box-bg);
+  border: 1px solid var(--box-border);
   border-radius: 6px;
   padding: 5px 12px;
   cursor: pointer;
@@ -4426,9 +4560,9 @@ if (typeof window !== 'undefined') {
   gap: 3px;
   font-size: 0.76rem;
   font-weight: 600;
-  color: #3730a3;
-  background: rgba(79, 70, 229, 0.08);
-  border: 1px solid rgba(79, 70, 229, 0.22);
+  color: var(--primary-color);
+  background: var(--box-bg);
+  border: 1px solid var(--box-border);
   border-radius: 4px;
   padding: 1px 7px;
   margin-right: 6px;
@@ -4592,7 +4726,7 @@ if (typeof window !== 'undefined') {
   background-color: var(--highlight-bg);
   border-bottom: 2px solid var(--highlight-border);
   color: var(--text-main);
-  font-weight: 600;
+  /* 不改字重：inline 加粗會讓長句重新折行，單擊瞬間整段文字下移（雙擊第二下就打到別的元素） */
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(180, 83, 9, 0.18);
   transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
@@ -4712,55 +4846,6 @@ if (typeof window !== 'undefined') {
 .sentence-citation-btn { margin-left: 0.35rem; padding: 0 0.28rem; border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-muted); background: transparent; font-size: 0.72rem; cursor: pointer; opacity: 0.55; }
 .sentence-citation-btn:hover, .sentence-citation-btn:focus-visible { opacity: 1; color: var(--primary-color); }
 .audio-unavailable-banner { margin: 0.75rem 0; padding: 0.65rem 0.8rem; border: 1px solid #f2c078; border-radius: 8px; color: #7c4a03; background: #fff7e6; }
-
-/* 手動滾動狀態條 (對齊 V1) */
-.scroll-lock-indicator {
-  position: fixed;
-  bottom: calc(var(--player-height) + 16px);
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: var(--primary-color);
-  color: white;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 0.82rem;
-  font-weight: 500;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-  z-index: 90;
-  animation: fadeIn 0.2s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translate(-50%, 8px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
-}
-
-/* 浮動 FAB */
-.floating-fab {
-  position: fixed;
-  bottom: calc(var(--player-height) + 16px);
-  right: 24px;
-  background-color: var(--accent-color);
-  color: white;
-  border: none;
-  border-radius: 999px;
-  padding: 8px 16px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  cursor: pointer;
-  z-index: 80;
-  transition: transform var(--transition-fast);
-}
-
-
-.floating-fab:hover {
-  transform: scale(1.05);
-}
-
-.floating-fab-toc {
-  bottom: calc(var(--player-height) + 62px);
-}
 
 /* 置底固定播放器 */
 .fixed-player {
@@ -5416,79 +5501,6 @@ if (typeof window !== 'undefined') {
 
 .toc-anchor-icon svg { width: 1em; height: 1em; }
 
-/* 浮動操作單一入口：.floating-actions-entry（回到播放處＋收合/展開 chevron）為常駐，
-   .floating-actions-menu（狀態 chip＋跳到提綱位置）展開時顯示、收合時以 hidden 保留節點。 */
-.floating-reader-actions {
-  position: fixed;
-  right: 24px;
-  bottom: calc(var(--player-height, 80px) + 16px);
-  z-index: 120;
-  display: flex;
-  /* DOM 為「入口 → 選單」，column-reverse 讓選單視覺上位於入口上方。 */
-  flex-direction: column-reverse;
-  align-items: flex-end;
-  gap: 8px;
-  max-width: min(360px, calc(100vw - 24px));
-  pointer-events: none;
-}
-
-.floating-actions-entry,
-.floating-actions-menu {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  pointer-events: none;
-}
-
-.floating-actions-menu {
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-/* 收合時保留節點（aria-controls 指向的目標必須存在）但隱藏；hidden 屬性優先於 display:flex。 */
-.floating-actions-menu[hidden] { display: none; }
-
-.floating-reader-actions .floating-fab,
-.floating-reader-actions .scroll-lock-indicator {
-  position: static;
-  transform: none;
-  bottom: auto;
-  right: auto;
-  left: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: max-content;
-  max-width: 100%;
-  min-height: 40px;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 8px 16px;
-  pointer-events: auto;
-  white-space: nowrap;
-  animation: none;
-}
-
-.floating-reader-actions .scroll-lock-indicator {
-  background-color: var(--primary-color);
-  border-radius: 20px;
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 500;
-  /* 純狀態文字，不擋下方句子點擊。 */
-  pointer-events: none;
-}
-
-.floating-reader-actions .floating-fab-toggle {
-  width: 40px;
-  min-width: 40px;
-  padding: 8px 0;
-}
-
-.floating-reader-actions .floating-fab-toggle svg { display: block; }
-
 .rate-btn,
 .toc-trigger-btn {
   white-space: nowrap;
@@ -5540,26 +5552,6 @@ if (typeof window !== 'undefined') {
     max-width: none;
     min-height: 42px;
     box-sizing: border-box;
-  }
-
-  .floating-reader-actions {
-    right: max(12px, env(safe-area-inset-right, 0px));
-    bottom: calc(var(--player-height, 80px) + env(safe-area-inset-bottom, 0px) + 12px);
-    max-width: calc(100vw - 24px);
-    align-items: flex-end;
-  }
-
-  .floating-reader-actions .floating-fab,
-  .floating-reader-actions .scroll-lock-indicator {
-    min-height: 42px;
-    padding: 9px 12px;
-    font-size: 0.78rem;
-  }
-
-  .floating-reader-actions .floating-fab-toggle {
-    width: 42px;
-    min-width: 42px;
-    padding: 9px 0;
   }
 
   .fixed-player {
@@ -5716,5 +5708,241 @@ if (typeof window !== 'undefined') {
   /* 原生音訊與 YouTube 控制條改由精簡控制接手；DOM 保留（id／aria 不變）。 */
   .native-audio,
   .custom-media-controls { display: none !important; }
+}
+
+/* 手機窄視口：科判祖先鏈單行、閱讀提醒收一行、上方 chrome 收緊，讓 390 首屏看到第一句逐字稿（試驗場 F1） */
+@media (max-width: 768px) {
+  .sticky-doctrinal-bar {
+    flex-wrap: nowrap;
+    overflow: hidden;
+    padding: 6px 12px;
+    margin-bottom: 6px;
+  }
+  .chain-crumb {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app-header.mobile-reader-header {
+    gap: 6px;
+    padding-top: calc(4px + env(safe-area-inset-top, 0px));
+    padding-bottom: 4px;
+  }
+  .main-reader {
+    padding-top: 8px;
+  }
+  .reader-breadcrumb {
+    display: none; /* 手機版與下方文章標題重複，首屏留給正文（F1） */
+  }
+  .reader-prep {
+    margin-bottom: 8px;
+  }
+  .reader-prep-summary {
+    min-height: 36px;
+    padding: 4px 10px;
+  }
+  .session-article-header {
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+  }
+  .session-article-title {
+    margin-bottom: 6px;
+  }
+  .session-article-meta {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    scrollbar-width: none;
+  }
+  .session-article-meta > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .session-article-meta::-webkit-scrollbar {
+    display: none;
+  }
+  .session-header-actions {
+    margin-top: 4px;
+  }
+  :deep(.session-reader-notice) {
+    --notice-lines: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 4px 8px;
+  }
+  :deep(.session-reader-notice .reader-notice-text) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  :deep(.session-reader-notice button) {
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
+  .transcript-heading {
+    margin: 8px 0 6px;
+  }
+  .toc-anchor-card {
+    margin: 4px 0;
+  }
+  .paragraph-block {
+    margin-bottom: 12px;
+  }
+}
+
+</style>
+
+<style>
+/* mini 時 FAB 上移避開小窗 */
+.video-mini-active .floating-fab {
+  bottom: calc(var(--player-height, 80px) + 120px);
+}
+.video-mini-active .floating-fab-toc {
+  bottom: calc(var(--player-height, 80px) + 166px);
+}
+
+/* 手動滾動狀態條 (對齊 V1) */
+.scroll-lock-indicator {
+  position: fixed;
+  bottom: calc(var(--player-height) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--primary-color);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  z-index: 90;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* 浮動 FAB */
+.floating-fab {
+  position: fixed;
+  bottom: calc(var(--player-height) + 16px);
+  right: 24px;
+  background-color: var(--accent-color);
+  color: white;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  z-index: 80;
+  transition: transform var(--transition-fast);
+}
+
+.floating-fab:hover {
+  transform: scale(1.05);
+}
+
+.floating-fab-toc {
+  bottom: calc(var(--player-height) + 62px);
+}
+
+/* 浮動操作單一入口：.floating-actions-entry（回到播放處＋收合/展開 chevron）為常駐，
+   .floating-actions-menu（狀態 chip＋跳到提綱位置）展開時顯示、收合時以 hidden 保留節點。 */
+.floating-reader-actions {
+  position: fixed;
+  right: 24px;
+  bottom: calc(var(--player-height, 80px) + 16px);
+  z-index: 120;
+  display: flex;
+  /* DOM 為「入口 → 選單」，column-reverse 讓選單視覺上位於入口上方。 */
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: min(360px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.floating-actions-entry,
+.floating-actions-menu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.floating-actions-menu {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* 收合時保留節點（aria-controls 指向的目標必須存在）但隱藏；hidden 屬性優先於 display:flex。 */
+.floating-actions-menu[hidden] { display: none; }
+
+.floating-reader-actions .floating-fab,
+.floating-reader-actions .scroll-lock-indicator {
+  position: static;
+  transform: none;
+  bottom: auto;
+  right: auto;
+  left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 16px;
+  pointer-events: auto;
+  white-space: nowrap;
+  animation: none;
+}
+
+.floating-reader-actions .scroll-lock-indicator {
+  background-color: var(--primary-color);
+  border-radius: 20px;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 500;
+  /* 純狀態文字，不擋下方句子點擊。 */
+  pointer-events: none;
+}
+
+.floating-reader-actions .floating-fab-toggle {
+  width: 40px;
+  min-width: 40px;
+  padding: 8px 0;
+}
+
+.floating-reader-actions .floating-fab-toggle svg { display: block; }
+
+@media (max-width: 768px) {
+  .floating-reader-actions {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(var(--player-height, 80px) + env(safe-area-inset-bottom, 0px) + 12px);
+    max-width: calc(100vw - 24px);
+    align-items: flex-end;
+  }
+
+  .floating-reader-actions .floating-fab,
+  .floating-reader-actions .scroll-lock-indicator {
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: 0.78rem;
+  }
+
+  .floating-reader-actions .floating-fab-toggle {
+    width: 42px;
+    min-width: 42px;
+    padding: 9px 0;
+  }
 }
 </style>

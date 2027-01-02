@@ -104,25 +104,27 @@ describe('P0-2 三態跟隨狀態機（跟隨中／手動捲離／恢復跟隨�
   });
 
   it('浮動操作合併為單一入口＋可展開選單，且保留既有 id／data-testid', () => {
+    const floatingSource = fs.readFileSync(path.resolve(__dirname, '../../src/components/FloatingReaderActions.vue'), 'utf8');
+    const combinedSource = `${appSource}\n${floatingSource}`;
     // 單一入口：主鈕（回到播放處）＋chevron toggle
-    expect(appSource).toContain('class="floating-actions-entry" data-testid="floating-actions-entry"');
-    expect(appSource).toContain('class="floating-actions-menu"');
-    expect(appSource).toContain('data-testid="floating-actions-menu"');
+    expect(floatingSource).toContain('class="floating-actions-entry" data-testid="floating-actions-entry"');
+    expect(floatingSource).toContain('class="floating-actions-menu"');
+    expect(floatingSource).toContain('data-testid="floating-actions-menu"');
     expect(appSource).toContain('toggleFloatingActions');
     // 既有契約保留
-    expect(appSource).toContain('data-testid="floating-reader-actions"');
-    expect(appSource).toContain('data-testid="floating-return-playing"');
-    expect(appSource).toContain('data-testid="floating-open-toc"');
-    expect(appSource).toContain('id="fab-return-playing"');
-    expect(appSource).toContain('id="fab-open-toc-position"');
-    expect(appSource).toContain('id="scroll-lock-indicator"');
+    expect(floatingSource).toContain('data-testid="floating-reader-actions"');
+    expect(floatingSource).toContain('data-testid="floating-return-playing"');
+    expect(floatingSource).toContain('data-testid="floating-open-toc"');
+    expect(floatingSource).toContain('id="fab-return-playing"');
+    expect(floatingSource).toContain('id="fab-open-toc-position"');
+    expect(floatingSource).toContain('id="scroll-lock-indicator"');
     expect(appSource).toContain('function openCurrentTOCPosition');
-    expect(appSource).toContain('@click="returnToPlaying"');
-    expect(appSource).toContain("floatingActionsExpanded ? 'floating-actions-collapse' : 'floating-actions-expand'");
+    expect(appSource).toContain('@return-to-playing="returnToPlaying"');
+    expect(floatingSource).toContain("expanded ? 'floating-actions-collapse' : 'floating-actions-expand'");
     expect(appSource).toContain("'transcriptions-reader:v1:floating-actions-collapsed'");
     // 舊的疊三顆死按鈕（pointer-events:none 的狀態 chip 兼恢復跟隨鈕）必須移除
-    expect(appSource).not.toContain('手動滾動中・恢復跟隨');
-    expect(appSource).not.toContain('floating-actions-collapse-control');
+    expect(combinedSource).not.toContain('手動滾動中・恢復跟隨');
+    expect(combinedSource).not.toContain('floating-actions-collapse-control');
   });
 
   it('returnToPlaying 一次點擊：恢復跟隨＋強制即時捲到當前播放句', () => {
@@ -217,25 +219,27 @@ describe('P0-2 三態跟隨狀態機（跟隨中／手動捲離／恢復跟隨�
   });
 
   it('浮動選單 ARIA／DOM 順序：disclosure 模式、entry 在 menu 之前、aria-controls、Escape 收合', () => {
-    const tpl = sliceBetween(appSource, 'data-testid="floating-reader-actions"', 'data-testid="floating-actions-entry"');
-    expect(tpl).toContain('@keydown.esc="floatingActionsExpanded = false"');
+    const floatingSource = fs.readFileSync(path.resolve(__dirname, '../../src/components/FloatingReaderActions.vue'), 'utf8');
+    const tpl = sliceBetween(floatingSource, 'data-testid="floating-reader-actions"', 'data-testid="floating-actions-entry"');
+    expect(tpl).toContain('@keydown.esc="emit(\'collapse\')"');
     // entry 先出現、menu 後出現（Tab 順序）
-    const entryIdx = appSource.indexOf('data-testid="floating-actions-entry"');
-    const menuIdx = appSource.indexOf('data-testid="floating-actions-menu"');
+    const entryIdx = floatingSource.indexOf('data-testid="floating-actions-entry"');
+    const menuIdx = floatingSource.indexOf('data-testid="floating-actions-menu"');
     expect(entryIdx).toBeGreaterThan(0);
     expect(menuIdx).toBeGreaterThan(entryIdx);
     // disclosure 語意：不用 role=menu／menuitem（避免未實作方向鍵契約）
-    expect(appSource).not.toContain('role="menu"');
-    expect(appSource).not.toContain('role="menuitem"');
-    expect(appSource).toContain('role="group"');
-    expect(appSource).toContain('aria-controls="floating-actions-menu"');
+    expect(floatingSource).not.toContain('role="menu"');
+    expect(floatingSource).not.toContain('role="menuitem"');
+    expect(floatingSource).toContain('role="group"');
+    expect(floatingSource).toContain('aria-controls="floating-actions-menu"');
     // aria-controls 指向的節點收合時仍存在（保留節點＋hidden），不是 v-if 移除
-    expect(appSource).toContain(':hidden="!floatingActionsExpanded"');
-    expect(appSource).not.toContain('v-if="floatingActionsExpanded"');
+    expect(floatingSource).toContain(':hidden="!expanded"');
+    expect(floatingSource).not.toContain('v-if="expanded"');
     expect(appSource).toContain('.floating-actions-menu[hidden] { display: none; }');
     // Escape 收合後焦點退回展開鈕
-    expect(appSource).toContain('ref="floatingActionsToggleRef"');
-    expect(appSource).toContain('floatingActionsToggleRef.value?.focus()');
+    expect(floatingSource).toContain('ref="toggleRef"');
+    expect(floatingSource).toContain('toggleRef.value?.focus()');
+    expect(appSource).toContain('floatingActionsRef.value?.focusToggle()');
     expect(appSource).toContain('flex-direction: column-reverse;');
     // onCloseModal 也會收合
     expect(appSource).toContain('floatingActionsExpanded.value = false;\n        annotationStore.closeEditor();');

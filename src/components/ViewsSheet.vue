@@ -45,5 +45,5 @@ onUnmounted(unlock);
 .views-sheet fieldset {display:flex;align-items:center;gap:16px;border:1px solid var(--border-color);margin:12px 0;}
 .app-root.hide-review-marks .sentence.has-review-needed {border-bottom-color:transparent;background-color:transparent;}
 .app-root.hide-review-marks .sentence-review-badge {display:none;}
-@media(max-width:768px){.views-backdrop{align-items:flex-end;}.views-sheet{margin:0;width:100vw;max-height:85dvh;border-radius:16px 16px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom));}}
+@media(max-width:768px){.views-backdrop{align-items:flex-end;}.views-entry{padding:2px 12px;}.views-sheet{margin:0;width:100vw;max-height:85dvh;border-radius:16px 16px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom));}}
 </style>

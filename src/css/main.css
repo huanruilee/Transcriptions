@@ -1016,7 +1016,7 @@ body.dark-mode .toc-anchor-ts { background: rgba(197, 155, 39, 0.12); color: #c5
 .sentence.active {
   background-color: var(--highlight-bg);
   border-bottom: 2px solid var(--highlight-border);
-  font-weight: 600;
+  /* 不改字重：inline 加粗會讓長句重新折行，單擊瞬間整段文字位移，雙擊第二下就打不到同一句 */
 }
 
 .sentence.search-hit {

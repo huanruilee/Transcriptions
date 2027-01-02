@@ -15,7 +15,7 @@ beforeEach(() => {
     disconnect = disconnect;
   });
   vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => height);
-  vi.spyOn(window, 'getComputedStyle').mockReturnValue({ lineHeight: '20px' } as CSSStyleDeclaration);
+  vi.spyOn(window, 'getComputedStyle').mockReturnValue({ lineHeight: '20px', getPropertyValue: () => '' } as unknown as CSSStyleDeclaration);
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
@@ -67,5 +67,17 @@ it('resets expansion and measures new session content', async () => {
   await wrapper.setProps({ notice: '短提醒', reviewUrl: '/new' });
   await nextTick();
   expect(wrapper.find('button').exists()).toBe(false);
+  wrapper.unmount();
+});
+
+it('measures against the effective CSS line clamp (--notice-lines) so a two-line notice on mobile still offers 展開', async () => {
+  height = 60;
+  vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+    lineHeight: '20px',
+    getPropertyValue: (name: string) => (name === '--notice-lines' ? '1' : ''),
+  } as unknown as CSSStyleDeclaration);
+  const wrapper = mount(ReaderNotice, { props: { notice: '手機窄視口下會換成兩行的閱讀提醒' } });
+  await nextTick();
+  expect(wrapper.get('button').attributes('aria-expanded')).toBe('false');
   wrapper.unmount();
 });
